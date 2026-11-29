@@ -20,12 +20,7 @@
             :label="trial.balanced ? 'In balance' : 'Out of balance'"
             class="rounded-full"
           />
-          <DatePicker
-            v-model="asOf"
-            mode="date"
-            storage-key="cnc-accounting-trial-asof"
-            class="ml-auto"
-          />
+          <DatePicker v-model="asOf" mode="date" :storage-key="periodStorageKey" class="ml-auto" />
         </div>
       </template>
 
@@ -121,18 +116,18 @@
 </template>
 
 <script setup lang="ts">
+import type { TableColumn, TableRow } from '@nuxt/ui'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import type { TableColumn, TableRow } from '@nuxt/ui'
-import DatePicker from '@/components/ui/DatePicker.vue'
+import type { Account } from '@/utils/accounting/types'
 import AccountingExportBar from '@/components/sections/AccountingView/AccountingExportBar.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import LedgerDrilldownModal from '@/components/sections/AccountingView/LedgerDrilldownModal.vue'
 import { defaultValueForMode } from '@/utils/dates/picker'
-import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
-import { useSectionExport } from '@/composables/accounting/useSectionExport'
-import { useLedgerDrilldown } from '@/composables/accounting/useLedgerDrilldown'
-import type { Account } from '@/utils/accounting/types'
 import { presentTrial } from '@/utils/accounting/presenter'
+import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
+import { useLedgerDrilldown } from '@/composables/accounting/useLedgerDrilldown'
+import { useSectionExport } from '@/composables/accounting/useSectionExport'
 
 interface TrialTableRow {
   /** Canonical concrete account. Absent only on the total row. */
@@ -160,6 +155,7 @@ const REDEPLOY_HINT =
 // Point-in-time "as of" date (date mode) — defaults to end of today. The trial
 // balance is rebuilt from the slice of entries up to this date.
 const asOf = ref<Date>(defaultValueForMode('date') as Date)
+const periodStorageKey = `cnc-accounting-${useRoute().params.id}-trial-asof`
 
 const accounting = useAccountingContext()
 const trial = computed(() => presentTrial(accounting.journal.value, asOf.value))
@@ -171,8 +167,8 @@ const tableRows = computed<TrialTableRow[]>(() => [
     split: false,
     nature: '',
     natureClass: '',
-    dr: trial.value.total,
-    cr: trial.value.total,
+    dr: trial.value.totalDebit,
+    cr: trial.value.totalCredit,
     drMuted: false,
     crMuted: false,
     isTotal: true

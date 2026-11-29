@@ -1,6 +1,6 @@
-import { computed, type ComputedRef } from 'vue'
-import { useRoute } from 'vue-router'
+import { type ComputedRef, computed } from 'vue'
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { useRoute } from 'vue-router'
 import { useTeamStore } from '@/stores/teamStore'
 import { useUserDataStore } from '@/stores/user'
 
@@ -261,11 +261,6 @@ export function useSidebarNavItems(): ComputedRef<NavigationMenuItem[][]> {
               label: 'Board Election',
               active: name === 'bod-elections' || name === 'bod-elections-details',
               to: { name: 'bod-elections', params: teamParams() }
-            },
-            {
-              label: 'Proposals',
-              active: name === 'bod-proposals' || name === 'proposal-detail',
-              to: { name: 'bod-proposals', params: teamParams() }
             }
           ]
         },

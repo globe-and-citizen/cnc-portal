@@ -1,12 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { ADDR, usd } from './fixtures'
+import { ROUTER, TOKEN, drafts, history, transfer, tx } from './safeExchangeFixtures'
 import { USDC_ADDRESS, USDT_ADDRESS } from '@/constant'
+import { describe, expect, it } from 'vitest'
+import type { JournalEntry } from '../types'
 import { buildCncJournalEntryDrafts } from '../assemble'
 import { finalizeJournalEntryDrafts } from '../journalEntry'
-import { journalLedgerRows } from '../journalLedgerPresenter'
-import type { JournalEntry } from '../types'
-import { usd, ADDR } from './fixtures'
 
-import { drafts, history, transfer, TOKEN, ROUTER, tx } from './safeExchangeFixtures'
+import { journalLedgerRows } from '../journalLedgerPresenter'
 
 const OTHER_TOKEN = '0xdddddddddddddddddddddddddddddddddddddddd'
 
@@ -87,9 +87,11 @@ describe('Safe asset exchange accounting', () => {
       true
     )
   })
-  it('retains a same-operation mint separately and flags its classification', () => {
+  it('retains a same-operation mint of an asset the Safe does not send and flags its classification', () => {
     const rows = history()
-    rows.push(transfer(3, 2, '0x0000000000000000000000000000000000000000', ADDR.safe, TOKEN, '1'))
+    rows.push(
+      otherTokenTransfer(3, 2, '0x0000000000000000000000000000000000000000', ADDR.safe, '1')
+    )
     const result = finalizeJournalEntryDrafts(drafts(rows))
     expect(
       result.assetDiagnostics.some((issue) => issue.kind === 'unclassified-asset-movement')

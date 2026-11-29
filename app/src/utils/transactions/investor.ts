@@ -3,17 +3,18 @@ import type {
   RawInvestorTransaction,
   SafeDepositRouterEventFeed
 } from '@/types/contract-events/investor'
+import { buildRawTransactions, extractTxHashFromId } from './raw'
+import { formatDateTime, fromUnix } from '@/utils/format'
+import { formatEtherUtil, resolveTokenIdByAddress, tokenSymbol } from '../tokens/metadata'
 import type { InvestorsTransaction } from '@/types/transactions'
+import { NETWORK } from '@/constant'
+import type { SupportedTokenPresentation } from './presentation'
 import type { TokenId } from '@/constant'
 import type { UBadgeColor } from '@/types/ui'
-import { NETWORK } from '@/constant'
-import { zeroAddress } from 'viem'
-import { formatDateTime, fromUnix } from '@/utils/format'
-import { buildRawTransactions, extractTxHashFromId } from './raw'
-import { tokenSymbol, formatEtherUtil, resolveTokenIdByAddress } from '../tokens/metadata'
-import { parseBigIntOrZero } from './history'
 import { formatSafeDepositRouterMultiplier } from '../safeDepositRouter/model'
-import type { SupportedTokenPresentation } from './presentation'
+import { parseBigIntOrZero } from './history'
+import { valueTokenAmount } from '@/utils/currency/valuation'
+import { zeroAddress } from 'viem'
 
 export const buildRawInvestorTransactions = (
   investorResult?: InvestorEventFeed | null,
@@ -123,7 +124,7 @@ export const formatInvestorTransactionDate = (timestamp: number): string =>
 export const mapRawInvestorTransaction = (
   tx: RawInvestorTransaction,
   investorTokenSymbol: string,
-  getUsdPrice: (tokenId: TokenId | null) => number,
+  getUsdPrice: (tokenId: TokenId | null) => number | null,
   supportedTokens: ReadonlyArray<SupportedTokenPresentation>
 ): InvestorsTransaction => {
   const isConfigEvent =
@@ -153,14 +154,18 @@ export const mapRawInvestorTransaction = (
       ? null
       : (matchedToken?.id ?? resolveTokenIdByAddress(tokenAddress))
   const numericAmount = Number(amount)
-  const amountUSD = Number.isFinite(numericAmount) ? numericAmount * getUsdPrice(tokenId) : 0
+  const amountUSD = tokenId
+    ? valueTokenAmount(numericAmount, getUsdPrice(tokenId))
+    : isConfigEvent || isMultiplierEvent
+      ? 0
+      : null
   return {
     txHash: tx.txHash,
     date: formatInvestorTransactionDate(tx.timestamp),
     from: tx.from,
     to: tx.to,
     amount,
-    amountUSD: amountUSD || 0,
+    amountUSD,
     token,
     tokenAddress,
     type: tx.transactionType,

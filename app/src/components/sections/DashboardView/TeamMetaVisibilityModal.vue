@@ -27,8 +27,7 @@
       />
       <p>
         Are you sure you want to {{ companyIsShown ? 'hide' : 'show' }} the company
-        <span class="font-bold">{{ currentTeam?.name }}</span
-        >?
+        <span class="font-bold">{{ currentTeam?.name }}</span>?
       </p>
       <div class="mt-4 flex justify-center gap-2">
         <UButton
@@ -46,8 +45,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { Team } from '@/types/team'
+import { computed } from 'vue'
 import { useTeamStore } from '@/stores'
 import { useUpdateTeamMutation } from '@/queries/team.queries'
 

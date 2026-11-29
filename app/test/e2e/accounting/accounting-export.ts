@@ -1,10 +1,10 @@
 // Read an Accounting export back. The portal builds the workbook in the browser
 // and hands it to the download pipeline, so the file the company receives is the
 // only honest evidence that an export carries the reviewed state.
-import { readFile } from 'node:fs/promises'
-import { expect, type Page } from '@playwright/test'
-import xlsx from 'xlsx-js-style'
+import { type Page, expect } from '@playwright/test'
 import type { SectionKey } from '../../../src/utils/accounting/exportSpec'
+import { readFile } from 'node:fs/promises'
+import xlsx from 'xlsx-js-style'
 
 /** SheetJS ships CommonJS, so its helpers arrive on the default export. */
 const { read, utils } = xlsx
@@ -49,7 +49,10 @@ export async function exportSelectedSections(
   sections: readonly SectionKey[]
 ): Promise<Workbook> {
   await page.locator('[data-test="open-export-report"]').click()
-  await page.locator('[data-test="deselect-all"]').click()
+  const toggleAll = page.locator('[data-test="toggle-all-sections"]')
+  // The modal keeps its selection: a partial one offers "Select all" before "Deselect all".
+  if ((await toggleAll.textContent())?.trim() === 'Select all') await toggleAll.click()
+  await toggleAll.click()
   for (const section of sections) {
     await page.locator(`[data-test="section-${section}"]`).getByRole('checkbox').click()
   }

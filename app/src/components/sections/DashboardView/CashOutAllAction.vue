@@ -116,15 +116,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { Address } from 'viem'
-import { useContractBalance } from '@/composables'
-import { useBankOwner } from '@/composables/bank/reads'
 import { buildCashOutPlan, useCashOutAll } from '@/composables/cashOut'
+import { computed, ref } from 'vue'
 import { useCurrencyStore, useTeamStore, useUserDataStore } from '@/stores'
-import { formatCurrencyShort } from '@/utils/currency/display'
+import type { Address } from 'viem'
 import CashOutStepList from '@/components/ui/CashOutStepList.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { formatCurrencyShort } from '@/utils/currency/display'
+import { sumFiatValues } from '@/utils/currency/valuation'
+import { useBankOwner } from '@/composables/bank/reads'
+import { useContractBalance } from '@/composables'
 
 const teamStore = useTeamStore()
 const userStore = useUserDataStore()
@@ -143,7 +144,7 @@ const { data: bankOwner } = useBankOwner()
 
 const currencyCode = computed(() => currencyStore.localCurrency.code)
 const fiat = (balance: ReturnType<typeof useContractBalance>) =>
-  balance.data.value?.total.local.value ?? 0
+  balance.data.value?.total.local.value ?? null
 const fiatFormatted = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.total.local.formatted ?? '—'
 const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>
@@ -155,8 +156,8 @@ const isOwner = computed(() => {
 })
 
 const balancesFiat = computed(() => ({
-  cashRemuneration: fiat(cashRemBalance),
-  expense: fiat(expenseBalance),
+  cashRemuneration: cashRemAddress.value ? fiat(cashRemBalance) : 0,
+  expense: expenseAddress.value ? fiat(expenseBalance) : 0,
   bank: fiat(bankBalance)
 }))
 
@@ -177,7 +178,11 @@ const hasAnyBalance = computed(() => plan.value.length > 0)
 
 const projectedBankFormatted = computed(() =>
   formatCurrencyShort(
-    balancesFiat.value.cashRemuneration + balancesFiat.value.expense + balancesFiat.value.bank,
+    sumFiatValues([
+      balancesFiat.value.cashRemuneration,
+      balancesFiat.value.expense,
+      balancesFiat.value.bank
+    ]),
     currencyCode.value
   )
 )

@@ -1,7 +1,7 @@
+import { buildTeamTreasuryDisplay, getTeamTreasuryAddresses } from '@/utils/teams/treasury'
 import { describe, expect, it } from 'vitest'
 import type { Address } from 'viem'
 import type { Team } from '@/types'
-import { buildTeamTreasuryDisplay, getTeamTreasuryAddresses } from '@/utils/teams/treasury'
 
 const BANK = '0x1111111111111111111111111111111111111111' as Address
 const SAFE = '0x2222222222222222222222222222222222222222' as Address
@@ -27,6 +27,17 @@ const makeTeam = (overrides: Partial<Team> = {}): Team =>
 describe('teamTreasury', () => {
   it('selects only the accounts that contribute to a company treasury', () => {
     expect(getTeamTreasuryAddresses(makeTeam())).toEqual([BANK, SAFE])
+  })
+
+  it('does not publish a partially valued treasury when one held account has no quote', () => {
+    expect(
+      buildTeamTreasuryDisplay(
+        makeTeam(),
+        { [BANK.toLowerCase()]: 10, [SAFE.toLowerCase()]: null },
+        false,
+        'USD'
+      )
+    ).toEqual({ state: 'unavailable', formattedTotal: '—', accountShares: [] })
   })
 
   it('keeps a configured treasury in a loading state before the grouped read lands', () => {

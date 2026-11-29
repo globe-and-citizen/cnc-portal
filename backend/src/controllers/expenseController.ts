@@ -16,14 +16,14 @@ import {
 import { prisma } from '../utils';
 import publicClient from '../utils/viem.config';
 
-import { Expense } from '@prisma/client';
+import { Expense } from '../generated/prisma/client';
 import ABI from '../artifacts/expense-account-eip712.json';
 import { BudgetLimit } from '../types';
 import { getCurrentExpenseAccountContract } from '../utils/expenseAccountUtil';
 import { addExpenseBodySchema, getExpensesQuerySchema, z } from '../validation';
 
-type AddExpenseBody = z.infer<typeof addExpenseBodySchema>;
 type GetExpensesQuery = z.infer<typeof getExpensesQuerySchema>;
+type AddExpenseBody = z.infer<typeof addExpenseBodySchema>;
 
 const BUDGET_LIMIT_TYPES = {
   BudgetLimit: [
@@ -124,7 +124,7 @@ export const addExpense = async (req: Request, res: Response) => {
 };
 
 export const getExpenses = async (req: Request, res: Response) => {
-  const { teamId, status } = req.query as unknown as GetExpensesQuery;
+  const { teamId, status } = res.locals.validatedQuery as GetExpensesQuery;
 
   try {
     // authz enforced by requireTeamMember middleware

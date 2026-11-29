@@ -1,8 +1,3 @@
-import type { Address } from 'viem'
-import { keccak256, parseUnits, type Hex } from 'viem'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { expect, test } from './fixtures/integrated'
 import {
   E2E_MEMBER,
   E2E_MEMBER_PRIVATE_KEY,
@@ -12,17 +7,22 @@ import {
   publicClient,
   tokenBalance
 } from './e2e-chain'
-import { dialogAmount, openAccountFromSidebar } from './e2e-page'
-import { grossForNet } from './bank/bank-chain'
-import { addressFrom, depositUsdc } from './bank/bank-integrated-helpers'
-import { completeCashOut, transferBankToContract } from './bank/bank-page'
+import { type Hex, keccak256, parseUnits } from 'viem'
 import {
   addRealCompanyMember,
   createOperationalCompany,
   deleteCompanyThroughUi
 } from './company/real-company-page'
+import { addressFrom, depositUsdc } from './bank/bank-integrated-helpers'
+import { completeCashOut, transferBankToContract } from './bank/bank-page'
+import { dialogAmount, openAccountFromSidebar } from './e2e-page'
+import { expect, test } from './fixtures/integrated'
+import type { Address } from 'viem'
 import { chooseApprovalDate } from './expense/expense-page'
 import { expenseAccountEip712Abi } from '../../src/artifacts/abi/generated'
+import { fileURLToPath } from 'node:url'
+import { grossForNet } from './bank/bank-chain'
+import { readFileSync } from 'node:fs'
 
 const deploymentManifest = JSON.parse(
   readFileSync(
@@ -89,7 +89,9 @@ test.describe(
 
         await openAccountFromSidebar(page, `/teams/${company.teamId}/accounts/expense-account`)
         await expect(page.locator('[data-test="expense-account-address"]')).toContainText(expense)
-        await expect(page.locator('[data-test="expense-account-balance"]')).toContainText('$8.00')
+        await expect(
+          page.locator('[data-test="expense-account-balance"] [data-test="amount"]')
+        ).toHaveText('$8')
         await expect(page.getByText('Month Spent', { exact: true })).toBeVisible()
         await expect(page.getByText('Total Approved', { exact: true })).toBeVisible()
         await expect.poll(() => tokenBalance(usdc, bank)).toBe(parseUnits('10', 6) - transferGross)
@@ -267,12 +269,14 @@ test.describe(
         await expect.poll(() => tokenBalance(usdc, expense)).toBe(parseUnits('4', 6))
 
         await page.reload()
-        await expect(page.locator('[data-test="expense-account-balance"]')).toContainText('$4.00')
+        await expect(
+          page.locator('[data-test="expense-account-balance"] [data-test="amount"]')
+        ).toHaveText('$4')
         await expect(page.locator('[data-test="disable-button"]')).toBeVisible()
         await memberPage.reload()
-        await expect(memberPage.locator('[data-test="expense-account-balance"]')).toContainText(
-          '$4.00'
-        )
+        await expect(
+          memberPage.locator('[data-test="expense-account-balance"] [data-test="amount"]')
+        ).toHaveText('$4')
         await expect(memberPage.locator('[data-test="transfer-button"]')).toBeEnabled()
         const finalUsage = (await publicClient.readContract({
           address: expense,

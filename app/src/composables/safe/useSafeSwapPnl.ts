@@ -1,32 +1,36 @@
-import { computed, toValue, type MaybeRefOrGetter } from 'vue'
-import { currentChainId, SUPPORTED_TOKENS } from '@/constant'
-import { useGetSafeTransfersQuery } from '@/queries/safe.queries'
-import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
+import { type MaybeRefOrGetter, computed, toValue } from 'vue'
+import { SUPPORTED_TOKENS, currentChainId } from '@/constant'
+import {
+  buildSafeCostBasis,
+  safeCostBasisRateRequests,
+  safeSwapCoinIds,
+  safeSwapTransfers
+} from '@/utils/safe/swapValuation'
 import {
   useGetAssetMarketsQuery,
   useGetHistoricalTokenRatesQuery
 } from '@/queries/coingecko.queries'
+import type { SafeCostBasis } from '@/utils/safe/costBasis'
+import { isSafeNotIndexedError } from '@/utils/safe/model'
+import { safeMovements } from '@/utils/safe/swapTransfers'
 import { useGetCowTransactionOrdersQuery } from '@/queries/cow.queries'
-import {
-  buildSafeSwapReport,
-  safeSwapCoinIds,
-  safeSwapRateRequests,
-  safeSwapTransfers
-} from '@/utils/safe/swapValuation'
-import type { SafeSwapPnl } from '@/utils/safe/swapPnl'
+import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
+import { useGetSafeTransfersQuery } from '@/queries/safe.queries'
 
 /**
- * Swap P&L of a Safe in USD: what its swaps gave up, valued on their day, against what the
- * assets received are worth today, with the fees CoW Protocol reports. `data` stays undefined
- * until the history, balances, quotes and fee lookups have settled, then keeps its last
- * settled value for the same Safe while any of them reloads, so the figure never flickers
- * or drops a fee. Switching or clearing the Safe discards that value immediately.
+ * Swap P&L of a Safe in USD, with the fees CoW Protocol reports. `costBasis` tracks every token
+ * the swaps touched at its weighted average cost: the Safe page shows it and the books post the
+ * P&L of each of its swaps. It stays undefined until the history, balances, quotes and fee
+ * lookups have settled, then keeps its last settled value for the same Safe while any of them
+ * reloads, so the figures never flicker or drop a fee. Switching or clearing the Safe discards
+ * it immediately.
  */
 export function useSafeSwapPnl(safeAddress: MaybeRefOrGetter<string | undefined>) {
   const today = new Date().toISOString().slice(0, 10)
   const transfers = useGetSafeTransfersQuery({ pathParams: { safeAddress } })
   const balances = useGetSafeBalancesQuery({ pathParams: { safeAddress, fiatCode: 'USD' } })
 
+  const movements = computed(() => safeMovements(transfers.data.value, toValue(safeAddress)))
   const swaps = computed(() => safeSwapTransfers(transfers.data.value, toValue(safeAddress)))
 
   const heldBalances = computed(() =>
@@ -54,18 +58,18 @@ export function useSafeSwapPnl(safeAddress: MaybeRefOrGetter<string | undefined>
   )
 
   const coinIds = computed(() => safeSwapCoinIds(markets.value))
-  const rates = useGetHistoricalTokenRatesQuery(() =>
-    safeSwapRateRequests(
-      swaps.value,
-      toValue(safeAddress) ?? '',
-      coinIds.value,
-      heldBalances.value,
-      today
-    )
-  )
   const orders = useGetCowTransactionOrdersQuery(() => [
     ...new Set(swaps.value.map(({ transactionHash }) => transactionHash))
   ])
+  const rates = useGetHistoricalTokenRatesQuery(() =>
+    safeCostBasisRateRequests(movements.value, {
+      safeAddress: toValue(safeAddress) ?? '',
+      today,
+      coinIds: coinIds.value,
+      heldBalances: heldBalances.value,
+      orders: orders.value
+    })
+  )
 
   const isLoading = computed(
     () =>
@@ -75,30 +79,35 @@ export function useSafeSwapPnl(safeAddress: MaybeRefOrGetter<string | undefined>
       rates.value.some((rate) => rate.isLoading) ||
       orders.value.some((order) => order.isLoading)
   )
-  /** A failed refresh keeps the last answer; only a source that never answered is an error. */
+  /**
+   * A failed refresh keeps the last answer; only a source that never answered is an error.
+   * The Gateway answers 404 for an address with no Safe: it holds nothing, which is no error.
+   */
   const isError = computed(
     () =>
       (!!transfers.error.value && !transfers.data.value) ||
-      (!!balances.error.value && !balances.data.value)
+      (!!balances.error.value &&
+        !balances.data.value &&
+        !isSafeNotIndexedError(balances.error.value))
   )
-  const settled = computed<{ address: string; report: SafeSwapPnl } | undefined>((previous) => {
-    const address = toValue(safeAddress)?.toLowerCase()
-    if (!address) return undefined
-    if (isLoading.value) return previous?.address === address ? previous : undefined
-    if (isError.value || !transfers.data.value) return undefined
-    return {
-      address,
-      report: buildSafeSwapReport(swaps.value, {
+  const settled = computed<{ address: string; costBasis: SafeCostBasis } | undefined>(
+    (previous) => {
+      const address = toValue(safeAddress)?.toLowerCase()
+      if (!address) return undefined
+      if (isLoading.value) return previous?.address === address ? previous : undefined
+      if (isError.value || !transfers.data.value) return undefined
+      const sources = {
         safeAddress: address,
         today,
         coinIds: coinIds.value,
         heldBalances: heldBalances.value,
         rates: rates.value,
         orders: orders.value
-      })
+      }
+      return { address, costBasis: buildSafeCostBasis(movements.value, sources) }
     }
-  })
-  const data = computed(() => settled.value?.report)
+  )
+  const costBasis = computed(() => settled.value?.costBasis)
 
-  return { data, isLoading, isError }
+  return { costBasis, isLoading, isError }
 }

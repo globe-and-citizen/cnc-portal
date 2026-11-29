@@ -1,8 +1,8 @@
+import { ADDR, usd } from './fixtures'
+import type { ContractType, TeamContract } from '@/types/teamContract'
 import { describe, expect, it } from 'vitest'
 import type { Address } from 'viem'
-import type { ContractType, TeamContract } from '@/types/teamContract'
 import { assembleAccounting } from './assembleAccounting'
-import { ADDR, usd } from './fixtures'
 
 const ROUTER = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 const INVESTOR = '0xcccccccccccccccccccccccccccccccccccccccc'
@@ -54,7 +54,7 @@ describe('SHER valuation during accounting assembly', () => {
     const issued = accounting.journal.find((entry) => entry.useCase === 'DEFAULT-D')
     expect(issued?.lines.map((line) => line.debit || line.credit)).toEqual([usd(0.5), usd(0.5)])
     expect(issued?.lines.map((line) => line.account.family.name)).toEqual([
-      'SHERS To Be Issued',
+      'Deferred SHER Compensation',
       'Investor Equity'
     ])
   })

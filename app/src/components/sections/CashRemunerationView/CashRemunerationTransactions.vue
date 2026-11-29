@@ -137,7 +137,7 @@
             <div class="text-sm font-medium">
               {{ formatCryptoAmount(String(row.original.amount)) }} {{ row.original.token }}
             </div>
-            <div v-if="row.original.amountLocal" class="text-muted text-xs">
+            <div v-if="Number(row.original.amount) > 0" class="text-muted text-xs">
               {{ formatCurrencyShort(row.original.amountLocal, currencyStore.localCurrency.code) }}
             </div>
           </template>
@@ -164,37 +164,38 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTransactionTable } from '@/composables/transactions/useTransactionTable'
-import { useTransactionInline } from '@/composables/transactions/useTransactionInline'
-import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
-import { type Address } from 'viem'
-import UserIdentity from '@/components/ui/UserIdentity.vue'
-import DatePicker from '@/components/ui/DatePicker.vue'
-import TablePagination from '@/components/ui/TablePagination.vue'
-import TransactionDetailSlideover from '@/components/ui/TransactionDetailSlideover.vue'
-import { useCurrencyStore } from '@/stores/currencyStore'
-import type { CashRemunerationTransaction } from '@/types/transactions'
-import type { TransactionEventValue } from '@/types/transaction-history'
 import {
   buildRawCashRemunerationTransactions,
   formatCashRemunerationTransactionDate
 } from '@/utils/transactions/cashRemuneration'
-import {
-  getTransactionTypeColor,
-  getTransactionTypeLabel,
-  getTransactionCounterparty,
-  formatTxHash
-} from '@/utils/transactions/registry'
+import { combineEventFeedStatuses, getEventFeedStatus } from '@/composables/eventsViaLogs'
 import { formatCryptoAmount, formatCurrencyShort } from '@/utils/currency/display'
-import { formatEtherUtil, tokenSymbol } from '@/utils/tokens/metadata'
-import { parseBigIntOrZero, getTransactionSummary } from '@/utils/transactions/history'
 import { formatDateRelative, formatDateUTC } from '@/utils/dates/calendar'
+import { formatEtherUtil, tokenSymbol } from '@/utils/tokens/metadata'
+import {
+  getTransactionCounterparty,
+  getTransactionTypeColor,
+  getTransactionTypeLabel
+} from '@/utils/transactions/registry'
+import { getTransactionSummary, parseBigIntOrZero } from '@/utils/transactions/history'
+import { type Address } from 'viem'
+import type { CashRemunerationTransaction } from '@/types/transactions'
+import DatePicker from '@/components/ui/DatePicker.vue'
+import TablePagination from '@/components/ui/TablePagination.vue'
+import TransactionDetailSlideover from '@/components/ui/TransactionDetailSlideover.vue'
+import type { TransactionEventValue } from '@/types/transaction-history'
+import TransactionHistoryStatusAlert from '@/components/sections/TransactionHistoryStatusAlert.vue'
+import UserIdentity from '@/components/ui/UserIdentity.vue'
+import { computed } from 'vue'
+import { formatTxHash } from '@/utils/format'
+import { sumFiatValues } from '@/utils/currency/valuation'
 import { useCashRemunerationEventsViaLogs } from '@/composables/cashRemuneration/useCashRemunerationEventsViaLogs'
+import { useCurrencyStore } from '@/stores/currencyStore'
 import { useIncomingBankTokenTransfersViaLogs } from '@/composables/bank/useIncomingBankTokenTransfersViaLogs'
 import { useTeamStore } from '@/stores'
-import TransactionHistoryStatusAlert from '@/components/sections/TransactionHistoryStatusAlert.vue'
-import { combineEventFeedStatuses, getEventFeedStatus } from '@/composables/eventsViaLogs'
+import { useTransactionInline } from '@/composables/transactions/useTransactionInline'
+import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
+import { useTransactionTable } from '@/composables/transactions/useTransactionTable'
 
 const props = defineProps<{
   cashRemunerationAddress: Address
@@ -302,7 +303,7 @@ const { getInlineUser, getValuePrefix, getValueClass } = useTransactionInline(co
 const allEvents = (row: TransactionEventValue & { subRows?: TransactionEventValue[] }) =>
   [row, ...(row.subRows ?? [])].filter((e) => Number(e.amount) > 0)
 const totalLocal = (row: TransactionEventValue & { subRows?: TransactionEventValue[] }) =>
-  [row, ...(row.subRows ?? [])].reduce((s, e) => s + (e.amountLocal ?? 0), 0)
+  sumFiatValues(allEvents(row).map((event) => event.amountLocal))
 
 const columns = computed(() => [
   { accessorKey: 'expand', header: '' },

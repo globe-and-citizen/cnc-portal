@@ -10,10 +10,10 @@
  * no money. Monetary value is derived exactly from `rawAmount × rate` only when
  * the final JournalEntry lines are built.
  */
-import { getAddress, isAddress, type Address } from 'viem'
+import { type Address, getAddress, isAddress } from 'viem'
 import type { AssetId, AssetMetadata } from '@/utils/tokens/assets'
-import type { UsdAmount } from './types'
 import type { AccountName } from './chartOfAccounts'
+import type { UsdAmount } from './types'
 
 /** The transaction-hash head of an indexed event id (`<txHash>-<logIndex>`). */
 const EVENT_ID_TRANSACTION_HASH = /^(0x[0-9a-fA-F]{64})(?:-|$)/
@@ -33,6 +33,15 @@ export function transactionHashOf(eventId: string | null | undefined): string | 
  */
 export function sourceOperationIdOf(eventId: string): string {
   return transactionHashOf(eventId) ?? eventId
+}
+
+/** The shared source-operation identity used to form one JournalEntry. */
+export function draftOperationIdOf(entry: {
+  id: string
+  txHash?: string
+  sourceOperationId?: string
+}): string {
+  return sourceOperationIdOf(entry.txHash ?? entry.sourceOperationId ?? entry.id)
 }
 
 /**
@@ -82,6 +91,8 @@ export type UseCase =
   | 'FEE'
   /** Generic internal pocket-to-pocket move (funding deposits, owner sweeps). */
   | 'INTERNAL'
+  /** Interest a yield-bearing token minted to the Safe as the Safe sent it → Interest Income. */
+  | 'INTEREST-IN'
   /** Plain cash inflow not otherwise classified. */
   | 'CASH-IN'
   /** Plain cash outflow not otherwise classified. */
@@ -140,9 +151,7 @@ export interface JournalEntryDraft {
   swapPnl?: UsdAmount
   /** Reconciliation gaps that prevent complete books. */
   accountingIssue?:
-    | 'asset-metadata-unavailable'
-    | 'exchange-basis-unavailable'
-    | 'unclassified-asset-movement'
+    'asset-metadata-unavailable' | 'exchange-basis-unavailable' | 'unclassified-asset-movement'
   /** Raw on-chain amount in the token's base units (stringified bigint). */
   rawAmount: string
   /**

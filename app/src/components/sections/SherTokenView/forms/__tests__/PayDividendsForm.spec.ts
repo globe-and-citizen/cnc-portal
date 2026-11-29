@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { makeTokenBalance, mockUseContractBalance } from '@/tests/mocks'
 import PayDividendsForm from '../PayDividendsForm.vue'
-import { createTestingPinia } from '@pinia/testing'
 import type { Team } from '@/types'
-import { mockUseContractBalance, makeTokenBalance } from '@/tests/mocks'
+import { createTestingPinia } from '@pinia/testing'
+import { mount } from '@vue/test-utils'
 
 const makeBalance = makeTokenBalance
 
@@ -122,6 +122,25 @@ describe('PayDividendsForm.vue', () => {
     const wrapper = createComponent()
     expect(wrapper.find('[data-test="bank-empty-warning"]').exists()).toBe(false)
   })
+
+  it.each([1800, null])(
+    'passes the selected-currency quote %s without blocking exact dividends',
+    async (localPrice) => {
+      const balances = defaultBalances()
+      balances[0]!.price.local.value = localPrice
+      mockUseContractBalance.balances.value = balances
+      const wrapper = createComponent()
+
+      expect(wrapper.findComponent(TokenAmountInputStub).props('tokens')[0]).toMatchObject({
+        price: localPrice,
+        balance: 10
+      })
+      await wrapper.find('[data-test="amount-input"]').setValue('1.5')
+      await wrapper.find('[data-test="pay-dividends-submit-button"]').trigger('click')
+      expect(wrapper.emitted('submit')?.[0]).toEqual([1500000000000000000n, 'native'])
+      wrapper.unmount()
+    }
+  )
 
   it('[AC-US-SHER-002-01] submits a positive native amount within the Bank balance', async () => {
     mockUseContractBalance.balances.value = defaultBalances()

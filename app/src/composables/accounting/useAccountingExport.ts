@@ -7,15 +7,17 @@
  * export. Snapshots the reactive journal at call time, so the file reflects
  * exactly what's on screen when the button is hit.
  */
-import { useAccountingContext } from './useAccountingContext'
-import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
-import { log } from '@/lib/logging'
-import { buildTables, exportTablesPdf, type ExportPdfOptions } from '@/lib/accounting/pdf'
 import type { AccountingExportSnapshot, SectionSpec } from '@/utils/accounting/exportSpec'
+import { type ExportPdfOptions, buildTables, exportTablesPdf } from '@/lib/accounting/pdf'
 import { buildSheets, exportSheetsExcel } from '@/lib/accounting/spreadsheet'
+import { log } from '@/lib/logging'
+import { useAccountingContext } from './useAccountingContext'
+import { useTeamStore } from '@/stores/teamStore'
+import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
 
 export function useAccountingExport() {
   const accounting = useAccountingContext()
+  const teamStore = useTeamStore()
   const toast = useToast()
   const { resolveUser } = useTransactionPresentation()
 
@@ -34,7 +36,10 @@ export function useAccountingExport() {
     successMessage = 'Exported to PDF'
   ): Promise<void> {
     try {
-      await exportTablesPdf(buildTables(snapshot(), specs, resolveName), opts)
+      await exportTablesPdf(buildTables(snapshot(), specs, resolveName), {
+        ...opts,
+        teamName: teamStore.currentTeamMeta.data?.name
+      })
       toast.add({ title: successMessage, color: 'success' })
     } catch (error) {
       log.error('Accounting PDF export failed', error)

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { createRouter, createMemoryHistory } from 'vue-router'
-import { nextTick } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import SidebarLayout from '@/components/ui/SidebarLayout.vue'
+import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { useUserDataStore } from '@/stores/user'
 
 describe('SidebarLayout.vue', () => {
@@ -69,11 +69,6 @@ describe('SidebarLayout.vue', () => {
           path: '/teams/:id/bod-elections',
           name: 'bod-elections',
           component: { template: '<div>BoD Elections</div>' }
-        },
-        {
-          path: '/teams/:id/bod-proposals',
-          name: 'bod-proposals',
-          component: { template: '<div>BoD Proposals</div>' }
         },
         {
           path: '/teams/:id/vesting',

@@ -111,6 +111,13 @@
                   class="shrink-0"
                   >{{ isOwner(t) ? 'Owner' : 'Employee' }}</UBadge
                 >
+                <UIcon
+                  v-if="t.isFavorite"
+                  name="i-heroicons-star-solid"
+                  class="text-warning size-3.5 shrink-0"
+                  aria-label="Pinned"
+                  :data-test="`team-favorite-${t.id}`"
+                />
               </span>
               <span class="text-muted block text-[11px]">{{ teamSubtitle(t) }}</span>
             </span>
@@ -152,12 +159,12 @@
 </template>
 
 <script setup lang="ts">
-import { useUserDataStore, useTeamStore } from '@/stores'
-import { useGetTeamsQuery } from '@/queries/team.queries'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useTeamStore, useUserDataStore } from '@/stores'
 import type { Team } from '@/types/team'
 import { routeForSelectedTeam } from '@/utils/teams/navigation'
-import { computed, ref } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useGetTeamsQuery } from '@/queries/team.queries'
 
 const router = useRouter()
 const route = useRoute()

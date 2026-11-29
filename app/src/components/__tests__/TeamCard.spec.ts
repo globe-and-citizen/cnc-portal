@@ -1,12 +1,12 @@
+import { RouterLinkStub, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount, RouterLinkStub } from '@vue/test-utils'
-import TeamCard from '@/components/sections/TeamView/TeamCard.vue'
-import { useCurrencyStore } from '@/stores/currencyStore'
 import { makeCurrencyStoreMock, mockUserStore } from '@/tests/mocks'
-import { UDropdownStub } from '@/tests/stubs/nuxt-ui.stubs'
-import type { Team } from '@/types'
-import type { TeamTreasuryDisplay } from '@/utils/teams/treasury'
 import type { Address } from 'viem'
+import type { Team } from '@/types'
+import TeamCard from '@/components/sections/TeamView/TeamCard.vue'
+import type { TeamTreasuryDisplay } from '@/utils/teams/treasury'
+import { UDropdownStub } from '@/tests/stubs/nuxt-ui.stubs'
+import { useCurrencyStore } from '@/stores/currencyStore'
 
 // `makeCurrencyStoreMock` exposes `localCurrency` unwrapped (as a real Pinia
 // store does) and is the shape the card reads; it has no `getTokenInfo`, which
@@ -68,6 +68,26 @@ const mountCard = (team: Team = makeTeam(), treasury = makeTreasury()) =>
   })
 
 describe('TeamCard', () => {
+  describe('[US-COMPANIES-009] Pin', () => {
+    const findPin = (team: Team) => mountCard(team).find('[data-test="team-favorite"]')
+
+    it('offers to pin a company that is not pinned', () => {
+      expect(findPin(makeTeam()).attributes('aria-label')).toBe('Pin Team A')
+    })
+
+    it('offers to unpin a pinned company', () => {
+      expect(findPin(makeTeam({ isFavorite: true })).attributes('aria-label')).toBe('Unpin Team A')
+    })
+
+    it('[AC-US-COMPANIES-009-01] announces the toggle when the pin is clicked', async () => {
+      const wrapper = mountCard()
+
+      await wrapper.find('[data-test="team-favorite"]').trigger('click')
+
+      expect(wrapper.emitted('toggleFavorite')).toHaveLength(1)
+    })
+  })
+
   describe('Identity', () => {
     it('exposes the whole company card as an accessible router link', () => {
       const wrapper = mountCard()

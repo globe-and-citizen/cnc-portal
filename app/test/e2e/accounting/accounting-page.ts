@@ -1,16 +1,11 @@
 // Browser helpers for the Accounting section: reaching each report, reading what
 // it renders, and driving the owner account-assignment editor. Every helper only
 // sequences the visible product UI.
-import { expect, type Locator, type Page } from '@playwright/test'
-import { groupLedgerEntries, type LedgerLine, type LedgerView } from './accounting-books'
+import { type LedgerLine, type LedgerView, groupLedgerEntries } from './accounting-books'
+import { type Locator, type Page, expect } from '@playwright/test'
 
 export type AccountingSection =
-  | 'summary'
-  | 'income'
-  | 'balance'
-  | 'trial'
-  | 'ledger'
-  | 'account-assignments'
+  'summary' | 'income' | 'balance' | 'trial' | 'ledger' | 'account-assignments'
 
 /** The books are rebuilt from chain history on every load, so give them room. */
 const BOOKS_TIMEOUT = 120_000
@@ -101,7 +96,7 @@ export async function readAmounts(scope: Locator): Promise<Record<string, string
       if (!/^-?\$/.test(value)) continue
       let row: Element = cell
       let label = ''
-      for (let depth = 0; depth < LABEL_SEARCH_DEPTH && row.parentElement && row !== node; ) {
+      for (let depth = 0; depth < LABEL_SEARCH_DEPTH && row.parentElement && row !== node;) {
         row = row.parentElement
         depth += 1
         label = (row.textContent ?? '')

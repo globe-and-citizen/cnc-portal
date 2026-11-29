@@ -49,6 +49,8 @@ flowchart LR
    currency only from the next transfer event in the same transaction and Bank generation; native and unmatched fees remain tokenless.
 8. Incoming Bank token transfers use every known Officer-generation Bank target and decode the indexed token address and transferred amount
    from each Bank event, so a later Bank deployment does not hide prior transfers or their value.
+9. Raw ERC-20 transfers into and out of each Bank are read for every token its `TokenSupportAdded` logs name plus the chain's USDC, USDC.e,
+   and USDT. A first-generation Bank logs no `TokenSupportAdded` and was funded by plain transfers, so those stablecoins are always scanned.
 
 ## Invariants and Failure Behaviour
 
@@ -76,7 +78,7 @@ flowchart LR
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `5bf92928370ff6fe8af9cd1a560f0eb4db915390`
+**Implementation evidence reviewed against:** `afed113648736c861fb19c4319333717f14221c3`
 
 - [Shared RPC log scanner](../../../app/src/composables/eventsViaLogs.ts),
   [immutable block timestamp query](../../../app/src/queries/blockTimestamp.queries.ts), and

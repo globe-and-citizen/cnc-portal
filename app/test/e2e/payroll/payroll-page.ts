@@ -1,9 +1,9 @@
 // Payroll page operations shared by the full-stack journeys. Every mutation
 // is made through the browser; helpers only sequence the visible product UI.
-import { expect, type Locator, type Page } from '@playwright/test'
-import type { Address } from 'viem'
-import { formatUnits, parseUnits } from 'viem'
+import { type Locator, type Page, expect } from '@playwright/test'
 import { dialogAmount, openAccountFromSidebar, selectToken } from '../e2e-page'
+import { formatUnits, parseUnits } from 'viem'
+import type { Address } from 'viem'
 import { grossForNet } from '../bank/bank-chain'
 
 const BANK_FEE_BPS = 50n
@@ -142,6 +142,10 @@ export async function submitDailyClaim(
   ).toBeEnabled({ timeout: 10_000 })
   await openClaim.click()
   const dialog = page.getByRole('dialog', { name: 'Submit Claim' })
+  await expect(
+    dialog,
+    'The claim form only opens once weekly goals are saved for the selected week'
+  ).toBeVisible({ timeout: 10_000 })
   await dialog.locator('[data-test="hours-worked-input"]').fill(options.hours)
   await dialog.locator('[data-test="memo-input"]').fill(options.memo)
   await dialog.locator('[data-test="submit-claim-button"]').click()

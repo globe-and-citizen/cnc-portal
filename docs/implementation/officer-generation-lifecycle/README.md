@@ -2,7 +2,7 @@
 
 **Status:** Current
 
-**Last verified:** 2026-09-23
+**Last verified:** 2026-10-31
 
 **Scope:** Resolve contract generations, deploy and register a replacement Officer, retain prior generations, and recover the optional
 shareholder-migration step.
@@ -47,7 +47,13 @@ flowchart LR
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `272d6bd8d455cf09e681192f3b9c6c284b63b4fa`
+- [Investor migration API controller](../../../backend/src/controllers/investorMigrationController.ts) and
+  [Board action API controller](../../../backend/src/controllers/actionController.ts)
+
+**Implementation evidence reviewed against:** `afed113648736c861fb19c4319333717f14221c3`
+
+- [`useContractVersion.ts`](../../../app/src/composables/contracts/useContractVersion.ts)
+- [`useOfficerBeaconFolder.ts`](../../../app/src/composables/contracts/useOfficerBeaconFolder.ts)
 
 - [Artifact registry tests](../../../app/src/artifacts/__tests__/registry.spec.ts) and
   [contract-version tests](../../../app/src/composables/contracts/__tests__/useContractVersion.spec.ts)
@@ -70,7 +76,6 @@ flowchart LR
   [Officer behavior tests](../../../contract/test/Officer.spec.ts),
   [Officer upgrade tests](../../../contract/test/OfficerUpgradeModule.spec.ts), [proposal tests](../../../contract/test/Proposals.spec.ts),
   and [Safe infrastructure tests](../../../contract/test/SafeInfraDeployment.spec.ts)
-- [Officer subgraph tests](../../../the-graph/tests/officer.test.ts)
 
 ## Related Documentation
 

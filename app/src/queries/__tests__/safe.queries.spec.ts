@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { toValue } from 'vue'
-import externalApiClient from '@/lib/external.axios'
 import type { SafeIncomingTransfer, SafeTransaction } from '@/types/safe'
-import { useQueryFn, useQueryClientFn } from '@/tests/mocks/composables.mock'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useQueryClientFn, useQueryFn } from '@/tests/mocks/composables.mock'
+import externalApiClient from '@/lib/external.axios'
 import { mockWagmiCore } from '@/tests/mocks/wagmi.vue.mock'
 import { queueSafeRead } from '../safe.readQueue'
+import { toValue } from 'vue'
 
 const LOWERCASE_SAFE_ADDRESS = '0x0557f280d9da274254e85ee70c2936694e494275'
 const CHECKSUM_SAFE_ADDRESS = '0x0557F280D9DA274254e85Ee70c2936694e494275'
@@ -141,8 +141,14 @@ describe('safe queries', () => {
     expect(get.mock.calls[0]?.[0]).toContain(`/safes/${CHECKSUM_SAFE_ADDRESS}/`)
     expect(get.mock.calls[0]?.[0]).toContain('/incoming-transfers/?limit=2')
     expect(get.mock.calls[1]?.[0]).toContain('/incoming-transfers/?limit=2&offset=2')
-    expect(get).toHaveBeenNthCalledWith(1, expect.any(String), { signal })
-    expect(get).toHaveBeenNthCalledWith(2, expect.any(String), { signal })
+    expect(get).toHaveBeenNthCalledWith(1, expect.any(String), {
+      signal,
+      sentryNotFound: 'initially-expected'
+    })
+    expect(get).toHaveBeenNthCalledWith(2, expect.any(String), {
+      signal,
+      sentryNotFound: 'initially-expected'
+    })
   })
 
   it('loads every executed outgoing transaction page in service order', async () => {

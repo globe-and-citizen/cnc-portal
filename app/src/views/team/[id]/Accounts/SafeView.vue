@@ -81,20 +81,6 @@
     </div>
 
     <template v-else>
-      <UAlert
-        v-if="isRouterOnAnotherSafe"
-        color="warning"
-        variant="soft"
-        icon="i-lucide-triangle-alert"
-        title="New investments still go to another Safe"
-        description="Investor deposits are sent to a Safe that is not this team's default Safe. Point them to the default Safe so new investments arrive here."
-        data-test="safe-router-out-of-sync"
-      >
-        <template #actions>
-          <SetSafeAddressAction compact />
-        </template>
-      </UAlert>
-
       <nav
         class="flex gap-2 overflow-x-auto rounded-xl border bg-white p-2 dark:border-gray-800 dark:bg-gray-950"
         aria-label="Safe wallet sections"
@@ -159,6 +145,7 @@
           </p>
         </div>
         <div class="space-y-6">
+          <SafeSwapsTable :address="safeAddress" />
           <SafeTransactions :address="safeAddress" />
           <SafeIncomingTransactions :address="safeAddress" />
         </div>
@@ -194,29 +181,28 @@
 </template>
 
 <script setup lang="ts">
+import { type Address, isAddress } from 'viem'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { isAddress, type Address } from 'viem'
-import AddressTooltip from '@/components/ui/AddressTooltip.vue'
-import SafeBalanceSection from '@/components/sections/SafeView/SafeBalanceSection.vue'
-import SafeOwnersCard from '@/components/sections/SafeView/SafeOwnersCard.vue'
-import TokenHoldingsSection from '@/components/ui/TokenHoldingsSection.vue'
-import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
-import { toSafeHoldingRows } from '@/utils/safe/portfolio'
-import { useStorage } from '@vueuse/core'
-import SafeTransactions from '@/components/sections/SafeView/SafeTransactions.vue'
-import SafeIncomingTransactions from '@/components/sections/SafeView/SafeIncomingTransactions.vue'
-import SafeSetupSection from '@/components/sections/SafeView/SafeSetupSection.vue'
-import SafeAddModal from '@/components/sections/SafeView/SafeAddModal.vue'
-import SafeHistoryCard from '@/components/sections/SafeView/SafeHistoryCard.vue'
-import SetSafeAddressAction from '@/components/sections/SherTokenView/InvestorActions/SetSafeAddressAction.vue'
-import { useSafeDepositRouterSafeAddress } from '@/composables/safeDepositRouter/reads'
-import { useGetSafeBytecodeQuery } from '@/queries/safe.queries'
-import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 import { useTeamStore, useUserDataStore } from '@/stores'
+import AddressTooltip from '@/components/ui/AddressTooltip.vue'
+import { NETWORK } from '@/constant'
+import SafeAddModal from '@/components/sections/SafeView/SafeAddModal.vue'
+import SafeBalanceSection from '@/components/sections/SafeView/SafeBalanceSection.vue'
+import SafeHistoryCard from '@/components/sections/SafeView/SafeHistoryCard.vue'
+import SafeIncomingTransactions from '@/components/sections/SafeView/SafeIncomingTransactions.vue'
+import SafeOwnersCard from '@/components/sections/SafeView/SafeOwnersCard.vue'
+import SafeSetupSection from '@/components/sections/SafeView/SafeSetupSection.vue'
+import SafeSwapsTable from '@/components/sections/SafeView/SafeSwapsTable.vue'
+import SafeTransactions from '@/components/sections/SafeView/SafeTransactions.vue'
+import TokenHoldingsSection from '@/components/ui/TokenHoldingsSection.vue'
 import { normalizeSafeAddress } from '@/utils/safe/address'
 import { teamSafes } from '@/utils/safe/teamSafes'
-import { NETWORK } from '@/constant'
+import { toSafeHoldingRows } from '@/utils/safe/portfolio'
+import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
+import { useGetSafeBytecodeQuery } from '@/queries/safe.queries'
+import { useStorage } from '@vueuse/core'
+import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 const route = useRoute()
 const router = useRouter()
@@ -248,14 +234,6 @@ const {
  * would all fail, wait for the chain and are replaced by one notice.
  */
 const isSafeMissing = computed(() => bytecode.value === '0x')
-
-const { data: routerSafeAddress } = useSafeDepositRouterSafeAddress()
-const isRouterOnAnotherSafe = computed(
-  () =>
-    !!routerSafeAddress.value &&
-    !!defaultSafeAddress.value &&
-    (routerSafeAddress.value as string).toLowerCase() !== defaultSafeAddress.value.toLowerCase()
-)
 
 const currency = useStorage('currency', { code: 'USD', name: 'US Dollar', symbol: '$' })
 const {

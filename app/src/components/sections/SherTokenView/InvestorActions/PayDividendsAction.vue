@@ -18,6 +18,12 @@
       :description="`Please input amount to divide to the shareholders. This will move funds from bank contract to shareholders based on their share percentage. Only the bank owner can pay dividends.`"
     >
       <template #body>
+        <UAlert
+          v-if="boardErrorMessage"
+          color="error"
+          :description="boardErrorMessage"
+          data-test="dividend-board-error"
+        />
         <PayDividendsForm
           v-if="modalState.show && currentTeam"
           :loading="isBankWriteLoading || isLoadingAddAction"
@@ -34,22 +40,23 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { Address } from 'viem'
 import { encodeFunctionData, formatUnits, zeroAddress } from 'viem'
-import PayDividendsForm from '@/components/sections/SherTokenView/forms/PayDividendsForm.vue'
-import ActionButton from '@/components/sections/SherTokenView/ActionButton.vue'
-import { bankAbi } from '@/artifacts/abi/generated'
-import { useTeamStore, useUserDataStore } from '@/stores'
-import { useBodAddAction } from '@/composables/bod/writes'
-import { useBodIsBodAction } from '@/composables/bod/reads'
-import { useBankOwner } from '@/composables/bank/reads'
+import { tokenSymbolAddresses, tokenSymbol as tokenSymbolUtils } from '@/utils/tokens/metadata'
 import {
   useDistributeNativeDividends,
   useDistributeTokenDividends
 } from '@/composables/bank/writes'
-import { tokenSymbol as tokenSymbolUtils, tokenSymbolAddresses } from '@/utils/tokens/metadata'
+import { useTeamStore, useUserDataStore } from '@/stores'
+import ActionButton from '@/components/sections/SherTokenView/ActionButton.vue'
+import type { Address } from 'viem'
+import PayDividendsForm from '@/components/sections/SherTokenView/forms/PayDividendsForm.vue'
 import type { TokenId } from '@/constant'
+import { bankAbi } from '@/artifacts/abi/generated'
+import { classifyError } from '@/utils/errors/classifyContractError'
 import { log } from '@/lib/logging'
+import { useBankOwner } from '@/composables/bank/reads'
+import { useBodAddAction } from '@/composables/bod/writes'
+import { useBodIsBodAction } from '@/composables/bod/reads'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 interface Props {
@@ -79,8 +86,9 @@ const isBankWriteLoading = computed(
 )
 
 const addActionComposable = useBodAddAction()
+const boardErrorMessage = ref('')
 const {
-  executeAddAction: addAction,
+  mutate: addAction,
   isPending: isLoadingAddAction,
   isSuccess: isActionAdded
 } = addActionComposable
@@ -126,6 +134,7 @@ const closeModal = () => {
 
 const handleSubmit = async (value: bigint, selectedTokenId: TokenId) => {
   if (value <= 0n) return
+  boardErrorMessage.value = ''
 
   if (isBodAction.value) {
     if (!props.bankAddress) return
@@ -144,11 +153,18 @@ const handleSubmit = async (value: bigint, selectedTokenId: TokenId) => {
       title: `Pay Dividends Request`
     })
 
-    await addAction({
-      targetAddress: props.bankAddress,
-      description,
-      data
-    })
+    addAction(
+      {
+        targetAddress: props.bankAddress,
+        description,
+        data
+      },
+      {
+        onError: (error) => {
+          boardErrorMessage.value = classifyError(error).userMessage
+        }
+      }
+    )
   } else {
     if (selectedTokenId === 'native') {
       await distributeNativeDividendsWrite.mutateAsync({ args: [value] })

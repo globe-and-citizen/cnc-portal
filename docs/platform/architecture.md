@@ -1,7 +1,6 @@
 # CNC Portal - System Architecture
 
-**Version:** 1.0.0  
-**Last Updated:** December 7, 2025
+**Stack overview last verified:** 2026-11-24
 
 ---
 
@@ -12,65 +11,43 @@ projects and promotes effective governance tools.
 
 ## System Architecture
 
-```
-┌──────────────────────────────────────────────────────┐
-│                  CNC Portal Platform                  │
-├──────────────────────────────────────────────────────┤
-│                                                       │
-│  ┌─────────────┐  ┌──────────────┐  ┌────────────┐ │
-│  │   Vue App   │  │Nuxt Dashboard│  │  Contract  │ │
-│  │  (Frontend) │  │  (Frontend)  │  │ (Hardhat)  │ │
-│  └──────┬──────┘  └──────┬───────┘  └─────┬──────┘ │
-│         │                 │                 │        │
-│         └────────┬────────┘                 │        │
-│                  │ REST/JWT                 │        │
-│                  ▼                          │        │
-│         ┌────────────────┐                  │        │
-│         │  Express API   │                  │        │
-│         │   (Backend)    │◄─────────────────┘        │
-│         └────────┬───────┘      Web3                 │
-│                  │                                    │
-│                  ▼                                    │
-│         ┌────────────────┐                           │
-│         │   PostgreSQL   │                           │
-│         │   (Database)   │                           │
-│         └────────────────┘                           │
-│                                                       │
-└──────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    app[Vue App] -->|REST| api[Express API]
+    dashboard[Nuxt Dashboard] -->|REST| api
+    api --> db[(PostgreSQL)]
+    app -->|RPC reads, logs and writes| chain[Smart Contracts]
+    dashboard -->|RPC| chain
+    api -->|RPC| chain
 ```
 
 ## Technology Stack
+
+Exact runtime and dependency versions are maintained by the component manifests and lockfiles, not copied into this overview.
 
 ### Frontend Applications
 
 **Vue App** (`/app`)
 
-- Vue.js 3 with Composition API
-- TypeScript 5.x
-- Vite build tool
+- Vue Composition API, TypeScript, and Vite
 - Pinia for state management
-- Wagmi for Web3 integration
-- Tailwind CSS + daisyUI
+- wagmi and viem for Web3 integration
+- Tailwind CSS and Nuxt UI
 
 **Nuxt Dashboard** (`/dashboard`)
 
-- Nuxt 3.x (SSR disabled for SPA mode)
-- Vue 3 Composition API
-- TypeScript 5.x
+- Nuxt and Vue Composition API with TypeScript
 - Nuxt UI component library
 - VueUse composables
-- Chart.js for visualizations
+- Unovis for visualizations
 
 ### Backend
 
 **Express API** (`/backend`)
 
-- Node.js 22.18.0+
-- Express.js 4.x
-- TypeScript 5.x
-- Prisma ORM 5.x for database access
-- PostgreSQL 14+ database
-- Zod 4.x for validation
+- Node.js, Express, TypeScript, and Prisma
+- PostgreSQL database
+- Zod for validation
 - JWT for authentication
 - Swagger/OpenAPI documentation
 
@@ -78,18 +55,11 @@ projects and promotes effective governance tools.
 
 **Hardhat Project** (`/contract`)
 
-- Hardhat development environment
+- Hardhat development and testing environment
 - Solidity smart contracts
 - TypeScript for tests and scripts
 - Beacon Proxy pattern for upgradeability
-- Ethers.js for blockchain interaction
-
-### Supporting Services
-
-**The Graph** (`/the-graph`)
-
-- GraphQL API for blockchain data indexing
-- Subgraph for querying contract events
+- Ethers.js for contract tests and scripts
 
 ## Component Communication
 
@@ -185,7 +155,8 @@ The platform uses a hybrid approach:
 
 - **Off-chain:** User interactions, claims, time tracking (fast, low cost)
 - **On-chain:** Financial transactions, governance, token management (transparent, immutable)
-- **Synchronization:** The Graph indexes blockchain events for efficient querying
+- **Contract activity:** The client reconstructs activity directly from RPC logs through the shared
+  [Contract Event Feeds](../implementation/contract-event-feeds/README.md); no repository-hosted indexer is required.
 
 ## Scalability Considerations
 
@@ -245,7 +216,7 @@ The database uses Prisma ORM with the following core entities:
 **Relationships:**
 
 - Users ↔ Teams (many-to-many via MemberTeamsData)
-- Teams → TeamContracts (one-to-many)
+- Teams → CampaignManagersSection (one-to-many)
 - Users → Claims (one-to-many)
 - Teams → Expenses (one-to-many)
 - Teams → BoardOfDirectorActions (one-to-many)

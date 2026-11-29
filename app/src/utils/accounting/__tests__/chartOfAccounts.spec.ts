@@ -1,11 +1,11 @@
-import { describe, it, expect } from 'vitest'
 import {
   ACCOUNT_FAMILIES,
   ACCOUNT_NAMES,
+  type AccountName,
   accountFamilyOf,
-  classOf,
-  type AccountName
+  classOf
 } from '../chartOfAccounts'
+import { describe, expect, it } from 'vitest'
 
 describe('chart of accounts', () => {
   it('declares every CNC account from the catalogue with its class', () => {
@@ -32,6 +32,7 @@ describe('chart of accounts', () => {
       'Service Revenue': 'INCOME',
       'Trading Gain': 'INCOME',
       'Swap P&L': 'INCOME',
+      'Interest Income': 'INCOME',
       'Payroll Expense': 'EXPENSE',
       'Operating Expense': 'EXPENSE',
       'Interest Expense': 'EXPENSE',

@@ -1,8 +1,8 @@
+import type { JournalEntryDraft, UseCase } from '@/utils/accounting/journalEntryDraft'
+import { badgeClassOf, categoryLabelOf } from '@/utils/accounting/ledgerCategory'
 import { describe, expect, it } from 'vitest'
 import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
-import { badgeClassOf, categoryLabelOf } from '@/utils/accounting/ledgerCategory'
 import { journalLedgerRows } from '@/utils/accounting/journalLedgerPresenter'
-import type { JournalEntryDraft, UseCase } from '@/utils/accounting/journalEntryDraft'
 
 const base = {
   id: 'e1',
@@ -100,6 +100,22 @@ describe('badgeClassOf', () => {
     expect(lent).toContain('accent')
     expect(repaid).toContain('violet')
     expect(refunded).toContain('slate')
+  })
+
+  it('[AC-US-ACCT-002-18] shows an accrued wage in yellow and a withdrawn wage in blue', () => {
+    const accrual = entry('UC-CASH-02', { debit: 'Payroll Expense', credit: 'Wage Payable' })
+    const settlement = entry('UC-CASH-03', { debit: 'Wage Payable', credit: 'Cash — Payroll' })
+    expect(badgeClassOf(accrual)).toContain('warning')
+    expect(badgeClassOf(settlement)).toContain('blue')
+  })
+
+  it('keeps a SHER-only wage accrual yellow rather than the investment colour', () => {
+    const sherAccrual = entry('UC-CASH-02', {
+      debit: 'Deferred SHER Compensation',
+      credit: 'SHERS To Be Issued',
+      token: 'sher'
+    })
+    expect(badgeClassOf(sherAccrual)).toContain('warning')
   })
 
   it('carries the phase colour onto the JournalEntry lead row', () => {

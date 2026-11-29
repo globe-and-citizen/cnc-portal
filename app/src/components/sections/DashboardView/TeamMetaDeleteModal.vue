@@ -23,8 +23,7 @@
       />
       <p>
         Are you sure you want to delete the company
-        <span class="font-bold">{{ currentTeam?.name }}</span
-        >?
+        <span class="font-bold">{{ currentTeam?.name }}</span>?
       </p>
       <div class="mt-4 flex justify-center gap-2">
         <UButton
@@ -43,10 +42,10 @@
 
 <script setup lang="ts">
 import type { Team } from '@/types/team'
+import { getAxiosErrorMessage } from '@/utils/errors/http'
+import { useDeleteTeamMutation } from '@/queries/team.queries'
 import { useRouter } from 'vue-router'
 import { useTeamStore } from '@/stores'
-import { useDeleteTeamMutation } from '@/queries/team.queries'
-import { getAxiosErrorMessage } from '@/utils/errors/http'
 
 const props = withDefaults(
   defineProps<{

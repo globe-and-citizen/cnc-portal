@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { presentSummary } from '@/utils/accounting/presenter'
-import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
+import { describe, expect, it } from 'vitest'
 import type { AccountName } from '@/utils/accounting/chartOfAccounts'
 import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
+import { presentSummary } from '@/utils/accounting/presenter'
 import { sampleBooks } from './fixtures'
 
 function posting(
@@ -68,6 +68,25 @@ describe('presentSummary', () => {
     expect(cards.find((c) => c.label === 'Debt repaid')?.value).toBe('$880.00')
     // Eight metrics — two full rows of four.
     expect(cards).toHaveLength(8)
+  })
+
+  describe('[AC-US-ACCT-004-11] over a reporting period', () => {
+    const journal = finalizeJournal([
+      { ...posting('old', 'Cash — Bank', 'Service Revenue', 100), timestamp: 100 },
+      { ...posting('inside', 'Cash — Bank', 'Service Revenue', 40), timestamp: 300 },
+      { ...posting('later', 'Cash — Bank', 'Service Revenue', 7), timestamp: 500 }
+    ])
+    const { cards, banner } = presentSummary(journal, new Date(200_000), new Date(400_000))
+    const cardValue = (label: string) => cards.find((card) => card.label === label)?.value
+
+    it('limits revenue to the period', () => {
+      expect(cardValue('Total revenue')).toBe('$40.00')
+    })
+
+    it('accumulates balances up to the end of the period', () => {
+      expect(cardValue('Total assets')).toBe('$140.00')
+      expect(banner.balanced).toBe(true)
+    })
   })
 
   it('reports the balanced banner with the live identity figures', () => {

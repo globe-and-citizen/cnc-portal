@@ -1,13 +1,13 @@
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { type VueWrapper, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, nextTick, reactive, ref, toValue } from 'vue'
-import { useContractBalance } from '@/composables/useContractBalance'
-import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
-import { useCurrencyStore } from '@/stores'
 import { mockTeamStore, mockUseContractBalance } from '@/tests/mocks'
-import { mockUseSafeBalances } from '@/tests/mocks/safeBalances.mock'
-import type { SafeClientBalances } from '@/types/safe'
 import CompanyOverview from '../CompanyOverview.vue'
+import type { SafeClientBalances } from '@/types/safe'
+import { mockUseSafeBalances } from '@/tests/mocks/safeBalances.mock'
+import { useContractBalance } from '@/composables/useContractBalance'
+import { useCurrencyStore } from '@/stores'
+import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
 
 const BANK = '0x1111111111111111111111111111111111111111'
 const EXPENSE = '0x5555555555555555555555555555555555555555'
@@ -194,13 +194,13 @@ describe('CompanyOverview Safe valuation', () => {
   })
 
   it.each(['invalid', '-1', 'Infinity'])(
-    'keeps numeric totals for an invalid provider total %s',
+    'keeps totals unavailable for an invalid provider total %s',
     (fiatTotal) => {
       safeData.value = { ...holdings(), fiatTotal }
       render()
 
-      expect(safeAmount()).toBe('$0')
-      expect(totalAmount()).toBe('$15.00')
+      expect(safeAmount()).toBe('—')
+      expect(totalAmount()).toBe('—')
     }
   )
 })

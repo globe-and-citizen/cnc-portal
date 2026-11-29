@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { type VueWrapper } from '@vue/test-utils'
-import { nextTick } from 'vue'
-import { log } from '@/lib/logging'
-import { useTeamStore } from '@/stores'
-import { useCurrencyStore } from '@/stores/currencyStore'
-import { mockInvestorReads } from '@/tests/mocks'
 import { EMPTY_VALUE } from '@/utils/format'
+import { type VueWrapper } from '@vue/test-utils'
+import { log } from '@/lib/logging'
+import { mockInvestorReads } from '@/tests/mocks'
+import { nextTick } from 'vue'
+import { useCurrencyStore } from '@/stores/currencyStore'
+import { useTeamStore } from '@/stores'
 
 // Auto-imported @nuxt/ui components bypass `config.global.stubs` because the
 // Nuxt UI Vite plugin resolves them through their file path. Mocking the
@@ -20,13 +20,13 @@ vi.mock('@nuxt/ui/components/Table.vue', () => ({
 }))
 
 import {
-  buildInvestorResult,
-  buildSafeResult,
-  createWrapper,
   INVESTOR_ADDRESS,
   SAFE_ROUTER_ADDRESS,
   USDC_ADDRESS,
-  ZERO_ADDRESS
+  ZERO_ADDRESS,
+  buildInvestorResult,
+  buildSafeResult,
+  createWrapper
 } from './InvestorsTransaction.fixture'
 
 type AdvancedRow = {
@@ -158,7 +158,7 @@ describe('InvestorsTransactions advanced', () => {
     expect(capture.safe.value).toBe('')
   })
 
-  it('handles parse failures and usd price fallbacks', () => {
+  it('preserves a genuine zero USD quote without assuming a stablecoin price', () => {
     mockGetTokenPrice.mockReturnValue(0)
     eventFeedState.safeResult.value = {
       events: {
@@ -196,7 +196,7 @@ describe('InvestorsTransactions advanced', () => {
     const data = tableData(wrapper)
     const usdcRow = data.find((row) => row.txHash === '0xusdcdeposit')
     const nativeRow = data.find((row) => row.txHash === '0xnativedeposit')
-    expect(usdcRow?.amountUSD).toBe(5)
+    expect(usdcRow?.amountUSD).toBe(0)
     expect(nativeRow?.amount).toBe('0')
     expect(nativeRow?.amountUSD).toBe(0)
   })

@@ -1,7 +1,7 @@
-import { mount } from '@vue/test-utils'
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import LockScreen from '../LockScreen.vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mockUseConnection, mockUseDisconnect } from '@/tests/mocks/wagmi.vue.mock'
+import LockScreen from '../LockScreen.vue'
+import { mount } from '@vue/test-utils'
 
 describe('LockScreen.vue', () => {
   let wrapper: ReturnType<typeof mount> | null = null
@@ -35,7 +35,7 @@ describe('LockScreen.vue', () => {
     expect(wrapper.text()).toContain('0x1234...7890')
   })
 
-  it('[AC-US-AUTH-003-09] disconnects the wallet from the locked session', async () => {
+  it('[AC-US-AUTH-004-05] disconnects the wallet from the locked session', async () => {
     wrapper = mount(LockScreen, {
       props: {
         user: { address: '0x1111111111111111111111111111111111111111' }

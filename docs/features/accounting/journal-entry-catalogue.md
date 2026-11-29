@@ -283,9 +283,11 @@ Issued without moving cash.
 | A work week ends with submitted daily claims and an eligible weekly claim. | [US-PAYROLL-005](../payroll/README.md#us-payroll-005-submit-a-daily-claim) — supplies the daily claims used to calculate accrual; [US-PAYROLL-009](../payroll/README.md#us-payroll-009-disable-or-re-enable-a-signed-weekly-claim) — controls claim eligibility; changing status creates no separate entry |
 
 - **Input:** An ended weekly claim, its daily hours, applicable wage terms, overtime policy, and current eligibility status.
-- **Processing:** Accounting calculates the canonical weekly amount at the week-end timestamp. A disabled claim is excluded; signing is not
-  the accrual trigger. The entry is synthetic and has no transaction hash.
-- **General Ledger:** Label `Wage accrual`; activity `Payroll: Claim`; date is the end of the work week.
+- **Processing:** Accounting calculates the canonical weekly amount at the week-end timestamp: each currency accrues what the wage pays in
+  it, so a currency without an overtime rate accrues nothing for overtime hours. A disabled claim is excluded; signing is not the accrual
+  trigger. The entry is synthetic and has no transaction hash.
+- **General Ledger:** Label `Wage accrual`; activity `Payroll: Claim` in a yellow badge, a SHER-only wage included; date is the end of the
+  work week.
 
 For an ended eligible week with $80 of cash wages and $20 of SHER wages:
 
@@ -313,8 +315,12 @@ Do not expense wages again.
 
 - **Input:** A Payroll withdrawal event enriched with the matching weekly claim.
 - **Processing:** Cash and SHER settlement paths are distinguished by currency. Portions in the same transaction share one entry; separate
-  withdrawals remain separate operations. A matching Investor mint from SHER settlement is removed as duplicate evidence.
-- **General Ledger:** Label `Wage settlement`; activity `Payroll: Withdraw`; the transaction hash traces the settlement.
+  withdrawals remain separate operations. A matching Investor mint from SHER settlement is removed as duplicate evidence. The Investor
+  contract of every Officer generation counts as SHER, so a wage withdrawn in a previous generation's SHER still settles its liability. The
+  contract pays one blended hourly rate per token, so a settlement can sit a few base units under its accrual. A week already withdrawn for
+  more than its wage defines settles what the contract really paid, which leaves that excess as a debit on Wage Payable.
+- **General Ledger:** Label `Wage settlement`; activity `Payroll: Withdraw` in a blue badge, so a withdrawn wage stands apart from a wage
+  still accrued; the transaction hash traces the settlement.
 
 For settlement of $80 in cash wages and $20 in SHER wages in one operation:
 
@@ -680,9 +686,11 @@ criteria unchecked. No runtime change is delivered here. Target scenarios remain
 ### `UC-BANK-02` — External Cash Receipt
 
 Current known-token direct Bank/Safe receipts debit receiving cash and credit Service Revenue, labelled `Service revenue`. Evidenced Safe
-exchanges bypass this fallback. Discovered-asset receipts, mints, and ambiguous multi-asset settlements credit `Unclassified Receipts` and
-keep Accounting partial until classified. Router-backed receipts are removed because `UC-SDR-01` owns them. Target `UC-TREASURY-002`
-suspense treatment extends pending classification to other unidentified receipts; sender role alone does not classify them.
+exchanges bypass this fallback. Discovered-asset receipts, mints other than accrued interest, and ambiguous multi-asset settlements credit
+`Unclassified Receipts` and keep Accounting partial until classified. Router-backed receipts are removed because `UC-SDR-01` owns them. A
+plain stablecoin transfer into a Bank from outside the CNC, with no Bank deposit event, is a receipt too: a first-generation Bank was funded
+this way. A transfer sent by a CNC contract stays with that contract's own event. Target `UC-TREASURY-002` suspense treatment extends
+pending classification to other unidentified receipts; sender role alone does not classify them.
 
 ### `SAFE-SWAP` — Evidenced Safe Asset Exchange
 
@@ -694,10 +702,10 @@ suspense treatment extends pending classification to other unidentified receipts
   `Transaction Fee Expense` at the carrying value of the part of the disposed asset it took. Debit the acquired asset at the rest: the price
   actually paid. A received USD stablecoin keeps its $1.00 face value instead, which realizes its difference from the price paid.
 - **Swap P&L:** That realized result is the swap's `Swap P&L` line, credited for a gain and debited for a loss. For a swap of the default
-  Safe, that line books instead its [Safe swap P&L](../accounts/safe-swap-pnl-use-cases.md) (current value of what it received against the
-  CoinGecko swap-day value of what it gave up, less the reported fee), and a `Safe Market Value Adjustment` line in the same posting books
-  the part the cash lines do not carry: debited when the swap gains, credited when it loses. `Cash — Safe` never leaves the price paid, and
-  `Swap P&L` totals the Safe overview figure.
+  Safe, that line books instead its share of the [Safe swap P&L](../accounts/README.md#us-safe-007-review-the-safe-swap-pl) (what it changed
+  in the average-cost P&L of the tokens it touched: what it received against what it gave up, both at today's price, fee left out), and a
+  `Safe Market Value Adjustment` line in the same posting books the part the cash lines do not carry: debited when the swap gains, credited
+  when it loses. `Cash — Safe` never leaves the price paid, and `Swap P&L` totals the Safe overview figure.
 - **Statements:** A net `Swap P&L` gain is a revenue line and a trial-balance credit; a net loss is an expense line and a trial-balance
   debit. Amounts are always positive.
 - **General Ledger:** Label `Asset exchange`, category `Swap`. The receipt's rate is its price paid divided by its quantity, or $1.00 for a
@@ -723,12 +731,10 @@ Selling that whole asset, acquired for $20, for 30.658984 USDC books its gain:
 | Swap P&L    | USD            |            |             |    10.658984 |
 
 This is the realized result, kept when the Safe overview does not value the swap. A reported fee on the sale stays out of `Swap P&L`: with a
-CoW Protocol fee of 0.0001 of the asset, carried at $0.20, `Transaction Fee Expense` is debited $0.20 and `Swap P&L` is credited
-$10.858984.
+CoW Protocol fee of 0.0001 of the asset, carried at $0.20, `Transaction Fee Expense` is debited $0.20 and `Swap P&L` is credited $10.858984.
 Exchanging 20 USDC for 19.50 USDT debits `Swap P&L` with the $0.50 lost.
 
-When the Safe overview values the $20 purchase without a fee at a $4 gain (the asset received is now worth $24), the purchase stays at
-$20
+When the Safe overview values the $20 purchase without a fee at a $4 gain (the asset received is now worth $24), the purchase stays at $20
 and its revaluation is:
 
 | Account                      | Currency | Debit (USD) | Credit (USD) |
@@ -739,9 +745,14 @@ and its revaluation is:
 For a sale the overview values at $12, the sale keeps its realized $10.658984 and its revaluation credits `Swap P&L` the remaining
 $1.341016.
 
-Ancillary mints remain separate unclassified evidence. Missing decimals or acquisition basis keeps reports incomplete; complex batches and
-different-counterparty settlements need further evidence before automatic classification. Fees CoW Protocol does not report are not
-inferred. See the [read model](../../implementation/accounting-read-model/README.md#safe-assets-and-exchanges) and
+A yield-bearing token such as an Aave aToken mints the interest it accrued to the Safe in the transaction that sends it. A mint of a token
+the Safe sends in the same transaction is therefore booked as `INTEREST-IN`, labelled `Interest income`: debit `Cash — Safe` and credit
+`Interest Income` at the token's market value. That value joins the token's carrying basis before the swap gives it up, so `Swap P&L` keeps
+only the price effect. Other ancillary mints, such as the aToken an Aave deposit mints for another asset, remain separate unclassified
+evidence. See the [interest regressions](../../../app/src/utils/accounting/__tests__/safeExchanges.interest.spec.ts). Missing decimals or
+acquisition basis keeps reports incomplete; complex batches and different-counterparty settlements need further evidence before automatic
+classification. Fees CoW Protocol does not report are not inferred. See the
+[read model](../../implementation/accounting-read-model/README.md#safe-assets-and-exchanges) and
 [regression evidence](../../../app/src/utils/accounting/__tests__/safeExchanges.spec.ts), its
 [fee regressions](../../../app/src/utils/accounting/__tests__/safeExchanges.fees.spec.ts), and its
 [Swap P&L regressions](../../../app/src/utils/accounting/__tests__/safeExchanges.swapPnl.spec.ts) and
@@ -816,7 +827,10 @@ Current `Dividend paid` corresponds to `UC-EQUITY-002`, retaining the Dividend E
 
 ### `DEFAULT-D` — Direct SHER Issuance
 
-Current `Share issuance` corresponds to `UC-EQUITY-003`. Backed mints and migrated ownership do not create additional issuance.
+Current `Share issuance` corresponds to `UC-EQUITY-003`. Backed mints and migrated ownership do not create additional issuance. A direct
+mint clears `SHERS To Be Issued` only up to the wage SHER the shareholder is still owed and had already earned by the mint's date; the
+excess is issued for no recorded consideration and posts Dr Deferred SHER Compensation · Cr Investor Equity, so `SHERS To Be Issued` never
+hides SHER that other members, or later wages, are still owed.
 
 ### `UC-VEST-01` — Vesting Grant
 
@@ -839,7 +853,7 @@ cases.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `6eebae66bffc134e6c8b51d03046c29da401a0f5`
+**Implementation evidence reviewed against:** `631c851545f6331cc9aecdd4c217f27463d39d69`
 
 These sources support current-runtime correspondence and preserved domain postings, not implementation of proposed identifiers or suspense
 accounts.

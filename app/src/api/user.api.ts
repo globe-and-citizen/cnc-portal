@@ -1,6 +1,6 @@
-import apiClient from '@/lib/axios'
-import type { User } from '@/types'
 import type { Address } from 'viem'
+import type { User } from '@/types'
+import apiClient from '@/lib/axios'
 
 export interface UserNonceResponse {
   nonce: string
@@ -24,7 +24,10 @@ export const getUserNonce = async (address: Address): Promise<UserNonceResponse>
  * Used inside `useSiweMutation` after the JWT is in storage; component
  * consumers should prefer `useGetUserQuery` for reactive reads.
  */
-export const getUser = async (address: Address): Promise<Partial<User>> => {
-  const { data } = await apiClient.get<Partial<User>>(`user/${address}`)
+export const getUser = async (address: Address, token?: string): Promise<Partial<User>> => {
+  const { data } = await apiClient.get<Partial<User>>(`user/${address}`, {
+    ...(token && { headers: { Authorization: `Bearer ${token}` } }),
+    sentryNotFound: 'expected'
+  })
   return data
 }

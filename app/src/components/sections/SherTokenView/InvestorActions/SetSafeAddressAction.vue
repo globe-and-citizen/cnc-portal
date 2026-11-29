@@ -1,18 +1,7 @@
 <template>
   <div v-if="safeDepositRouterAddress">
     <UTooltip :text="safeAddressTooltip">
-      <UButton
-        v-if="compact"
-        color="primary"
-        icon="i-lucide-link"
-        label="Point to the default Safe"
-        :loading="isLoading"
-        :disabled="isDisabled"
-        data-test="set-safe-address-button"
-        @click="handleSetSafeAddress"
-      />
       <ActionButton
-        v-else
         icon="heroicons:link"
         icon-bg="bg-indigo-50 dark:bg-indigo-950"
         icon-color="text-indigo-700 dark:text-indigo-400"
@@ -30,22 +19,19 @@
 
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useConnection } from '@wagmi/vue'
-import { useToast } from '@nuxt/ui/composables'
-import ActionButton from '@/components/sections/SherTokenView/ActionButton.vue'
-import { useSetSafeAddress } from '@/composables/safeDepositRouter/writes'
 import {
   useSafeDepositRouterAddress,
-  useSafeDepositRouterSafeAddress,
-  useSafeDepositRouterOwner
+  useSafeDepositRouterOwner,
+  useSafeDepositRouterSafeAddress
 } from '@/composables/safeDepositRouter/reads'
-import { useTeamStore } from '@/stores'
+import ActionButton from '@/components/sections/SherTokenView/ActionButton.vue'
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { log } from '@/lib/logging'
+import { useConnection } from '@wagmi/vue'
+import { useSetSafeAddress } from '@/composables/safeDepositRouter/writes'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
-
-/** `compact` renders a regular page button instead of the SHER page action tile. */
-defineProps<{ compact?: boolean }>()
+import { useToast } from '@nuxt/ui/composables'
 
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()

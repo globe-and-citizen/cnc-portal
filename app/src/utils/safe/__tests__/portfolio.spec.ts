@@ -1,13 +1,13 @@
-import { describe, expect, it } from 'vitest'
-import { zeroAddress } from 'viem'
-import { SUPPORTED_TOKENS } from '@/constant'
 import type { SafeClientBalance, SafeClientBalances } from '@/types/safe'
+import { describe, expect, it } from 'vitest'
 import {
   getSafeFiatTotal,
   getSafeValuedFiatTotal,
   toSafeHoldingRows,
   toSafeTransferTokens
 } from '../portfolio'
+import { SUPPORTED_TOKENS } from '@/constant'
+import { zeroAddress } from 'viem'
 
 const token = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 const heldAsset = (overrides: Partial<SafeClientBalance> = {}): SafeClientBalance => ({
@@ -180,6 +180,12 @@ describe('Safe Gateway holdings presentation', () => {
     )
     expect(getSafeFiatTotal(data)).toBe(9999)
     expect(data).toEqual(before)
+  })
+
+  it('keeps missing transfer-token fiat estimates unavailable', () => {
+    const data = response([heldAsset({ fiatConversion: null, fiatBalance: null })])
+    const tokens = toSafeTransferTokens(data)
+    expect(tokens.every(({ price }) => price === null)).toBe(true)
   })
 
   it('matches supported assets by contract and never enables a discovered token for CNC transfers', () => {

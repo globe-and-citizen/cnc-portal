@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { buildMapperContext } from '@/utils/accounting/mappers/context'
-import type { TeamContract } from '@/types/teamContract'
+import { describe, expect, it } from 'vitest'
 import { ADDR } from './fixtures'
+import type { TeamContract } from '@/types/teamContract'
+import { buildMapperContext } from '@/utils/accounting/mappers/context'
 
 const contracts = [
   { address: ADDR.bank, type: 'Bank' },
@@ -38,5 +38,20 @@ describe('buildMapperContext', () => {
     expect(ctx.toUsd(1_000_000n, 'sher', new Date(0))).toBe(3)
     // native is not pegged → resolver ($3) × 1 whole token (18 decimals).
     expect(ctx.toUsd(10n ** 18n, 'native', new Date(0))).toBe(3)
+  })
+
+  it('resolves the SHER of every Investor generation, not only the current one', () => {
+    const previousInvestor = '0xc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0'
+    const redeployed = buildMapperContext({
+      contracts: [
+        ...contracts,
+        { address: previousInvestor, type: 'InvestorV1' }
+      ] as unknown as TeamContract[],
+      internalAddresses: new Set(),
+      sherTokenAddress: ADDR.sherToken
+    })
+
+    expect(redeployed.tokenIdOf(previousInvestor)).toBe('sher')
+    expect(redeployed.tokenIdOf(ADDR.sherToken)).toBe('sher')
   })
 })

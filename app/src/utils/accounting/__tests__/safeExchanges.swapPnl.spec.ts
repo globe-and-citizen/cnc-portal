@@ -1,13 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { ADDR, usd } from './fixtures'
+import { ROUTER, TOKEN, drafts, history, transfer, tx } from './safeExchangeFixtures'
 import { USDC_ADDRESS, USDT_ADDRESS } from '@/constant'
+import { describe, expect, it } from 'vitest'
+import { presentIncome, presentTrial } from '../presenter'
 import type { CowOrder } from '@/types/cow'
+import type { JournalEntry } from '../types'
 import { buildCncJournalEntryDrafts } from '../assemble'
 import { finalizeJournalEntryDrafts } from '../journalEntry'
 import { journalLedgerRows } from '../journalLedgerPresenter'
-import { presentIncome, presentTrial } from '../presenter'
-import type { JournalEntry } from '../types'
-import { usd, ADDR } from './fixtures'
-import { drafts, history, ROUTER, TOKEN, transfer, tx } from './safeExchangeFixtures'
 
 const lineOf = (entry: JournalEntry, account: string) =>
   entry.lines.find((line) => line.account.family.name === account)
@@ -77,11 +77,13 @@ describe('Safe Swap P&L', () => {
 
   it('shows Swap P&L on the income statement, the trial balance and the general ledger', () => {
     const { journal } = finalizeJournalEntryDrafts(drafts())
-    expect(presentIncome(journal).revenueLines).toContainEqual({
-      label: 'Swap P&L',
-      value: '$10.66',
-      account: 'Swap P&L'
-    })
+    expect(presentIncome(journal).revenueLines).toContainEqual(
+      expect.objectContaining({
+        label: 'Swap P&L',
+        value: '$10.66',
+        account: 'Swap P&L'
+      })
+    )
     expect(presentTrial(journal).rows.find((row) => row.label === 'Swap P&L')?.cr).toBe('$10.66')
     expect(journalLedgerRows(journal).find((row) => row.account === 'Swap P&L')?.cr).toBe('$10.66')
   })
@@ -90,11 +92,13 @@ describe('Safe Swap P&L', () => {
     const { journal } = stablecoinSwap()
     const income = presentIncome(journal)
     expect(income.revenueLines.some((line) => line.label === 'Swap P&L')).toBe(false)
-    expect(income.expenseLines).toContainEqual({
-      label: 'Swap P&L',
-      value: '$0.50',
-      account: 'Swap P&L'
-    })
+    expect(income.expenseLines).toContainEqual(
+      expect.objectContaining({
+        label: 'Swap P&L',
+        value: '$0.50',
+        account: 'Swap P&L'
+      })
+    )
     expect(income.totalExpenses).toBe('$0.50')
     const trial = presentTrial(journal)
     expect(trial.rows.find((row) => row.label === 'Swap P&L')).toMatchObject({

@@ -1,11 +1,12 @@
 /** Account-assignment screen projection of complete JournalEntry records. */
-import { accountFamilyById } from './chartOfAccounts'
-import {
-  filterJournalLedgerEntries,
-  journalLedgerRows,
-  type LedgerRow
-} from './journalLedgerPresenter'
 import type { AccountId, JournalEntry } from './types'
+import {
+  type LedgerRow,
+  filterJournalLedgerEntries,
+  journalLedgerRows
+} from './journalLedgerPresenter'
+import { accountFamilyById } from './chartOfAccounts'
+import { periodLabel } from './presenter'
 
 export interface JournalAccountAssignmentTarget {
   journalEntryId: string
@@ -24,11 +25,15 @@ export interface JournalAccountAssignmentRow extends LedgerRow {
  * Reuse the exact journal lines shown by the General Ledger. Assignment metadata
  * controls only the editor and note; selected accounts already live on the lines.
  */
-export function presentJournalAccountAssignments(journal: readonly JournalEntry[]): {
+export function presentJournalAccountAssignments(
+  journal: readonly JournalEntry[],
+  from?: Date | null,
+  to?: Date | null
+): {
   rows: JournalAccountAssignmentRow[]
   entryCount: number
 } {
-  const entries = filterJournalLedgerEntries(journal).filter(
+  const entries = filterJournalLedgerEntries(journal, from, to).filter(
     (entry) => entry.kind === 'monetary' && entry.accountAssignment
   )
   const displayedLines = journalLedgerRows(entries, journal)
@@ -56,4 +61,43 @@ export function presentJournalAccountAssignments(journal: readonly JournalEntry[
     }))
   })
   return { rows, entryCount: entries.length }
+}
+
+export const ACCOUNT_ASSIGNMENTS_TITLE = 'Account Assignments'
+
+export function assignmentsExportTitle(from?: Date | null, to?: Date | null): string {
+  return from || to
+    ? `${ACCOUNT_ASSIGNMENTS_TITLE} — ${periodLabel(from, to)}`
+    : ACCOUNT_ASSIGNMENTS_TITLE
+}
+
+/** The Account Assignments columns, shared by the screen and both exporters. */
+export const ACCOUNT_ASSIGNMENT_COLUMNS = [
+  { value: 'date', label: 'Date' },
+  { value: 'transaction', label: 'Transaction' },
+  { value: 'txHash', label: 'Tx hash' },
+  { value: 'account', label: 'Account' },
+  { value: 'currency', label: 'Currency' },
+  { value: 'dr', label: 'Debit (USD)' },
+  { value: 'cr', label: 'Credit (USD)' },
+  { value: 'assignment', label: 'Account assignment' }
+] as const
+
+export const DEFAULT_ASSIGNMENT = 'Default account — not yet reviewed'
+export const COMBINED_MOVEMENTS_NOTE =
+  'This journal entry combines movements and cannot receive one account assignment.'
+
+/**
+ * The printed "Account assignment" cell of a journal entry's first line: the saved
+ * account (and note), or that it still sits on its default, preceded by the read-only notice
+ * for a compound entry. Blank on the entry's follow-up lines, as on screen.
+ */
+export function assignmentStatus({
+  isFirst,
+  reviewRequired,
+  savedDecision
+}: Pick<JournalAccountAssignmentRow, 'isFirst' | 'reviewRequired' | 'savedDecision'>): string {
+  if (!isFirst) return ''
+  const decision = savedDecision ?? DEFAULT_ASSIGNMENT
+  return reviewRequired ? `${COMBINED_MOVEMENTS_NOTE} ${decision}` : decision
 }

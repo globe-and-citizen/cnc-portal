@@ -1,9 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
 import type { ChainClient, DecodedLogLike, EventMapContext } from '@/composables/eventsViaLogs'
-import type { BankEventFeed } from '@/types/contract-events/bank'
-import registry from '@/artifacts/version-registry.json'
-import addressesV1 from '@/artifacts/deployed_addresses/V1/chain-137.json'
-import addressesV2 from '@/artifacts/deployed_addresses/V2/chain-137.json'
 import {
   bankExtraLogs,
   empty,
@@ -12,7 +7,20 @@ import {
   rawTokenTransferLogs,
   supportedTokenAddresses
 } from '../useBankEventsViaLogs'
+import { describe, expect, it, vi } from 'vitest'
 import { feeCollectorAddressesForChain, normalizeLegacyBankFeeTokens } from '../bankFees'
+import type { BankEventFeed } from '@/types/contract-events/bank'
+import addressesV1 from '@/artifacts/deployed_addresses/V1/chain-137.json'
+import addressesV2 from '@/artifacts/deployed_addresses/V2/chain-137.json'
+import registry from '@/artifacts/version-registry.json'
+
+/** No chain stablecoin by default, so each test states the tokens it scans. */
+vi.mock('@/constant', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/constant')>()),
+  USDC_ADDRESS: '',
+  USDC_E_ADDRESS: '',
+  USDT_ADDRESS: ''
+}))
 
 const BANK = '0x1111111111111111111111111111111111111111'
 const USDC = '0xa3492d046095affe351cfac15de9b86425e235db'
@@ -74,9 +82,17 @@ describe('supportedTokenAddresses', () => {
       ]
     })
 
-    const tokens = await supportedTokenAddresses(client as unknown as ChainClient, BANK)
+    const tokens = await supportedTokenAddresses(client as unknown as ChainClient, BANK, [])
 
     expect(tokens).toEqual([USDC.toLowerCase(), USDT.toLowerCase()])
+  })
+
+  it('scans the known stablecoins of a Bank that never logged TokenSupportAdded', async () => {
+    const client = makeClient({ supported: [] })
+
+    const tokens = await supportedTokenAddresses(client as unknown as ChainClient, BANK, [USDC])
+
+    expect(tokens).toEqual([USDC.toLowerCase()])
   })
 })
 

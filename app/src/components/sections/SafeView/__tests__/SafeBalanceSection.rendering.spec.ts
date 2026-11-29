@@ -1,17 +1,17 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
-import { nextTick, ref, defineComponent } from 'vue'
-import { useStorage } from '@vueuse/core'
-import type { Address } from 'viem'
-import SafeBalanceSection from '../SafeBalanceSection.vue'
+import { type VueWrapper, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, nextTick, ref } from 'vue'
 import {
-  mockUseContractBalance,
-  mockUseAccount,
   makeTokenBalance,
+  mockUseAccount,
+  mockUseContractBalance,
   useQueryClientFn
 } from '@/tests/mocks'
-import { mockUserStore } from '@/tests/mocks/store.mock'
+import type { Address } from 'viem'
+import SafeBalanceSection from '../SafeBalanceSection.vue'
 import { mockUseSafeBalances } from '@/tests/mocks/safeBalances.mock'
+import { mockUserStore } from '@/tests/mocks/store.mock'
+import { useStorage } from '@vueuse/core'
 
 // Mock @iconify/vue
 vi.mock('@iconify/vue', () => ({
@@ -277,13 +277,16 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
   })
 
   describe('Tokens Computation', () => {
-    it('lists an unpriced token with a zero USD value', async () => {
-      // An unpriced token still lists, at a value of 0 — it must not vanish
-      // from the picker just because the price feed has nothing for it.
+    it('lists an unpriced token with an unavailable fiat estimate', async () => {
+      // An unpriced token remains selectable by its known quantity.
       const sourceBalance = mockUseContractBalance.balances.value[0]!
-      mockUseContractBalance.balances.value = [
-        makeTokenBalance({ token: sourceBalance.token, amount: sourceBalance.amount })
-      ]
+      const unpriced = makeTokenBalance({
+        token: sourceBalance.token,
+        amount: sourceBalance.amount
+      })
+      unpriced.price.usd = { value: null, formatted: '—' }
+      unpriced.price.local = { value: null, formatted: '—' }
+      mockUseContractBalance.balances.value = [unpriced]
       wrapper = createWrapper()
 
       // Open transfer modal so TransferForm receives `tokens` as a prop
@@ -291,9 +294,9 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
       await nextTick()
 
       const tokens = wrapper.findComponent(TransferFormStub).props('tokens') as Array<{
-        price: number
+        price: number | null
       }>
-      expect(tokens[0]?.price).toBe(0)
+      expect(tokens[0]?.price).toBeNull()
     })
   })
 

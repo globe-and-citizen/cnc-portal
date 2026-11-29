@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { exportFilename } from '@/utils/accounting/exportNaming'
+import { describe, expect, it } from 'vitest'
 import type { SectionSpec } from '@/utils/accounting/exportSpec'
+import { exportFilename } from '@/utils/accounting/exportNaming'
 
 const FROM = new Date('2026-01-01')
 const TO = new Date('2026-02-01')
@@ -69,6 +69,16 @@ describe('exportFilename', () => {
 
   it('names the summary export generically', () => {
     expect(filenameBase({ key: 'summary' })).toBe('Accounting Report')
+  })
+
+  it('appends the selected period to the summary export name', () => {
+    expect(
+      filenameBase({ key: 'summary', from: new Date(2026, 0, 1), to: new Date(2026, 0, 31) })
+    ).toBe('Accounting Report - Jan 1, 2026 – Jan 31, 2026')
+  })
+
+  it('names the account assignments export after its section', () => {
+    expect(filenameBase({ key: 'assignments' })).toBe('Account Assignments')
   })
 })
 

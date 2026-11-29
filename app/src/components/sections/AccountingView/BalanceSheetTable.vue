@@ -55,9 +55,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { TableColumn, TableRow } from '@nuxt/ui'
 import type { BalanceLineView } from '@/utils/accounting/presenter'
+import { computed } from 'vue'
 
 interface Props {
   title: string
@@ -89,7 +89,12 @@ const tableRows = computed<BalanceTableRow[]>(() => [
 
 const columns: TableColumn<BalanceTableRow>[] = [
   { id: 'account', accessorFn: (row) => row.label, header: 'Account' },
-  { accessorKey: 'nature', header: 'Nature', meta: { class: { th: 'w-[24%]' } } },
+  {
+    id: 'nature',
+    accessorFn: (row) => (row.isTotal ? '' : row.nature),
+    header: 'Nature',
+    meta: { class: { th: 'w-[24%]' } }
+  },
   { accessorKey: 'value', header: 'Balance', meta: { class: { th: 'w-[18%]' } } }
 ]
 

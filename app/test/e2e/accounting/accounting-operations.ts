@@ -1,27 +1,28 @@
 // The source operations the Accounting journey books. Each one is produced
 // through the product exactly as a company would, never seeded, so the books are
 // verified against behaviour the portal actually performed.
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { expect, type Page } from '@playwright/test'
-import { parseAbiItem, parseUnits, type Address, type Hex } from 'viem'
-import { E2E_MEMBER, publicClient } from '../e2e-chain'
-import { dialogAmount, openAccountFromSidebar, selectToken } from '../e2e-page'
-import { chooseApprovalDate } from '../expense/expense-page'
+import { type Address, type Hex, parseAbiItem, parseUnits } from 'viem'
 import {
-  requiredAddress,
-  type DeploymentAddressManifest
+  type DeploymentAddressManifest,
+  requiredAddress
 } from '../factories/operational-team-deployment'
-import { issueShares, openRealShareholderManagement } from '../shareholder/shareholder-page'
+import { E2E_MEMBER, publicClient } from '../e2e-chain'
+import { type Page, expect } from '@playwright/test'
 import {
   completedWeekStart,
   fundCashRemuneration,
   openMemberPayrollHistory,
   openWeeklyClaimActions,
+  saveWeeklyGoals,
   selectHistoryWeek,
   setMemberUsdcWage,
   submitDailyClaim
 } from '../payroll/payroll-page'
+import { dialogAmount, openAccountFromSidebar, selectToken } from '../e2e-page'
+import { issueShares, openRealShareholderManagement } from '../shareholder/shareholder-page'
+import { chooseApprovalDate } from '../expense/expense-page'
+import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
 
 /**
  * The USDC the integrated stack actually deployed. `E2E_USDC_ADDRESS` names the
@@ -178,7 +179,7 @@ export async function withdrawToExternalAddress(
  */
 export async function redeployContractsThroughUi(page: Page, teamId: string): Promise<void> {
   await page.goto(`/teams/${teamId}/contract-management`)
-  await page.locator('[data-test="createAddCampaign"]').click()
+  await page.locator('[data-test="redeploy-officer"]').click()
   const modal = page.getByRole('dialog', { name: 'Redeploy Officer Contract' })
   await modal.locator('[data-test="redeploy-share-name-input"]').fill('E2E Shares 2')
   await modal.locator('[data-test="redeploy-share-symbol-input"]').fill('E2E2')
@@ -269,6 +270,7 @@ export async function payOneWeeklyClaim(
   const paidWeek = completedWeekStart()
   await openMemberPayrollHistory(memberPage, teamId, E2E_MEMBER)
   await selectHistoryWeek(memberPage, paidWeek)
+  await saveWeeklyGoals(memberPage, 'Close the accounting journey week.')
   await submitDailyClaim(memberPage, { hours: '2', memo: 'Accounting journey work' })
 
   await page.goto(`/teams/${teamId}/accounts/team-payroll`)

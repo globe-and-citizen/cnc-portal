@@ -6,9 +6,9 @@
  * composable, or presentation implementation stay with that implementation.
  * Keep every import here type-only so this remains an acyclic runtime boundary.
  */
-import type { Address } from 'viem'
-import type { AssetId, AssetMetadata } from '@/utils/tokens/assets'
 import type { AccountFamily, AccountName } from './chartOfAccounts'
+import type { AssetId, AssetMetadata } from '@/utils/tokens/assets'
+import type { Address } from 'viem'
 import type { UseCase } from './journalEntryDraft'
 
 /** USD amount scaled by the canonical Accounting amount precision. */
@@ -71,9 +71,7 @@ export type AccountingDiagnostic =
   | { kind: 'rate-unavailable'; token: AssetId }
   | {
       kind:
-        | 'asset-metadata-unavailable'
-        | 'exchange-basis-unavailable'
-        | 'unclassified-asset-movement'
+        'asset-metadata-unavailable' | 'exchange-basis-unavailable' | 'unclassified-asset-movement'
       txHash: string
     }
 
@@ -282,9 +280,9 @@ export interface GeneralLedger {
   totalDebit: UsdAmount
   /** Sum of all gross credit lines. */
   totalCredit: UsdAmount
-  /** Sum of the debit-normal account balances. */
+  /** Sum of the account balances that net to a debit. */
   debitBalanceTotal: UsdAmount
-  /** Sum of the credit-normal account balances. */
+  /** Sum of the account balances that net to a credit. */
   creditBalanceTotal: UsdAmount
   /** True when both the gross and net identities hold exactly. */
   balanced: boolean

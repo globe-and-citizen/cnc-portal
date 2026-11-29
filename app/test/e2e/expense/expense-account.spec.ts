@@ -1,16 +1,16 @@
-import { expect, test } from '../fixtures/chain'
-import { parseUnits } from 'viem'
+import { type BankE2EFixture, deployBankE2EFixture } from '../bank/bank-chain'
 import { E2E_MEMBER, nativeBalance, sendNative, sendToken, tokenBalance } from '../e2e-chain'
-import { dialogAmount, E2E_RPC_ROUTE, failLogReads, rejectNextWalletRequest } from '../e2e-page'
-import { deployBankE2EFixture, type BankE2EFixture } from '../bank/bank-chain'
-import { selectRecipient } from '../bank/bank-page'
-import { signExpenseApproval } from './expense-chain'
+import { E2E_RPC_ROUTE, dialogAmount, failLogReads, rejectNextWalletRequest } from '../e2e-page'
 import {
   addExpenseApproval,
   chooseApprovalDate,
   createExpenseApi,
   openExpenseAccount
 } from './expense-page'
+import { expect, test } from '../fixtures/chain'
+import { parseUnits } from 'viem'
+import { selectRecipient } from '../bank/bank-page'
+import { signExpenseApproval } from './expense-chain'
 
 let fixture: BankE2EFixture
 
@@ -42,7 +42,9 @@ test.describe('Expense Account', { tag: ['@browser', '@mocked'] }, () => {
       )
       await expect(page.locator('[data-test="contract-owner-name"]')).toHaveText('E2E Owner')
       await expect(page.getByText('Token Holding', { exact: true })).toBeVisible()
-      await expect(page.locator('[data-test="expense-account-balance"]')).toContainText('$14.00')
+      await expect(
+        page.locator('[data-test="expense-account-balance"] [data-test="amount"]')
+      ).toHaveText('$14')
       await expect(page.locator('[data-test="approvals-empty"]')).toBeVisible()
 
       await page.locator('[data-test="approve-users-button"]').click()

@@ -1,7 +1,7 @@
+import type { Member, Notification, Team, User, Wage, WeeklyClaim } from '@/types'
+import type { HealthCheckResponse } from '@/queries/health.queries'
 import { ref } from 'vue'
 import { vi } from 'vitest'
-import type { Team, Member, Wage, Notification, WeeklyClaim, User } from '@/types'
-import type { HealthCheckResponse } from '@/queries/health.queries'
 
 export const mockMembersData: User[] = [
   {
@@ -63,6 +63,7 @@ export const mockTeamData: Team = {
   },
   isMigrated: true,
   isHidden: false,
+  isFavorite: false,
   isArchived: false
 }
 
@@ -284,13 +285,8 @@ export const createMockMutationResponse = <T = unknown>(
 })
 
 export const mockSyncWeeklyClaimsMutation = {
-  mutate: vi.fn(),
-  mutateAsync: vi.fn().mockResolvedValue(undefined),
-  isPending: ref(false),
-  isError: ref(false),
-  error: ref(null),
-  data: ref(null),
-  reset: vi.fn()
+  ...createMockMutationResponse(),
+  mutateAsync: vi.fn().mockResolvedValue(undefined)
 }
 
 /**
@@ -347,9 +343,6 @@ export const queryMocks: Record<string, () => Record<string, unknown>> = {
   useCreateActionMutation: () => createMockMutationResponse(),
   useUpdateActionMutation: () => createMockMutationResponse(),
   useCreateElectionNotificationsMutation: () => createMockMutationResponse(),
-
-  // Auth queries - auth.queries.ts
-  useGetValidateTokenQuery: () => createMockQueryResponse(null),
 
   // Contract queries - contract.queries.ts
   useCreateContractMutation: () => createMockMutationResponse(),

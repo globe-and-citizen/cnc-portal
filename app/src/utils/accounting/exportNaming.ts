@@ -10,7 +10,8 @@
  * time") so every file states what it covers; the ledger appends the period only
  * when a real date range is set — an all-time export needs no date suffix.
  */
-import { periodLabel, dayLabel } from './presenter'
+import { dayLabel, periodLabel } from './presenter'
+import { ACCOUNT_ASSIGNMENTS_TITLE } from './journalAccountAssignmentPresenter'
 import type { SectionSpec } from './exportSpec'
 
 /** Drop characters no major filesystem allows in a name, and collapse whitespace. */
@@ -25,7 +26,9 @@ function safeName(name: string): string {
 function exportBaseName(spec: SectionSpec): string {
   switch (spec.key) {
     case 'summary':
-      return 'Accounting Report'
+      return spec.from || spec.to
+        ? `Accounting Report - ${periodLabel(spec.from, spec.to)}`
+        : 'Accounting Report'
     case 'income':
       return `Income Statement - ${periodLabel(spec.from, spec.to)}`
     case 'balance':
@@ -43,6 +46,8 @@ function exportBaseName(spec: SectionSpec): string {
       if (spec.from || spec.to) parts.push(periodLabel(spec.from, spec.to))
       return parts.join(' - ')
     }
+    case 'assignments':
+      return ACCOUNT_ASSIGNMENTS_TITLE
   }
 }
 

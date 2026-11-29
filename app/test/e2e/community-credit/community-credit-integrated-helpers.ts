@@ -1,10 +1,11 @@
-import { parseAbiItem, type Address, type Hex } from 'viem'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { expect, type Page } from '@playwright/test'
-import { ownerAccount, publicClient } from '../e2e-chain'
+import { type Address, type Hex, parseAbiItem } from 'viem'
+import { type Page, expect } from '@playwright/test'
 import { authenticateIntegratedAccount, requestIntegratedApi } from '../integrated-api'
+import { ownerAccount, publicClient } from '../e2e-chain'
 import type { OperationalTeamFixture } from '../factories/operational-team'
+import { fileURLToPath } from 'node:url'
+import { formatTxHash } from '../../../src/utils/format/address'
+import { readFileSync } from 'node:fs'
 
 const deploymentManifest = JSON.parse(
   readFileSync(
@@ -59,7 +60,7 @@ export async function successfulReceipt(hash: Hex, from: Address, to: Address): 
 }
 
 export async function expectCreditHistoryEntry(page: Page, hash: Hex): Promise<void> {
-  const abbreviated = `${hash.slice(0, 6)}…${hash.slice(-4)}`
+  const abbreviated = formatTxHash(hash)
   const row = page.locator('[data-test="credit-transactions"] tbody tr').filter({
     hasText: abbreviated
   })

@@ -1,5 +1,3 @@
-import type { Page } from '@playwright/test'
-import { expect, test } from '../fixtures/integrated'
 import {
   E2E_MEMBER,
   E2E_MEMBER_PRIVATE_KEY,
@@ -7,7 +5,6 @@ import {
   E2E_NEW_SIGNER_PRIVATE_KEY,
   E2E_OWNER
 } from '../e2e-chain'
-import type { Team } from '../../../src/types/team'
 import {
   advanceE2ETimeTo,
   currentBoard,
@@ -17,10 +14,13 @@ import {
   electionsFixtureFromTeam,
   eligibleVoters,
   nextElectionId,
-  voterChoice,
-  voteCount
+  voteCount,
+  voterChoice
 } from './elections-chain'
 import { chooseElectionEndDay, normalized } from './elections-page'
+import { expect, test } from '../fixtures/integrated'
+import type { Page } from '@playwright/test'
+import type { Team } from '../../../src/types/team'
 
 const electionNotificationMessage = 'New election created you are invited to participate'
 const displayedAddress = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)}`
@@ -42,6 +42,17 @@ async function openRealBoardElections(page: Page, teamId: string): Promise<Team>
   })
   expect(teamReadback.ok()).toBe(true)
   return teamReadback.json() as Promise<Team>
+}
+
+async function reloadBoardElectionsAtChainTime(page: Page): Promise<void> {
+  // The API issues JWTs at real wall time. Restore the session before advancing
+  // the browser's election clock to match the chain.
+  await page.clock.setFixedTime(new Date())
+  await page.reload()
+  await expect(page.getByText('Current Board of Directors', { exact: true })).toBeVisible({
+    timeout: 30_000
+  })
+  await page.clock.setFixedTime(new Date((await currentE2ETime()) * 1_000))
 }
 
 async function selectRealElectionCandidates(page: Page): Promise<void> {
@@ -177,8 +188,7 @@ test.describe(
       await expect(memberPage.getByText('Your Vote', { exact: true })).toBeVisible()
 
       await advanceE2ETimeTo(createdElection[5] + 1n)
-      await page.clock.setFixedTime(new Date((await currentE2ETime()) * 1_000))
-      await page.goto(`/teams/${company.teamId}/administration/bod-elections`)
+      await reloadBoardElectionsAtChainTime(page)
       const publish = page.getByRole('button', { name: 'Publish Results' })
       await expect(publish).toBeEnabled({ timeout: 30_000 })
       await publish.click()
@@ -203,10 +213,7 @@ test.describe(
       }
       await expect(page.getByText('Past Elections', { exact: true })).toBeVisible()
 
-      await page.reload()
-      await expect(page.getByText('Current Board of Directors', { exact: true })).toBeVisible({
-        timeout: 30_000
-      })
+      await reloadBoardElectionsAtChainTime(page)
       await expect(page.getByText('Integrated Board Election', { exact: true })).toBeVisible()
       await page.getByRole('button', { name: 'View Results', exact: true }).click()
       await expect(page).toHaveURL(

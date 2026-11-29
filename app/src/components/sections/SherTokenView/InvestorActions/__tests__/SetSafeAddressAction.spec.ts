@@ -1,7 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { nextTick } from 'vue'
 import { BaseError, UserRejectedRequestError } from 'viem'
-import SetSafeAddressAction from '../SetSafeAddressAction.vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   mockSafeDepositRouterAddress,
   mockSafeDepositRouterReads,
@@ -11,6 +9,8 @@ import {
   mockUseConnection,
   renderWithProviders
 } from '@/tests/mocks'
+import SetSafeAddressAction from '../SetSafeAddressAction.vue'
+import { nextTick } from 'vue'
 
 const TEAM_SAFE_ADDRESS = '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
 const OTHER_ADDRESS = '0x1111111111111111111111111111111111111111'
@@ -42,18 +42,6 @@ describe('SetSafeAddressAction.vue', () => {
     const wrapper = createWrapper()
 
     await wrapper.findComponent({ name: 'ActionButton' }).vm.$emit('click')
-    await nextTick()
-
-    expect(mockSafeDepositRouterWrites.setSafeAddress.mutateAsync).toHaveBeenCalledWith({
-      args: [TEAM_SAFE_ADDRESS]
-    })
-  })
-
-  it('[AC-US-SAFE-001-19] renders a small alert button when compact', async () => {
-    const wrapper = renderWithProviders(SetSafeAddressAction, { props: { compact: true } })
-
-    expect(wrapper.findComponent({ name: 'ActionButton' }).exists()).toBe(false)
-    await wrapper.find('[data-test="set-safe-address-button"]').trigger('click')
     await nextTick()
 
     expect(mockSafeDepositRouterWrites.setSafeAddress.mutateAsync).toHaveBeenCalledWith({

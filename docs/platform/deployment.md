@@ -4,12 +4,13 @@
 
 The CNC Portal is a multi-component application consisting of four main parts that work together:
 
-1. **Frontend App** (Vue.js 3) - User-facing web application
+1. **Frontend App** (Vue) - User-facing web application
 2. **Backend API** (Express.js) - RESTful API server
 3. **Smart Contracts** (Hardhat/Solidity) - Ethereum blockchain contracts
-4. **Subgraph** (The Graph) - Blockchain data indexing
+4. **Dashboard** (Nuxt) - Administrative application; see [dashboard setup](../../dashboard/README.md)
 
-This guide covers deployment procedures for each component in both development and production environments.
+This guide covers frontend, backend, and contract deployment. The dashboard owns its separate setup instructions. Contract activity is read
+through the shared [RPC event feeds](../implementation/contract-event-feeds/README.md).
 
 ## Architecture
 
@@ -27,7 +28,6 @@ graph TB
     subgraph "Data Layer"
         DB[(PostgreSQL<br/>Port 5432)]
         Contracts[Smart Contracts<br/>Ethereum Network]
-        Subgraph[The Graph<br/>Subgraph]
     end
 
     Browser --> Frontend
@@ -35,18 +35,15 @@ graph TB
     Frontend --> Contracts
     API --> DB
     API --> Contracts
-    Contracts --> Subgraph
-    Subgraph --> Frontend
 ```
 
 ## Prerequisites
 
 ### Required Software
 
-- **Node.js** v22.18.0 or higher
-- **npm** v10.0.0 or higher
+- **Node.js and npm** versions declared by the target component's `package.json` (`engines` and `packageManager`)
 - **Docker** and **Docker Compose** (for containerized deployment)
-- **PostgreSQL** 16+ (if not using Docker)
+- **PostgreSQL** when not using Docker; the repository's local image is declared by [docker-compose.yml](../../docker-compose.yml)
 - **Git** for version control
 
 ### Required Accounts
@@ -54,7 +51,6 @@ graph TB
 - **Google Cloud Platform** account (for Cloud Run deployment)
 - **Alchemy** or **Infura** account (for Ethereum RPC access)
 - **Etherscan** API key (for contract verification)
-- **The Graph** hosted service account (for subgraph deployment)
 - **Domain registrar** access (for custom domain setup)
 
 ### Access Requirements
@@ -156,31 +152,6 @@ GAS_LIMIT=8000000
 FACTORY_BEACON_ADDRESS=0x...
 ```
 
-### Subgraph Environment Variables
-
-Update `/the-graph/networks.json`:
-
-```json
-{
-  "sepolia": {
-    "FactoryBeacon": {
-      "address": "0x...",
-      "startBlock": 1234567
-    },
-    "BankBeacon": {
-      "address": "0x...",
-      "startBlock": 1234567
-    }
-  },
-  "mainnet": {
-    "FactoryBeacon": {
-      "address": "0x...",
-      "startBlock": 7891011
-    }
-  }
-}
-```
-
 ## Deployment Procedures
 
 ### 1. Smart Contracts Deployment
@@ -204,7 +175,7 @@ npm test
 # Generate coverage report
 npm run coverage
 
-# Verify coverage meets requirements (350+ tests)
+# Use the test and audit requirements for the current contract change
 ```
 
 #### Step 3: Deploy to Testnet
@@ -240,7 +211,6 @@ Update contract addresses in:
 
 - `/app/.env.production` (frontend environment)
 - `/backend/.env.production` (backend environment)
-- `/the-graph/networks.json` (subgraph configuration)
 
 #### Production Deployment
 
@@ -258,6 +228,10 @@ npx hardhat run scripts/initialize-beacons.ts --network mainnet
 ### 2. Backend API Deployment
 
 #### Step 1: Database Setup
+
+The backend generates its Prisma client during the image build. Prisma CLI configuration is in `backend/prisma.config.ts`; database commands
+require `DATABASE_URL`, while client generation does not. PostgreSQL connections use the Prisma PostgreSQL adapter. Its connection pool and
+TLS behavior come from the PostgreSQL driver; validate these settings for each deployment environment before rollout.
 
 ```bash
 cd backend/
@@ -435,72 +409,19 @@ gcloud run domain-mappings create \
 # Add CNAME record: www.cnc-portal.com -> ghs.googlehosted.com
 ```
 
-### 4. Subgraph Deployment
-
-#### Step 1: Update Configuration
-
-```bash
-cd the-graph/
-
-# Update networks.json with deployed contract addresses
-# Update subgraph.yaml with correct network and start blocks
-```
-
-#### Step 2: Generate Types
-
-```bash
-# Install dependencies
-npm install
-
-# Generate AssemblyScript types
-npm run codegen
-```
-
-#### Step 3: Build Subgraph
-
-```bash
-# Build subgraph
-npm run build
-
-# Verify build output in /build directory
-```
-
-#### Step 4: Deploy to The Graph
-
-```bash
-# Authenticate with The Graph
-graph auth --product hosted-service YOUR_ACCESS_TOKEN
-
-# Deploy to hosted service
-npm run deploy
-
-# Or deploy to decentralized network
-graph deploy --node https://api.thegraph.com/deploy/ \
-  --ipfs https://api.thegraph.com/ipfs/ \
-  cnc-portal/mainnet
-```
-
-#### Step 5: Verify Deployment
-
-```bash
-# Check subgraph status
-curl https://api.thegraph.com/subgraphs/name/cnc-portal/mainnet
-
-# Test query
-curl -X POST https://api.thegraph.com/subgraphs/name/cnc-portal/mainnet \
-  -H "Content-Type: application/json" \
-  -d '{"query":"{ factoryBeacons { id address } }"}'
-```
-
 ## Docker Deployment
 
 ### Using Docker Compose (Development/Testing)
 
 #### Full Stack Deployment
 
+Compose reads the frontend's public build variables from the specified environment file. Values prefixed with `VITE_` are embedded in the
+frontend bundle and must not contain secrets. Environment files are excluded from image build contexts; backend runtime variables are
+supplied by its Compose `env_file` instead.
+
 ```bash
-# Build and start all services
-docker-compose up -d
+# Build and start all services with the frontend build configuration
+docker-compose --env-file ./app/.env.production up -d --build
 
 # View logs
 docker-compose logs -f
@@ -744,15 +665,6 @@ cast code $FACTORY_BEACON_ADDRESS --rpc-url $RPC_URL
 # Should return bytecode (not 0x)
 ```
 
-#### Subgraph Sync Status
-
-```bash
-# Check subgraph indexing status
-curl https://api.thegraph.com/index-node/graphql \
-  -X POST \
-  -d '{"query": "{ indexingStatusForCurrentVersion(subgraphName: \"cnc-portal/mainnet\") { synced health fatalError { message } } }"}'
-```
-
 ### Logging
 
 #### Backend Logs (Cloud Run)
@@ -958,7 +870,8 @@ Before deploying to production, verify:
 ### Smart Contracts
 
 - [ ] Contracts compiled without warnings
-- [ ] All tests pass (350+ tests)
+- [ ] Applicable contract tests and upgrade checks pass; use the current component scripts and
+      [Solidity audit checklist](../../.github/copilot-instructions/solidity-audit-checklist.md)
 - [ ] Gas optimization reviewed
 - [ ] Security audit passed
 - [ ] Contracts verified on Etherscan
@@ -1008,7 +921,6 @@ Before deploying to production, verify:
 - [ ] Verify database connectivity
 - [ ] Test wallet connection
 - [ ] Verify contract interactions
-- [ ] Check subgraph syncing
 - [ ] Verify API endpoints
 - [ ] Test authentication flow
 - [ ] Monitor error rates
@@ -1129,7 +1041,6 @@ gcloud run domain-mappings create \
 
 - [Google Cloud Run Documentation](https://cloud.google.com/run/docs)
 - [Hardhat Deployment](https://hardhat.org/hardhat-runner/docs/guides/deploying)
-- [The Graph Deployment](https://thegraph.com/docs/en/deploying/deploying-a-subgraph-to-hosted/)
 - [Docker Documentation](https://docs.docker.com/)
 - [Prisma Migrations](https://www.prisma.io/docs/concepts/components/prisma-migrate)
 - [Nginx Configuration](https://nginx.org/en/docs/)

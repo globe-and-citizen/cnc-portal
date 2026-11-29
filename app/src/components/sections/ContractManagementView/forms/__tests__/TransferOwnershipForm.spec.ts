@@ -1,15 +1,15 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { nextTick } from 'vue'
-import TransferOwnershipForm from '@/components/sections/ContractManagementView/forms/TransferOwnershipForm.vue'
 import type { Component } from 'vue'
+import TransferOwnershipForm from '@/components/sections/ContractManagementView/forms/TransferOwnershipForm.vue'
 import { mockTeamStore } from '@/tests/mocks/store.mock'
+import { nextTick } from 'vue'
 import { useTeamStore } from '@/stores'
 
 // ─── Child component stubs ──────────────────────────────────────────────────
 // These are local stubs passed via mount options, not vi.mock() calls.
-const TransferOptionCardStub = {
-  name: 'TransferOptionCard',
+const OwnershipRecipientOptionCardStub = {
+  name: 'OwnershipRecipientOptionCard',
   props: ['label', 'isSelected', 'icon'],
   emits: ['selected'],
   template: `<button :data-label="label" @click="$emit('selected')">{{ label }}</button>`
@@ -36,7 +36,7 @@ const mountComponent = (props = {}) =>
     props: { loading: false, isBodAction: false, ...props },
     global: {
       stubs: {
-        TransferOptionCard: TransferOptionCardStub,
+        OwnershipRecipientOptionCard: OwnershipRecipientOptionCardStub,
         SelectMemberInput: SelectMemberInputStub,
         UserIdentity: { template: '<div data-test="user-component" />', props: ['user'] },
         IconifyIcon: { template: '<span />' },

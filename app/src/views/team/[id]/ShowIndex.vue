@@ -33,17 +33,17 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useTeamStore } from '@/stores/teamStore'
 import { computed, onUnmounted, watch } from 'vue'
-import { onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { useSyncWeeklyClaimsMutation } from '@/queries/weeklyClaim.queries'
-import TeamArchivedBanner from '@/components/sections/DashboardView/TeamArchivedBanner.vue'
-import LegacyContractBanner from '@/components/sections/DashboardView/LegacyContractBanner.vue'
-import TeamMeta from '@/components/sections/DashboardView/TeamMetaSection.vue'
 import CompanyOverview from '@/components/sections/DashboardView/CompanyOverview.vue'
 import ContinueAddTeamForm from '@/components/sections/TeamView/forms/ContinueAddTeamForm.vue'
+import LegacyContractBanner from '@/components/sections/DashboardView/LegacyContractBanner.vue'
+import TeamArchivedBanner from '@/components/sections/DashboardView/TeamArchivedBanner.vue'
+import TeamMeta from '@/components/sections/DashboardView/TeamMetaSection.vue'
+import { onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useSyncContractsMutation } from '@/queries'
+import { useSyncWeeklyClaimsMutation } from '@/queries/weeklyClaim.queries'
+import { useTeamStore } from '@/stores/teamStore'
 
 const teamStore = useTeamStore()
 
@@ -54,9 +54,6 @@ const teamOutletKey = computed(() => {
   const name = route.name
   if (typeof name === 'string' && name.startsWith('accounting')) {
     return `accounting:${String(route.params.id ?? '')}`
-  }
-  if (name === 'bod-proposals' || name === 'proposal-detail') {
-    return route.fullPath
   }
   return String(name ?? route.fullPath)
 })
@@ -85,24 +82,6 @@ watch(teamStore.currentTeamMeta, () => {
 const hasContract = computed(() => {
   return (teamStore.currentTeamMeta.data?.teamContracts ?? []).length > 0
 })
-
-watch(
-  [
-    () => route.params.id,
-    () => teamStore.currentTeamMeta.data?.currentOfficer?.address,
-    () => (teamStore.currentTeamMeta.data?.teamContracts ?? []).length
-  ],
-  async ([teamId]) => {
-    if (!teamId || typeof teamId !== 'string') {
-      return
-    }
-
-    if (teamId !== teamStore.currentTeamId) {
-      return
-    }
-  },
-  { immediate: true }
-)
 
 // Declare stop first so it's available in the callback
 let stop: (() => void) | undefined

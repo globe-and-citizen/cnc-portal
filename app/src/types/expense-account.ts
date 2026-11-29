@@ -1,6 +1,6 @@
+import type { Address } from 'viem'
 import type { BytesLike } from 'ethers'
 import type { TokenOption } from '@/types'
-import type { Address } from 'viem'
 
 // export interface BudgetLimit {
 //   approvedAddress: string
@@ -74,6 +74,10 @@ export interface ExpenseResponse {
   createdAt: Date
   updatedAt: Date
 }
+
+/** Fields consumed when spending an approval; historical read metadata may be absent. */
+export type ExpenseApproval = Pick<ExpenseResponse, 'signature' | 'data' | 'status'> &
+  Partial<Pick<ExpenseResponse, 'balances' | 'sourceGeneration' | 'sourceEnforcesDisabled'>>
 
 export interface TransferData {
   address: {

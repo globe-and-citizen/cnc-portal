@@ -2,7 +2,7 @@
  * Print the accounting books to a downloadable PDF.
  *
  * Section tables — Summary, Income Statement, Balance Sheet, Trial Balance,
- * General Ledger — are built by pure, unit-tested functions that read the live
+ * General Ledger, Account Assignments — are built by pure, unit-tested functions that read the live
  * engine output ({@link AccountingExportSnapshot}) through the same presenters the view and
  * the Excel export use. {@link buildTables} builds the requested sections for
  * the Summary export modal and per-page exports. {@link exportTablesPdf}
@@ -10,19 +10,27 @@
  * and zebra-striped rows, stamps a diagonal "CNC Portal" watermark on every
  * page, and downloads the file.
  */
-import type { AccountingExportSnapshot } from '@/utils/accounting/exportSpec'
 import {
-  presentIncome,
-  presentBalance,
-  presentTrial,
-  presentSummary,
-  incomeExportTitle,
+  ACCOUNT_ASSIGNMENT_COLUMNS,
+  assignmentStatus,
+  assignmentsExportTitle,
+  presentJournalAccountAssignments
+} from '@/utils/accounting/journalAccountAssignmentPresenter'
+import { type BalanceExportRowKind, balanceExportRows } from '@/utils/accounting/balanceExportRows'
+import {
   balanceExportTitle,
+  incomeExportTitle,
+  presentBalance,
+  presentIncome,
+  presentSummary,
+  presentTrial,
+  summaryExportTitle,
   trialExportTitle
 } from '@/utils/accounting/presenter'
+import { generalLedgerPdfTable, txHashCell } from './generalLedgerPdfTable'
+import type { AccountingExportSnapshot } from '@/utils/accounting/exportSpec'
 import type { SectionSpec } from '@/utils/accounting/exportSpec'
 import { formatDateTime } from '@/utils/format'
-import { generalLedgerPdfTable } from './generalLedgerPdfTable'
 
 type Cell = string | number
 type Align = 'left' | 'right'
@@ -38,15 +46,46 @@ export interface AccountingPdfTable {
   body: Cell[][]
   /** Horizontal alignment per column (defaults to left). */
   align: Align[]
+  /**
+   * Relative width per column; the page width is split in these proportions.
+   * Without it autotable sizes columns from their content.
+   */
+  widths?: number[]
+  /** Text size and cell padding (defaults to {@link DEFAULT_TYPOGRAPHY}). */
+  typography?: PdfTableTypography
+  /** Per-row look, parallel to `body`, overriding the default zebra stripes. */
+  rowStyles?: PdfRowStyle[]
 }
+
+type PdfColor = [number, number, number]
+
+export interface PdfRowStyle {
+  fontStyle?: 'bold'
+  fillColor?: PdfColor
+  textColor?: PdfColor
+  fontSize?: number
+  cellPadding?: number
+}
+
+/** Text size and cell padding of a printed table, in points. */
+export interface PdfTableTypography {
+  fontSize: number
+  cellPadding: number
+}
+
+const DEFAULT_TYPOGRAPHY: PdfTableTypography = { fontSize: 10, cellPadding: 6 }
 
 /** A blank spacer row, used to separate sub-sections inside a statement. */
 const GAP: Cell[] = ['', '']
 
-function summaryTable(books: AccountingExportSnapshot): AccountingPdfTable {
-  const { cards, banner } = presentSummary(books.journal)
+function summaryTable(
+  books: AccountingExportSnapshot,
+  from?: Date | null,
+  to?: Date | null
+): AccountingPdfTable {
+  const { cards, banner } = presentSummary(books.journal, from, to)
   return {
-    title: 'Summary',
+    title: summaryExportTitle(from, to),
     head: ['Metric', 'Value'],
     align: ['left', 'right'],
     body: [
@@ -83,31 +122,27 @@ function incomeTable(
   }
 }
 
+const WHITE: PdfColor = [255, 255, 255]
+
+/** The Balance Sheet's blocks read like its on-screen cards, so its rows carry no zebra stripes. */
+const BALANCE_ROW_STYLES: Record<BalanceExportRowKind, PdfRowStyle> = {
+  section: { fontStyle: 'bold', fillColor: [241, 245, 249] },
+  columns: { fontStyle: 'bold', fillColor: WHITE },
+  line: { fillColor: WHITE },
+  total: { fontStyle: 'bold', fillColor: [248, 250, 252] },
+  gap: { fillColor: WHITE, fontSize: 2, cellPadding: 3 },
+  grandTotal: { fontStyle: 'bold', fillColor: [224, 242, 254], textColor: [3, 105, 161] }
+}
+
 function balanceTable(books: AccountingExportSnapshot, asOf?: Date | null): AccountingPdfTable {
-  const balance = presentBalance(books.journal, asOf)
+  const rows = balanceExportRows(presentBalance(books.journal, asOf))
   return {
     title: balanceExportTitle(asOf),
-    head: ['Item', 'Amount'],
-    align: ['left', 'right'],
-    body: [
-      ['Assets', ''],
-      ...balance.assetLines.map((line) => [line.label, line.value]),
-      ['Total assets', balance.totalAssets],
-      GAP,
-      ['Liabilities', ''],
-      ...balance.liabilityLines.map((line) => [line.label, line.value]),
-      ['Total liabilities', balance.totalLiabilities],
-      GAP,
-      ['Equity', ''],
-      ...balance.equityLines.map((line) => [line.label, line.value]),
-      ['Total equity', balance.totalEquity],
-      GAP,
-      ['Earnings to date calculation', ''],
-      ...balance.earningsLines.map((line) => [line.label, line.value]),
-      ['Earnings to date', balance.earningsToDate],
-      GAP,
-      ['Liabilities + Equity', balance.liabilitiesPlusEquity]
-    ]
+    head: [],
+    align: ['left', 'left', 'right'],
+    widths: [58, 24, 18],
+    body: rows.map(({ account, nature, value }) => [account, nature, value]),
+    rowStyles: rows.map(({ kind }) => BALANCE_ROW_STYLES[kind])
   }
 }
 
@@ -119,8 +154,32 @@ function trialTable(books: AccountingExportSnapshot, asOf?: Date | null): Accoun
     align: ['left', 'left', 'right', 'right'],
     body: [
       ...trial.rows.map((t) => [t.label, t.nature, t.dr, t.cr]),
-      ['Total', '', trial.total, trial.total]
+      ['Total', '', trial.totalDebit, trial.totalCredit]
     ]
+  }
+}
+
+function assignmentsTable(
+  books: AccountingExportSnapshot,
+  from?: Date | null,
+  to?: Date | null
+): AccountingPdfTable {
+  const { rows } = presentJournalAccountAssignments(books.journal, from, to)
+  return {
+    title: assignmentsExportTitle(from, to),
+    head: ACCOUNT_ASSIGNMENT_COLUMNS.map((column) => column.label),
+    align: ['left', 'left', 'left', 'left', 'left', 'right', 'right', 'left'],
+    widths: [160, 180, 150, 200, 100, 120, 120, 280],
+    body: rows.map((row) => [
+      row.date,
+      row.label,
+      txHashCell(row),
+      row.accountLabel ?? row.account,
+      row.currency,
+      row.dr,
+      row.cr,
+      assignmentStatus(row)
+    ])
   }
 }
 
@@ -132,7 +191,7 @@ function sectionTable(
 ): AccountingPdfTable {
   switch (spec.key) {
     case 'summary':
-      return summaryTable(books)
+      return summaryTable(books, spec.from, spec.to)
     case 'income':
       return incomeTable(books, spec.from, spec.to)
     case 'balance':
@@ -147,8 +206,10 @@ function sectionTable(
         currencies: spec.currencies,
         journalAccounts: spec.journalAccounts,
         journalAccountLabel: spec.journalAccountLabel,
-        journalAccountTotal: spec.journalAccountTotal
+        journalAccountMovements: spec.journalAccountMovements
       })
+    case 'assignments':
+      return assignmentsTable(books, spec.from, spec.to)
   }
 }
 
@@ -189,6 +250,21 @@ export interface ExportPdfOptions {
   /** Download filename (with `.pdf`). */
   filename: string
   pageBreak?: boolean
+  /** Team whose books these are, printed in the document title. */
+  teamName?: string
+  /** The report's selected period, printed under the title. */
+  coverage?: string
+}
+
+/** The document title and the line under it, naming whose books and which period. */
+export function documentHeading(
+  { teamName, coverage }: Pick<ExportPdfOptions, 'teamName' | 'coverage'>,
+  generatedAt: Date
+) {
+  return {
+    title: teamName ? `Accounting — ${teamName}` : 'Accounting',
+    subtitle: [coverage, `Generated ${formatDateTime(generatedAt)}`].filter(Boolean).join(' · ')
+  }
 }
 
 /** Render the given section tables to a PDF and download it. */
@@ -202,15 +278,15 @@ export async function exportTablesPdf(
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' })
   const marginX = 40
 
-  // Document title on the first page.
+  const heading = documentHeading(opts, new Date())
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(18)
   doc.setTextColor(...TITLE_COLOR)
-  doc.text('Accounting', marginX, 46)
+  doc.text(heading.title, marginX, 46)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   doc.setTextColor(120, 120, 120)
-  doc.text(`Generated ${formatDateTime(new Date())}`, marginX, 62)
+  doc.text(heading.subtitle, marginX, 62)
 
   let cursorY = 84
   tables.forEach((table, index) => {
@@ -229,29 +305,53 @@ export async function exportTablesPdf(
     doc.setTextColor(...TITLE_COLOR)
     doc.text(table.title, marginX, cursorY)
 
-    const columnStyles: Record<number, { halign: Align }> = {}
-    table.align.forEach((halign, col) => {
-      columnStyles[col] = { halign }
-    })
+    const { fontSize, cellPadding } = table.typography ?? DEFAULT_TYPOGRAPHY
+    const tableWidth = doc.internal.pageSize.getWidth() - 2 * marginX
 
     autoTable(doc, {
       startY: cursorY + 8,
       margin: { left: marginX, right: marginX },
-      head: [table.head],
+      head: table.head.length ? [table.head] : [],
       body: table.body,
       theme: 'striped',
-      styles: { fontSize: 10, cellPadding: 6, textColor: [30, 41, 59] },
+      styles: { fontSize, cellPadding, textColor: [30, 41, 59] },
       headStyles: {
         fillColor: HEADER_FILL,
         textColor: [255, 255, 255],
         fontStyle: 'bold',
-        fontSize: 10
+        fontSize
       },
       alternateRowStyles: { fillColor: ZEBRA_FILL },
-      columnStyles,
+      columnStyles: columnStylesOf(table, tableWidth),
+      didParseCell: ({ section, row, cell }) => {
+        if (section === 'body') Object.assign(cell.styles, table.rowStyles?.[row.index])
+      },
       didDrawPage: () => drawWatermark(doc)
     })
   })
 
   doc.save(opts.filename)
+}
+
+/**
+ * Per-column autotable styles: the alignment, plus a fixed width when the table
+ * declares relative widths. Fixed widths keep one long unbreakable cell from
+ * starving its neighbours down to a letter per line.
+ */
+function columnStylesOf(
+  { align, widths }: AccountingPdfTable,
+  tableWidth: number
+): Record<number, { halign: Align; cellWidth?: number }> {
+  const totalWeight = widths?.reduce((sum, weight) => sum + weight, 0) ?? 0
+  return Object.fromEntries(
+    align.map((halign, col) => {
+      const weight = widths?.[col]
+      return [
+        col,
+        weight && totalWeight
+          ? { halign, cellWidth: (weight / totalWeight) * tableWidth }
+          : { halign }
+      ]
+    })
+  )
 }

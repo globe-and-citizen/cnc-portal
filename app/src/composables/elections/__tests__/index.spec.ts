@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed } from 'vue'
-import type { Address } from 'viem'
-import { useBoDElections } from '../index'
 import { mockElectionsReads, resetContractMocks } from '@/tests/mocks'
+import type { Address } from 'viem'
 import type { RawElection } from '@/utils/elections/election'
+import { computed } from 'vue'
+import { useBoDElections } from '../index'
 
 const OWNER = '0x742d35Cc6bF8C55C6C2e013e5492D2b6637e0886' as Address
 
@@ -49,7 +49,10 @@ describe('useBoDElections', () => {
     const election = useBoDElections(computed(() => 4n))
 
     expect(election.electionStatus.value?.text).toBe('Upcoming')
-    vi.advanceTimersByTime(61_000)
+    expect(election.leftToStart.value).toBe(60)
+    vi.advanceTimersByTime(1_000)
+    expect(election.leftToStart.value).toBe(59)
+    vi.advanceTimersByTime(60_000)
     expect(election.electionStatus.value?.text).toBe('Active')
 
     mockElectionsReads.getVoteCount.data.value = 2n

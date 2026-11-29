@@ -96,10 +96,9 @@
           />
           <div v-else class="text-muted flex flex-col gap-1 text-xs">
             <span v-if="row.reviewRequired" data-test="assignment-readonly">
-              This journal entry combines movements and cannot receive one account assignment.
+              {{ COMBINED_MOVEMENTS_NOTE }}
             </span>
-            <span v-if="row.savedDecision">{{ row.savedDecision }}</span>
-            <span v-else>Inferred from source evidence</span>
+            <span>{{ row.savedDecision ?? DEFAULT_ASSIGNMENT }}</span>
           </div>
         </template>
       </template>
@@ -108,19 +107,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import type { TableColumn } from '@nuxt/ui'
+import {
+  ACCOUNT_ASSIGNMENT_COLUMNS,
+  COMBINED_MOVEMENTS_NOTE,
+  DEFAULT_ASSIGNMENT,
+  type JournalAccountAssignmentRow,
+  presentJournalAccountAssignments
+} from '@/utils/accounting/journalAccountAssignmentPresenter'
 import LedgerAccountAssignmentCell from '@/components/sections/AccountingView/LedgerAccountAssignmentCell.vue'
+import { NETWORK } from '@/constant'
+import type { TableColumn } from '@nuxt/ui'
+import { computed } from 'vue'
+import { formatTxHash } from '@/utils/format'
 import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
 import { useGetTeamQuery } from '@/queries/team.queries'
+import { useRoute } from 'vue-router'
 import { useUserDataStore } from '@/stores/user'
-import { NETWORK } from '@/constant'
-import { formatTxHash } from '@/utils/format'
-import {
-  presentJournalAccountAssignments,
-  type JournalAccountAssignmentRow
-} from '@/utils/accounting/journalAccountAssignmentPresenter'
 
 const accounting = useAccountingContext()
 const route = useRoute()
@@ -135,14 +137,7 @@ const isOwner = computed(() => {
 
 const view = computed(() => presentJournalAccountAssignments(accounting.journal.value))
 
-const columns: TableColumn<JournalAccountAssignmentRow>[] = [
-  { accessorKey: 'date', header: 'Date' },
-  { id: 'transaction', header: 'Transaction' },
-  { id: 'txHash', header: 'Tx hash' },
-  { id: 'account', header: 'Account' },
-  { id: 'currency', header: 'Currency' },
-  { id: 'dr', header: 'Debit (USD)' },
-  { id: 'cr', header: 'Credit (USD)' },
-  { id: 'assignment', header: 'Account assignment' }
-]
+const columns: TableColumn<JournalAccountAssignmentRow>[] = ACCOUNT_ASSIGNMENT_COLUMNS.map(
+  ({ value, label }) => ({ id: value, header: label })
+)
 </script>

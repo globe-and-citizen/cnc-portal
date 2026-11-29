@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { renderWithProviders } from '@/tests/mocks'
+import type { BalanceLineView } from '@/utils/accounting/presenter'
 import BalanceSheetTable from '../BalanceSheetTable.vue'
 import { accountFor } from '@/utils/accounting/accountRegistry'
-import type { BalanceLineView } from '@/utils/accounting/presenter'
+import { renderWithProviders } from '@/tests/mocks'
 
 describe('BalanceSheetTable', () => {
   it('opens the concrete account represented by its selected row', async () => {
@@ -26,6 +26,22 @@ describe('BalanceSheetTable', () => {
     await wrapper.find('[data-test^="balance-test-drilldown-"]').trigger('click')
 
     expect(wrapper.emitted('drilldown')).toEqual([[line]])
+    wrapper.unmount()
+  })
+
+  it('leaves the nature of the total row blank', () => {
+    const wrapper = renderWithProviders(BalanceSheetTable, {
+      props: {
+        title: 'Assets',
+        rows: [],
+        totalLabel: 'Total assets',
+        total: '$2.00',
+        dataTest: 'balance-test'
+      }
+    })
+
+    expect(wrapper.text()).toContain('Total assets')
+    expect(wrapper.text()).not.toContain('Equity')
     wrapper.unmount()
   })
 
