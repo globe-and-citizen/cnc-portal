@@ -4,7 +4,7 @@
 
 **Last verified:** 2026-11-24
 
-**Implementation evidence reviewed against:** `d37f1c8d64bcfed66cac89353b60a4ec1c2c9a92`
+**Implementation evidence reviewed against:** `94d4f40e3be7b20cd077be72bb5ff554b3291332`
 
 **Scope:** Own the backend request pipeline for input parsing and normalization. Authentication, resource loading and persisted
 authorization are separate shared capabilities.
@@ -80,6 +80,10 @@ raw input.
 
 When fields in the body, params and query depend on each other, use `validateRequest`; otherwise use the smallest focused validator. The
 route should not perform the same structural validation again in its controller.
+
+Expense request validation covers approval creation and list queries. The legacy status-update endpoint and its body/path schemas are
+removed. Authenticated requests to `PATCH /expense/:id` return HTTP 404 without reaching an Expense controller or persistence; owner state
+changes use the signing contract, and list reads synchronize status from chain state and time.
 
 ## Main Flow
 
