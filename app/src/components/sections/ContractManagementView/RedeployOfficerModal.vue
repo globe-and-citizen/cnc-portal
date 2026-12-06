@@ -17,7 +17,20 @@
         <UAlert color="warning" variant="soft" title="What happens">
           <template #description>
             <ul class="list-inside list-disc space-y-1">
-              <li v-for="(item, i) in whatHappensItems" :key="i" v-html="item" />
+              <li>
+                A brand-new Officer contract is deployed on-chain, along with fresh sub-contracts
+                (Bank, Voting, Board of Directors, Expense Account, Cash Remuneration, Investor /
+                Share token).
+              </li>
+              <li>
+                The previous Officer and its sub-contracts are <strong>archived</strong>: their
+                database rows stay in place, linked to the old Officer, and remain visible in the
+                team's contract history.
+              </li>
+              <li>
+                Your <strong>Safe contract is preserved</strong> — it is not affected by this
+                operation.
+              </li>
             </ul>
           </template>
         </UAlert>
@@ -25,7 +38,20 @@
         <UAlert color="error" variant="soft" title="What you will lose access to">
           <template #description>
             <ul class="list-inside list-disc space-y-1">
-              <li v-for="(item, i) in whatYouLoseItems" :key="i" v-html="item" />
+              <li>
+                Funds held in the <strong>old</strong> Bank, Expense Account and Cash Remuneration
+                contracts are still on-chain but are no longer reachable through the new Officer's
+                UI. Withdraw or migrate them first if you need them.
+              </li>
+              <li>
+                Existing share tokens issued by the old Investor contract remain valid on-chain but
+                the new Investor contract starts from zero. Token holders self-claim their balance
+                on the new contract once the migration root is set.
+              </li>
+              <li>
+                Voting and Board of Directors history attached to the old Officer remains visible in
+                the archive but is not carried over.
+              </li>
             </ul>
           </template>
         </UAlert>
@@ -191,18 +217,6 @@ interface Shareholder {
   shareholder: Address
   amount: bigint
 }
-
-const whatHappensItems = [
-  'A brand-new Officer contract is deployed on-chain, along with fresh sub-contracts (Bank, Voting, Board of Directors, Expense Account, Cash Remuneration, Investor / Share token).',
-  "The previous Officer and its sub-contracts are <strong>archived</strong>: their database rows stay in place, linked to the old Officer, and remain visible in the team's contract history.",
-  'Your <strong>Safe contract is preserved</strong> — it is not affected by this operation.'
-]
-
-const whatYouLoseItems = [
-  "Funds held in the <strong>old</strong> Bank, Expense Account and Cash Remuneration contracts are still on-chain but are no longer reachable through the new Officer's UI. Withdraw or migrate them first if you need them.",
-  'Existing share tokens issued by the old Investor contract remain valid on-chain but the new Investor contract starts from zero. Token holders self-claim their balance on the new contract once the migration root is set.',
-  'Voting and Board of Directors history attached to the old Officer remains visible in the archive but is not carried over.'
-]
 
 const form = ref({ name: '', symbol: '' })
 
