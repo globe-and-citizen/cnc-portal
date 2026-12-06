@@ -277,6 +277,20 @@ export default withVueTs([
     }
   },
   {
+    // Test doubles group small components and deliberately accept loose props.
+    name: 'app/test-component-doubles',
+    files: [
+      '**/__tests__/**/*.{ts,tsx}',
+      '**/*.{spec,test,fixture}.{ts,tsx}',
+      'src/tests/**/*.{ts,tsx}'
+    ],
+    rules: {
+      'vue/one-component-per-file': 'off',
+      'vue/require-default-prop': 'off',
+      'vue/require-prop-types': 'off'
+    }
+  },
+  {
     languageOptions: {
       ecmaVersion: 'latest'
     }
