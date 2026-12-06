@@ -25,8 +25,8 @@
         :loading="addMembersLoading"
         :disabled="addMembersLoading || archivedDisabled"
         data-test="add-members-submit"
-        @click="handleAddMembers"
         label="Add Members"
+        @click="handleAddMembers"
       />
     </TeamArchivedTooltip>
   </div>

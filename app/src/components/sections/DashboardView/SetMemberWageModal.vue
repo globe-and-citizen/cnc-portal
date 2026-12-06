@@ -20,21 +20,21 @@
           color="success"
           data-test="set-wage-button"
           :disabled="isWriteDisabled || wage?.disabled"
-          @click="showModal = true"
           label="Set Wage"
+          @click="showModal = true"
         />
       </UTooltip>
 
       <template #body>
         <div class="mt-1 space-y-4">
-          <UStepper :items="items" v-model="currentStep" />
+          <UStepper v-model="currentStep" :items="items" />
 
           <SetMemberWageStandardStep
             v-if="currentStep === 0"
-            v-model:wageData="wageData"
-            :isPending="isPending"
+            v-model:wage-data="wageData"
+            :is-pending="isPending"
             :wage="props.wage"
-            :errorMessage="errorMessage"
+            :error-message="errorMessage"
             @validated="onStandardSubmit"
             @cancel="handleCancel"
             @reset="wageData = initialWage()"
@@ -42,9 +42,9 @@
 
           <SetMemberWageOvertimeStep
             v-else
-            v-model:wageData="wageData"
-            :isPending="isPending"
-            :errorMessage="errorMessage"
+            v-model:wage-data="wageData"
+            :is-pending="isPending"
+            :error-message="errorMessage"
             @validated="submitWage"
             @back="currentStep = 0"
           />

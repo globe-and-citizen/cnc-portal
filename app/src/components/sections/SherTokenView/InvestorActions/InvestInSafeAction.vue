@@ -22,8 +22,8 @@
       <template #body>
         <SafeDepositRouterForm
           v-if="teamStore.getContractAddressByType('Safe')"
-          @close-modal="closeModal"
           ref="depositFormRef"
+          @close-modal="closeModal"
         />
       </template>
     </UModal>

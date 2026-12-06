@@ -20,18 +20,18 @@
           color="error"
           :loading="isDeleting"
           :disabled="isDeleting || archivedDisabled"
-          @click="handleDelete"
           data-test="confirm-delete-claim-button"
           label="Delete"
+          @click="handleDelete"
         />
       </TeamArchivedTooltip>
       <UButton
         color="primary"
         variant="outline"
         :disabled="isDeleting"
-        @click="$emit('close')"
         data-test="cancel-delete-claim-button"
         label="Cancel"
+        @click="$emit('close')"
       />
     </div>
   </div>

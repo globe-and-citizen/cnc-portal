@@ -47,8 +47,8 @@
         color="primary"
         class="w-44 text-center"
         data-test="pay-dividends-submit-button"
-        @click="onSubmit()"
         label="submit"
+        @click="onSubmit()"
       />
     </div>
   </div>

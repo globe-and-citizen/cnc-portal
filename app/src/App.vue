@@ -47,7 +47,7 @@
         Checking your session…
       </p>
 
-      <VueQueryDevtools buttonPosition="bottom-left" />
+      <VueQueryDevtools button-position="bottom-left" />
     </div>
   </UApp>
 </template>

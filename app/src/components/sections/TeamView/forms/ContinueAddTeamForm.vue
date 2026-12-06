@@ -22,7 +22,7 @@
             :team="props.team"
             :show-skip="true"
             @skip="handleDone"
-            @contractDeployed="handleDone"
+            @contract-deployed="handleDone"
           />
         </div>
       </template>

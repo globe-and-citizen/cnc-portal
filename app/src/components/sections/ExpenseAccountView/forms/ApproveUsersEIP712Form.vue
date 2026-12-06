@@ -37,10 +37,10 @@
           class="grow"
           data-test="amount-input"
           :model-value="state.amount"
-          @update:model-value="(v: unknown) => (state.amount = Number(v))"
           placeholder="0.00"
           step="0.01"
           min="0"
+          @update:model-value="(v: unknown) => (state.amount = Number(v))"
         />
         <USelect
           v-model="state.frequencyType"
@@ -63,10 +63,10 @@
         class="w-full"
         data-test="custom-frequency-input"
         :model-value="state.customFrequencyDays"
-        @update:model-value="(v: unknown) => (state.customFrequencyDays = Number(v))"
         placeholder="7"
         min="1"
         step="1"
+        @update:model-value="(v: unknown) => (state.customFrequencyDays = Number(v))"
       />
     </UFormField>
 
@@ -123,8 +123,8 @@
         variant="outline"
         type="button"
         data-test="cancel-button"
-        @click="clear"
         label="Cancel"
+        @click="clear"
       />
       <UButton
         type="submit"

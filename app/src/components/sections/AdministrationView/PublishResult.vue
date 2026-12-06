@@ -3,11 +3,11 @@
     <UButton
       color="primary"
       size="md"
-      @click="handlePublishResults(electionId)"
       :loading="isPending"
       :disabled="isPublishDisabled"
       data-test="publish-results-button"
       label="Publish Results"
+      @click="handlePublishResults(electionId)"
     />
   </UTooltip>
 </template>

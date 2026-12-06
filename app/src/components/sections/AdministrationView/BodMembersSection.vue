@@ -10,7 +10,7 @@
         :key="memberAddress"
         class="bg-success/10 border-success/30 overflow-hidden rounded-xl border shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
       >
-        <UserIdentity :user="memberFor(memberAddress)" :isDetailedView="true" class="p-6" />
+        <UserIdentity :user="memberFor(memberAddress)" :is-detailed-view="true" class="p-6" />
       </div>
     </div>
     <div v-else-if="isFetching" class="col-span-full text-center">Loading...</div>

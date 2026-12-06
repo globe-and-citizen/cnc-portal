@@ -5,13 +5,14 @@
       <p class="mb-4 text-gray-600">
         You are authenticated with this address
         <span class="font-mono text-sm"> {{ formatedUserAddress }} </span> but you have this address
-        connected <span class="font-mono text-sm">{{ formatedConnectedAddress }}</span>.
+        connected <span class="font-mono text-sm">{{ formatedConnectedAddress }}</span
+        >.
       </p>
       <p class="mb-6 text-sm text-gray-500">
         Logout and login back.<br />
         <span class="font-medium text-blue-600">Waiting for unlock...</span>
       </p>
-      <UButton @click="disconnect.mutate()" color="warning" label="Logout" />
+      <UButton color="warning" label="Logout" @click="disconnect.mutate()" />
     </div>
 
     <p class="mt-6 text-xs text-gray-400">Or switch you account back to address...</p>

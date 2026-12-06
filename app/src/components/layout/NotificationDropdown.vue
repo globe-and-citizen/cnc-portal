@@ -26,8 +26,8 @@
         >
           <a
             class="block cursor-pointer px-3 py-2"
-            @click="handleNotification(notification)"
             :data-test="`notification-${notification.id}`"
+            @click="handleNotification(notification)"
           >
             <div class="notification__body">
               <span :class="{ 'font-bold': !notification.isRead }">
@@ -38,24 +38,24 @@
         </li>
         <!-- Pagination Controls -->
         <div
+          v-if="paginatedNotifications.length > 0"
           class="flex items-center justify-between gap-1 p-2"
           data-test="pagination-controls"
-          v-if="paginatedNotifications.length > 0"
         >
           <UButton
             color="primary"
             size="xs"
             :disabled="currentPage === 1"
-            @click="currentPage > 1 ? currentPage-- : currentPage"
             icon="heroicons:chevron-left"
+            @click="currentPage > 1 ? currentPage-- : currentPage"
           />
           <span class="text-primary px-2 text-sm"> {{ currentPage }} / {{ totalPages }} </span>
           <UButton
             color="primary"
             size="xs"
             :disabled="currentPage === totalPages"
-            @click="currentPage < totalPages ? currentPage++ : currentPage"
             icon="heroicons:chevron-right"
+            @click="currentPage < totalPages ? currentPage++ : currentPage"
           />
         </div>
       </ul>

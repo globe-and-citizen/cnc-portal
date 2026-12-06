@@ -25,7 +25,7 @@
           <DepositModal v-if="bankAddress" :bank-address="bankAddress" />
           <TransferModal v-if="bankAddress" :bank-address="bankAddress" />
         </div>
-        <div class="flex items-center gap-2" v-if="bankAddress" data-test="bank-contract-address">
+        <div v-if="bankAddress" class="flex items-center gap-2" data-test="bank-contract-address">
           <div class="text-sm text-gray-600">Contract Address:</div>
           <AddressTooltip :address="bankAddress" />
         </div>

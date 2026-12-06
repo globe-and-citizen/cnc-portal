@@ -1,16 +1,16 @@
 <template>
   <span class="text-2xl font-bold">Invest in Safe &amp; Earn {{ tokenSymbol || 'SHER' }}</span>
 
-  <UStepper :items="stepperItems" v-model="currentStep" disabled class="my-4 w-full" />
+  <UStepper v-model="currentStep" :items="stepperItems" disabled class="my-4 w-full" />
 
   <UForm :schema="formSchema" :state="{ amount }" @submit="submitForm">
     <UFormField name="amount" class="w-full">
       <TokenAmountInput
-        :tokens="tokenList"
         v-model="tokenAmountModel"
-        :isLoading="isLoading"
-        @validation="isAmountValid = $event"
+        :tokens="tokenList"
+        :is-loading="isLoading"
         data-test="token-amount"
+        @validation="isAmountValid = $event"
       >
         <template #label>
           <div class="flex w-full items-center justify-between text-sm font-medium">
@@ -27,11 +27,11 @@
     </UFormField>
 
     <CompensationAmountInput
-      v-model:modelValue="sherAmount"
+      v-model:model-value="sherAmount"
       :deposit-token-symbol="selectedToken?.token.symbol || 'USDC'"
       :rate="formattedMultiplier"
       :disabled="isLoading || !multiplier"
-      @update:modelValue="handleSherAmountChange"
+      @update:model-value="handleSherAmountChange"
     />
 
     <UAlert

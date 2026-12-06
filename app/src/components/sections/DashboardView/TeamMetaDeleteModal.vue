@@ -23,18 +23,19 @@
       />
       <p>
         Are you sure you want to delete the company
-        <span class="font-bold">{{ currentTeam?.name }}</span>?
+        <span class="font-bold">{{ currentTeam?.name }}</span
+        >?
       </p>
       <div class="mt-4 flex justify-center gap-2">
         <UButton
           color="error"
           data-test="delete-team-button"
-          @click="deleteTeam()"
           :loading="teamIsDeleting"
           :disabled="teamIsDeleting"
           label="Delete"
+          @click="deleteTeam()"
         />
-        <UButton color="primary" variant="outline" @click="open = false" label="Cancel" />
+        <UButton color="primary" variant="outline" label="Cancel" @click="open = false" />
       </div>
     </template>
   </UModal>

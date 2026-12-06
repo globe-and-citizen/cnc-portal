@@ -60,9 +60,9 @@
       :model-value="true"
       :is-executing="isExecuting || isApproving"
       :action="pendingConflictAction.action"
+      data-test="conflict-warning-modal"
       @update:model-value="(isOpen) => !isOpen && handleCancelAction()"
       @confirm="handleConfirmAction"
-      data-test="conflict-warning-modal"
     />
 
     <SafeTransactionDetailsModal

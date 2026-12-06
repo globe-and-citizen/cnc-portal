@@ -80,7 +80,7 @@
               />
             </div>
           </div>
-          <div class="flex flex-col text-gray-600" v-if="!collapsed">
+          <div v-if="!collapsed" class="flex flex-col text-gray-600">
             <p class="line-clamp-1 text-sm font-bold" data-test="user-name">
               {{ userStore.name || 'User' }}
             </p>

@@ -35,8 +35,8 @@
               :loading="migrate.isPending.value"
               :disabled="migrate.isPending.value || archivedDisabled"
               color="primary"
-              @click="onRun"
               data-test="migrate-from-previous-button"
+              @click="onRun"
             >
               {{
                 needsSnapshotRepair ? 'Repair migration snapshot' : 'Migrate from previous Officer'

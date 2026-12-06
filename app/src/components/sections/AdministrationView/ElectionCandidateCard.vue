@@ -47,8 +47,8 @@
         variant="outline"
         :disabled="candidate.isVoteDisabled"
         :loading="isLoadingCastVoteLocal && isLoading"
-        @click="onCastVote"
         label="Cast a Vote"
+        @click="onCastVote"
       />
     </UTooltip>
   </UCard>

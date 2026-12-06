@@ -138,8 +138,8 @@
             color="secondary"
             type="button"
             :disabled="isRunning"
-            @click="onCancelOrSkip"
             data-test="cancel-redeploy-contracts"
+            @click="onCancelOrSkip"
           >
             {{ migrationFailed ? 'Skip & close' : 'Cancel' }}
           </UButton>
@@ -150,8 +150,8 @@
               type="button"
               :loading="isRunning"
               :disabled="isRunning || archivedDisabled"
-              @click="retryMigration()"
               data-test="retry-migration"
+              @click="retryMigration()"
             >
               Retry shareholder migration
             </UButton>

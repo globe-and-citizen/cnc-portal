@@ -70,9 +70,9 @@
             color="neutral"
             variant="ghost"
             type="button"
-            @click="handleClose"
             :disabled="isLoading"
             data-test="cancel-button"
+            @click="handleClose"
           >
             Cancel
           </UButton>

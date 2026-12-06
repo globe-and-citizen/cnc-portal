@@ -9,8 +9,8 @@
           :variant="state.stakeMode === 'add' ? 'solid' : 'ghost'"
           class="justify-center rounded-lg font-semibold"
           data-test="add-mode-button"
-          @click="setStakeMode('add')"
           label="Add %"
+          @click="setStakeMode('add')"
         />
         <UButton
           size="sm"
@@ -19,8 +19,8 @@
           class="justify-center rounded-lg font-semibold"
           data-test="ending-mode-button"
           :disabled="totalSupplyNumber === 0"
-          @click="setStakeMode('ending')"
           label="Ending %"
+          @click="setStakeMode('ending')"
         />
       </div>
     </div>
@@ -28,10 +28,10 @@
       <TwinAmountInputs
         :percentage="state.percentage"
         :amount="state.amount"
-        :inputColor="state.stakeMode === 'add' ? 'primary' : 'neutral'"
-        :minPercentage="state.stakeMode === 'add' ? 0 : stakeConstraints.endingMin"
-        :maxPercentage="state.stakeMode === 'add' ? stakeConstraints.addMax : 100"
-        :disablePercentage="stakeConstraints.addMax === 0 && totalSupplyNumber > 0"
+        :input-color="state.stakeMode === 'add' ? 'primary' : 'neutral'"
+        :min-percentage="state.stakeMode === 'add' ? 0 : stakeConstraints.endingMin"
+        :max-percentage="state.stakeMode === 'add' ? stakeConstraints.addMax : 100"
+        :disable-percentage="stakeConstraints.addMax === 0 && totalSupplyNumber > 0"
         @update:percentage="onPercentageChange"
         @update:amount="onAmountChange"
       />
@@ -40,12 +40,12 @@
       </template>
     </UFormField>
     <MintRecapCard
-      :recipientAddress="recipientAddress"
-      :issuedAmount="recapIssuedAmount"
-      :requestedStakePercentage="
+      :recipient-address="recipientAddress"
+      :issued-amount="recapIssuedAmount"
+      :requested-stake-percentage="
         state.stakeMode === 'ending' ? state.percentage : currentStakePercentage + state.percentage
       "
-      :hasValidationError="!!props.hasValidationError"
+      :has-validation-error="!!props.hasValidationError"
     />
   </div>
 </template>

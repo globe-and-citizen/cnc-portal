@@ -6,7 +6,7 @@
   </div>
 
   <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-    <OwnerTreasuryWithdrawAction contractType="ExpenseAccountEIP712" />
+    <OwnerTreasuryWithdrawAction contract-type="ExpenseAccountEIP712" />
 
     <div
       class="ml-auto flex flex-wrap justify-end gap-2 sm:gap-4"

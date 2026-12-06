@@ -31,8 +31,6 @@ const WrapperComponent = defineComponent({
       default: false
     }
   },
-  template:
-    '<SelectMemberContractsInput v-model="model" :disabled="disabled" @selectItem="onSelectItem" />',
   emits: ['selectItem'],
   data() {
     return {
@@ -46,7 +44,9 @@ const WrapperComponent = defineComponent({
     onSelectItem(item: Item) {
       this.$emit('selectItem', item)
     }
-  }
+  },
+  template:
+    '<SelectMemberContractsInput v-model="model" :disabled="disabled" @selectItem="onSelectItem" />'
 })
 
 describe('SelectMemberContractsInput.vue', () => {

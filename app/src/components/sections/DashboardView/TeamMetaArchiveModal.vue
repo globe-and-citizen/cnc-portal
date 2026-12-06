@@ -27,18 +27,19 @@
       />
       <p>
         Are you sure you want to {{ isArchived ? 'unarchive' : 'archive' }} the company
-        <span class="font-bold">{{ currentTeam?.name }}</span>?
+        <span class="font-bold">{{ currentTeam?.name }}</span
+        >?
       </p>
       <div class="mt-4 flex justify-center gap-2">
         <UButton
           :color="isArchived ? 'success' : 'error'"
           data-test="archive-team-button"
-          @click="isArchived ? unarchiveTeam() : archiveTeam()"
           :loading="teamIsUpdating"
           :disabled="teamIsUpdating"
           :label="isArchived ? 'Unarchive' : 'Archive'"
+          @click="isArchived ? unarchiveTeam() : archiveTeam()"
         />
-        <UButton color="primary" variant="outline" @click="open = false" label="Cancel" />
+        <UButton color="primary" variant="outline" label="Cancel" @click="open = false" />
       </div>
     </template>
   </UModal>

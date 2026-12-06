@@ -78,8 +78,8 @@
               type="button"
               :disabled="isLoading"
               data-test="cancel-button"
-              @click="closeModal"
               label="Cancel"
+              @click="closeModal"
             />
             <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
               <UButton

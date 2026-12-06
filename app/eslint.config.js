@@ -266,7 +266,7 @@ export default withVueTs([
       '**/test-results/**'
     ]
   },
-  ...pluginVue.configs['flat/essential'],
+  ...pluginVue.configs['flat/recommended'],
   vueTsConfigs.recommended,
   {
     name: 'app/vitest-tests',

@@ -19,8 +19,8 @@
           <UTooltip text="Click to see address in block explorer">
             <span
               class="hover:text-primary cursor-pointer transition-colors"
-              @click="openExplorer(userStore.address)"
               data-test="user-address"
+              @click="openExplorer(userStore.address)"
             >
               {{ userStore.address }}
             </span>
@@ -67,9 +67,9 @@
         v-if="LIST_CURRENCIES && LIST_CURRENCIES.length"
         v-model="selectedCurrency"
         :items="currencyOptions"
-        @change="handleCurrencyChange"
         data-test="currency-select"
         class="w-full"
+        @change="handleCurrencyChange"
       />
     </UFormField>
 

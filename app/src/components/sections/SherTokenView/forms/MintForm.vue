@@ -13,15 +13,15 @@
           v-model="state.addressInput"
           data-test="address-input"
           :disabled="props.disabled"
-          @selectItem="handleSelectItem"
+          @select-item="handleSelectItem"
         />
       </UFormField>
 
       <MintStakeSection
-        :recipientAddress="state.address"
-        :hasValidationError="!isStakeValid"
-        @update:issuedAmount="(v) => (issuedAmount = v)"
-        @update:stakePayload="onStakePayloadUpdate"
+        :recipient-address="state.address"
+        :has-validation-error="!isStakeValid"
+        @update:issued-amount="(v) => (issuedAmount = v)"
+        @update:stake-payload="onStakePayloadUpdate"
       />
 
       <UAlert
@@ -38,8 +38,8 @@
           color="error"
           data-test="cancel-button"
           :disabled="isMintPending"
-          @click="emit('close-modal')"
           label="Cancel"
+          @click="emit('close-modal')"
         />
         <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
           <UButton

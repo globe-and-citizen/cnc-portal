@@ -14,15 +14,15 @@
         <div class="flex items-center justify-center">
           <h2 class="pl-5">{{ currentTeam?.name }}</h2>
           <UBadge
+            v-if="currentTeam?.ownerAddress == address"
             size="lg"
             color="primary"
             variant="solid"
             class="ml-2 flex items-center justify-center"
-            v-if="currentTeam?.ownerAddress == address"
           >
             Owner
           </UBadge>
-          <UBadge size="sm" color="secondary" variant="solid" class="ml-2" v-else>Employee</UBadge>
+          <UBadge v-else size="sm" color="secondary" variant="solid" class="ml-2">Employee</UBadge>
         </div>
         <UIcon
           name="i-lucide-chevron-down"

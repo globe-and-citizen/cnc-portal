@@ -5,7 +5,7 @@
         <h3 class="text-lg font-medium text-neutral-900 dark:text-white">Investor actions</h3>
         <div class="flex items-center gap-2">
           <span class="">Contract Address :</span>
-          <AddressTooltip :address="investorAddress" v-if="investorAddress" />
+          <AddressTooltip v-if="investorAddress" :address="investorAddress" />
         </div>
       </div>
     </template>

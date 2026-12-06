@@ -40,18 +40,18 @@
 
         <div class="text-xl font-bold">{{ formatMinutesAsDuration(submittedTime) }}</div>
 
-        <span class="text-center text-sm text-gray-500" v-if="props.weeklyClaim && hasOvertimeWage">
+        <span v-if="props.weeklyClaim && hasOvertimeWage" class="text-center text-sm text-gray-500">
           of {{ effectiveWage?.maximumHoursPerWeek ?? '-' }} hrs weekly limit &amp;
           {{ effectiveWage?.maximumOvertimeHoursPerWeek ?? '-' }} overtime hrs
         </span>
-        <span class="text-sm text-gray-500" v-else-if="props.weeklyClaim">
+        <span v-else-if="props.weeklyClaim" class="text-sm text-gray-500">
           of {{ effectiveWage?.maximumHoursPerWeek ?? '-' }} hrs weekly limit
         </span>
-        <span class="text-center text-sm text-gray-500" v-else-if="hasOvertimeWage">
+        <span v-else-if="hasOvertimeWage" class="text-center text-sm text-gray-500">
           {{ effectiveWage?.maximumHoursPerWeek ?? '-' }} hrs available this week &amp;
           {{ effectiveWage?.maximumOvertimeHoursPerWeek ?? '-' }} overtime hrs available
         </span>
-        <span class="text-sm text-gray-500" v-else>
+        <span v-else class="text-sm text-gray-500">
           {{ effectiveWage?.maximumHoursPerWeek ?? '-' }} hrs available this week
         </span>
       </div>

@@ -27,18 +27,19 @@
       />
       <p>
         Are you sure you want to {{ companyIsShown ? 'hide' : 'show' }} the company
-        <span class="font-bold">{{ currentTeam?.name }}</span>?
+        <span class="font-bold">{{ currentTeam?.name }}</span
+        >?
       </p>
       <div class="mt-4 flex justify-center gap-2">
         <UButton
           :color="companyIsShown ? 'success' : 'error'"
           data-test="visibility-team-button"
-          @click="companyIsShown ? hideTeam() : showTeam()"
           :loading="teamIsUpdating"
           :disabled="teamIsUpdating"
           :label="companyIsShown ? 'Hide' : 'Show'"
+          @click="companyIsShown ? hideTeam() : showTeam()"
         />
-        <UButton color="primary" variant="outline" @click="open = false" label="Cancel" />
+        <UButton color="primary" variant="outline" label="Cancel" @click="open = false" />
       </div>
     </template>
   </UModal>

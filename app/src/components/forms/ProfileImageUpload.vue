@@ -27,9 +27,9 @@
         type="file"
         :accept="ACCEPTED_FILE_TYPES"
         class="absolute inset-0 z-10 cursor-pointer opacity-0"
-        @change="onFileChange"
         :disabled="isUploading"
         data-test="profile-image-input"
+        @change="onFileChange"
       />
 
       <!-- Upload label (only show when no image) -->
