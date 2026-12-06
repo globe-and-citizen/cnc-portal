@@ -39,7 +39,7 @@ const props = withDefaults(
     /** Persist the selection to localStorage under this key (survives tab switch / reload). */
     storageKey?: string
   }>(),
-  { mode: 'date' }
+  { mode: 'date', storageKey: undefined }
 )
 
 const model = defineModel<DatePickerValue>()

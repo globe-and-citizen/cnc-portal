@@ -85,7 +85,7 @@ interface Props {
   disabled?: boolean
   showOnFocus?: boolean
   memberScope?: MemberSelectionScope
-  hiddenMembers: User[]
+  hiddenMembers?: User[]
   currentSafeOwners?: string[]
 }
 

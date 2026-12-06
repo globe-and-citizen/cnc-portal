@@ -33,7 +33,7 @@ import { Icon as IconifyIcon } from '@iconify/vue'
 import { NETWORK } from '@/constant'
 import { useClipboard } from '@vueuse/core'
 
-const { type } = defineProps<{
+const { type = undefined } = defineProps<{
   address: string
   slice?: boolean
   type?: 'address' | 'transaction'

@@ -40,6 +40,7 @@ const props = withDefaults(
     maximumFractionDigits?: number
   }>(),
   {
+    textClass: undefined,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   }

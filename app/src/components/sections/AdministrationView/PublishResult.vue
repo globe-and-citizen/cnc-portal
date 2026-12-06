@@ -26,7 +26,7 @@ const { mutateAsync: publishResults, isPending } = useElectionsPublishResults()
 const {
   electionId,
   disabled = false,
-  disabledReason
+  disabledReason = undefined
 } = defineProps<{
   electionId: number
   // Set by the caller when this viewer may not publish — the reason is shown

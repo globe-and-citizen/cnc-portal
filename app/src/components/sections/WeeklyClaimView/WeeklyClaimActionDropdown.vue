@@ -182,7 +182,7 @@ export type Action = 'sign' | 'withdraw' | 'disable' | 'enable' | 'resign'
 // Props
 interface Props {
   weeklyClaim: WeeklyClaim
-  status: Status
+  status?: Status
 }
 
 const props = withDefaults(defineProps<Props>(), {

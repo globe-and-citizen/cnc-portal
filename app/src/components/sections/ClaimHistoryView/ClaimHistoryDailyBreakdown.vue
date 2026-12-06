@@ -117,6 +117,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  weeklyClaim: undefined,
   isRestricted: false
 })
 const emit = defineEmits<{
