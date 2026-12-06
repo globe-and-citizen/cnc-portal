@@ -1,7 +1,7 @@
+import { vueTsConfigs, withVueTs } from '@vue/eslint-config-typescript'
 import pluginVitest from '@vitest/eslint-plugin'
 import pluginVue from 'eslint-plugin-vue'
 import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
-import vueTsEslintConfig from '@vue/eslint-config-typescript'
 
 const tailwindClassAssertionMessage =
   'Avoid asserting on Tailwind / utility classes — they break on every styling refactor. Prefer data-test selectors and behavioral assertions (text, emitted, attributes). See app/src/tests/README.md.'
@@ -240,7 +240,7 @@ const bannedDatePattern = {
 
 const formattingSelectors = [bannedIntlFormatter, bannedToLocale, bannedToFixed, bannedDatePattern]
 
-export default [
+export default withVueTs([
   {
     name: 'app/files-to-lint',
     files: ['**/*.{ts,mts,tsx,vue}'],
@@ -267,7 +267,7 @@ export default [
     ]
   },
   ...pluginVue.configs['flat/essential'],
-  ...vueTsEslintConfig(),
+  vueTsConfigs.recommended,
   {
     name: 'app/vitest-tests',
     files: ['**/__tests__/**/*.{ts,tsx,vue}', '**/*.spec.{ts,tsx}', '**/*.test.{ts,tsx}'],
@@ -350,4 +350,4 @@ export default [
       'cnc/no-custom-query-facade': 'warn'
     }
   }
-]
+])

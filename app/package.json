@@ -114,7 +114,7 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "@vitest/ui": "^5.0.2",
     "@vue/eslint-config-prettier": "^10.1.0",
-    "@vue/eslint-config-typescript": "^14.2.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/test-utils": "^2.4.4",
     "@vue/tsconfig": "^0.9.1",
     "dotenv": "^17.2.3",
