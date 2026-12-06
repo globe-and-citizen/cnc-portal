@@ -147,6 +147,28 @@ stop at a recommendation or request the same authorization again.
 5. Verify the tracking issue's kanban membership and fields against the current implementation stage, including its actual dates. A
    published PR or successful CI does not establish issue setup, required acceptance, or Project completion.
 
+## Wait for pull request checks
+
+Minimize repeated GitHub reads while keeping the current PR head and required checks authoritative. Prefer a verified event-driven listener
+when available; otherwise use the following adaptive polling defaults. Do not use `gh run watch` or `gh pr checks --watch` at their default
+short intervals as a substitute for this procedure. Wait locally between grouped reads without repeatedly asking the agent to check.
+
+1. After a push, read the PR head and checks together. Identify workflows expected from the change and their trigger conditions; checks that
+   have not appeared are not evidence of success. Count delays from workflow start when known, accounting for time already elapsed.
+2. For pending frontend E2E, check around 15 minutes after its start, then every 3 minutes. If early failure detection matters, add one
+   grouped read around 2 minutes. When frontend Vitest is the longest expected pending workflow, check around 5 minutes, then every 2
+   minutes. For short checks alone, check around 2 minutes, then every 2 minutes. Adjust when a known workflow is unusually long or recent
+   representative runs support a different cadence; use the longest expected pending workflow, not a global average across unrelated jobs.
+3. Inspect failures when detected. At an abnormal delay, such as E2E still pending after 30 minutes, inspect queued and running jobs and
+   report an unresolved blockage. A timeout, missing check, API error, cancelled run, or skipped required check is not proof of success.
+4. On a new push, reassess the expected checks and timing for the new head. Before reporting completion or an authorized merge, read the
+   current PR head and all required checks again, including any required commit statuses. Never substitute an older head's results, one
+   completed suite, or CI success for required review or human acceptance.
+
+These are CNC-specific starting points, not deadlines. The E2E default was informed by six recent successful PR runs around 15–20 minutes;
+the frontend Vitest sample was one run, so revisit it as evidence grows. Queueing, reruns, changed workflows, and missing events can alter
+timing. If an event stream is used, read current state after it attaches and reconnects, because events may have been missed.
+
 ## Release preparation and follow-up
 
 For a repository release, follow the canonical [release procedure](../../../docs/platform/RELEASE_AUTOMATION.md). Create or reuse its
