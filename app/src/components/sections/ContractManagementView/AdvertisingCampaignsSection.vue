@@ -30,8 +30,8 @@
                     teamStore.currentTeam?.ownerAddress != userStore.address || archivedDisabled
                   "
                   data-test="deploy-campaign-manager"
-                  @click="openManagerSetupModal"
                   label="Set up Campaign Manager"
+                  @click="openManagerSetupModal"
                 />
               </TeamArchivedTooltip>
             </div>

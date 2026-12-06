@@ -21,12 +21,12 @@
         class="flex-1"
         data-test="percentage-input"
         :color="inputColor"
-        :modelValue="
+        :model-value="
           (hasTotalSupply && totalSupplyBigInt === 0n) || props.disablePercentage ? 100 : percentage
         "
         placeholder="0"
         :disabled="(hasTotalSupply && totalSupplyBigInt === 0n) || props.disablePercentage"
-        @update:modelValue="handlePercentageUpdate"
+        @update:model-value="handlePercentageUpdate"
       >
         <template #trailing>
           <span class="text-xs text-gray-500">%</span>
@@ -40,9 +40,9 @@
         class="flex-1"
         data-test="amount-input"
         :color="inputColor"
-        :modelValue="amount"
+        :model-value="amount"
         placeholder="0"
-        @update:modelValue="handleAmountUpdate"
+        @update:model-value="handleAmountUpdate"
       >
         <template #trailing>
           <span class="text-xs text-gray-500">{{ tokenSymbol }}</span>

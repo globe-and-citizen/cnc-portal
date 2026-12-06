@@ -3,8 +3,8 @@
     <div class="flex flex-col gap-3 md:flex-row md:items-center">
       <h2 v-if="hasVisibleTeams">{{ route.meta.name }}</h2>
       <div
-        class="flex items-center gap-3 md:ml-auto"
         v-if="!teamsError && !teamsAreFetching"
+        class="flex items-center gap-3 md:ml-auto"
         data-test="team-visibility-toggles"
       >
         <span class="text-muted text-sm">Show also</span>
@@ -52,8 +52,8 @@
       </div>
     </div>
     <!-- Loader -->
-    <div class="flex gap-3" data-test="loader" v-if="teamsAreFetching">
-      <div class="flex w-1/4 flex-col gap-4" v-for="i in 4" :key="i">
+    <div v-if="teamsAreFetching" class="flex gap-3" data-test="loader">
+      <div v-for="i in 4" :key="i" class="flex w-1/4 flex-col gap-4">
         <USkeleton class="h-32 w-full" />
         <USkeleton class="h-4 w-28" />
         <USkeleton class="h-4 w-full" />
@@ -63,16 +63,16 @@
 
     <!-- Empty team or Error -->
     <div
-      class="animate-fade-in flex flex-col items-center"
       v-if="teamsError || (!teamsAreFetching && Array.isArray(teams) && teams.length === 0)"
+      class="animate-fade-in flex flex-col items-center"
     >
       <img src="../../assets/login-illustration.png" alt="Login illustration" width="300" />
 
       <span
-        class="my-4 text-sm font-bold text-gray-500"
         v-if="
           !teamsError && Array.isArray(teams) && teams.length === 0 && !showHidden && !showArchived
         "
+        class="my-4 text-sm font-bold text-gray-500"
         data-test="empty-state"
       >
         You are currently not a part of any team, <strong>{{ userDataStore.name }}</strong> . Create
@@ -91,9 +91,9 @@
     <!-- Teams List — the create tile is the last cell, so it stays reachable
          even before the first team exists -->
     <div
+      v-if="!teamsError && !teamsAreFetching"
       class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] items-stretch gap-6"
       data-test="team-list"
-      v-if="!teamsError && !teamsAreFetching"
     >
       <TeamCard
         v-for="team in teams"
@@ -119,8 +119,8 @@
         >
           <AddTeamCard
             data-test="add-team-card"
-            @click="openModal = true"
             class="animate-fade-in w-full cursor-pointer transition duration-300 hover:-translate-y-0.5"
+            @click="openModal = true"
           />
 
           <template #body>

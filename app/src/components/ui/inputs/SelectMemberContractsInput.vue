@@ -1,23 +1,23 @@
 <template>
   <div
+    ref="formRef"
     class="relative"
     :class="isFetching ? 'animate-pulse' : ''"
-    ref="formRef"
     data-test="member-contracts-input"
     :data-loading="isFetching || undefined"
   >
     <UFieldGroup :data-test="`member-contracts-input`" class="w-full">
       <UInput
-        v-model="input.name"
         ref="nameInput"
+        v-model="input.name"
         placeholder="Name"
         :data-test="`member-contracts-name-input`"
         :disabled="disabled"
         class="w-28"
       />
       <UInput
-        v-model="input.address"
         ref="addressInput"
+        v-model="input.address"
         placeholder="Address"
         :data-test="`member-contracts-address-input`"
         :disabled="disabled"

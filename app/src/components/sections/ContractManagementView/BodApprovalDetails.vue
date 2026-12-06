@@ -15,7 +15,7 @@
         }}
         {{ type === 'Ownership Transfer Request' ? '' : NETWORK.currencySymbol }}
       </div>
-      <div class="text-sm text-gray-500" v-if="type === 'Ownership Transfer Request'">
+      <div v-if="type === 'Ownership Transfer Request'" class="text-sm text-gray-500">
         {{ formatAddress(teamStore.getContractAddressByType(row.description.split(' ')[3])) }}
       </div>
     </BodApprovalDetailsCard>

@@ -27,8 +27,8 @@
             <template #body>
               <AddMemberForm
                 v-if="teamStore.currentTeamId"
-                :teamId="teamStore.currentTeamId"
-                @memberAdded="closeAddMemberModal"
+                :team-id="teamStore.currentTeamId"
+                @member-added="closeAddMemberModal"
               />
             </template>
           </UModal>
@@ -107,7 +107,7 @@
         >
           <DeleteMemberModal
             :member="{ name: row.original.name, address: row.original.address }"
-            :teamId="teamId"
+            :team-id="teamId"
           />
           <UTooltip :text="pauseWageTooltip(row.original.currentWage)" :delay-duration="0">
             <UButton
@@ -123,7 +123,7 @@
           </UTooltip>
           <SetMemberWageModal
             :member="{ name: row.original.name, address: row.original.address }"
-            :teamId="teamId"
+            :team-id="teamId"
             :wage="row.original.currentWage"
           />
         </div>

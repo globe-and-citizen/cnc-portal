@@ -34,8 +34,8 @@
       <UForm
         :schema="updateTeamSchema"
         :state="updateTeamInput"
-        @submit="executeUpdateTeam"
         class="flex flex-col gap-5"
+        @submit="executeUpdateTeam"
       >
         <UFormField
           name="name"

@@ -35,17 +35,17 @@
       color="error"
       variant="outline"
       :disabled="loading"
-      @click="$emit('close')"
       data-test="cancel-button"
       label="Cancel"
+      @click="$emit('close')"
     />
     <UButton
       :disabled="loading"
       :loading="loading"
       color="primary"
-      @click="$emit('submit', budgetLimit)"
       data-test="approve-button"
       label="Sign & Approve"
+      @click="$emit('submit', budgetLimit)"
     />
   </div>
 </template>

@@ -26,8 +26,8 @@
           itemHeightClass,
           imageClass
         ]"
-        @click="openModal('image', preview)"
         data-test="image-preview"
+        @click="openModal('image', preview)"
       >
         <img :src="preview.previewUrl" class="h-full w-full object-cover" :alt="preview.fileName" />
         <div
@@ -79,9 +79,9 @@
         v-if="canRemove"
         type="button"
         class="bg-error absolute -top-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full text-xs text-white opacity-0 shadow-xs transition-all group-hover:opacity-100 hover:shadow-sm"
-        @click.stop="emit('remove', index)"
         data-test="remove-button"
         aria-label="Remove file"
+        @click.stop="emit('remove', index)"
       >
         <Icon icon="heroicons:x-mark" class="h-3 w-3" />
       </button>
@@ -91,12 +91,12 @@
     <div
       v-if="modalState.type === 'image'"
       class="bg-opacity-90 fixed inset-0 z-999 flex items-center justify-center bg-black p-4"
-      @click="closeModal"
-      @keydown.esc="closeModal"
       data-test="upload-lightbox-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-title"
+      @click="closeModal"
+      @keydown.esc="closeModal"
     >
       <div
         class="relative flex max-h-full max-w-4xl flex-col items-center justify-center rounded-lg bg-black"
@@ -110,9 +110,9 @@
             size="sm"
             icon="heroicons:x-mark"
             class="bg-opacity-60 hover:bg-opacity-80 bg-black text-white"
-            @click="closeModal"
             data-test="upload-lightbox-close"
             aria-label="Close lightbox"
+            @click="closeModal"
           />
           <UButton
             type="button"
@@ -121,9 +121,9 @@
             size="sm"
             icon="heroicons:arrow-down-tray"
             class="bg-opacity-60 hover:bg-opacity-80 bg-black text-white"
-            @click="downloadFile({ key: modalState.key, previewUrl: modalState.url })"
             data-test="upload-lightbox-download"
             aria-label="Download image"
+            @click="downloadFile({ key: modalState.key, previewUrl: modalState.url })"
           />
         </div>
         <UAlert
@@ -146,12 +146,12 @@
     <div
       v-if="modalState.type === 'document'"
       class="bg-opacity-80 fixed inset-0 z-999 flex items-center justify-center bg-black p-4"
-      @click="closeModal"
-      @keydown.esc="closeModal"
       data-test="upload-doc-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="doc-title"
+      @click="closeModal"
+      @keydown.esc="closeModal"
     >
       <div
         class="relative flex h-[80vh] w-full max-w-4xl flex-col rounded-lg bg-white p-4 shadow-xl"
@@ -172,16 +172,16 @@
               color="neutral"
               size="sm"
               label="Close"
-              @click="closeModal"
               data-test="upload-doc-close"
+              @click="closeModal"
             />
             <UButton
               type="button"
               color="success"
               size="sm"
               label="Download"
-              @click="downloadFile({ key: modalState.key, previewUrl: modalState.url })"
               data-test="upload-doc-download"
+              @click="downloadFile({ key: modalState.key, previewUrl: modalState.url })"
             />
           </div>
         </div>

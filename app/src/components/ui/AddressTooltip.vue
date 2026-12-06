@@ -11,6 +11,7 @@
     </UTooltip>
 
     <UTooltip
+      v-if="isSupported"
       data-test="copy-address-tooltip"
       :text="copied ? 'Copied!' : 'Click to copy address'"
       @click="
@@ -18,7 +19,6 @@
           copy(address)
         }
       "
-      v-if="isSupported"
     >
       <IconifyIcon
         icon="heroicons:clipboard-document"
@@ -33,7 +33,7 @@ import { Icon as IconifyIcon } from '@iconify/vue'
 import { NETWORK } from '@/constant'
 import { useClipboard } from '@vueuse/core'
 
-const { type } = defineProps<{
+const { type = undefined } = defineProps<{
   address: string
   slice?: boolean
   type?: 'address' | 'transaction'

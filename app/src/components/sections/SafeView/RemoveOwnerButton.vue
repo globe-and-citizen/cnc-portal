@@ -5,9 +5,9 @@
     variant="outline"
     :disabled="isDisabled"
     :loading="isUpdating"
-    @click="handleRemove"
     data-test="remove-owner-button"
     class="flex items-center gap-1"
+    @click="handleRemove"
   >
     <IconifyIcon icon="heroicons:trash" class="h-4 w-4" />
   </UButton>

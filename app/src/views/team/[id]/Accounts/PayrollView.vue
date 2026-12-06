@@ -13,7 +13,7 @@
     <CashRemunerationOverview />
 
     <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-      <OwnerTreasuryWithdrawAction contractType="CashRemunerationEIP712" />
+      <OwnerTreasuryWithdrawAction contract-type="CashRemunerationEIP712" />
 
       <div
         class="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-4"
@@ -36,7 +36,7 @@
 
     <MemberSection />
 
-    <ContractOwnerCard v-if="cashRemunerationAddress" :contractAddress="cashRemunerationAddress" />
+    <ContractOwnerCard v-if="cashRemunerationAddress" :contract-address="cashRemunerationAddress" />
   </div>
 </template>
 

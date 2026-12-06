@@ -26,7 +26,7 @@
       :ui="{ content: 'sm:max-w-5xl' }"
     >
       <template #body>
-        <CreateVesting v-if="teamStore.currentTeamId" @closeAddVestingModal="handleClose" />
+        <CreateVesting v-if="teamStore.currentTeamId" @close-add-vesting-modal="handleClose" />
       </template>
     </UModal>
   </div>

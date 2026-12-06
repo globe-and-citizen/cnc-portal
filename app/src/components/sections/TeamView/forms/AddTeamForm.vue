@@ -92,7 +92,7 @@
         :show-alert="true"
         :show-skip="true"
         @skip="showSafeDeploymentStep"
-        @contractDeployed="showSafeDeploymentStep"
+        @contract-deployed="showSafeDeploymentStep"
       />
     </div>
 

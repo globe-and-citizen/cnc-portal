@@ -611,12 +611,14 @@ policy is preserved. This display rule does not change share issuance, dividend 
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `afed113648736c861fb19c4319333717f14221c3`
+**Implementation evidence reviewed against:** `0734f2515b5f0d6035b8031f485def164f49bb9d`
 
 - [`DistributeMintAction.vue`](../../../app/src/components/sections/SherTokenView/InvestorActions/DistributeMintAction.vue)
 - [`DistributeMintForm.vue`](../../../app/src/components/sections/SherTokenView/forms/DistributeMintForm.vue)
 - [`MintRecapCard.vue`](../../../app/src/components/sections/SherTokenView/forms/MintRecapCard.vue)
 - [`MintStakeSection.vue`](../../../app/src/components/sections/SherTokenView/forms/MintStakeSection.vue)
+- [`CompensationAmountInput.vue`](../../../app/src/components/sections/SherTokenView/forms/CompensationAmountInput.vue)
+- [`TwinAmountInputs.vue`](../../../app/src/components/sections/SherTokenView/forms/TwinAmountInputs.vue)
 - [`reads.ts`](../../../app/src/composables/investor/reads.ts)
 - [`useSetMigrationRoot.ts`](../../../app/src/composables/investor/useSetMigrationRoot.ts)
 - [`useSweepMigration.ts`](../../../app/src/composables/investor/useSweepMigration.ts)

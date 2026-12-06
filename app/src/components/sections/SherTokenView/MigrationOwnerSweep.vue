@@ -34,8 +34,8 @@
               :loading="sweep.isPending.value"
               :disabled="sweep.isPending.value || archivedDisabled || snapshotClaimCount === 0"
               color="info"
-              @click="onDispatch"
               data-test="dispatch-button"
+              @click="onDispatch"
             >
               Dispatch remaining claims
             </UButton>
@@ -44,8 +44,8 @@
               :disabled="sweep.isPending.value || completion.isPending.value || archivedDisabled"
               color="neutral"
               variant="outline"
-              @click="onComplete"
               data-test="complete-migration-button"
+              @click="onComplete"
             >
               Complete migration
             </UButton>

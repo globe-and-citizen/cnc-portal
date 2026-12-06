@@ -43,8 +43,8 @@
             :loading="claim.isPending.value"
             :disabled="!userAmount || !userProof || claim.isPending.value || !migrationData"
             color="success"
-            @click="onClaim"
             data-test="claim-button"
+            @click="onClaim"
           >
             Claim shares
           </UButton>

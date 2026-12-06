@@ -4,8 +4,8 @@
       <UButton
         color="success"
         :disabled="row.status !== 'enabled' || archivedDisabled || wrongNetwork"
-        @click="showModal = { mount: true, show: true }"
         data-test="transfer-button"
+        @click="showModal = { mount: true, show: true }"
       >
         Spend
       </UButton>
@@ -87,7 +87,7 @@
               transferData = createDefaultTransferData()
             }
           "
-          @closeModal="showModal = { mount: false, show: false }"
+          @close-modal="showModal = { mount: false, show: false }"
         >
           <template #label>
             <span class="text-sm font-medium">Transfer From</span>

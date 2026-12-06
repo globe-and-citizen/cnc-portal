@@ -16,9 +16,9 @@
         color="secondary"
         leading-icon="heroicons-outline:arrows-right-left"
         label="Transfer"
-        @click="openModal"
         :disabled="isWriteDisabled || !hasTheRight || !isBalanceGreaterThanZero"
         data-test="transfer-button"
+        @click="openModal"
       />
     </UTooltip>
 
@@ -38,9 +38,9 @@
           :loading="isLoading"
           :fee-bps="feeBps"
           :error-message="errorMessage"
-          @transfer="handleTransfer"
-          @closeModal="resetTransferValues"
           :is-bod-action="isBodAction"
+          @transfer="handleTransfer"
+          @close-modal="resetTransferValues"
         />
       </template>
     </UModal>

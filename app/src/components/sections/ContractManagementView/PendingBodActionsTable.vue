@@ -17,7 +17,7 @@
     </template>
 
     <template #actions-cell="{ row: { original: row } }">
-      <UButton @click="emits('view-details', row)" color="success" size="sm" label="Approve" />
+      <UButton color="success" size="sm" label="Approve" @click="emits('view-details', row)" />
     </template>
   </UTable>
 </template>

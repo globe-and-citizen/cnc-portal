@@ -7,9 +7,9 @@
           !formattedElection?.resultsPublished &&
           !router.currentRoute.value.fullPath.includes('bod-elections-details')
         "
-        @click="goToElectionDetails"
         :color="electionStatus?.text === 'Active' ? 'primary' : undefined"
         :disabled="isVoteNowDisabled"
+        @click="goToElectionDetails"
       >
         {{
           electionStatus?.text === 'Active'
@@ -32,9 +32,9 @@
       <UButton
         v-if="!electionStatus || formattedElection?.resultsPublished || awaitingPublication"
         color="success"
-        @click="emits('showCreateElectionModal')"
         :disabled="isCreateElectionDisabled"
         label="Create Election"
+        @click="emits('showCreateElectionModal')"
       />
     </UTooltip>
   </div>

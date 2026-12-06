@@ -7,8 +7,8 @@
   <!-- Inline form to add new admin -->
   <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
     <form
-      @submit.prevent="submitAdminChange(newAdminAddress as `0x${string}`, 'addAdmin')"
       class="mb-4 flex items-center space-x-2"
+      @submit.prevent="submitAdminChange(newAdminAddress as `0x${string}`, 'addAdmin')"
     >
       <UInput
         v-model="newAdminAddress"
@@ -50,11 +50,11 @@
       <template #action-cell="{ row: { original: row } }">
         <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
           <UButton
-            @click="submitAdminChange(row.admin, 'removeAdmin')"
             size="xs"
             color="error"
             label="Remove"
             :disabled="archivedDisabled"
+            @click="submitAdminChange(row.admin, 'removeAdmin')"
           />
         </TeamArchivedTooltip>
       </template>

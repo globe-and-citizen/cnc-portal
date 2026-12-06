@@ -3,15 +3,15 @@
     <UButton
       variant="ghost"
       size="xs"
-      @click="openEditModal"
       data-test="edit-claim-button"
       icon="heroicons:pencil-square"
+      @click="openEditModal"
     />
     <UButton
       variant="ghost"
       size="xs"
-      @click="showDeleteModal = true"
       data-test="delete-claim-button"
+      @click="showDeleteModal = true"
     >
       <IconifyIcon icon="heroicons:trash" class="text-error h-4 w-4" />
     </UButton>

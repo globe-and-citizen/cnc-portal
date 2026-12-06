@@ -15,13 +15,13 @@
     class="flex flex-col gap-4"
     @submit="submitForm"
   >
-    <SelectMemberContractsInput v-model="model.address" @selectItem="handleSelectItem" />
+    <SelectMemberContractsInput v-model="model.address" @select-item="handleSelectItem" />
 
     <UFormField class="w-full" name="amount">
       <TokenAmountInput
-        :tokens="tokens"
         v-model="tokenAmountModel"
-        :isLoading="props.loading"
+        :tokens="tokens"
+        :is-loading="props.loading"
         :fee-bps="props.feeBps"
       >
         <template #label>

@@ -10,7 +10,7 @@
         <!-- BOD Card -->
         <OwnershipRecipientOptionCard
           label="Transfer to BOD"
-          :isSelected="selectedOption === 'bod'"
+          :is-selected="selectedOption === 'bod'"
           icon="heroicons:user-group-solid"
           @selected="selectedOption = 'bod'"
         />
@@ -18,7 +18,7 @@
         <!-- Member Card -->
         <OwnershipRecipientOptionCard
           label="Transfer to Member"
-          :isSelected="selectedOption === 'member'"
+          :is-selected="selectedOption === 'member'"
           icon="heroicons:user-solid"
           @selected="selectedOption = 'member'"
         />
@@ -52,8 +52,8 @@
 
         <div class="h-20">
           <UserIdentity
-            class="bg-muted grow rounded-lg p-4 hover:cursor-pointer"
             v-if="input.address"
+            class="bg-muted grow rounded-lg p-4 hover:cursor-pointer"
             :user="input"
           />
         </div>
@@ -64,7 +64,7 @@
           :hidden-members="[]"
           show-on-focus
           member-scope="team-members"
-          @selectMember="selectMember"
+          @select-member="selectMember"
         />
         <UAlert v-if="addressError" color="error" :description="addressError" class="mt-2" />
       </div>
@@ -81,15 +81,15 @@
       class="mt-6 flex"
       :class="{ 'justify-end': isBodAction, 'justify-between': !isBodAction }"
     >
-      <UButton v-if="!isBodAction" color="error" @click="currentStep--" data-test="back-button">
+      <UButton v-if="!isBodAction" color="error" data-test="back-button" @click="currentStep--">
         <span><IconifyIcon icon="heroicons:arrow-left" /></span> Back
       </UButton>
       <UButton
         :loading="loading"
         color="primary"
         data-test="transfer-ownership-button"
-        @click="handleTransferOwnership"
         :disabled="loading"
+        @click="handleTransferOwnership"
       >
         Transfer Ownership
       </UButton>

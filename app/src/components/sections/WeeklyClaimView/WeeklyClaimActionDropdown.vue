@@ -1,5 +1,5 @@
 <template>
-  <div v-if="status !== 'withdrawn'" class="inline-flex items-center" ref="dropdownRef">
+  <div v-if="status !== 'withdrawn'" ref="dropdownRef" class="inline-flex items-center">
     <Teleport to="body">
       <ul
         v-if="isOpen"
@@ -127,8 +127,8 @@
             <CRSigne
               :weekly-claim="weeklyClaim"
               :is-drop-down="true"
-              @close="closeDropdown"
               :is-resign="true"
+              @close="closeDropdown"
             />
           </li>
         </template>
@@ -182,7 +182,7 @@ export type Action = 'sign' | 'withdraw' | 'disable' | 'enable' | 'resign'
 // Props
 interface Props {
   weeklyClaim: WeeklyClaim
-  status: Status
+  status?: Status
 }
 
 const props = withDefaults(defineProps<Props>(), {

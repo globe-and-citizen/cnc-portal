@@ -12,7 +12,7 @@
     <MyApprovedExpenseSection />
 
     <ApprovedExpensesSection />
-    <ContractOwnerCard v-if="expenseContractAddress" :contractAddress="expenseContractAddress" />
+    <ContractOwnerCard v-if="expenseContractAddress" :contract-address="expenseContractAddress" />
     <ExpenseTransactions v-if="expenseContractAddress" :expense-address="expenseContractAddress" />
   </div>
 </template>

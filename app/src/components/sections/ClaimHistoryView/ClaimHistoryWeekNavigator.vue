@@ -10,13 +10,13 @@
           v-for="weekItem in monthWeeksWithClaims"
           :key="weekItem.week.isoString"
           :data-test="`week-${weekItem.week.isoString}`"
-          @click="selectWeek(weekItem.week)"
           :class="[
             'cursor-pointer rounded-lg border p-3',
             weekItem.week.isoString === internalSelectedWeek.isoString
               ? 'border-emerald-500 bg-emerald-50 text-gray-800'
               : 'hover:bg-gray-50'
           ]"
+          @click="selectWeek(weekItem.week)"
         >
           <div class="flex items-center justify-between text-base font-medium">
             Week

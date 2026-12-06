@@ -101,8 +101,8 @@ const MOCK_DATA = {
 // Component stubs
 const AddressTooltipStub = defineComponent({ template: '<div></div>' })
 const TransferFormStub = defineComponent({
-  emits: ['transfer', 'closeModal', 'update:modelValue'],
   props: ['modelValue', 'loading', 'tokens'],
+  emits: ['transfer', 'closeModal', 'update:modelValue'],
   template:
     "<div><button data-test=\"emit-transfer\" @click=\"$emit('transfer', { address: { name: 'Recipient', address: '0x3333333333333333333333333333333333333333' }, token: modelValue.token, amount: '1' })\">Transfer</button><button data-test=\"emit-invalid-transfer\" @click=\"$emit('transfer', { address: { name: '', address: '' }, token: modelValue.token, amount: '0' })\">Invalid</button></div>"
 })

@@ -86,8 +86,8 @@
             color="neutral"
             variant="outline"
             :disabled="isLoading"
-            @click="handleClose"
             data-test="cancel-button"
+            @click="handleClose"
           >
             Cancel
           </UButton>

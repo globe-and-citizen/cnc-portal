@@ -184,6 +184,7 @@ interface Props {
 const toast = useToast()
 
 const props = withDefaults(defineProps<Props>(), {
+  initialData: undefined,
   mode: 'create',
   loading: false,
   existingFiles: () => [],

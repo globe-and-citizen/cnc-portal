@@ -2,7 +2,7 @@
   <BodMembersSection />
   <ElectionSummarySection v-if="nextElectionId" :election-id="currentElectionId" />
   <PastElectionsSection />
-  <ContractOwnerCard v-if="electionsAddress" :contractAddress="electionsAddress" />
+  <ContractOwnerCard v-if="electionsAddress" :contract-address="electionsAddress" />
 </template>
 
 <script setup lang="ts">

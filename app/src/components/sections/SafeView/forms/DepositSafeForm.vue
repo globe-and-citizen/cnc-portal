@@ -10,9 +10,9 @@
   <UForm :schema="formSchema" :state="{ amount }" @submit="submitForm">
     <UFormField name="amount" class="w-full">
       <TokenAmountInput
-        :tokens="tokenList"
         v-model="tokenAmountModel"
-        :isLoading="isLoading"
+        :tokens="tokenList"
+        :is-loading="isLoading"
         @validation="isAmountValid = $event"
       >
         <template #label>

@@ -6,9 +6,9 @@
     :data-loading="isFetching || undefined"
   >
     <UInput
-      type="text"
-      v-model="input"
       ref="inputSearch"
+      v-model="input"
+      type="text"
       placeholder="Search by name or address"
       data-test="member-input"
       :disabled="disabled"
@@ -28,7 +28,6 @@
             <div
               v-for="user in filteredUsers.slice(0, 8)"
               :key="user.address"
-              @click="handleSelectMember(user)"
               class="flex items-center"
               :class="
                 isSafeOwner(user)
@@ -38,6 +37,7 @@
                     : 'cursor-pointer'
               "
               data-test="user-row"
+              @click="handleSelectMember(user)"
             >
               <UTooltip
                 :text="
@@ -85,7 +85,7 @@ interface Props {
   disabled?: boolean
   showOnFocus?: boolean
   memberScope?: MemberSelectionScope
-  hiddenMembers: User[]
+  hiddenMembers?: User[]
   currentSafeOwners?: string[]
 }
 

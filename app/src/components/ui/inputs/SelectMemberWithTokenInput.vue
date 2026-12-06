@@ -1,8 +1,8 @@
 <template>
   <div
+    ref="formRef"
     class="relative"
     :class="teamStore.currentTeamMeta.isPending ? 'animate-pulse' : ''"
-    ref="formRef"
     data-test="member-input"
   >
     <div
@@ -10,21 +10,21 @@
       :data-test="`member-input`"
     >
       <UInput
+        ref="nameInput"
+        v-model="input.name"
         type="text"
         variant="none"
         class="w-24"
-        v-model="input.name"
-        ref="nameInput"
         placeholder="Member Name "
         :data-test="`member-name-input`"
       />
       |
       <UInput
+        ref="addressInput"
+        v-model="input.address"
         type="text"
         variant="none"
         class="grow"
-        ref="addressInput"
-        v-model="input.address"
         :data-test="`member-address-input`"
         placeholder="Member Address"
       />
@@ -50,9 +50,9 @@
           <div
             v-for="user in filteredMembers.slice(0, 8)"
             :key="user.address"
-            @click="selectMember(user)"
             class="flex cursor-pointer items-center"
             data-test="user-row"
+            @click="selectMember(user)"
           >
             <UserIdentity
               class="bg-muted hover:bg-elevated grow rounded-lg p-4"

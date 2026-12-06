@@ -55,20 +55,20 @@
   <div class="mt-6 flex justify-end gap-2">
     <UButton
       color="error"
-      @click="$emit('close')"
       data-test="cancel-button"
       variant="ghost"
       leading-icon="heroicons:arrow-left"
       label="Close"
+      @click="$emit('close')"
     />
     <UTooltip :text="hasApproved ? 'You have already approved' : 'Click to approve this action'">
       <UButton
         color="primary"
         data-test="transfer-ownership-button"
-        @click="$emit('approve-action', row.actionId, row.id)"
         :loading="loading"
         :disabled="hasApproved || loading"
         label="Approve Action"
+        @click="$emit('approve-action', row.actionId, row.id)"
       />
     </UTooltip>
   </div>

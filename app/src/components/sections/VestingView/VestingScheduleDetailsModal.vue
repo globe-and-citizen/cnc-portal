@@ -76,12 +76,12 @@ const scheduleDetails = computed(() => {
 const boundaries = computed(() => {
   if (!props.schedule) return []
   return [
-    boundary('Starts', props.schedule.start),
-    boundary('Cliff ends', props.schedule.cliffEnd),
-    boundary('Fully vested', props.schedule.end)
+    formatBoundary('Starts', props.schedule.start),
+    formatBoundary('Cliff ends', props.schedule.cliffEnd),
+    formatBoundary('Fully vested', props.schedule.end)
   ]
 })
-const boundary = (label: string, timestamp: number) => {
+const formatBoundary = (label: string, timestamp: number) => {
   const value = fromUnix(timestamp).toDate()
   return { label, local: `${formatVestingBoundary(value)} local`, utc: formatDateUtc(value) }
 }

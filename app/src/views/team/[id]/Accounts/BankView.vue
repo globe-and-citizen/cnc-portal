@@ -3,7 +3,7 @@
     <BankBalanceSection v-if="bankAddress" ref="bankBalanceSection" :bank-address="bankAddress!" />
     <TokenHoldingsSection v-if="bankAddress" :rows="holdingRows" :is-loading="isLoadingHoldings" />
 
-    <ContractOwnerCard v-if="bankAddress" :contractAddress="bankAddress" />
+    <ContractOwnerCard v-if="bankAddress" :contract-address="bankAddress" />
     <BankTransactions v-if="bankAddress" :bank-address="bankAddress!" />
   </div>
 </template>

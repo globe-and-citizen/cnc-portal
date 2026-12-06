@@ -21,6 +21,7 @@
               (row.sourceGeneration !== 'previous' &&
                 !(contractOwnerAddress === userDataStore.address))
             "
+            label="Disable"
             @click="
               () => {
                 isLoadingSetStatus = true
@@ -28,7 +29,6 @@
                 deactivateApproval(row)
               }
             "
-            label="Disable"
           />
         </UTooltip>
         <UTooltip :text="archivedTooltip">
@@ -43,6 +43,7 @@
               (row.sourceGeneration !== 'previous' &&
                 !(contractOwnerAddress === userDataStore.address))
             "
+            label="Enable"
             @click="
               () => {
                 isLoadingSetStatus = true
@@ -50,7 +51,6 @@
                 activateApproval(row)
               }
             "
-            label="Enable"
           />
         </UTooltip>
       </template>

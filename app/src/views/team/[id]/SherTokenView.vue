@@ -8,7 +8,7 @@
     <ShareholderList />
   </div>
   <div class="flex flex-col gap-y-8">
-    <ContractOwnerCard v-if="investorsAddress" :contractAddress="investorsAddress" />
+    <ContractOwnerCard v-if="investorsAddress" :contract-address="investorsAddress" />
     <InvestorsTransactions />
   </div>
 </template>

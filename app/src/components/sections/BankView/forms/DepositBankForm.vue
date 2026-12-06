@@ -3,8 +3,8 @@
 
   <UStepper
     v-if="selectedToken?.token.id !== 'native'"
-    :items="stepperItems"
     v-model="currentStep"
+    :items="stepperItems"
     disabled
     class="my-4 w-full"
   />
@@ -12,9 +12,9 @@
   <UForm :schema="formSchema" :state="{ amount }" @submit="submitForm">
     <UFormField name="amount" class="w-full">
       <TokenAmountInput
-        :tokens="tokenList"
         v-model="tokenAmountModel"
-        :isLoading="isLoading"
+        :tokens="tokenList"
+        :is-loading="isLoading"
         :max-amount="maxAmountInput"
         @validation="isAmountValid = $event"
       >

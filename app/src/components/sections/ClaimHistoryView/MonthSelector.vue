@@ -3,11 +3,11 @@
     class="mb-4 flex w-full max-w-full flex-col gap-2 sm:flex-wrap md:flex-row md:items-center md:justify-between"
   >
     <UButton
-      @click="goToPrevMonth"
       class="flex w-full items-center justify-center whitespace-nowrap sm:w-auto"
       size="sm"
       icon="heroicons:chevron-left"
       data-test="prev-month"
+      @click="goToPrevMonth"
     />
 
     <div class="relative w-full text-center sm:w-auto">
@@ -63,11 +63,11 @@
     </div>
 
     <UButton
-      @click="goToNextMonth"
       class="flex w-full items-center justify-center whitespace-nowrap sm:w-auto"
       size="sm"
       icon="heroicons:chevron-right"
       data-test="next-month"
+      @click="goToNextMonth"
     />
   </div>
 </template>

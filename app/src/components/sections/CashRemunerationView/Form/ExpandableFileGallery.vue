@@ -53,8 +53,8 @@
         :key="preview.key || i"
         type="button"
         class="group relative h-16 w-16 overflow-hidden rounded-md border border-gray-200 hover:scale-105 hover:border-emerald-500 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
-        @click="openModal(preview.isImage ? 'image' : 'document', preview)"
         data-test="expanded-preview"
+        @click="openModal(preview.isImage ? 'image' : 'document', preview)"
       >
         <img
           v-if="preview.isImage && preview.previewUrl"
@@ -100,8 +100,8 @@
               size="sm"
               class="bg-opacity-60 hover:bg-opacity-80 bg-black text-white"
               icon="heroicons:x-mark"
-              @click="closeModal"
               data-test="expanded-preview-close"
+              @click="closeModal"
             />
             <UButton
               variant="ghost"
@@ -109,8 +109,8 @@
               size="sm"
               class="bg-opacity-60 hover:bg-opacity-80 bg-black text-white"
               icon="heroicons:arrow-down-tray"
-              @click="downloadFile({ key: modalState.key, previewUrl: modalState.url })"
               data-test="expanded-preview-download"
+              @click="downloadFile({ key: modalState.key, previewUrl: modalState.url })"
             />
           </div>
 

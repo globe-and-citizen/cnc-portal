@@ -9,12 +9,12 @@
             :disabled="
               isWriteDisabled || !(userDataStore.address === contractOwnerAddress || isBodAction())
             "
+            data-test="approve-users-button"
             @click="
               () => {
                 approveUsersModal = { mount: true, show: true }
               }
             "
-            data-test="approve-users-button"
           >
             Approve Member
           </UButton>

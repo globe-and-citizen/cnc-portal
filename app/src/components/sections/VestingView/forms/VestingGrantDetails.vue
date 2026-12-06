@@ -33,7 +33,7 @@
         show-on-focus
         member-scope="team-members"
         data-test="member"
-        @selectMember="selectMember"
+        @select-member="selectMember"
       />
     </UFormField>
 

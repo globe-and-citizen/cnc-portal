@@ -29,7 +29,7 @@ const props = withDefaults(
     reason?: string
     parentAmount?: string | number
   }>(),
-  { color: 'primary' }
+  { color: 'primary', reason: undefined, parentAmount: undefined }
 )
 const { resolveUser } = useTransactionPresentation()
 

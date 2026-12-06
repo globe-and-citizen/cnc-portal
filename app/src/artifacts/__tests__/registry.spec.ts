@@ -25,6 +25,7 @@ describe('artifacts/registry', () => {
     // needs to be regenerated from a real local deploy to pick up the V2
     // beacon address. Unrelated to the Investor v1->v2 migration in this PR;
     // re-enable once chain-31337.json is refreshed.
+    // eslint-disable-next-line vitest/no-disabled-tests -- The committed local deployment snapshot must be regenerated first.
     it.skip('matches the active Hardhat Officer beacon to the V2 deployment snapshot', () => {
       expect(latestDeployedVersionForChain(31337)).toBe('V2')
     })

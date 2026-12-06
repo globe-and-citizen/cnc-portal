@@ -61,7 +61,7 @@
         <MintForm
           v-if="mintIndividualModal.mount"
           v-model="mintIndividualModal.show"
-          :memberInput="{
+          :member-input="{
             name: getShareholderName(selectedShareholder!),
             address: selectedShareholder!
           }"
