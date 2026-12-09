@@ -11,6 +11,17 @@ CNC Portal helps open-source projects recognize contributors' micro-contribution
 - **Local environment:** use the component `.env.example` files and the development Compose configuration. Exact runtime requirements and
   commands are owned by each component's `package.json`; there is no root npm workspace.
 
+## AI agent skills
+
+Install the complete W3 Frame collection for your user and select your agents:
+
+```sh
+npx skills add W3-Frame/agent-skills --skill '*' --global
+```
+
+Start a new agent session if needed. See [AGENTS.md](./AGENTS.md) and the [CNC GitHub workflow](./docs/development-guide/github-workflow.md)
+for project-specific rules.
+
 ## Components
 
 | Component                    | Purpose                                      | Setup and executable source                                                                                                               |

@@ -1,17 +1,12 @@
----
-name: cnc-github-flow
-description: Manage CNC Portal GitHub issues, Sprint hierarchy, pull requests, reviews, and publication. Use when creating or updating an issue or PR, linking work to a Sprint, reviewing a PR, or publishing a prepared feature branch.
----
+# CNC-specific GitHub workflow
 
-# CNC GitHub flow
-
-Use `gh`, not the GitHub MCP, under `AGENTS.md`. Keep GitHub text in English and follow the shared title conventions and public-repository
-hygiene in [CONTRIBUTION.md](../../../CONTRIBUTION.md#github-and-review).
+Use `w3-git-github` as the primary Git and GitHub lifecycle workflow. This guide adds CNC-specific requirements. Use `gh` under `AGENTS.md`
+and follow the shared contribution contract.
 
 ## Sprint, Goal and Release issue titles
 
 Follow the shared
-[Sprint, Goal, release issue and promotion PR title rules](../../../.github/copilot-instructions/commit-conventions.md#sprint-goal-and-release-issue-titles).
+[Sprint, Goal, release issue and promotion PR title rules](../../.github/copilot-instructions/commit-conventions.md#sprint-goal-and-release-issue-titles).
 That guide owns the formats for every contributor; this section retains the existing navigation anchor.
 
 ## Create or organize an issue
@@ -25,11 +20,11 @@ That guide owns the formats for every contributor; this section retains the exis
    ```
 
 3. Give the issue a concise problem, scope boundary, acceptance criteria, and validation evidence expected. Complete its relationship plan
-   using [Development Relationship Validation](../../../docs/development-guide/relationship-validation.md), including affected consumers,
+   using [Development Relationship Validation](../../docs/development-guide/relationship-validation.md), including affected consumers,
    applicability, and completion proposals. Assign it to the current authenticated user.
 4. Identify the native parent before creating or reusing an issue. Attach Goals and transverse categories to the Sprint. Keep work directly
    required by a Goal under that Goal; otherwise use the category matching the work as described in
-   [CONTRIBUTION.md](../../../CONTRIBUTION.md#sprint-categories). A native issue has one parent; use links for additional classification.
+   [CONTRIBUTION.md](../../CONTRIBUTION.md#sprint-categories). A native issue has one parent; use links for additional classification.
    Attach backlog work under its appropriate backlog parent. Establish any missing parent before attaching a child; do not leave work
    orphaned. Verify cross-repository relationships and report any unsupported relationship. Attach a child using its database id:
 
@@ -48,11 +43,11 @@ That guide owns the formats for every contributor; this section retains the exis
    chain and the relevant parent child lists by readback. If the Sprint, scope, ownership, or supported native relationship is unclear,
    leave the discrepancy visible and resolve it before treating placement as complete; do not silently assign unrelated work to the Sprint.
 
-5. Create specific Sprint outcomes using the [Sprint Goal template](../../../.github/ISSUE_TEMPLATE/sprint_goal.md) and transverse
-   coordinators using the [Sprint Category template](../../../.github/ISSUE_TEMPLATE/sprint_category.md). Preserve Goal outcomes and keep
-   delivery criteria and evidence on each owning issue.
+5. Create specific Sprint outcomes using the [Sprint Goal template](../../.github/ISSUE_TEMPLATE/sprint_goal.md) and transverse coordinators
+   using the [Sprint Category template](../../.github/ISSUE_TEMPLATE/sprint_category.md). Preserve Goal outcomes and keep delivery criteria
+   and evidence on each owning issue.
 6. Add the issue to the CNC Kanban Board and initialize every applicable field using the
-   [Kanban Project field contract](../../../docs/development-guide/kanban-project.md). Inspect live field options and iterations, set Size,
+   [Kanban Project field contract](../../docs/development-guide/kanban-project.md). Inspect live field options and iterations, set Size,
    Status and Priority, resolve Sprint Iteration from agreed scope, and assess Blocking and actual implementation dates. This also applies
    to reused issues and cross-repository children. Do not rely on auto-add workflows or native parent attachment to populate the card.
 7. Read back the child's native parent, the parent's sub-issue list, and the exact Project item with all applicable fields. Resolve any
@@ -61,8 +56,8 @@ That guide owns the formats for every contributor; this section retains the exis
 ## Maintain the issue's kanban card
 
 1. Before implementation, verify the full native Sprint ancestry as described above, then verify the tracking issue's membership and fields
-   under the [field contract](../../../docs/development-guide/kanban-project.md). When implementation actually begins, set Start date and
-   the appropriate Status. Preserve an earlier evidenced Start date when resuming work.
+   under the [field contract](../../docs/development-guide/kanban-project.md). When implementation actually begins, set Start date and the
+   appropriate Status. Preserve an earlier evidenced Start date when resuming work.
 2. At implementation completion, set End date to the actual finish date and move to Implementation Done or Validation as appropriate.
    Required review or acceptance remains pending under the issue's own criteria.
 3. On an agreed scope, Sprint, priority, blocker or lifecycle change, reconcile the affected card fields. Reopening implementation clears
@@ -132,20 +127,13 @@ stop at a recommendation or request the same authorization again.
    closure does not suppress a real impact higher in the hierarchy. A verified Goal closure warrants a concise Sprint outcome update,
    without a technical progress journal.
 
-## Publish a branch
+## Publish CNC changes
 
-1. Confirm the branch is `feature/<slug>` and inspect the exact diff before staging. Do not stage unrelated work.
-2. Run the [shared validation](../../../CONTRIBUTION.md#required-validation-before-pushing) for every touched subproject, plus any
-   applicable agent execution checks.
-3. Commit each logical change atomically, then push the feature branch. Never push directly to `main`, `master`, or `develop`; never
-   force-push without explicit approval.
-4. Open a draft PR against `develop` unless the user asks for review-ready status. Use `.github/pull_request_template.md`, describe user or
-   developer impact and validation, complete the relationship results with revision and evidence, and include `Closes #N` or `Fixes #N`.
-   Keep unresolved required guarantees visible in drafts and resolve them before requesting review. Write multiline Markdown to a body file
-   and pass it through `--body-file`; do not pass escaped `\n` in a shell `--body` string. Read the published body back before considering
-   the artifact complete.
-5. Verify the tracking issue's kanban membership and fields against the current implementation stage, including its actual dates. A
-   published PR or successful CI does not establish issue setup, required acceptance, or Project completion.
+Use the shared skill for branches, commits, push and pull requests. Run the
+[shared validation](../../CONTRIBUTION.md#required-validation-before-pushing) for every touched subproject, including documentation
+freshness. Open a draft PR against `develop` unless instructed otherwise. Use the PR template, complete relationship validation and keep
+unresolved required guarantees visible. Reconcile the tracking issue's Project fields and actual implementation dates; publication or
+passing CI does not establish acceptance.
 
 ## Wait for pull request checks
 
@@ -171,9 +159,9 @@ timing. If an event stream is used, read current state after it attaches and rec
 
 ## Release preparation and follow-up
 
-For a repository release, follow the canonical [release procedure](../../../docs/platform/RELEASE_AUTOMATION.md). Create or reuse its
-tracking issue from the [release issue template](../../../.github/ISSUE_TEMPLATE/release.md), complete native hierarchy and Project setup,
-and use the [release PR template](../../../.github/PULL_REQUEST_TEMPLATE/release.md) for promotion from `release/vX.Y.Z` to `main`.
+For a repository release, follow the canonical [release procedure](../../docs/platform/RELEASE_AUTOMATION.md). Create or reuse its tracking
+issue from the [release issue template](../../.github/ISSUE_TEMPLATE/release.md), complete native hierarchy and Project setup, and use the
+[release PR template](../../.github/PULL_REQUEST_TEMPLATE/release.md) for promotion from `release/vX.Y.Z` to `main`.
 
 Assess combined-release relationships and record exact revisions, applicable evidence, independent review and required human decisions.
 After merge, verify publication and the need for `main` → `develop` synchronization under the guide. Keep the issue open, or reopen it,

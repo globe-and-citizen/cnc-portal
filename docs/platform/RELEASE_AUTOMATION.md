@@ -9,7 +9,7 @@ contract upgrades require their own explicitly scoped work and evidence.
 - Create the tracking issue from the [release issue template](../../.github/ISSUE_TEMPLATE/release.md), titled `[Release] vX.Y.Z`.
 - Prepare the promotion PR using the [release PR template](../../.github/PULL_REQUEST_TEMPLATE/release.md), with the same `[Release] vX.Y.Z`
   title as its tracking issue.
-- Follow [AGENTS.md](../../AGENTS.md) and the [GitHub flow skill](../../.agents/skills/cnc-github-flow/SKILL.md) for assignment, native
+- Follow [AGENTS.md](../../AGENTS.md) and the [CNC GitHub workflow](../../docs/development-guide/github-workflow.md) for assignment, native
   hierarchy, Kanban fields, review and publication. Follow [commit conventions](../../.github/copilot-instructions/commit-conventions.md)
   for English commit and ordinary PR titles. Release issues and promotion PRs follow the
   [dedicated title rules](../../.github/copilot-instructions/commit-conventions.md#sprint-goal-and-release-issue-titles), without a

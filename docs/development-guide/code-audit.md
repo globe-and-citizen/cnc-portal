@@ -130,7 +130,7 @@ existing reports and IDs. These paths are ignored by Git and are local artifacts
 The run report owns the diagnosis and correction proposal. The register links to those details and owns the current choice, progress and
 history. Keep the output proportional to the scope; summarize repeated evidence instead of duplicating the full narrative in both files.
 
-When GitHub tracking is authorized, use the [GitHub flow](../../.agents/skills/cnc-github-flow/SKILL.md), preferably through `gh`. Search
+When GitHub tracking is authorized, use the [GitHub flow](../../docs/development-guide/github-workflow.md), preferably through `gh`. Search
 for existing work first; create one issue per independent remediation unit, allowing several cases to share an issue when the root cause and
 correction genuinely coincide. Preserve the required native parent, assignment and templates. Reference stable case IDs in the issue and
 link its PR; recording a decision must not silently rewrite product acceptance criteria.

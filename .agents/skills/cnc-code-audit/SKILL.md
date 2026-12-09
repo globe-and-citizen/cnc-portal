@@ -47,9 +47,9 @@ Maintain the current case register as well as the report. Keep recommendation, a
 separate. Append dated decision/change events with actor and evidence; preserve deferred, accepted-risk, rejected and completed cases.
 Update states only from actual decisions and current proof. An issue closure, green CI or merged PR alone cannot mark a correction verified.
 
-For authorized GitHub tracking, use `cnc-github-flow` and `gh`, reuse appropriate existing work, preserve native hierarchy and read back
-published artifacts. Otherwise deliver the local report/register and clearly state that they are local. If GitHub is already authoritative,
-label an unavailable refresh as unchecked/stale instead of silently treating a local snapshot as current.
+For authorized GitHub tracking, use `w3-git-github` and the CNC GitHub workflow and `gh`, reuse appropriate existing work, preserve native
+hierarchy and read back published artifacts. Otherwise deliver the local report/register and clearly state that they are local. If GitHub is
+already authoritative, label an unavailable refresh as unchecked/stale instead of silently treating a local snapshot as current.
 
 ## Validate and Deliver
 
