@@ -80,52 +80,28 @@ Each level owns a different contract. Classify an issue by its role and agreed s
 Goals may be Product, Quality, Technical, Documentation, or another agreed outcome type. Do not force technical or coordination outcomes
 into product User Stories. Routine PR publication, commits, CI runs and test logs belong on the delivery issue or PR.
 
-When an issue's scope, plan, status, blocker, validation evidence, or completion changes:
+Use `w3-git-github` to trace impacts through ancestors, sibling branches and descendants, update affected issues, and report the results to
+the user in its shared format. Reconcile both parent chains when scope moves. Apply the role-specific boundaries above and the
+[Kanban Project field contract](./kanban-project.md).
 
-1. Read the changed issue, its descendants, its native parent, and each ancestor. At each ancestor, inspect the other child branches for a
-   shared dependency, assumption, scope, acceptance criterion, sequence, or validation claim affected by the change. A native parent link
-   alone does not justify a progress update on every ancestor.
-2. Apply the receiving issue's contract from the table above. Edit its body for durable scope, plan, dependency, or criterion changes; use a
-   concise comment for a significant decision or milestone; check only criteria that this issue owns and that the evidence satisfies. Link
-   the originating issue and evidence without copying its execution log. Propagate concrete impacts through relevant sibling branches and
-   their descendants, then reassess affected ancestors. Stop updates at branches with no concrete impact; do not copy status or checklist
-   changes mechanically. Track visited issues so each affected branch is updated once per change.
-3. Apply the Sprint-root boundary even when the Sprint is the immediate parent. Update its body, comments, checklist, or manual Project
-   status only for a change to agreed objectives or scope, a major Sprint-level blocker, or a verified Goal outcome. A PR opening, new
-   commit, CI or test result, or PR merge alone does not meet that threshold. Keep commit hashes, validation logs, and per-PR progress on
-   the delivery issue or PR. Do not add or restore a technical progress section in the Sprint plan under `Notes`,
-   `Corrective delivery status`, or another heading.
-4. Reconcile a moved issue with both its old and new parent chains. Update parent summaries only for concrete scope, dependency, blocker, or
-   outcome changes, applying each level's contract. Reassess each affected issue's Project status against its own exit criteria and update
-   it when warranted. Reconcile affected kanban fields under the field contract. After a closure, apply the parent-closure procedure below.
-5. Read back updated descriptions, comments, checklists, native relationships, and project statuses. Leave unresolved decisions or missing
-   evidence visible rather than presenting an affected issue as complete.
+Update the Sprint root only for a change to agreed objectives or scope, a major Sprint-level blocker, or a verified Goal outcome. PR
+publication, commits, CI, tests and a PR merge alone do not meet that threshold. Keep execution logs on the delivery issue or PR; do not add
+a technical progress journal to the Sprint plan.
 
 ## Reassess and close parents after delivery
 
-Closing a child triggers a completion assessment of its native parent. Within the authorized work, perform eligible parent closures; do not
-stop at a recommendation or request the same authorization again.
+Follow `w3-git-github` to evaluate and close eligible ancestors, record evidence, and read back the outcome. Apply each CNC issue's own
+contract:
 
-1. Read the parent's current body, native children and complete scoped descendant tree, linked delivery PRs, required evidence, and
-   owner/validator decisions. A closed child, including one closed as `not planned`, is not proof that its deliverable was completed.
-2. Apply the parent's own closure contract:
-   - Ordinary parent or coordinator: all promised delivery lots, integration milestones and required validations are complete, with no
-     remaining work or blocker in its agreed scope.
-   - Sprint Goal: its expected outcome and exit criteria are satisfied with the required proof and acceptance from its named validator.
-     Technical delivery or green CI does not substitute for required human Product/QA acceptance.
-   - Sprint plan: all agreed commitments, including approved scope changes and corrective work, are resolved and required Sprint review or
-     acceptance is recorded. Explicitly accepted deferrals may resolve scope, but must remain identified as deferred rather than delivered.
-     The end date or closure of one Goal does not complete a Sprint.
-3. If a required child, deliverable, blocker, proof, or validation remains unresolved, leave the parent open and record the specific gap at
-   the appropriate level. Do not weaken criteria, invent acceptance, or remove/reparent unfinished work merely to permit closure. Open-ended
-   backlog or coordination roots need an explicitly completed scope before they can close.
-4. When eligible, reconcile the parent's own checklist and record a concise closure rationale with the relevant outcome evidence. Close the
-   parent as completed, align its Project status with completion when applicable, and independently read back its body, issue state, native
-   relationships and Project fields. Preserve canonical product-validation status unless its own acceptance was recorded.
-5. After verifying the closure, repeat the assessment for the next native parent. Stop the closure sequence at the first ineligible parent
-   or at a root. Continue propagating concrete dependencies, risks or scope changes when needed under the level-specific rules; stopping a
-   closure does not suppress a real impact higher in the hierarchy. A verified Goal closure warrants a concise Sprint outcome update,
-   without a technical progress journal.
+- Ordinary parent or coordinator: all promised delivery lots, integration milestones and required validations are complete, with no
+  remaining work or blocker in scope.
+- Sprint Goal: its expected outcome and exit criteria are satisfied with the required proof and acceptance from its named validator.
+- Sprint plan: all agreed commitments, including approved scope changes and corrective work, are resolved and required Sprint review or
+  acceptance is recorded. Explicitly accepted deferrals remain identified as deferred rather than delivered.
+
+Do not weaken criteria, invent acceptance, or remove or reparent unfinished work merely to permit closure. Open-ended backlog and
+coordination roots need an explicitly completed scope before they can close. Align each eligible issue's Project status with its own
+completion under the [field contract](./kanban-project.md). A verified Goal closure warrants a concise Sprint outcome update.
 
 ## Publish CNC changes
 
@@ -137,25 +113,17 @@ passing CI does not establish acceptance.
 
 ## Wait for pull request checks
 
-Minimize repeated GitHub reads while keeping the current PR head and required checks authoritative. Prefer a verified event-driven listener
-when available; otherwise use the following adaptive polling defaults. Do not use `gh run watch` or `gh pr checks --watch` at their default
-short intervals as a substitute for this procedure. Wait locally between grouped reads without repeatedly asking the agent to check.
+Follow `w3-git-github` for current-head verification, expected checks, grouped reads and reporting. For CNC, prefer a verified event-driven
+listener; otherwise use these evidence-informed polling starting points:
 
-1. After a push, read the PR head and checks together. Identify workflows expected from the change and their trigger conditions; checks that
-   have not appeared are not evidence of success. Count delays from workflow start when known, accounting for time already elapsed.
-2. For pending frontend E2E, check around 15 minutes after its start, then every 3 minutes. If early failure detection matters, add one
-   grouped read around 2 minutes. When frontend Vitest is the longest expected pending workflow, check around 5 minutes, then every 2
-   minutes. For short checks alone, check around 2 minutes, then every 2 minutes. Adjust when a known workflow is unusually long or recent
-   representative runs support a different cadence; use the longest expected pending workflow, not a global average across unrelated jobs.
-3. Inspect failures when detected. At an abnormal delay, such as E2E still pending after 30 minutes, inspect queued and running jobs and
-   report an unresolved blockage. A timeout, missing check, API error, cancelled run, or skipped required check is not proof of success.
-4. On a new push, reassess the expected checks and timing for the new head. Before reporting completion or an authorized merge, read the
-   current PR head and all required checks again, including any required commit statuses. Never substitute an older head's results, one
-   completed suite, or CI success for required review or human acceptance.
+- Pending frontend E2E: check around 15 minutes after start, then every 3 minutes; if early failure detection matters, add one grouped read
+  around 2 minutes.
+- Frontend Vitest as the longest expected pending workflow: check around 5 minutes, then every 2 minutes.
+- Short checks alone: check around 2 minutes, then every 2 minutes.
 
-These are CNC-specific starting points, not deadlines. The E2E default was informed by six recent successful PR runs around 15–20 minutes;
-the frontend Vitest sample was one run, so revisit it as evidence grows. Queueing, reruns, changed workflows, and missing events can alter
-timing. If an event stream is used, read current state after it attaches and reconnects, because events may have been missed.
+Adjust for actual workflow duration and queueing. If E2E is still pending after 30 minutes, inspect queued and running jobs and report an
+unresolved blockage. These are starting points, not deadlines; E2E timing was informed by six successful runs and Vitest by one. Do not use
+default short-interval `gh run watch` or `gh pr checks --watch` as a substitute for this procedure.
 
 ## Release preparation and follow-up
 

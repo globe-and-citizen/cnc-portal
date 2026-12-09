@@ -43,7 +43,7 @@ review requirements:
 
 - `cnc-work-orchestrator` — plan dependencies and bounded multi-agent work.
 - `cnc-code-audit` — audit a scoped checkout, propose concrete corrections, and track decisions, delivery and verification.
-- `w3-git-github` — shared issue and PR lifecycle, Git, reviews and publishing; apply the
+- `w3-git-github` — required shared Git, branch, commit, issue and PR lifecycle, checks, reviews, and issue-impact report; apply the
   [CNC GitHub workflow](./docs/development-guide/github-workflow.md) for local rules.
 - `cnc-pr-review` — issue conformance and code-quality review.
 - `cnc-docs-governance` — agent and implementation documentation.
