@@ -135,7 +135,7 @@ external state.
 
 ## GitHub Artifact Contract
 
-Audit-created GitHub artifacts follow `AGENTS.md` and the `cnc-github-flow` skill:
+Audit-created GitHub artifacts follow `AGENTS.md` and the `w3-git-github` and the CNC GitHub workflow skill:
 
 - use Conventional Commit titles with the matching gitmoji;
 - search for an existing issue before creating one;

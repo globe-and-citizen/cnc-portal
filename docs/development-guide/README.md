@@ -33,3 +33,5 @@ test procedures.
 
 Use the shared command list in [CONTRIBUTION.md](../../CONTRIBUTION.md#required-validation-before-pushing) and the affected subproject's
 `package.json`. The subproject manifests own runtime and package-manager requirements; do not copy version numbers into this index.
+
+- [CNC GitHub workflow](./github-workflow.md): Sprint, Project and release requirements supplementing the shared skill.
