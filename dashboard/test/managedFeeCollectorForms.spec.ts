@@ -1,12 +1,14 @@
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, nextTick, ref } from 'vue'
 import { zeroAddress } from 'viem'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AddToken from '~/components/sections/FeeCollectorView/AddTokenSupportModal.vue'
 import RemoveToken from '~/components/sections/FeeCollectorView/RemoveTokenSupportModal.vue'
 import Beneficiary from '~/components/sections/FeeCollectorView/BeneficiaryFormModal.vue'
 import Ownership from '~/components/sections/FeeCollectorView/TransferOwnershipModal.vue'
 import FeeConfig from '~/components/sections/FeeCollectorView/FeeConfigFormModal.vue'
+
+enableAutoUnmount(afterEach)
 
 const owner = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 const target = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
@@ -140,7 +142,7 @@ describe('FeeCollector management forms', () => {
     await wrapper.setProps({ modelValue: true })
     await checkTransactionError(wrapper, 'Failed to transfer ownership')
     const addr = wrapper.get('input:not([type="checkbox"])')
-    for (const [value, message] of [['invalid', 'valid 0x address'], [zeroAddress, 'zero address'], [owner, 'differ from the current owner']]) {
+    for (const [value, message] of [['invalid', 'valid 0x address'], [zeroAddress, 'zero address'], [owner, 'differ from the current owner']] as const) {
       await addr.setValue(value)
       await wrapper.get('form').trigger('submit')
       expect(wrapper.get('output').text()).toContain(message)

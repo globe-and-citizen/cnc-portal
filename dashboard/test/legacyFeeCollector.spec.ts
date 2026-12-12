@@ -1,11 +1,13 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { resolveFeeCollector } from '~/artifacts/feeCollectorRegistry'
 import PanelV0 from '~/components/sections/FeeCollectorView/legacy/FeeCollectorPanelV0.vue'
 import PanelV01 from '~/components/sections/FeeCollectorView/legacy/FeeCollectorPanelV01.vue'
 import * as v0 from '~/composables/FeeCollector/v0/read'
 import * as v01 from '~/composables/FeeCollector/v0_1/read'
+
+enableAutoUnmount(afterEach)
 
 const hooks = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn(), connection: vi.fn() }))
 vi.mock('@wagmi/vue', () => ({ useReadContract: hooks.read, useConnection: hooks.connection }))
