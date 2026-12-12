@@ -9,7 +9,7 @@ export default mergeConfig(
       coverage: {
         enabled: false,
         include: ['src/**/*.ts'],
-        exclude: ['src/**/*.test.ts', 'src/**/*.d.ts'],
+        exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/generated/**'],
       },
     },
   })
