@@ -61,4 +61,8 @@ describe('[US-VESTING-001] VestingSummary.vue', () => {
     expect(wrapper.find('[data-test="back-btn"]').attributes('disabled')).toBeDefined()
     expect(wrapper.find('[data-test="confirm-btn"]').text()).toContain('Creating schedule')
   })
+  it('identifies an unnamed beneficiary by wallet', async () => {
+    await wrapper.setProps({ vesting: { ...vesting, member: { ...vesting.member, name: '' } } })
+    expect(wrapper.get('[data-test="summary-member"]').text()).toBe(vesting.member.address)
+  })
 })
