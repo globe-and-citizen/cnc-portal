@@ -232,15 +232,24 @@ describe('journal integrity at construction', () => {
     [{ timestamp: NaN }, 'timestamp must be finite'],
     [{ kind: 'memo' as const }, 'memo entries cannot contain monetary lines'],
     [{ lines: [] }, 'monetary entries require journal lines']
-  ] as const)('rejects a malformed journal header or line set', (overrides, reason) => {
-    expect(() => createJournalEntry({ ...monetaryEntry(), ...overrides })).toThrow(reason)
-  })
+  ] satisfies [Partial<JournalEntry>, string][])(
+    'rejects a malformed journal header or line set',
+    (overrides, reason) => {
+      expect(() => createJournalEntry({ ...monetaryEntry(), ...overrides })).toThrow(reason)
+    }
+  )
 
   it('rejects missing line and account identifiers before projecting a balance', () => {
     const entry = monetaryEntry()
     const [debit, credit] = entry.lines
-    const incomplete = { ...debit!.account, id: '', family: { ...debit!.account.family, id: '' } }
-    const invalid = { ...entry, lines: [{ ...debit!, id: '', account: incomplete }, credit!] }
+    const incomplete = structuredClone(debit!.account)
+    incomplete.id = ''
+    // External journal data can contain a family identifier outside the canonical type.
+    Object.assign(incomplete.family, { id: '' })
+    const invalid: JournalEntry = {
+      ...entry,
+      lines: [{ id: '', debit: usd(10), account: incomplete }, credit!]
+    }
     expect(() => createJournalEntry(invalid)).toThrow(
       /line id is required.*account id is required.*account family is required/
     )
@@ -256,7 +265,7 @@ describe('journal integrity at construction', () => {
     }
     const invalid = {
       ...entry,
-      lines: [{ ...debit!, account: contradictory, debit: -1n }, credit!]
+      lines: [{ id: debit!.id, account: contradictory, debit: -1n }, credit!]
     }
     expect(() => createJournalEntry(invalid)).toThrow(
       /cannot be unresolved and include a contract address.*amount must be non-negative/
