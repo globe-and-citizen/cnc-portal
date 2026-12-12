@@ -6,7 +6,13 @@ import {
   useMutation
 } from '@tanstack/vue-query'
 import { type SetMigrationRootArgs, useSetMigrationRootMutation } from '../useSetMigrationRoot'
+import {
+  type SweepArgs,
+  useCompleteMigrationMutation,
+  useSweepMigrationMutation
+} from '../useSweepMigration'
 import { describe, expect, it, vi } from 'vitest'
+import type { Address } from 'viem'
 import { investorAbi } from '@/artifacts/abi/generated'
 import { mockToast } from '@/tests/mocks'
 
@@ -41,6 +47,32 @@ describe('Investor migration writes', () => {
       abi: investorAbi,
       functionName: 'claim',
       args: [123n, ['0xab', '0xcd']]
+    })
+  })
+  it('dispatches remaining holdings with their proofs, then closes the migration', async () => {
+    const receipt = { transactionHash: '0xaabbcc', status: 'success' }
+    write.mockResolvedValue({ receipt })
+    const sweep = mutation<SweepArgs>(useSweepMigrationMutation)
+    const args: SweepArgs = {
+      investorAddress: address,
+      holders: [address],
+      amounts: [21n],
+      proofs: [['0xac']]
+    }
+    expect(await sweep.mutate(args)).toBe(receipt)
+    expect(write).toHaveBeenCalledWith({
+      address,
+      abi: investorAbi,
+      functionName: 'bulkClaim',
+      args: [args.holders, args.amounts, args.proofs]
+    })
+    const close = mutation<Address>(useCompleteMigrationMutation)
+    expect(await close.mutate(address)).toBe(receipt)
+    expect(write).toHaveBeenLastCalledWith({
+      address,
+      abi: investorAbi,
+      functionName: 'completeMigration',
+      args: []
     })
   })
   it.each([
