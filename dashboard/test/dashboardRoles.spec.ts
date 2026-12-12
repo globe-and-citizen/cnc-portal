@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import type { ApiUser } from '~/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UserRole, useRoleStore } from '~/stores/useRoleStore'
+import { UserRole as ApiRole } from '~/types/user'
 import Denied from '~/pages/access-denied.vue'
 import { formStubs } from './dashboardFormStubs'
 
@@ -35,7 +36,8 @@ describe('dashboard role display', () => {
     const { useUserStore } = await import('~/stores/useUserStore')
     vi.stubGlobal('useUserStore', useUserStore)
     const roles = useRoleStore()
-    const { ROLE_USER, ROLE_ADMIN, ROLE_SUPER_ADMIN } = UserRole
+    expect(Object.values(ApiRole).sort()).toEqual(Object.values(UserRole).sort())
+    const { ROLE_USER, ROLE_ADMIN, ROLE_SUPER_ADMIN } = ApiRole
     expect(roles.highestRole).toBeNull()
     expect(roles.getAllRoles()).toEqual([])
     for (const granted of [ROLE_USER, ROLE_ADMIN, ROLE_SUPER_ADMIN]) {

@@ -1,12 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Portal from '~/app.vue'
 import AuthLayout from '~/layouts/auth.vue'
 import BlankLayout from '~/layouts/blank.vue'
 import ErrorPage from '~/error.vue'
 import DatePickerDemo from '~/pages/date-picker-demo.vue'
-import AccessDenied from '~/pages/access-denied.vue'
 
 const surface = { template: '<div><slot /></div>' }
 const head = vi.fn()
@@ -102,38 +101,6 @@ describe('dashboard entry points', () => {
     })
     expect(wrapper.text()).toBe('404 Page unavailable')
     expect(meta).toHaveBeenCalledWith(expect.objectContaining({ title: 'Page not found' }))
-    wrapper.unmount()
-  })
-
-  it('shows the current role and takes the user back or to sign-in', async () => {
-    const roles = reactive<{ userRoles?: string[], isAdmin: boolean }>({ isAdmin: false })
-    const router = { back: vi.fn(), push: vi.fn() }
-    vi.stubGlobal('useRoleStore', () => roles)
-    vi.stubGlobal('useRouter', () => router)
-    const wrapper = mount(AccessDenied, {
-      global: {
-        stubs: {
-          ...stubs,
-          UBadge: surface,
-          UCard: surface,
-          UIcon: true,
-          UButton: { template: '<button><slot /></button>' }
-        }
-      }
-    })
-    expect(wrapper.text()).toContain('User')
-    roles.userRoles = []
-    await nextTick()
-    expect(wrapper.text()).toContain('User')
-    roles.userRoles = ['Reviewer', 'Admin']
-    roles.isAdmin = true
-    await nextTick()
-    expect(wrapper.text()).toContain('Reviewer, Admin (Admin)')
-    const [back, login] = wrapper.findAll('button')
-    await back!.trigger('click')
-    await login!.trigger('click')
-    expect(router.back).toHaveBeenCalledOnce()
-    expect(router.push).toHaveBeenCalledWith({ name: 'login' })
     wrapper.unmount()
   })
 

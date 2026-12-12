@@ -10,6 +10,7 @@ type Hooks = {
   onRequest: (context: { options: Options }) => void
   onResponseError: (context: { response: { status: number, url: string } }) => void
 }
+const request = vi.fn()
 let hooks: Hooks
 beforeEach(async () => {
   vi.resetModules()
@@ -19,6 +20,7 @@ beforeEach(async () => {
   vi.stubGlobal('useRuntimeConfig', () => ({ public: { backendUrl: 'https://data.invalid' } }))
   vi.stubGlobal('$fetch', { create: (options: Hooks) => {
     hooks = options
+    return request
   } })
   await import('~/lib/fetch')
 })
@@ -28,6 +30,15 @@ afterEach(() => {
 })
 
 describe('dashboard API session hooks', () => {
+  it('posts the signed message and validates the supplied token', async () => {
+    const { authenticateWithSiwe, validateToken } = await import('~/api/auth')
+    request.mockResolvedValueOnce({ accessToken: 'issued' }).mockResolvedValueOnce({ valid: true })
+    await expect(authenticateWithSiwe('signed message', 'example signature')).resolves.toEqual({ accessToken: 'issued' })
+    expect(request).toHaveBeenCalledWith('/auth/siwe', { method: 'POST', body: { message: 'signed message', signature: 'example signature' } })
+    await expect(validateToken('issued')).resolves.toEqual({ valid: true })
+    expect(request).toHaveBeenCalledWith('/auth/token', { headers: { Authorization: 'Bearer issued' } })
+  })
+
   it('preserves existing headers and credentials when adding the current session', () => {
     store.token.mockReturnValue('session')
     const options: Options = { headers: { Accept: 'application/json' } }
