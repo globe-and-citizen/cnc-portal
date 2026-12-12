@@ -79,7 +79,7 @@
       :entries="drilldownEntries"
       :all-entries="accounting.journal.value"
       :balance="drilldownBalance"
-      columns-storage-key="cnc-accounting-income-drilldown-columns-v1"
+      columns-storage-key="cnc-accounting-income-drilldown-columns-v2"
       @export="onDrilldownExport"
     />
   </div>

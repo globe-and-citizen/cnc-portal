@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { addressSchema, teamIdSchema } from './common';
+import { optionalMemoTextSchema } from './transactionMemo';
 
 /**
  * Expense-related validation schemas
@@ -20,6 +21,7 @@ export const addExpenseBodySchema = z.object({
     startDate: z.number().int().nonnegative(),
     endDate: z.number().int().nonnegative(),
   }),
+  memo: optionalMemoTextSchema,
 });
 
 // Get expenses query parameters

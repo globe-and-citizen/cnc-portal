@@ -47,6 +47,11 @@
           {{ tokenSymbol(row.data.tokenAddress) }}</span
         >
       </template>
+      <template #memo-cell="{ row: { original: row } }">
+        <p class="line-clamp-2 max-w-xs text-sm" :title="row.memo ?? ''" data-test="approval-memo">
+          {{ row.memo || '—' }}
+        </p>
+      </template>
       <template #empty>
         <div class="py-6 text-center text-sm text-gray-500" data-test="my-expenses-empty">
           You have no approved expenses yet.
@@ -98,6 +103,11 @@ const columns = [
   {
     accessorKey: 'amountTransferred',
     header: 'Max Amount',
+    enableSorting: false
+  },
+  {
+    accessorKey: 'memo',
+    header: 'Memo',
     enableSorting: false
   },
   {

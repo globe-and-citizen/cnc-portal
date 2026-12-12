@@ -67,6 +67,8 @@ export interface CreateExpenseBody {
   chainId: number
   /** Team ID this expense belongs to */
   teamId?: string | number | string[]
+  /** Why the approval is granted; shown with it, never in Accounting */
+  memo?: string
 }
 
 /**

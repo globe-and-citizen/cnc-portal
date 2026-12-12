@@ -36,6 +36,7 @@ model User {
   weeklyClaims              WeeklyClaim[]
   Expense                   Expense[]
   journalAccountAssignments JournalAccountAssignment[]
+  transactionMemos          TransactionMemo[]
   createdAt                 DateTime                   @default(now())
   updatedAt                 DateTime                   @updatedAt
 }
@@ -63,6 +64,7 @@ model Team {
   fixedReturnOfferings      FixedReturnOffering[]
   investorMigrations        InvestorMigration[]
   journalAccountAssignments JournalAccountAssignment[]
+  transactionMemos          TransactionMemo[]
 }
 
 model MemberTeamsData {
@@ -86,6 +88,7 @@ model Expense {
   signature   String
   data        Json
   status      String // e.g., "singed", "expired", "disabled"
+  memo        String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -327,4 +330,23 @@ model JournalAccountAssignment {
   updatedAt         DateTime @updatedAt
 
   @@unique([teamId, journalEntryId])
+}
+
+// A free-text note on one team transaction (a Bank deposit or an Expense Account
+// payment), written by the member who sent it or by the owner. Accounting shows it;
+// it never changes an amount, an account or a balance.
+model TransactionMemo {
+  id            Int      @id @default(autoincrement())
+  teamId        Int
+  team          Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  // Canonical lowercase transaction hash, also used as the JournalEntry identity.
+  txHash        String
+  memo          String
+  // Last writer; the note survives the deletion of that user.
+  authorAddress String?
+  author        User?    @relation(fields: [authorAddress], references: [address], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([teamId, txHash])
 }

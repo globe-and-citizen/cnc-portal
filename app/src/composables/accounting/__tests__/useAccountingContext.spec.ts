@@ -2,9 +2,9 @@ import { defineComponent, h, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 
-const { accounting, mockUseCNCAccounting } = vi.hoisted(() => {
+const { accounting, mockUseCNCAccounting, mockUseGetTransactionMemosQuery } = vi.hoisted(() => {
   const accounting = {
-    journal: { value: [] },
+    journal: { value: [{ id: 'deposit', txHash: '0xabc' }] },
     status: {
       state: { value: 'ready' },
       sources: { value: [] },
@@ -13,13 +13,18 @@ const { accounting, mockUseCNCAccounting } = vi.hoisted(() => {
     },
     refetch: vi.fn()
   }
+  const memos = { data: { value: [{ txHash: '0xABC', memo: 'Client invoice #142' }] } }
   return {
     accounting,
-    mockUseCNCAccounting: vi.fn(() => accounting)
+    mockUseCNCAccounting: vi.fn(() => accounting),
+    mockUseGetTransactionMemosQuery: vi.fn(() => memos)
   }
 })
 
 vi.mock('../useCNCAccounting', () => ({ useCNCAccounting: mockUseCNCAccounting }))
+vi.mock('@/queries/transactionMemo.queries', () => ({
+  useGetTransactionMemosQuery: mockUseGetTransactionMemosQuery
+}))
 
 import { provideAccounting, useAccountingContext } from '../useAccountingContext'
 
@@ -48,12 +53,36 @@ describe('useAccountingContext', () => {
     mount(Provider)
 
     expect(mockUseCNCAccounting).toHaveBeenCalledTimes(1)
-    expect(firstContext).toBe(accounting)
-    expect(secondContext).toBe(accounting)
+    expect(firstContext).toBe(secondContext)
+    expect(firstContext).toMatchObject({ status: accounting.status, refetch: accounting.refetch })
     const teamIdSource = mockUseCNCAccounting.mock.calls[0]?.[0] as () => string
     expect(teamIdSource()).toBe('team-a')
     teamId.value = 'team-b'
     expect(teamIdSource()).toBe('team-b')
+  })
+
+  it('[AC-US-ACCT-011-03] annotates the shared journal with the company transaction memos', () => {
+    let context: ReturnType<typeof useAccountingContext> | undefined
+    const Consumer = defineComponent({
+      setup() {
+        context = useAccountingContext()
+        return () => h('div')
+      }
+    })
+    const Provider = defineComponent({
+      setup() {
+        provideAccounting(() => 'team-a')
+        return () => h(Consumer)
+      }
+    })
+
+    mount(Provider)
+
+    expect(context?.journal.value[0]?.transactionMemo).toBe('Client invoice #142')
+    const [{ queryParams }] = mockUseGetTransactionMemosQuery.mock.calls.at(-1) as unknown as [
+      { queryParams: { teamId: () => string } }
+    ]
+    expect(queryParams.teamId()).toBe('team-a')
   })
 
   it('fails explicitly outside the Accounting route provider', () => {

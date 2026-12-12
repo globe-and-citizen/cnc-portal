@@ -124,6 +124,7 @@ accessible.
 | `FEAT-ACCT-008` | [Access synchronized company books](accounting/README.md#feat-acct-008-access-synchronized-company-books)               | Not assessed   | 🚧 In Progress |
 | `FEAT-ACCT-009` | [Investigate treasury balance differences](accounting/README.md#feat-acct-009-investigate-treasury-balance-differences) | Not assessed   | 🚧 In Progress |
 | `FEAT-ACCT-010` | [Classify direct external receipts](accounting/README.md#feat-acct-010-classify-direct-external-receipts)               | Not assessed   | 🚧 In Progress |
+| `FEAT-ACCT-011` | [Annotate a transaction with a memo](accounting/README.md#feat-acct-011-annotate-a-transaction-with-a-memo)             | Not assessed   | 🚧 In Progress |
 
 ### Accounts
 

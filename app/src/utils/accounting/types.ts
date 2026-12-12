@@ -187,6 +187,8 @@ export interface JournalEntry {
     /** Optional owner note stored with the assignment. */
     memo?: string
   }
+  /** Member-written note on the source transaction; never changes the lines. */
+  transactionMemo?: string
   /** Ordered and validated journal lines; empty only when kind is `memo`. */
   lines: JournalEntryLine[]
 }

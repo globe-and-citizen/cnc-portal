@@ -5,7 +5,7 @@ const START_DATE = Math.floor(new Date().getTime() / 1000)
 const END_DATE = START_DATE + 86400 * 30 // 30 days later
 
 describe('[US-EXP-001] ApproveExpenseSummaryForm', () => {
-  const createComponent = (overrides = {}) => {
+  const createComponent = (overrides = {}, memo?: string) => {
     return mount(ApproveExpenseSummaryForm, {
       props: {
         budgetLimit: {
@@ -18,7 +18,8 @@ describe('[US-EXP-001] ApproveExpenseSummaryForm', () => {
           tokenAddress: '0x0000000000000000000000000000000000000000',
           ...overrides
         },
-        loading: false
+        loading: false,
+        memo
       }
     })
   }
@@ -40,5 +41,14 @@ describe('[US-EXP-001] ApproveExpenseSummaryForm', () => {
 
     expect(wrapper.text()).not.toContain('Start Date')
     expect(wrapper.text()).not.toContain('End Date')
+  })
+
+  it('[AC-US-EXP-001-16] shows the memo to review before signing', () => {
+    const wrapper = createComponent({}, 'Figma seats for Q1')
+    expect(wrapper.get('[data-test="approval-memo"]').text()).toBe('Figma seats for Q1')
+  })
+
+  it('hides the memo row when the approval has no memo', () => {
+    expect(createComponent().find('[data-test="approval-memo"]').exists()).toBe(false)
   })
 })

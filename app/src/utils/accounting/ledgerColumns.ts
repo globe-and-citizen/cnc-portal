@@ -11,6 +11,7 @@ export type LedgerColumnKey =
   | 'transaction'
   | 'txHash'
   | 'activity'
+  | 'memo'
   | 'account'
   | 'dr'
   | 'cr'
@@ -32,6 +33,7 @@ export const LEDGER_COLUMNS: ReadonlyArray<LedgerColumn> = [
   { value: 'transaction', label: 'Transaction' },
   { value: 'txHash', label: 'Tx hash' },
   { value: 'activity', label: 'Activity' },
+  { value: 'memo', label: 'Memo' },
   { value: 'account', label: 'Account' },
   { value: 'currency', label: 'Currency' },
   { value: 'quantity', label: 'Quantity' },
@@ -50,6 +52,7 @@ export const LEDGER_COLUMN_WIDTHS: Readonly<Record<LedgerColumnKey, number>> = {
   transaction: 180,
   txHash: 180,
   activity: 320,
+  memo: 240,
   account: 200,
   currency: 100,
   quantity: 120,

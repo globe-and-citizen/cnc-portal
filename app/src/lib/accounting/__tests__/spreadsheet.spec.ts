@@ -152,6 +152,7 @@ describe('buildSheets (complete report selection)', () => {
       'Transaction',
       'Tx hash',
       'Activity',
+      'Memo',
       'Account',
       'Currency',
       'Quantity',
@@ -163,7 +164,7 @@ describe('buildSheets (complete report selection)', () => {
     expect(rows.length).toBe(6)
     const totalRow = rows.at(-1)!
     expect(totalRow[2]).toBe('Total movements')
-    expect(totalRow[9]).toBe(100) // numeric Debit total
+    expect(totalRow[10]).toBe(100) // numeric Debit total
     expect(rows[3]![3]).toBe(TX_HASH)
   })
 
@@ -202,9 +203,9 @@ describe('buildSheets (section selection)', () => {
     const accountId = books.journal[0]!.lines[0]!.account.id
     const [ledger] = buildSheets(books, [{ key: 'ledger', journalAccounts: [accountId] }])
     expect(ledger.rows).toHaveLength(6)
-    expect(ledger.rows[3]![5]).toBe('Cash — Bank')
-    expect(ledger.rows[4]![5]).toBe('Service Revenue')
-    expect(ledger.rows.at(-1)![9]).toBe(100)
+    expect(ledger.rows[3]![6]).toBe('Cash — Bank')
+    expect(ledger.rows[4]![6]).toBe('Service Revenue')
+    expect(ledger.rows.at(-1)![10]).toBe(100)
   })
 
   it('keeps a short General Ledger title and tab name', () => {
@@ -285,7 +286,7 @@ describe('buildSheets (empty selection)', () => {
       'Total movements'
     ])
     expect(ledger).toHaveLength(4)
-    expect(ledger.at(-1)![9]).toBe(0)
+    expect(ledger.at(-1)![10]).toBe(0)
 
     const income = rowsOf('Income Statement')
     expect(income.find((r) => r[0] === 'Total revenue')![1]).toBe(0)
