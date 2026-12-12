@@ -9,13 +9,13 @@ import { formStubs, stubVueAutoImports } from './dashboardFormStubs'
 
 const mails: Mail[] = [
   { id: 1, subject: 'Review request', body: 'Please review the changes.', unread: true,
-    from: { name: 'Alice', email: 'alice@example.invalid', avatar: {} }, date: '2026-01-01T10:00:00Z' },
+    from: { id: 1, name: 'Alice', email: 'alice@example.invalid', status: 'subscribed', location: 'Lomé', avatar: {} }, date: '2026-01-01T10:00:00Z' },
   { id: 2, subject: 'Status', body: 'The checks passed.', unread: false,
-    from: { name: 'Ben', email: 'ben@example.invalid', avatar: {} }, date: '2026-01-02T10:00:00Z' }
+    from: { id: 2, name: 'Ben', email: 'ben@example.invalid', status: 'subscribed', location: 'Accra', avatar: {} }, date: '2026-01-02T10:00:00Z' }
 ]
 const shortcuts = vi.fn()
 const toast = { add: vi.fn() }
-const global = { stubs: { ...formStubs, UDropdownMenu: true, UChip: true, UBadge: true } }
+const global = { stubs: { ...formStubs, UDropdownMenu: { template: '<div><slot /></div>' }, UChip: true, UBadge: true } }
 beforeEach(() => {
   stubVueAutoImports()
   vi.clearAllMocks()
@@ -50,6 +50,8 @@ describe('inbox', () => {
     expect(first.emitted('update:modelValue')).toHaveLength(2)
     arrowup()
     expect(first.emitted('update:modelValue')!.at(-1)).toEqual([mails[0]])
+    await first.setProps({ modelValue: { ...mails[0]!, id: 99 } })
+    expect(scroll).toHaveBeenCalledTimes(2)
     await first.setProps({ modelValue: null })
     arrowup()
     expect(first.emitted('update:modelValue')!.at(-1)).toEqual([mails[1]])
@@ -103,6 +105,19 @@ describe('inbox', () => {
     wrapper.getComponent(slide).vm.$emit('update:open', true)
     await nextTick()
     expect(wrapper.get('aside').text()).toBe('Review request')
+    wrapper.getComponent(tab).vm.$emit('update:modelValue', 'all')
+    await nextTick()
+    expect(listing.props('modelValue')).toEqual(mails[0])
+    wrapper.findAllComponents(viewer)[1]!.vm.$emit('close')
+    await nextTick()
+    expect(wrapper.find('article').exists()).toBe(false)
+    listing.vm.$emit('update:modelValue', mails[0])
+    await nextTick()
+    wrapper.findAllComponents(viewer)[0]!.vm.$emit('close')
+    await nextTick()
+    expect(wrapper.find('article').exists()).toBe(false)
+    listing.vm.$emit('update:modelValue', mails[0])
+    await nextTick()
     wrapper.getComponent(slide).vm.$emit('update:open', false)
     await nextTick()
     expect(wrapper.find('article').exists()).toBe(false)

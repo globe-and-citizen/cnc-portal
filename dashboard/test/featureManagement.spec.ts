@@ -38,7 +38,10 @@ vi.mock('~/queries/feature.query', () => ({
   useCreateFeatureTeamOverrideQuery: () => ({ mutateAsync: actions.addOverride, isPending: pending }),
   useUpdateFeatureQuery: () => ({ mutateAsync: actions.update, isPending: pending }),
   useFeaturesQuery: () => ({ data: features, isLoading: loading, error: failure }),
-  useFeatureQuery: () => ({ data: selected, isLoading: loading, error: failure })
+  useFeatureQuery: (key: { value: string }) => {
+    expect(key.value).toBe(feature.functionName)
+    return { data: selected, isLoading: loading, error: failure }
+  }
 }))
 vi.mock('~/queries/team.query', () => ({ useTeamsQuery: () => ({ data: teams, isLoading: loading }) }))
 vi.mock('~/queries', () => ({
@@ -69,6 +72,7 @@ describe('feature settings', () => {
     const form = () => wrapper.getComponent(formStubs.UForm)
     const name = { label: 'Submit', value: feature.functionName }
     const status = { label: 'Beta', value: 'beta' }
+    expect(wrapper.text()).toContain('No functions found')
     expect(form().props('schema').safeParse({ functionName: { ...name, value: '' }, status }).success).toBe(false)
     expect(form().props('schema').safeParse({ functionName: name, status }).success).toBe(true)
     expect(wrapper.findAllComponents(formStubs.USelectMenu)[0]!.props('items')).toMatchObject([{ value: feature.functionName }])
@@ -79,6 +83,7 @@ describe('feature settings', () => {
     expect(wrapper.emitted('update:open')).toContainEqual([false])
     await wrapper.setProps({ open: false, existingFeatures: [feature] })
     await wrapper.setProps({ open: true })
+    expect(wrapper.text()).toContain('All functions are already created')
     expect(form().props('state').functionName).toBeUndefined()
     expect(wrapper.findAllComponents(formStubs.USelectMenu)[0]!.props('items')).toEqual([])
     wrapper.getComponent(formStubs.UModal).vm.$emit('update:open', false)
@@ -104,6 +109,10 @@ describe('feature settings', () => {
     await wrapper.get('[data-test="add-override-btn"]').trigger('click')
     const selectors = () => wrapper.findAllComponents(formStubs.USelectMenu)
     expect(selectors()[0]!.props('disabled')).toBe(true)
+    expect(wrapper.text()).toContain('All teams configured')
+    wrapper.getComponent(formStubs.UModal).vm.$emit('update:open', false)
+    await nextTick()
+    await wrapper.get('[data-test="add-override-btn"]').trigger('click')
     teams.value = [{ id: 7, name: 'Ops' }, { id: 8, name: 'Support' }]
     await nextTick()
     const choice = { label: 'Support', value: 8 }
@@ -135,6 +144,17 @@ describe('feature settings', () => {
     const wrapper = mount(DeleteOverride, { props: { override: teamOverride }, global })
     await wrapper.get('button').trigger('click')
     expect(wrapper.get('article').text()).toContain('Ops')
+    await wrapper.setProps({ override: { ...teamOverride, team: { ...teamOverride.team, name: '' } } })
+    expect(wrapper.get('article').text()).toContain('Unknown Team')
+    await wrapper.get('button[data-icon="i-lucide-x"]').trigger('click')
+    expect(wrapper.find('article').exists()).toBe(false)
+    await wrapper.get('button').trigger('click')
+    await wrapper.findAll('button').find(button => button.text() === 'Cancel')!.trigger('click')
+    expect(wrapper.find('article').exists()).toBe(false)
+    await wrapper.get('button').trigger('click')
+    wrapper.getComponent(formStubs.UModal).vm.$emit('update:open', false)
+    await nextTick()
+    await wrapper.get('button').trigger('click')
     await wrapper.get('[data-test="confirm-delete-override-btn"]').trigger('click')
     await flushPromises()
     expect(actions.removeOverride).toHaveBeenCalledWith({ featureName: feature.functionName, teamId: 7 })
@@ -169,6 +189,20 @@ describe('feature settings', () => {
     expect(wrapper.text()).toContain('No Features Yet')
     await wrapper.get('[data-test="create-first-feature-btn"]').trigger('click')
     expect(wrapper.getComponent({ name: 'CreateFeatureModal' }).props('open')).toBe(true)
+    wrapper.getComponent({ name: 'CreateFeatureModal' }).vm.$emit('update:open', false)
+    await nextTick()
+    await wrapper.get('[data-test="create-feature-btn"]').trigger('click')
+    failure.value = new Error()
+    await nextTick()
+    expect(wrapper.text()).toContain('An unexpected error occurred')
+    failure.value = new Error('offline')
+    await nextTick()
+    expect(wrapper.text()).toContain('offline')
+    failure.value = null
+    loading.value = true
+    await nextTick()
+    expect(wrapper.find('progress').exists()).toBe(true)
+    loading.value = false
     features.value = [feature]
     await nextTick()
     expect(wrapper.text()).toContain(feature.functionName)
@@ -179,7 +213,11 @@ describe('feature settings', () => {
     expect(actions.update).toHaveBeenCalledWith({ functionName: feature.functionName, status: 'beta' })
     expect(wrapper.get('[data-test="view-feature-btn"]').attributes('to')).toBe('/features/' + feature.functionName)
     await wrapper.get('[data-test="delete-feature-btn"]').trigger('click')
-    expect(wrapper.getComponent({ name: 'DeleteFeatureModal' }).props('feature')).toEqual(feature)
+    const deletion = wrapper.getComponent({ name: 'DeleteFeatureModal' })
+    expect(deletion.props('feature')).toEqual(feature)
+    deletion.vm.$emit('update:open', false)
+    await nextTick()
+    expect(deletion.props('open')).toBe(false)
   })
 
   it('displays loading, failure and settings states and navigates back', async () => {

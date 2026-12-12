@@ -65,6 +65,12 @@ describe('settings pages', () => {
     const wrapper = mount(Profile, { global })
     const form = wrapper.getComponent(formStubs.UForm)
     expect(form.props('schema').safeParse(form.props('state')).success).toBe(true)
+    const [name, email, username] = wrapper.findAllComponents(formStubs.UInput)
+    name!.vm.$emit('update:modelValue', 'Alice')
+    email!.vm.$emit('update:modelValue', 'alice@example.invalid')
+    username!.vm.$emit('update:modelValue', 'alice')
+    await wrapper.get('textarea').setValue('Profile bio')
+    expect(form.props('state')).toMatchObject({ name: 'Alice', email: 'alice@example.invalid', username: 'alice', bio: 'Profile bio' })
     const file = wrapper.get('input[type=file]')
     const choose = vi.spyOn(file.element as HTMLInputElement, 'click')
     await wrapper.findAll('button').find(button => button.text() === 'Choose')!.trigger('click')
@@ -79,9 +85,13 @@ describe('settings pages', () => {
     expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ description: 'Your settings have been updated.' }))
   })
 
-  it('requires distinct passwords of at least eight characters', () => {
+  it('requires distinct passwords of at least eight characters', async () => {
     const wrapper = mount(Security, { global })
     const form = wrapper.getComponent(formStubs.UForm)
+    const inputs = wrapper.findAll('input')
+    await inputs[0]!.setValue('current-pass')
+    await inputs[1]!.setValue('next-pass')
+    expect(form.props('state')).toEqual({ current: 'current-pass', new: 'next-pass' })
     const validate = form.props('validate')
     expect(validate({})).toEqual([])
     expect(validate({ current: 'abcdefgh', new: 'abcdefgh' })).toEqual([{ name: 'new', message: 'Passwords must be different' }])
@@ -106,16 +116,23 @@ describe('settings pages', () => {
     })
     vi.stubGlobal('useFetch', read)
     const wrapper = mount(defineComponent({ render: () => h(Suspense, null, { default: () => h(MembersPage) }) }), {
-      global: { stubs: { ...formStubs, SettingsMembersList: Members, UDropdownMenu: true } }
+      global: { stubs: { ...formStubs, SettingsMembersList: Members, UDropdownMenu: { props: ['items'], template: '<div><slot /><button v-for="item in items" @click="item.onSelect()">{{item.label}}</button></div>' } } }
     })
     await flushPromises()
     expect(read).toHaveBeenCalledWith('/api/members', expect.anything())
     expect(wrapper.findAll('li')).toHaveLength(2)
     await wrapper.get('input').setValue('BEE')
-    expect(wrapper.findAll('li').map(row => row.text())).toEqual(['Bobbee'])
+    expect(wrapper.findAll('li')).toHaveLength(1)
+    expect(wrapper.get('li').text()).toContain('Bobbee')
     expect(wrapper.getComponent(formStubs.USelect).props('modelValue')).toBe('member')
     await wrapper.get('input').setValue('ali')
-    expect(wrapper.findAll('li').map(row => row.text())).toEqual(['Alicea123'])
+    expect(wrapper.findAll('li')).toHaveLength(1)
+    expect(wrapper.get('li').text()).toContain('Alicea123')
+    const select = vi.spyOn(console, 'log').mockImplementation(() => {})
+    for (const label of ['Edit member', 'Remove member']) {
+      await wrapper.findAll('li button').find(button => button.text() === label)!.trigger('click')
+      expect(select).toHaveBeenLastCalledWith(label)
+    }
   })
 
   it('provides a settings link for each preferences page', () => {

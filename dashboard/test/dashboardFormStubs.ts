@@ -31,7 +31,7 @@ export const formStubs = {
     template: '<section><span @click="$emit(\'update:open\', true)"><slot /></span><article v-if="open"><h2>{{title}}</h2><slot name="body" /><slot name="content" /></article></section>'
   },
   USelect: { props: ['modelValue', 'items', 'disabled'], emits: ['update:modelValue'], template: '<select :disabled="disabled" />' },
-  USelectMenu: { props: ['modelValue', 'items', 'disabled'], emits: ['update:modelValue'], template: '<select :disabled="disabled" />' },
+  USelectMenu: { props: ['modelValue', 'items', 'disabled'], emits: ['update:modelValue'], template: '<div><select :disabled="disabled" /><slot name="empty" /></div>' },
   UIcon: true,
   USeparator: true,
   UAvatar: true
