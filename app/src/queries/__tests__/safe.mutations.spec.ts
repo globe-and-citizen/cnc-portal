@@ -29,6 +29,7 @@ const recipient = '0x2222222222222222222222222222222222222222'
 const safeHash = '0xaaa'
 const executedHash = '0xbbb'
 const call = { to: recipient, value: '0', data: '0x', operation: 0 }
+const ownerParams = { pathParams: { safeAddress: safe }, queryParams: { chainId: 137 } }
 const params = {
   pathParams: { safeAddress: safe, safeTxHash: safeHash },
   queryParams: { chainId: 137 }
@@ -139,12 +140,11 @@ describe('Safe transaction mutations', () => {
 
   it('rejects empty owner changes and invalid additions or removals before loading a wallet', async () => {
     const owners = observe<UpdateSafeOwnersParams, string>(mutations.useUpdateSafeOwnersMutation)
-    const pathParams = { safeAddress: safe }
-    await expect(owners.mutate({ pathParams, body: {} })).rejects.toThrow(
+    await expect(owners.mutate({ ...ownerParams, body: {} })).rejects.toThrow(
       'No owner management operations specified'
     )
     for (const body of [{ ownersToAdd: ['invalid'] }, { ownersToRemove: ['invalid'] }]) {
-      await expect(owners.mutate({ pathParams, body })).rejects.toThrow(
+      await expect(owners.mutate({ ...ownerParams, body })).rejects.toThrow(
         'Invalid owner address: invalid'
       )
     }
@@ -155,7 +155,7 @@ describe('Safe transaction mutations', () => {
     const wallet = sdk(2)
     const owners = observe<UpdateSafeOwnersParams, string>(mutations.useUpdateSafeOwnersMutation)
     await expect(
-      owners.mutate({ pathParams: { safeAddress: safe }, body: { ownersToRemove: [recipient] } })
+      owners.mutate({ ...ownerParams, body: { ownersToRemove: [recipient] } })
     ).resolves.toBe(safeHash)
     expect(wallet.createRemoveOwnerTx).toHaveBeenCalledWith({
       ownerAddress: recipient,
@@ -172,7 +172,7 @@ describe('Safe transaction mutations', () => {
     const owners = observe<UpdateSafeOwnersParams, string>(mutations.useUpdateSafeOwnersMutation)
     await expect(
       owners.mutate({
-        pathParams: { safeAddress: safe },
+        ...ownerParams,
         body: { newThreshold: 2, shouldPropose: false }
       })
     ).resolves.toBe(executedHash)
