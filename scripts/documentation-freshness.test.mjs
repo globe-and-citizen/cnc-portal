@@ -6,6 +6,10 @@ import { join } from 'node:path'
 import test from 'node:test'
 import {
   buildDocumentationOwners,
+  canonicalDocumentName,
+  documentationBaseCommit,
+  readCanonicalDocuments,
+  sourcePathsFromMarkdown,
   implementationEvidenceRevisionFromMarkdown,
   isBehavioralSourcePath,
   nonBehavioralPathsFromDiffs,
@@ -26,7 +30,12 @@ const attestedVestingDocument = {
 }
 
 function git(repositoryRoot, args) {
-  return execFileSync('git', args, { cwd: repositoryRoot, encoding: 'utf8' }).trim()
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+  return execFileSync('git', args, {
+    cwd: repositoryRoot,
+    encoding: 'utf8',
+    env: { ...env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(repositoryRoot, '.test-gitconfig') }
+  }).trim()
 }
 
 function commit(repositoryRoot, message) {
@@ -320,4 +329,134 @@ rename to app/src/components/ui/UserIdentity.vue
   ]
 
   assert.deepEqual(nonBehavioralPathsFromDiffs(diffs, repositoryRoot), [])
+})
+
+test('normalizes encoded and titled evidence targets and ignores external or malformed references', () => {
+  const ownerPath = 'docs/features/billing/Readme.md'
+  const links = [
+    '[invoice](<../../../app/src/views/Invoice%20View.vue>)',
+    '[records](../../../backend/src/services/records.ts:12-19 "API reference")',
+    '[external](https://example.invalid/backend/src/services/records.ts)',
+    '[section](#records)',
+    '[local anchor](<#records>)',
+    '[invalid](../../../backend/src/services/%ZZ.ts)',
+    '[outside](../../../../app/src/views/Financials.vue)',
+    '`app/src/views/../local`'
+  ]
+  assert.deepEqual(sourcePathsFromMarkdown(links.join('\n'), ownerPath, repositoryRoot), [
+    'app/src/views/Invoice View.vue',
+    'backend/src/services/records.ts'
+  ])
+  assert.equal(canonicalDocumentName(ownerPath), 'Readme.md')
+})
+
+test('reads canonical owners in order and diagnoses staged sources against the common base', (t) => {
+  const repo = mkdtempSync(join(tmpdir(), 'freshness-documentation-'))
+  t.after(() => rmSync(repo, { recursive: true, force: true }))
+  git(repo, ['init', '--initial-branch=main', '--template='])
+  const source = 'backend/src/services/pricing.ts'
+  const owner = 'docs/features/prices/Readme.md'
+  const technical = 'docs/implementation/prices/README.md'
+  for (const directory of [
+    'backend/src/services',
+    'docs/features/prices',
+    'docs/implementation/prices'
+  ]) {
+    mkdirSync(join(repo, directory), { recursive: true })
+  }
+  writeFileSync(join(repo, owner), 'Prices')
+  writeFileSync(join(repo, technical), 'Implementation')
+  writeFileSync(join(repo, 'docs/features/prices/evidence.md'), 'Supplement')
+  const base = commit(repo, 'docs: 📝 describe price evidence')
+  git(repo, ['update-ref', 'refs/remotes/origin/develop', base])
+  assert.equal(documentationBaseCommit(repo, ' '), base)
+  assert.deepEqual(
+    readCanonicalDocuments(repo).map((doc) => doc.path),
+    [owner, technical]
+  )
+  writeFileSync(join(repo, source), 'export const price = 10\n')
+  git(repo, ['add', '--', source])
+  const attest = (revision) =>
+    writeFileSync(
+      join(repo, owner),
+      [
+        '[Prices](../../../backend/src/services/pricing.ts)',
+        '**Implementation evidence reviewed against:** `' + revision + '`'
+      ].join('\n')
+    )
+  attest(base)
+  assert.match(validateCurrentRepository(repo, ' ').errors[0], /predates the changed source/)
+  attest('0'.repeat(40))
+  assert.match(
+    validateCurrentRepository(repo, ' ').errors[0],
+    /does not resolve to a reachable commit/
+  )
+  const sibling = git(repo, [
+    '-c',
+    'user.name=Documentation Test',
+    '-c',
+    'user.email=test@example.invalid',
+    'commit-tree',
+    'HEAD^{tree}',
+    '-m',
+    'docs: 📝 snapshot an unrelated history'
+  ])
+  attest(sibling)
+  assert.match(
+    validateCurrentRepository(repo, ' ').errors[0],
+    /does not resolve to a reachable commit/
+  )
+  const current = commit(repo, 'feat: ✨ implement price lookup')
+  attest(current)
+  assert.deepEqual(validateCurrentRepository(repo, ' ').errors, [])
+  writeFileSync(join(repo, source), 'export const price = 11\n')
+  git(repo, ['add', '--', source])
+  assert.match(validateCurrentRepository(repo, ' ').errors[0], /predates the changed source/)
+})
+
+test('requires review when a diff changes import targets or adds another dependency', () => {
+  const path = 'app/src/components/Orders.vue'
+  const changed = (before, after) =>
+    [
+      'diff --git a/' + path + ' b/' + path,
+      '--- a/' + path,
+      '+++ b/' + path,
+      '@@ -1 +1 @@',
+      '-' + before,
+      '+' + after
+    ].join('\n')
+  for (const [before, after] of [
+    ["import('./Old.vue')", "import('./New.vue')"],
+    ["import('./Old.vue')", "Promise.all([import('./Old.vue'), import('./New.vue')])"],
+    ["import('../../../../Outside.vue')", "import('../Inside.vue')"]
+  ]) {
+    assert.deepEqual(nonBehavioralPathsFromDiffs([changed(before, after)], repositoryRoot), [])
+  }
+  assert.deepEqual(nonBehavioralPathsFromDiffs(['a non-diff input'], repositoryRoot), [])
+})
+
+test('requires review when a caller supplies attested evidence without a revision-status resolver', () => {
+  const errors = validateDocumentationFreshness({
+    changedPaths: ['contract/contracts/Vesting.sol'],
+    documents: [attestedVestingDocument],
+    repositoryRoot
+  })
+  assert.match(errors[0], /predates the changed source/)
+})
+
+test('exempts named imports of a relocated TypeScript module and keeps metadata-only changes in scope', () => {
+  const old = 'app/src/queries/old.ts'
+  const current = 'app/src/queries/current.ts'
+  const view = 'app/src/views/Users.vue'
+  const changed = [
+    'diff --git a/' + old + ' b/' + current,
+    'similarity index 100%', 'rename from ' + old, 'rename to ' + current,
+    'diff --git a/' + view + ' b/' + view,
+    '@@ -1 +1 @@',
+    "-import { loadUsers } from '@/queries/old.ts'",
+    "+import { loadUsers } from '@/queries/current.ts'",
+    'diff --git a/app/src/views/Admin.vue b/app/src/views/Admin.vue',
+    'old mode 100644', 'new mode 100755'
+  ].join('\n')
+  assert.deepEqual(nonBehavioralPathsFromDiffs([changed], repositoryRoot), [current, view])
 })

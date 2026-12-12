@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createMockEventFeedState,
   makeCurrencyStoreMock,
+  mockTeamStore,
   resetMockEventFeedState
 } from '@/tests/mocks'
 import type { Address } from 'viem'
@@ -9,45 +10,12 @@ import { type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { useCurrencyStore } from '@/stores/currencyStore'
 
-// Auto-imported @nuxt/ui components bypass `config.global.stubs` because the
+// Auto-imported @nuxt/ui select components bypass `config.global.stubs` because the
 // Nuxt UI Vite plugin resolves them through their file path. Mocking the
 // modules ensures our stubs are actually rendered so we can drive them by
 // emitting `update:modelValue` and read props instead of reaching into
 // `wrapper.vm`.
-vi.mock('@nuxt/ui/components/Table.vue', () => ({
-  default: {
-    name: 'UTable',
-    props: ['data', 'columns', 'loading', 'getSubRows'],
-    methods: {
-      rowContext(original: unknown, depth: number) {
-        return {
-          original,
-          depth
-        }
-      }
-    },
-    template: `
-      <div data-test="cash-remuneration-table">
-        <template v-for="(row, index) in data || []" :key="index">
-          <div data-test="cash-remuneration-rendered-row">
-            <slot name="type-cell" :row="rowContext(row, 0)" />
-            <slot name="counterparty-cell" :row="rowContext(row, 0)" />
-            <slot name="value-cell" :row="rowContext(row, 0)" />
-          </div>
-          <div
-            v-for="(child, childIndex) in (typeof getSubRows === 'function' ? getSubRows(row) : row.subRows || [])"
-            :key="String(index) + '-' + String(childIndex)"
-            data-test="cash-remuneration-rendered-child-row"
-          >
-            <slot name="type-cell" :row="rowContext(child, 1)" />
-            <slot name="counterparty-cell" :row="rowContext(child, 1)" />
-            <slot name="value-cell" :row="rowContext(child, 1)" />
-          </div>
-        </template>
-      </div>
-    `
-  }
-}))
+
 vi.mock('@nuxt/ui/components/Select.vue', () => ({
   default: {
     name: 'USelect',
@@ -67,9 +35,17 @@ vi.mock('@/composables/cashRemuneration/useCashRemunerationEventsViaLogs', () =>
   }
 }))
 const incomingTransfersQuery = createMockEventFeedState()
+const incomingTargets = vi.fn()
 
 vi.mock('@/composables/bank/useIncomingBankTokenTransfersViaLogs', () => ({
-  useIncomingBankTokenTransfersViaLogs: () => incomingTransfersQuery
+  useIncomingBankTokenTransfersViaLogs: (
+    team: () => string,
+    target: { value: string },
+    bank: { value: string }
+  ) => {
+    incomingTargets(team(), target.value, bank.value)
+    return incomingTransfersQuery
+  }
 }))
 
 const mockCurrencyStore = makeCurrencyStoreMock()
@@ -106,6 +82,35 @@ describe('CashRemunerationTransactions', () => {
 
   afterEach(() => {
     if (wrapper) wrapper.unmount()
+  })
+
+  it('opens the detail for the selected cash-remuneration transaction and closes it on request', async () => {
+    wrapper = createWrapper()
+    expect(incomingTargets).toHaveBeenCalledWith(
+      mockTeamStore.currentTeamId,
+      CONTRACT_ADDRESS,
+      mockTeamStore.getContractAddressByType('Bank')
+    )
+    const row = wrapper.get('tr[data-tx="0xbankfundinghash"]')
+    expect(row.get('[data-column="date"]').text()).not.toBe('')
+    await row.get('[data-test="cash-remuneration-transaction-detail-button"]').trigger('click')
+    const details = wrapper.getComponent({ name: 'TransactionDetailSlideover' })
+    expect(details.props('transaction')).toMatchObject({ txHash: '0xbankfundinghash' })
+    expect(details.props('open')).toBe(true)
+    details.vm.$emit('update:open', false)
+    await nextTick()
+    expect(details.props('open')).toBe(false)
+  })
+
+  it('synchronizes the cash-remuneration pagination controls with the table', async () => {
+    wrapper = createWrapper()
+    const pagination = wrapper.getComponent({ name: 'TablePagination' })
+    pagination.vm.$emit('update:pageSize', 50)
+    await nextTick()
+    expect(pagination.props('pageSize')).toBe(50)
+    pagination.vm.$emit('update:page', 1)
+    await nextTick()
+    expect(pagination.props('page')).toBe(1)
   })
 
   it('[AC-US-PAYROLL-013-03] maps native deposits, token deposits, and withdrawals to table rows', () => {
@@ -171,7 +176,7 @@ describe('CashRemunerationTransactions', () => {
     wrapper = createWrapper()
 
     expect(
-      wrapper.get('[data-test="cash-remuneration-transaction-history-date-select"]').exists()
+      wrapper.find('[data-test="cash-remuneration-transaction-history-date-select"]').exists()
     ).toBe(true)
     const picker = wrapper.getComponent({ name: 'DatePicker' })
     expect(picker.props('mode')).toBe('range')
@@ -216,9 +221,7 @@ describe('CashRemunerationTransactions', () => {
 
     expect(ownershipRow).toBeDefined()
     expect(ownershipRow?.amount).toBe('0')
-    expect(
-      wrapper.findAll('[data-test="cash-remuneration-rendered-row"]')[ownershipRowIndex]?.text()
-    ).toContain('→')
+    expect(wrapper.findAll('tr[data-depth="0"]')[ownershipRowIndex]?.text()).toContain('→')
   })
 
   it('handles token resolution fallback and invalid amounts', () => {
@@ -268,7 +271,7 @@ describe('CashRemunerationTransactions', () => {
     expect(unknownRow?.token).toBe('ERC20')
   })
 
-  it('renders grouped child rows and aggregated parent values', () => {
+  it('renders grouped child rows and aggregated parent values', async () => {
     mockCashRemQuery.data.value!.events = {
       cashRemunerationDeposits: {
         items: [
@@ -305,42 +308,33 @@ describe('CashRemunerationTransactions', () => {
 
     wrapper = createWrapper()
 
-    expect(wrapper.find('[data-test="cash-remuneration-rendered-row"]').text()).toContain(
-      'Token withdrawal'
-    )
-    expect(wrapper.find('[data-test="cash-remuneration-rendered-row"]').text()).toContain('USDC')
-    expect(wrapper.find('[data-test="cash-remuneration-rendered-child-row"]').text()).toContain(
-      'Token withdrawal'
-    )
+    expect(wrapper.find('tr[data-depth="0"]').text()).toContain('Token withdrawal')
+    expect(wrapper.find('tr[data-depth="0"]').text()).toContain('USDC')
+    await wrapper.get('[data-test="cash-remuneration-transaction-expand-button"]').trigger('click')
+    expect(wrapper.find('tr[data-depth="1"]').text()).toContain('Token withdrawal')
   })
 
-  it('renders counterparty and value fallbacks for zero-value metadata events', () => {
+  it('renders counterparty and value fallbacks for grouped zero-value metadata events', async () => {
+    const claim = {
+      contractAddress: CONTRACT_ADDRESS,
+      timestamp: 1700000800,
+      signatureHash: '0x01'
+    }
     mockCashRemQuery.data.value!.events = {
-      cashRemunerationDeposits: { items: [] },
-      cashRemunerationWithdraws: { items: [] },
-      cashRemunerationWithdrawTokens: { items: [] },
       cashRemunerationWageClaims: {
         items: [
-          {
-            id: '0xwageclaimhash-0',
-            contractAddress: CONTRACT_ADDRESS,
-            signatureHash: '0xsignature',
-            enabled: true,
-            timestamp: 1_700_000_800
-          }
+          { ...claim, id: '0xwageclaimhash-0', enabled: true },
+          { ...claim, id: '0xwageclaimhash-1', enabled: false }
         ]
-      },
-      cashRemunerationOwnerTreasuryWithdrawNatives: { items: [] },
-      cashRemunerationOwnerTreasuryWithdrawTokens: { items: [] },
-      cashRemunerationOfficerUpdateds: { items: [] },
-      cashRemunerationTokenSupportAddeds: { items: [] },
-      cashRemunerationTokenSupportRemoveds: { items: [] }
+      }
     }
     incomingTransfersQuery.data.value = undefined
 
     wrapper = createWrapper()
 
-    const renderedRow = wrapper.find('[data-test="cash-remuneration-rendered-row"]')
+    const renderedRow = wrapper.find('tr[data-depth="0"]')
+    await renderedRow.get('[aria-label="Expand transaction events"]').trigger('click')
+    expect(wrapper.get('tr[data-depth="1"] [data-column="value"]').text()).toBe('—')
     expect(renderedRow.text()).toContain('Wage claim enabled')
     expect(renderedRow.text()).toContain('—')
   })

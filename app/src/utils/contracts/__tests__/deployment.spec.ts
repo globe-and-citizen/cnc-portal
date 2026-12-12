@@ -177,3 +177,23 @@ describe('when the Vesting beacon is not deployed on the current network', () =>
     expect(configs.map((c) => c.contractType)).not.toContain('Vesting')
   })
 })
+
+describe('incomplete deployment configuration', () => {
+  it('lists every missing required beacon before constructing a deployment', async () => {
+    vi.resetModules()
+    vi.doMock('@/constant', async (importOriginal) => ({
+      ...(await importOriginal<typeof import('@/constant')>()),
+      BANK_BEACON_ADDRESS: null,
+      ELECTIONS_BEACON_ADDRESS: null
+    }))
+    try {
+      const { validateBeaconAddresses } = await import('../deployment')
+      expect(() => validateBeaconAddresses()).toThrow(
+        'Missing beacon addresses: BANK_BEACON_ADDRESS, ELECTIONS_BEACON_ADDRESS'
+      )
+    } finally {
+      vi.doUnmock('@/constant')
+      vi.resetModules()
+    }
+  })
+})

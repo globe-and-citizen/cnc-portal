@@ -267,4 +267,13 @@ describe('JournalAccountAssignment Controller', () => {
       });
     });
   });
+  it('reports an unexpected storage failure while deleting an assignment', async () => {
+    vi.mocked(prisma.journalAccountAssignment.delete).mockRejectedValueOnce(
+      new Error('unavailable')
+    );
+    const response = await request(app)
+      .delete('/')
+      .query({ teamId: 1, journalEntryId: JOURNAL_ENTRY_ID });
+    expect(response.status).toBe(500);
+  });
 });

@@ -325,6 +325,40 @@ describe('Vesting', () => {
   })
 
   describe('views', () => {
+    it('reports membership and the vested amount through the life of a schedule', async () => {
+      const { teamOwner, member, vesting, start } = await deployFixture()
+      expect(await vesting.getIsMember(member.address)).to.equal(false)
+      await expect(vesting.vestedAmount(member.address, 0)).to.be.revertedWithCustomError(
+        vesting,
+        'Vesting__IndexOutOfBounds'
+      )
+      await vesting
+        .connect(teamOwner)
+        .addVesting(member.address, start, DURATION, CLIFF, VEST_AMOUNT)
+      expect(await vesting.getIsMember(member.address)).to.equal(true)
+      await vesting.connect(teamOwner).stopVesting(member.address, 0)
+      expect(await vesting.vestedAmount(member.address, 0)).to.equal(0n)
+      expect(await vesting.getCurrentTimestamp()).to.equal(await time.latest())
+      await expect(vesting.connect(member).release(0)).to.be.revertedWithCustomError(
+        vesting,
+        'Vesting__VestingNotActive'
+      )
+    })
+
+    it('preserves the releasable grant until the Officer has a registered Investor', async () => {
+      const { teamOwner, member, vesting, start, mockOfficer } = await deployFixture()
+      await vesting
+        .connect(teamOwner)
+        .addVesting(member.address, start, DURATION, CLIFF, VEST_AMOUNT)
+      await time.increaseTo(start + DURATION)
+      await mockOfficer.setDeployedContract('Investor', ethers.ZeroAddress)
+      await expect(vesting.connect(member).release(0)).to.be.revertedWithCustomError(
+        vesting,
+        'Vesting__InvestorContractNotFound'
+      )
+      expect(await vesting.releasable(member.address, 0)).to.equal(VEST_AMOUNT)
+    })
+
     it('separates active and stopped schedules, carrying the index', async () => {
       const { teamOwner, member, member2, vesting, start } = await deployFixture()
 

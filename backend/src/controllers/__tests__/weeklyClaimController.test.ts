@@ -1067,6 +1067,15 @@ describe('Weekly Claim Controller', () => {
     };
     const currentWage = { id: 7, teamId: 1, userAddress: CALLER, nextWageId: null };
 
+    it('reports a failed attempt to persist weekly goals', async () => {
+      mockResolveWageForWeek.mockResolvedValue(currentWage);
+      vi.mocked(prisma.weeklyClaim.findFirst).mockResolvedValueOnce(null);
+      vi.mocked(prisma.weeklyClaim.upsert).mockRejectedValueOnce(new Error('unavailable'));
+      const response = await request(app).put('/goals').send(GOALS_BODY);
+      expect(response.status).toBe(500);
+      expect(prisma.weeklyClaim.upsert).toHaveBeenCalledOnce();
+    });
+
     it('[AC-US-PAYROLL-004-02] creates a claim-less weekly claim when none exists yet', async () => {
       mockResolveWageForWeek.mockResolvedValue(currentWage);
       vi.mocked(prisma.weeklyClaim.findFirst).mockResolvedValue(null as never);

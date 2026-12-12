@@ -234,4 +234,47 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
       expect(addSignerBtn.attributes('disabled')).toBeDefined()
     })
   })
+  it('identifies team signers and refreshes the policy after signer and threshold changes', async () => {
+    mockSafeInfoData.value = MOCK_DATA.safeInfo
+    vi.mocked(useTeamStore).mockReturnValue({
+      currentTeam: { ...MOCK_DATA.team, members: [{ name: 'Alice', address: MOCK_DATA.owners[0] }] }
+    } as ReturnType<typeof useTeamStore>)
+    vi.mocked(useUserDataStore).mockReturnValue({ address: MOCK_DATA.owners[0] } as ReturnType<
+      typeof useUserDataStore
+    >)
+    wrapper = createWrapper()
+    expect(mockuseGetSafeInfoQuery.mock.lastCall![0].pathParams.safeAddress.value).toBe(
+      MOCK_DATA.safeAddress
+    )
+    const owners = wrapper.findAll(SELECTORS.ownerItem)
+    expect(owners[0]!.text()).toContain('Alice')
+    expect(owners[0]!.text()).toContain('Connected wallet')
+    expect(owners[1]!.text()).toContain('External signer')
+    await wrapper.get(SELECTORS.addSignerBtn).trigger('click')
+    const add = wrapper.getComponent(AddSignerModalStub)
+    expect(add.props('modelValue')).toBe(true)
+    add.vm.$emit('update:modelValue', false)
+    add.vm.$emit('signer-added')
+    await wrapper.get(SELECTORS.updateThresholdBtn).trigger('click')
+    const threshold = wrapper.getComponent(UpdateThresholdModalStub)
+    expect(threshold.props('open')).toBe(true)
+    threshold.vm.$emit('update:open', false)
+    threshold.vm.$emit('threshold-updated')
+    await nextTick()
+    expect(add.props('modelValue')).toBe(false)
+    expect(threshold.props('open')).toBe(false)
+    expect(mockRefetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('retries a failed policy read and shows a Safe with no owners', async () => {
+    mockError.value = new Error('Unavailable')
+    wrapper = createWrapper()
+    await wrapper.get('[data-test="retry-safe-owners-button"]').trigger('click')
+    expect(mockRefetch).toHaveBeenCalledOnce()
+    mockError.value = null
+    mockSafeInfoData.value = { ...MOCK_DATA.safeInfo, owners: [] }
+    await nextTick()
+    expect(wrapper.text()).toContain('No Safe owners found')
+    expect(wrapper.get(SELECTORS.updateThresholdBtn).attributes('disabled')).toBeDefined()
+  })
 })

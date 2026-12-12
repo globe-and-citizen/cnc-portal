@@ -1,10 +1,10 @@
 import { type VueWrapper, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
-import type { Address } from 'viem'
+import { makeTransaction, ownerAddress, safeAddress } from './safeTransactionFixture'
+import { mockToast, mockUserStore } from '@/tests/mocks/store.mock'
 import type { SafeTransaction } from '@/types/safe'
 import SafeTransactions from '../SafeTransactions.vue'
-import { mockUserStore } from '@/tests/mocks/store.mock'
 
 const {
   mockUseGetSafeTransactionsQuery,
@@ -22,6 +22,8 @@ const {
   mockExecutePending: { value: false, __v_isRef: true }
 }))
 
+vi.mock('@nuxt/ui/composables/useToast', () => ({ useToast: () => mockToast }))
+
 vi.mock('@/queries/safe.queries', () => ({
   useGetSafeTransactionsQuery: mockUseGetSafeTransactionsQuery,
   useGetSafeInfoQuery: mockUseGetSafeInfoQuery
@@ -37,33 +39,6 @@ vi.mock('@/queries/safe.mutations', () => ({
     isPending: mockExecutePending
   })
 }))
-
-const safeAddress = '0x2222222222222222222222222222222222222222' as Address
-const ownerAddress = '0x1111111111111111111111111111111111111111' as Address
-
-const makeTransaction = (overrides: Partial<SafeTransaction> = {}): SafeTransaction => ({
-  safe: safeAddress,
-  to: '0x3333333333333333333333333333333333333333',
-  value: '0',
-  operation: 0,
-  safeTxGas: '0',
-  baseGas: '0',
-  gasPrice: '0',
-  gasToken: '0x0000000000000000000000000000000000000000',
-  nonce: 4,
-  executionDate: null,
-  submissionDate: '2026-08-24T10:00:00Z',
-  modified: '2026-08-24T10:00:00Z',
-  blockNumber: null,
-  transactionHash: null,
-  safeTxHash: '0xfirst',
-  executor: null,
-  isExecuted: false,
-  isSuccessful: null,
-  confirmationsRequired: 2,
-  confirmations: [],
-  ...overrides
-})
 
 const MobileListStub = defineComponent({
   props: {
@@ -216,5 +191,125 @@ describe('[US-SAFE-005] [US-SAFE-006] SafeTransactions', () => {
 
     expect(mockApproveMutate).not.toHaveBeenCalled()
     expect(wrapper.find('[data-test="conflict-warning-modal"]').exists()).toBe(false)
+  })
+  it('filters completed history, opens the chosen row and clears an empty filter', async () => {
+    const completed = makeTransaction({ nonce: 2, isExecuted: true, safeTxHash: '0xdone' })
+    transactions.value = [makeTransaction(), completed]
+    wrapper = mount(SafeTransactions, {
+      props: { address: safeAddress },
+      global: {
+        stubs: {
+          SafeTransactionDetailsModal: true,
+          SafeTransactionsWarning: true,
+          AddressTooltip: true
+        }
+      }
+    })
+    await wrapper.get('[data-test="safe-transaction-filter-executed"]').trigger('click')
+    expect(wrapper.findAll('[data-test="safe-transaction-mobile-card"]')).toHaveLength(1)
+    await wrapper.get('[data-test="view-details-button"]').trigger('click')
+    const details = wrapper.getComponent({ name: 'SafeTransactionDetailsModal' })
+    expect(details.props()).toMatchObject({
+      modelValue: true,
+      transaction: completed,
+      state: { state: 'executed' }
+    })
+    details.vm.$emit('update:modelValue', false)
+    await nextTick()
+    expect(details.props()).toMatchObject({ modelValue: false, transaction: null })
+    await wrapper.get('[data-test="safe-transaction-filter-ready"]').trigger('click')
+    expect(wrapper.text()).toContain('No matching transactions')
+    await wrapper.get('[data-test="clear-safe-transaction-filter"]').trigger('click')
+    expect(wrapper.findAll('[data-test="safe-transaction-mobile-card"]')).toHaveLength(2)
+    transactions.value = []
+    await nextTick()
+    expect(wrapper.text()).toContain('No Safe transactions yet')
+  })
+
+  it.each([
+    {
+      action: 'approve',
+      mutation: mockApproveMutate,
+      success: 'Transaction approved successfully'
+    },
+    { action: 'execute', mutation: mockExecuteMutate, success: 'Transaction executed successfully' }
+  ])(
+    'reports the $action outcome and records completion',
+    async ({ action, mutation, success }) => {
+      wrapper = createWrapper()
+      const click = () => wrapper!.get(`[data-test="${action}-transaction"]`).trigger('click')
+      await click()
+      const callbacks = mutation.mock.lastCall![1]
+      callbacks.onSuccess()
+      expect(mockToast.add).toHaveBeenCalledWith(
+        expect.objectContaining({ description: success, color: 'success' })
+      )
+      callbacks.onSettled()
+      await click()
+      const retry = mutation.mock.lastCall![1]
+      retry.onError(new Error('User rejected request'))
+      expect(mockToast.add).toHaveBeenCalledWith(
+        expect.objectContaining({ description: 'Transaction rejected', color: 'error' })
+      )
+      retry.onSettled()
+      expect(mutation).toHaveBeenCalledTimes(2)
+    }
+  )
+
+  it('paginates the approval queue and returns to the available rows when the list shrinks', async () => {
+    transactions.value = Array.from({ length: 25 }, (_, index) =>
+      makeTransaction({
+        nonce: index + 4,
+        safeTxHash: `0x${index + 1}`
+      })
+    )
+    wrapper = createWrapper()
+    const pagination = wrapper.getComponent({ name: 'TablePagination' })
+    expect(pagination.props()).toMatchObject({ total: 25, page: 1, pageSize: 20 })
+    pagination.vm.$emit('update:pageSize', 10)
+    await nextTick()
+    pagination.vm.$emit('update:page', 3)
+    await nextTick()
+    expect(wrapper.getComponent(MobileListStub).props('transactions')).toHaveLength(5)
+    transactions.value = transactions.value.slice(0, 2)
+    await nextTick()
+    expect(wrapper.getComponent(MobileListStub).props('transactions')).toHaveLength(2)
+  })
+
+  it('waits for confirmation before executing when another proposal remains in the queue', async () => {
+    transactions.value = [makeTransaction(), makeTransaction({ safeTxHash: '0xsecond', nonce: 5 })]
+    wrapper = createWrapper()
+    expect(mockUseGetSafeInfoQuery.mock.lastCall![0].pathParams.safeAddress.value).toBe(safeAddress)
+    expect(mockUseGetSafeTransactionsQuery.mock.lastCall![0].pathParams.safeAddress.value).toBe(
+      safeAddress
+    )
+    await wrapper.get('[data-test="execute-transaction"]').trigger('click')
+    expect(mockExecuteMutate).not.toHaveBeenCalled()
+    await wrapper.get('[data-test="confirm-warning"]').trigger('click')
+    expect(mockExecuteMutate.mock.lastCall![0].pathParams.safeTxHash).toBe('0xfirst')
+  })
+
+  it('keeps a missing Safe policy read-only and lets the user retry a failed queue read', async () => {
+    const error = ref<Error | null>(null)
+    const retry = vi.fn()
+    mockUseGetSafeInfoQuery.mockReturnValue({ data: ref(undefined) })
+    mockUseGetSafeTransactionsQuery.mockReturnValue({
+      data: ref(undefined),
+      isLoading: ref(false),
+      error,
+      refetch: retry
+    })
+    wrapper = mount(SafeTransactions, {
+      props: { address: safeAddress },
+      global: { stubs: { SafeTransactionDetailsModal: true } }
+    })
+    expect(wrapper.text()).toContain('No transactions need action')
+    error.value = new Error('Offline')
+    await nextTick()
+    await wrapper.get('[data-test="retry-safe-transactions-button"]').trigger('click')
+    expect(retry).toHaveBeenCalledOnce()
+    error.value = null
+    await nextTick()
+    expect(wrapper.text()).toContain('No transactions need action')
   })
 })

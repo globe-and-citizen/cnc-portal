@@ -48,4 +48,10 @@ describe('average-cost position', () => {
 
     expect(averageCost(position)).toBe(3000)
   })
+  it('preserves unknown acquisition cost when only part of the position leaves', () => {
+    const position = emptyPosition()
+    enterPosition(position, 3, null)
+    expect(exitAtAverageCost(position, 1)).toBeNull()
+    expect(position).toEqual({ quantity: 2, costUsd: null, realizedUsd: 0 })
+  })
 })

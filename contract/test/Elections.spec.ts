@@ -81,6 +81,39 @@ describe('Elections', function () {
     return { electionId: 1 }
   }
 
+  it('orders candidates by votes and rejects a blank vote without recording participation', async () => {
+    const { elections, owner, voter1, voter2, candidate1, candidate2 } = await deployFixture()
+    await createActiveElection(
+      elections,
+      owner,
+      candidate1.address,
+      candidate2.address,
+      voter1.address,
+      voter2.address
+    )
+    await expect(
+      elections.connect(voter1).castVote(1, ethers.ZeroAddress)
+    ).to.be.revertedWithCustomError(elections, 'ElectionUtils__InvalidCandidate')
+    expect(await elections.hasVoted(1, voter1.address)).to.equal(false)
+    await elections.connect(voter1).castVote(1, candidate2.address)
+    expect(await elections.getElectionResults(1)).to.deep.equal([candidate2.address])
+    expect(await elections.getElectionIds()).to.deep.equal([1n])
+  })
+
+  it('requires an eligible voter list and an existing election to cast a vote', async () => {
+    const { elections, owner, voter1, candidate1 } = await deployFixture()
+    const start = (await time.latest()) + 100
+    await expect(
+      elections
+        .connect(owner)
+        .createElection('Board', 'Vote', start, start + 100, 1, [candidate1.address], [])
+    ).to.be.revertedWithCustomError(elections, 'ElectionUtils__NoEligibleVoters')
+    await expect(
+      elections.connect(voter1).castVote(1, candidate1.address)
+    ).to.be.revertedWithCustomError(elections, 'Elections__ElectionNotFound')
+    expect(await elections.getElectionIds()).to.deep.equal([])
+  })
+
   it('sets owner and starts election IDs from 1', async () => {
     const { elections, owner } = await deployFixture()
     expect(await elections.owner()).to.equal(owner.address)

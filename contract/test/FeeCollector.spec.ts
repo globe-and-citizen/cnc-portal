@@ -48,6 +48,35 @@ describe('FeeCollector', () => {
     })) as unknown as FeeCollector
   }
 
+  describe('fee payments', () => {
+    it('rejects invalid native and ERC20 fees without accepting funds', async () => {
+      ;[owner, user1] = await ethers.getSigners()
+      const [supported] = await deployMockTokens()
+      feeCollector = await deployFeeCollector(INITIAL_CONFIGS, [supported])
+      await expect(feeCollector.payFee('', { value: 1n })).to.be.revertedWithCustomError(
+        feeCollector,
+        ERRORS.EMPTY_TYPE
+      )
+      await expect(feeCollector.payFee('BANK')).to.be.revertedWithCustomError(
+        feeCollector,
+        ERRORS.AMOUNT_ZERO
+      )
+      await expect(feeCollector.payFeeToken('', supported, 1n)).to.be.revertedWithCustomError(
+        feeCollector,
+        ERRORS.EMPTY_TYPE
+      )
+      await expect(feeCollector.payFeeToken('BANK', user1.address, 1n))
+        .to.be.revertedWithCustomError(feeCollector, ERRORS.TOKEN_NOT_SUPPORTED)
+        .withArgs(user1.address)
+      await expect(feeCollector.payFeeToken('BANK', supported, 0n)).to.be.revertedWithCustomError(
+        feeCollector,
+        ERRORS.AMOUNT_ZERO
+      )
+      expect(await feeCollector.getBalance()).to.equal(0n)
+      expect(await feeCollector.getTokenBalance(supported)).to.equal(0n)
+    })
+  })
+
   describe('Initialization', () => {
     beforeEach(async () => {
       ;[owner, user1, user2] = await ethers.getSigners()
@@ -508,7 +537,9 @@ describe('FeeCollector', () => {
 
     it('[AC-US-MICROPAYMENTS-004-02] falls back to owner when beneficiary is cleared', async () => {
       await feeCollector.setFeeBeneficiary(user2.address)
+      expect(await feeCollector.getFeeBeneficiary()).to.equal(user2.address)
       await feeCollector.setFeeBeneficiary(ethers.ZeroAddress)
+      expect(await feeCollector.getFeeBeneficiary()).to.equal(ethers.ZeroAddress)
 
       const fullNative = await feeCollector.getBalance()
       await expect(() => feeCollector.withdraw()).to.changeEtherBalance(ethers, owner, fullNative)

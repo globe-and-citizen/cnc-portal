@@ -867,6 +867,16 @@ describe('Claim Controller', () => {
       });
     });
 
+    it.each([new Error('unavailable'), null])(
+      'reports a failed claim list lookup',
+      async (failure) => {
+        vi.mocked(prisma.claim.findMany).mockRejectedValueOnce(failure);
+        const response = await request(app).get('/').query({ teamId: 1 });
+        expect(response.status).toBe(500);
+        expect(response.body.message).toBe('Internal server error has occured');
+      }
+    );
+
     it('reports a company-membership lookup failure while listing claims', async () => {
       vi.spyOn(prisma.team, 'findFirst').mockRejectedValue(new Error('Test error'));
       const response = await request(app).get('/').query({ teamId: 1 });
@@ -1245,6 +1255,53 @@ describe('Claim Controller', () => {
             }),
           })
         );
+      });
+
+      it('applies several attachment deletions by their original indexes', async () => {
+        const attachments = Array.from({ length: 4 }, (_, i) => ({
+          fileKey: 'key-' + i,
+          fileUrl: 'https://example.invalid/' + i,
+          fileType: 'image/png',
+          fileSize: 42,
+        }));
+        const claim = {
+          id: 1,
+          wage: { userAddress: TEST_ADDRESS },
+          weeklyClaim: { status: 'pending', claims: [], teamId: 1 },
+          fileAttachments: attachments,
+        };
+        vi.mocked(prisma.claim.findFirst).mockResolvedValueOnce(claim as never);
+        vi.mocked(prisma.claim.update).mockResolvedValueOnce(claim as never);
+        const response = await request(app)
+          .put('/1')
+          .send({ deletedFileIndexes: [0, 2] });
+        expect(response.status).toBe(200);
+        expect(prisma.claim.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ fileAttachments: [attachments[1], attachments[3]] }),
+          })
+        );
+      });
+
+      it('rejects an edit that would exceed ten attachments', async () => {
+        const file = {
+          fileKey: 'sample',
+          fileUrl: 'https://example.invalid/file',
+          fileType: 'image/png',
+          fileSize: 12,
+        };
+        vi.mocked(prisma.claim.findFirst).mockResolvedValueOnce({
+          id: 1,
+          wage: { userAddress: TEST_ADDRESS },
+          weeklyClaim: { status: 'pending', claims: [], teamId: 1 },
+          fileAttachments: Array(10).fill(file),
+        } as never);
+        const response = await request(app)
+          .put('/1')
+          .send({ attachments: [file] });
+        expect(response.status).toBe(400);
+        expect(response.body.message).toContain('Maximum 10 files allowed');
+        expect(prisma.claim.update).not.toHaveBeenCalled();
       });
 
       it('ignores out-of-bounds file indexes', async () => {

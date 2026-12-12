@@ -71,4 +71,17 @@ describe('CreateVesting.vue — configuration', () => {
 
     expect(wrapper.text()).not.toContain('Choose a valid team member')
   })
+  it('returns to custom calendar dates after selecting a duration preset', async () => {
+    const preset = wrapper.get('[data-test="duration-12"]')
+    const custom = wrapper.get('[data-test="duration-custom"]')
+    await preset.trigger('click')
+    expect(preset.attributes('aria-checked')).toBe('true')
+    await wrapper.get('[data-test="cliff-12"]').trigger('click')
+    expect(wrapper.get('[data-test="claim-preview"]').text()).toContain(
+      'Accrued shares become claimable when the cliff ends.'
+    )
+    await custom.trigger('click')
+    expect(custom.attributes('aria-checked')).toBe('true')
+    expect(preset.attributes('aria-checked')).toBe('false')
+  })
 })

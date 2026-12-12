@@ -41,4 +41,10 @@ describe('[US-VESTING-001] VestingActions.vue', () => {
 
     expect(wrapper.findComponent(CreateVesting).exists()).toBe(false)
   })
+  it('dismisses the creation form using the modal close control', async () => {
+    const wrapper = mountComponent()
+    await wrapper.get('[data-test="createAddVesting"]').trigger('click')
+    await wrapper.get('[data-test="close-wage-modal-button"]').trigger('click')
+    expect(wrapper.findComponent(CreateVesting).exists()).toBe(false)
+  })
 })

@@ -309,4 +309,13 @@ describe('storageService', () => {
       expect(mockGetSignedUrl).toHaveBeenCalled();
     });
   });
+  it.each([
+    { files: undefined, error: 'Invalid files payload' },
+    { files: [{ mimetype: 'image/png', size: 1 }], error: 'No valid files provided' },
+  ])('rejects invalid upload batches before writing to storage', async ({ files, error }) => {
+    const { uploadFiles } = await import('../storageService');
+    mockSend.mockClear();
+    await expect(uploadFiles(files)).resolves.toEqual([{ success: false, error }]);
+    expect(mockSend).not.toHaveBeenCalled();
+  });
 });

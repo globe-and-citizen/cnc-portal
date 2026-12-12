@@ -368,6 +368,62 @@ describe('AdCampaignManager', () => {
     })
   })
 
+  describe('campaign settlement', () => {
+    it('settles only the unpaid spend and returns the unspent budget', async () => {
+      const manager = await ethers.deployContract('AdCampaignManager', [1n, 1n, owner.address])
+      await manager.connect(advertiser).createAdCampaign({ value: 12n })
+      const { campaignCode: code } = await manager.getAdCampaigns(1)
+      expect(await manager.getAdCampaignCount()).to.equal(1n)
+      await manager.claimPayment(code, 4n)
+      await expect(manager.claimPayment(code, 4n)).to.be.revertedWithCustomError(
+        manager,
+        'AdCampaignManager__ZeroAmount'
+      )
+      await expect(
+        manager.connect(advertiser).requestAndApproveWithdrawal(code, 3n)
+      ).to.be.revertedWithCustomError(manager, 'AdCampaignManager__SpentLessThanClaimed')
+      const settle = manager.requestAndApproveWithdrawal(code, 8n)
+      await expect(settle)
+        .to.emit(manager, 'BudgetWithdrawn')
+        .withArgs(code, advertiser.address, 4n)
+      await expect(settle).to.emit(manager, 'PaymentReleasedOnWithdrawApproval').withArgs(code, 4n)
+      await expect(manager.claimPayment(code, 8n)).to.be.revertedWithCustomError(
+        manager,
+        'AdCampaignManager__CampaignNotActive'
+      )
+      await expect(manager.requestAndApproveWithdrawal(code, 8n)).to.be.revertedWithCustomError(
+        manager,
+        'AdCampaignManager__CampaignNotActive'
+      )
+      expect(await ethers.provider.getBalance(await manager.getAddress())).to.equal(0n)
+    })
+
+    it('rejects unknown campaigns for lookup and withdrawal', async () => {
+      await expect(adCampaignManager.getAdCampaignByCode('unknown')).to.be.revertedWithCustomError(
+        adCampaignManager,
+        'AdCampaignManager__InvalidCampaignCode'
+      )
+      await expect(
+        adCampaignManager.requestAndApproveWithdrawal('unknown', 0n)
+      ).to.be.revertedWithCustomError(adCampaignManager, 'AdCampaignManager__InvalidCampaignCode')
+    })
+
+    it('maintains the index of remaining administrators when one is removed', async () => {
+      const manager = await ethers.deployContract('AdCampaignManager', [1n, 1n, owner.address])
+      await manager.addAdmin(admin.address)
+      await manager.addAdmin(advertiser.address)
+      await expect(manager.addAdmin(admin.address))
+        .to.be.revertedWithCustomError(manager, 'AdCampaignManager__AlreadyAdmin')
+        .withArgs(admin.address)
+      await manager.removeAdmin(admin.address)
+      expect(await manager.getAdminList()).to.deep.equal([advertiser.address])
+      expect(await manager.getAdminIndex(advertiser.address)).to.equal(0n)
+      await expect(manager.removeAdmin(admin.address))
+        .to.be.revertedWithCustomError(manager, 'AdCampaignManager__NotAnAdmin')
+        .withArgs(admin.address)
+    })
+  })
+
   describe('Pausable', () => {
     it('allows the owner to pause and unpause the contract', async () => {
       await adCampaignManager.connect(owner).pause()
