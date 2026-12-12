@@ -49,6 +49,101 @@ describe('BoardOfDirectors', () => {
     expect(await board.isMember(member3.address)).to.equal(true)
   })
 
+  it('replaces board membership and prevents former members from proposing actions', async () => {
+    const { board, founder, member1, member3, outsider } = await deployFixture()
+    const replacement = [member3.address, outsider.address]
+
+    await expect(board.connect(founder).setBoardOfDirectors(replacement))
+      .to.emit(board, 'BoardOfDirectorsChanged')
+      .withArgs(replacement)
+
+    expect(await board.getBoardOfDirectors()).to.deep.equal(replacement)
+    expect(await board.isMember(member1.address)).to.equal(false)
+    await expect(board.connect(member1).addAction(outsider.address, 'proposal', '0x'))
+      .to.be.revertedWithCustomError(board, 'BoardOfDirectors__NotBoardMember')
+      .withArgs(member1.address)
+  })
+
+  it('exposes an action with its proposer, payload and current approval state', async () => {
+    const { board, bank, member1, member2 } = await deployFixture()
+    const target = await bank.getAddress()
+    const data = bank.interface.encodeFunctionData('pause')
+    await board.connect(member1).addAction(target, 'pause bank', data)
+
+    expect(await board.getActions(0)).to.deep.equal([
+      0n,
+      target,
+      'pause bank',
+      1n,
+      false,
+      data,
+      member1.address
+    ])
+    await expect(board.connect(member1).approve(0)).to.be.revertedWithCustomError(
+      board,
+      'BoardOfDirectors__AlreadyApproved'
+    )
+    await board.connect(member2).approve(0)
+    expect(await board.getActions(0)).to.deep.equal([
+      0n,
+      target,
+      'pause bank',
+      2n,
+      true,
+      data,
+      member1.address
+    ])
+  })
+
+  it('preserves existing directors when a proposed replacement includes the zero address', async () => {
+    const { board, founder, outsider } = await deployFixture()
+    const current = await board.getBoardOfDirectors()
+    await expect(
+      board.connect(founder).setBoardOfDirectors([outsider.address, ethers.ZeroAddress])
+    ).to.be.revertedWithCustomError(board, 'BoardOfDirectors__ZeroAddress')
+    expect(await board.getBoardOfDirectors()).to.deep.equal(current)
+  })
+
+  it('requires owner authorization to replace directors and board action to replace owners', async () => {
+    const { board, member1, founder } = await deployFixture()
+    await expect(board.connect(member1).setBoardOfDirectors([member1.address]))
+      .to.be.revertedWithCustomError(board, 'BoardOfDirectors__NotOwner')
+      .withArgs(member1.address)
+    await expect(board.connect(founder).setOwners([member1.address])).to.be.revertedWithCustomError(
+      board,
+      'BoardOfDirectors__NotSelf'
+    )
+    expect(await board.getOwners()).to.deep.equal([founder.address])
+  })
+
+  for (const invalidChange of [
+    'empty owner list',
+    'zero address owner',
+    'existing owner',
+    'unknown owner'
+  ] as const) {
+    it(`preserves owners and approvals after a rejected board action: ${invalidChange}`, async () => {
+      const { board, founder, member1, member2 } = await deployFixture()
+      const actions = {
+        'empty owner list': board.interface.encodeFunctionData('setOwners', [[]]),
+        'zero address owner': board.interface.encodeFunctionData('setOwners', [
+          [ethers.ZeroAddress]
+        ]),
+        'existing owner': board.interface.encodeFunctionData('addOwner', [founder.address]),
+        'unknown owner': board.interface.encodeFunctionData('removeOwner', [member2.address])
+      }
+      const address = await board.getAddress()
+      await board.connect(member1).addAction(address, invalidChange, actions[invalidChange])
+      await expect(board.connect(member2).approve(0))
+        .to.be.revertedWithCustomError(board, 'BoardOfDirectors__CallFailed')
+        .withArgs(address)
+      expect(await board.getOwners()).to.deep.equal([founder.address])
+      expect(await board.approvalCount(0)).to.equal(1n)
+      expect(await board.isApproved(0, member2.address)).to.equal(false)
+      expect(await board.isActionExecuted(0)).to.equal(false)
+    })
+  }
+
   it('allows board members to add actions', async () => {
     const { board, bank, member1, recipient } = await deployFixture()
 
