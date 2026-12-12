@@ -26,7 +26,7 @@ describe('Elections read targets', () => {
   beforeEach(() => {
     address.value = undefined
     mockTeamStore.getContractAddressByType.mockImplementation((type) =>
-      type === 'Elections' ? address.value : undefined
+      type === 'Elections' ? (address.value ?? '') : ''
     )
   })
 

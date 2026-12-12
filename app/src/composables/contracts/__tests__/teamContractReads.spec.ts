@@ -80,9 +80,9 @@ describe('team contract reads', () => {
   it.each(readers)(
     'reads %s.%s only when the team has a valid deployment',
     (type, name, read, abi) => {
-      for (const address of [undefined, 'invalid', active]) {
+      for (const address of ['', 'invalid', active]) {
         mockTeamStore.getContractAddressByType.mockImplementation((requested) =>
-          requested === type ? address : undefined
+          requested === type ? address : ''
         )
         read()
         const query = latestRead()
@@ -102,7 +102,7 @@ describe('team contract reads', () => {
     (name, read) => {
       const selected = ref<Address>()
       mockTeamStore.getContractAddressByType.mockImplementation((type) =>
-        type === 'Bank' ? active : undefined
+        type === 'Bank' ? active : ''
       )
       read(selected)
       const query = latestRead()
