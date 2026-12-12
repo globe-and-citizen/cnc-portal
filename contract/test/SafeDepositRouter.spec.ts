@@ -109,6 +109,43 @@ describe('SafeDepositRouter', function () {
     ).to.be.revertedWithCustomError(router, 'OwnableUnauthorizedAccount')
   })
 
+  it('quotes only supported tokens and positive amounts using registered decimals', async () => {
+    const { router, usdc, nonOwner } = await deployFixture()
+    const token = await usdc.getAddress()
+    expect(await router.getTokenDecimals(token)).to.equal(await usdc.decimals())
+    await expect(router.calculateCompensation(nonOwner.address, 1n)).to.be.revertedWithCustomError(
+      router,
+      'SafeDepositRouter__TokenNotSupported'
+    )
+    await expect(router.calculateCompensation(token, 0n)).to.be.revertedWithCustomError(
+      router,
+      'SafeDepositRouter__ZeroAmount'
+    )
+    await expect(router.removeTokenSupport(ethers.ZeroAddress)).to.be.revertedWithCustomError(
+      router,
+      'SafeDepositRouter__InvalidTokenAddress'
+    )
+  })
+
+  it('retains the deposit when the Investor or its mint permission is missing', async () => {
+    const { router, investor, mockOfficer, depositor, usdc, safeWallet } = await deployFixture()
+    const token = await usdc.getAddress()
+    await router.enableDeposits()
+    await usdc.connect(depositor).approve(await router.getAddress(), 10n)
+    await investor.revokeRole(await investor.MINTER_ROLE(), await router.getAddress())
+    await expect(router.connect(depositor).deposit(token, 10n)).to.be.revertedWithCustomError(
+      router,
+      'SafeDepositRouter__InsufficientMinterRole'
+    )
+    await mockOfficer.setDeployedContract('Investor', ethers.ZeroAddress)
+    await expect(router.connect(depositor).deposit(token, 10n)).to.be.revertedWithCustomError(
+      router,
+      'SafeDepositRouter__InvestorContractNotFound'
+    )
+    expect(await usdc.balanceOf(safeWallet.address)).to.equal(0n)
+    expect(await usdc.allowance(depositor.address, await router.getAddress())).to.equal(10n)
+  })
+
   it('reverts deposit when deposits are disabled', async () => {
     const { depositor, router, usdc } = await deployFixture()
     const amount = ethers.parseUnits('10', 18)

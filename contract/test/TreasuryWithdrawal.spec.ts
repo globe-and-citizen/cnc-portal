@@ -19,7 +19,10 @@ for (const accountName of ['CashRemunerationEIP712', 'ExpenseAccountEIP712'] as 
       ])
       await officer.deployBeaconProxy(await beacon.getAddress(), initialize, accountName)
       const accountAddress = await officer.findDeployedContract(accountName)
-      const account = await ethers.getContractAt(accountName, accountAddress)
+      const account =
+        accountName === 'CashRemunerationEIP712'
+          ? await ethers.getContractAt('CashRemunerationEIP712', accountAddress)
+          : await ethers.getContractAt('ExpenseAccountEIP712', accountAddress)
       return { account, accountAddress, bank, fundedToken, officer, outsider, owner }
     }
 
