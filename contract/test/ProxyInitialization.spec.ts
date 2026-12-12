@@ -10,6 +10,35 @@ describe('Beacon proxy initialization', () => {
     return { officer, owner }
   }
 
+  it('requires a valid destination when constructing an Officer or an ad campaign manager', async () => {
+    const officer = await ethers.getContractFactory('Officer')
+    const adCampaign = await ethers.getContractFactory('AdCampaignManager')
+    await expect(officer.deploy(ethers.ZeroAddress)).to.be.revertedWithCustomError(
+      officer,
+      'Officer__ZeroAddress'
+    )
+    await expect(adCampaign.deploy(1n, 1n, ethers.ZeroAddress)).to.be.revertedWithCustomError(
+      adCampaign,
+      'AdCampaignManager__ZeroAddress'
+    )
+  })
+
+  it('rejects a zero token address when initializing the payroll token list', async () => {
+    const { owner, officer } = await loadFixture(deployFixture)
+    const payroll = await ethers.deployContract('CashRemunerationEIP712')
+    const beacon = await ethers.deployContract('Beacon', [await payroll.getAddress()])
+    const init = payroll.interface.encodeFunctionData('initialize', [
+      owner.address,
+      [ethers.ZeroAddress]
+    ])
+    await expect(
+      officer.deployBeaconProxy(await beacon.getAddress(), init, 'CashRemunerationEIP712')
+    ).to.be.revertedWithCustomError(payroll, 'CashRemunerationEIP712__ZeroAddress')
+    expect(await officer.findDeployedContract('CashRemunerationEIP712')).to.equal(
+      ethers.ZeroAddress
+    )
+  })
+
   it('rejects a board with an invalid founding owner', async () => {
     const { officer } = await loadFixture(deployFixture)
     const board = await ethers.deployContract('BoardOfDirectors')

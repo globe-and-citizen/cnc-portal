@@ -45,4 +45,47 @@ contract SafeDepositRouterDecimalsTest {
     (SafeDepositRouter router, address token) = deployRouter(18, 6);
     require(router.calculateCompensation(token, 1.5 ether + 999) == 3_000_000, "rounded quote");
   }
+
+  function testRejectsTokenPrecisionAboveEighteen() public {
+    (SafeDepositRouter router, ) = deployRouter(6, 6);
+    address token = address(new TokenMetadataStub(19));
+    try router.addTokenSupport(token) {
+      revert("unexpected registration");
+    } catch (bytes memory reason) {
+      require(
+        bytes4(reason) == SafeDepositRouter.SafeDepositRouter__InvalidTokenDecimals.selector,
+        "wrong registration error"
+      );
+    }
+    require(!router.isTokenSupported(token), "invalid token registered");
+    address[] memory tokens = new address[](1);
+    tokens[0] = token;
+    Beacon beacon = new Beacon(address(new SafeDepositRouter()));
+    bytes memory init = abi.encodeCall(
+      SafeDepositRouter.initialize,
+      (address(this), tokens, uint256(1))
+    );
+    try new UserBeaconProxy(address(beacon), init) {
+      revert("unexpected initialization");
+    } catch (bytes memory reason) {
+      require(
+        bytes4(reason) == SafeDepositRouter.SafeDepositRouter__InvalidTokenDecimals.selector,
+        "wrong initialization error"
+      );
+    }
+  }
+
+  function testRejectsMultipliersBelowTheSupportedSharePrecision() public {
+    (SafeDepositRouter router, ) = deployRouter(6, 5);
+    uint256 previous = router.getMultiplier();
+    try router.setMultiplier(previous) {
+      revert("unsupported share precision");
+    } catch (bytes memory reason) {
+      require(
+        bytes4(reason) == SafeDepositRouter.SafeDepositRouter__InvalidTokenDecimals.selector,
+        "wrong multiplier error"
+      );
+    }
+    require(router.getMultiplier() == previous, "multiplier changed");
+  }
 }
