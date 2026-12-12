@@ -142,3 +142,28 @@ export const createWrapper = (bankAddress: Address = BANK_ADDRESS): VueWrapper =
       }
     }
   })
+
+export const buildBankEventsWithZeroChild = () => ({
+  ...buildBankQueryResult(),
+  bankDeposits: {
+    items: [
+      {
+        ...buildBankQueryResult().bankDeposits.items[0]!,
+        id: '0xsharedzerohash-0',
+        timestamp: 1_700_000_500
+      }
+    ]
+  },
+  bankTokenDeposits: {
+    items: [
+      {
+        ...buildBankQueryResult().bankTokenDeposits.items[0]!,
+        id: '0xsharedzerohash-1',
+        depositor: BANK_ADDRESS,
+        amount: '0',
+        timestamp: 1_700_000_499
+      }
+    ]
+  },
+  bankTransfers: { items: [] }
+})

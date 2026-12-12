@@ -41,6 +41,7 @@ import {
   BANK_ADDRESS,
   USDC_ADDRESS,
   ZERO_ADDRESS,
+  buildBankEventsWithZeroChild,
   buildBankQueryResult,
   createWrapper,
   tableColumns,
@@ -211,30 +212,7 @@ describe('BankTransactions', () => {
   })
 
   it('renders child value fallback for grouped zero-value events', async () => {
-    mockBankQuery.data.value!.events = {
-      ...buildBankQueryResult(),
-      bankDeposits: {
-        items: [
-          {
-            ...buildBankQueryResult().bankDeposits.items[0]!,
-            id: '0xsharedzerohash-0',
-            timestamp: 1_700_000_500
-          }
-        ]
-      },
-      bankTokenDeposits: {
-        items: [
-          {
-            ...buildBankQueryResult().bankTokenDeposits.items[0]!,
-            id: '0xsharedzerohash-1',
-            depositor: BANK_ADDRESS,
-            amount: '0',
-            timestamp: 1_700_000_499
-          }
-        ]
-      },
-      bankTransfers: { items: [] }
-    }
+    mockBankQuery.data.value!.events = buildBankEventsWithZeroChild()
 
     wrapper = createWrapper()
 
