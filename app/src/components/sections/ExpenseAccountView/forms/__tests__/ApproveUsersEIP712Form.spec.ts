@@ -162,6 +162,24 @@ describe('ApproveUsersEIP712Form.vue', () => {
     expect(wrapper.emitted('approveUser')?.[1]?.[0].customFrequency).toBe(14 * 24 * 60 * 60)
   })
 
+  it('[AC-US-EXP-001-16] sends the trimmed memo explaining the approval', async () => {
+    const wrapper = createWrapper()
+    const { startDate, endDate } = makeValidDates()
+    const calendars = wrapper.findAllComponents({ name: 'UCalendar' })
+    await wrapper
+      .findComponent({ name: 'SelectMemberWithTokenInput' })
+      .vm.$emit('update:modelValue', makeValidState().input)
+    await wrapper.find('[data-test="amount-input"]').setValue('1500')
+    calendars[0].vm.$emit('update:modelValue', startDate)
+    calendars[1].vm.$emit('update:modelValue', endDate)
+    await wrapper.get('textarea[data-test="memo-input"]').setValue('  Figma seats for Q1  ')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.emitted('approveUser')?.[0]?.[1]).toBe('Figma seats for Q1')
+  })
+
   it('validates bod description, address, token and amount requirements', () => {
     const wrapper = createWrapper({ isBodAction: true })
     const vm = getVm(wrapper)

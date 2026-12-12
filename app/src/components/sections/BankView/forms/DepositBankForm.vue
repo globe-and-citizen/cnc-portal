@@ -55,6 +55,8 @@
       </dl>
     </template>
 
+    <TransactionMemoField v-model="memo" class="mt-4" />
+
     <UAlert
       v-if="errorMessage"
       color="error"
@@ -105,6 +107,7 @@ import { isPositiveDecimal, useBankDepositFee } from '@/composables/bank/useBank
 import { useCurrencyStore, useUserDataStore } from '@/stores'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
+import TransactionMemoField from '@/components/forms/TransactionMemoField.vue'
 import { bankEventKeys } from '@/composables/bank/useBankEventsViaLogs'
 import { useChainId } from '@wagmi/vue'
 import { useDepositToken } from '@/composables/bank/writes'
@@ -112,6 +115,7 @@ import { useERC20Approve } from '@/composables/erc20/writes'
 import { useErc20Allowance } from '@/composables/erc20/reads'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useSafeSendTransaction } from '@/composables/transactions/useSafeSendTransaction'
+import { useSaveTransactionMemo } from '@/composables/accounting/useSaveTransactionMemo'
 import { z } from 'zod'
 
 const queryClient = useQueryClient()
@@ -131,10 +135,12 @@ function reset() {
   isAmountValid.value = false
   submitError.value = null
   shouldAddFee.value = false
+  memo.value = ''
 }
 
 // Component state
 const amount = ref<string>('')
+const memo = ref('')
 const selectedTokenId = ref<TokenId>('native')
 const tokenAmountModel = computed({
   get: () => ({ amount: amount.value, tokenId: selectedTokenId.value }),
@@ -230,6 +236,7 @@ watch(maxAmountInput, (nextMax, previousMax) => {
 const ERC20ApproveResult = useERC20Approve(selectedTokenAddress)
 
 const bankDepositTokenResult = useDepositToken()
+const { saveTransactionMemo } = useSaveTransactionMemo()
 
 const formSchema = computed(() =>
   z.object({
@@ -264,12 +271,14 @@ const submitForm = async () => {
   submitError.value = null
   try {
     if (selectedTokenId.value === 'native') {
-      await nativeDeposit.mutateAsync({ value: depositAmount.value })
+      const { hash } = await nativeDeposit.mutateAsync({ value: depositAmount.value })
+      await saveTransactionMemo(hash, memo.value)
       await queryClient.invalidateQueries({
         queryKey: contractBalanceKeys.detail(props.bankAddress, chainId.value)
       })
       void queryClient.invalidateQueries({ queryKey: bankEventKeys.all })
       amount.value = ''
+      memo.value = ''
       toast.add({
         title: `${selectedToken.value?.token.code} deposited successfully`,
         color: 'success'
@@ -285,9 +294,10 @@ const submitForm = async () => {
         })
       }
       currentStep.value = 2
-      await bankDepositTokenResult.mutateAsync({
+      const { hash } = await bankDepositTokenResult.mutateAsync({
         args: [selectedTokenAddress.value, depositAmount.value]
       })
+      await saveTransactionMemo(hash, memo.value)
 
       // The Bank's native and ERC-20 amounts share one query per contract, so
       // one key refreshes what the deposit changed. `chainId` is a ref — it has
@@ -299,6 +309,7 @@ const submitForm = async () => {
 
       submitting.value = false
       amount.value = ''
+      memo.value = ''
       toast.add({
         title: `${selectedToken.value?.token.code} deposited successfully`,
         color: 'success'

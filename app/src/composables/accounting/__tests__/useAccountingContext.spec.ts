@@ -2,24 +2,31 @@ import { defineComponent, h, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 
-const { accounting, mockUseCNCAccounting } = vi.hoisted(() => {
-  const accounting = {
-    journal: { value: [] },
-    status: {
-      state: { value: 'ready' },
-      sources: { value: [] },
-      diagnostics: { value: [] },
-      isLoading: { value: false }
-    },
-    refetch: vi.fn()
-  }
-  return {
-    accounting,
-    mockUseCNCAccounting: vi.fn(() => accounting)
-  }
-})
+const { accounting, annotatedJournal, mockUseCNCAccounting, mockUseTransactionMemoJournal } =
+  vi.hoisted(() => {
+    const accounting = {
+      journal: { value: [] },
+      status: {
+        state: { value: 'ready' },
+        sources: { value: [] },
+        diagnostics: { value: [] },
+        isLoading: { value: false }
+      },
+      refetch: vi.fn()
+    }
+    const annotatedJournal = { value: [] }
+    return {
+      accounting,
+      annotatedJournal,
+      mockUseCNCAccounting: vi.fn(() => accounting),
+      mockUseTransactionMemoJournal: vi.fn(() => annotatedJournal)
+    }
+  })
 
 vi.mock('../useCNCAccounting', () => ({ useCNCAccounting: mockUseCNCAccounting }))
+vi.mock('../useTransactionMemoJournal', () => ({
+  useTransactionMemoJournal: mockUseTransactionMemoJournal
+}))
 
 import { provideAccounting, useAccountingContext } from '../useAccountingContext'
 
@@ -48,12 +55,30 @@ describe('useAccountingContext', () => {
     mount(Provider)
 
     expect(mockUseCNCAccounting).toHaveBeenCalledTimes(1)
-    expect(firstContext).toBe(accounting)
-    expect(secondContext).toBe(accounting)
+    expect(firstContext).toBe(secondContext)
+    expect(firstContext).toEqual({ ...accounting, journal: annotatedJournal })
     const teamIdSource = mockUseCNCAccounting.mock.calls[0]?.[0] as () => string
     expect(teamIdSource()).toBe('team-a')
     teamId.value = 'team-b'
     expect(teamIdSource()).toBe('team-b')
+  })
+
+  it('[AC-US-ACCT-011-03] annotates the shared journal with the company transaction memos', () => {
+    const Provider = defineComponent({
+      setup() {
+        provideAccounting(() => 'team-a')
+        return () => h('div')
+      }
+    })
+
+    mount(Provider)
+
+    const [journal, teamIdSource] = mockUseTransactionMemoJournal.mock.calls.at(-1) as unknown as [
+      unknown,
+      () => string
+    ]
+    expect(journal).toBe(accounting.journal)
+    expect(teamIdSource()).toBe('team-a')
   })
 
   it('fails explicitly outside the Accounting route provider', () => {

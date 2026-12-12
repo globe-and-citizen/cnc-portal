@@ -71,7 +71,9 @@ export type AccountingDiagnostic =
   | { kind: 'rate-unavailable'; token: AssetId }
   | {
       kind:
-        'asset-metadata-unavailable' | 'exchange-basis-unavailable' | 'unclassified-asset-movement'
+        | 'asset-metadata-unavailable'
+        | 'exchange-basis-unavailable'
+        | 'unclassified-asset-movement'
       txHash: string
     }
 
@@ -187,8 +189,17 @@ export interface JournalEntry {
     /** Optional owner note stored with the assignment. */
     memo?: string
   }
+  /** Member-written note on the source transaction; never changes the lines. */
+  transactionMemo?: TransactionMemo
   /** Ordered and validated journal lines; empty only when kind is `memo`. */
   lines: JournalEntryLine[]
+}
+
+/** A free-text note a member attached to the transaction behind a journal entry. */
+export interface TransactionMemo {
+  text: string
+  /** Last writer of the note. */
+  authorAddress?: string
 }
 
 /** Summary metrics projected from canonical JournalEntry lines. */

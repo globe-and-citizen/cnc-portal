@@ -71,6 +71,8 @@ export interface ExpenseResponse {
   userAddress: string
   signature: string
   data: BudgetLimit
+  /** Why the owner granted the approval; never shown in Accounting */
+  memo?: string | null
   createdAt: Date
   updatedAt: Date
 }

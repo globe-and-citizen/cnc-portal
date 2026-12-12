@@ -50,6 +50,7 @@ const PDF_CELL: Record<
   transaction: { align: 'left', pick: (row) => row.label },
   txHash: { align: 'left', pick: txHashCell },
   activity: { align: 'left', pick: (row, resolveName) => activityText(row.activity, resolveName) },
+  memo: { align: 'left', pick: (row) => row.memo ?? '' },
   account: { align: 'left', pick: (row) => row.accountLabel ?? row.account },
   dr: { align: 'right', pick: (row) => row.dr },
   cr: { align: 'right', pick: (row) => row.cr },

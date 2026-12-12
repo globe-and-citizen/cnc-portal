@@ -73,6 +73,8 @@
       </div>
     </div>
 
+    <slot name="fields" />
+
     <UAlert
       v-if="errorMessage"
       color="error"

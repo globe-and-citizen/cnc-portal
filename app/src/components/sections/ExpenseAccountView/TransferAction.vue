@@ -85,6 +85,7 @@
           @vue:unmounted="
             () => {
               transferData = createDefaultTransferData()
+              memo = ''
             }
           "
           @close-modal="showModal = { mount: false, show: false }"
@@ -94,6 +95,9 @@
             <span class="text-xs text-gray-500"
               >Limit: {{ row.data.amount }} {{ transferData.token.symbol }}
             </span>
+          </template>
+          <template #fields>
+            <TransactionMemoField v-model="memo" />
           </template>
         </TransferForm>
       </template>
@@ -113,14 +117,18 @@ import {
   recoverTypedDataAddress,
   zeroAddress
 } from 'viem'
-import { budgetLimitTypes, buildContractBudgetLimit, getTokens } from '@/utils/expenses/model'
+import {
+  budgetLimitTypes,
+  buildContractBudgetLimit,
+  createDefaultTransferData,
+  getTokens
+} from '@/utils/expenses/model'
 import { computed, ref } from 'vue'
 import { estimateGas, readContract } from '@wagmi/core'
 import type { BudgetLimit } from '@/types'
 import type { ExpenseApproval } from '@/types/expense-account'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import { type TokenId } from '@/constant'
-import type { TransferData } from '@/types'
+import TransactionMemoField from '@/components/forms/TransactionMemoField.vue'
 import TransferForm from '@/components/forms/TransferForm.vue'
 import type { WriteFunctionArgs } from '@/composables/contracts/useContractWritesV3'
 import { classifyError } from '@/utils/errors/classifyContractError'
@@ -133,6 +141,7 @@ import { useChainId } from '@wagmi/vue'
 import { useContractBalance } from '@/composables'
 import { useExpenseAccountTransfer } from '@/composables/expenseAccount/writes'
 import { useQueryClient } from '@tanstack/vue-query'
+import { useSaveTransactionMemo } from '@/composables/accounting/useSaveTransactionMemo'
 import { useTeamStore } from '@/stores'
 const props = defineProps<{ row: ExpenseApproval }>()
 
@@ -159,20 +168,9 @@ const queryClient = useQueryClient()
 const showModal = ref({ mount: false, show: false })
 const errorMessage = ref('')
 
-const createDefaultTransferData = (): TransferData => ({
-  address: { name: '', address: '' },
-  token: {
-    symbol: '',
-    balance: 0,
-    tokenId: 'usdc' as TokenId,
-    price: 0,
-    code: 'USD',
-    spendableBalance: 0
-  },
-  amount: '0'
-})
-
 const transferData = ref(createDefaultTransferData())
+const memo = ref('')
+const { saveTransactionMemo } = useSaveTransactionMemo()
 
 const tokens = computed(() => getTokens([props.row], props.row.signature, balances.value))
 const spendableToken = computed(() => tokens.value[0])
@@ -275,7 +273,8 @@ const submitExpenseAccountTransfer = (args: ExpenseTransferArgs) => {
   transferMutation.mutate(
     { args },
     {
-      onSuccess: () => {
+      onSuccess: async ({ hash }) => {
+        await saveTransactionMemo(hash, memo.value)
         toast.add({ title: 'Transfer Successful', color: 'success' })
         showModal.value = { mount: false, show: false }
         queryClient.invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })

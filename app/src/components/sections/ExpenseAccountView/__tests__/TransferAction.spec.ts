@@ -41,12 +41,23 @@ vi.mock('@/composables', () => ({
 
 const MockTransferForm = {
   name: 'TransferForm',
-  template: '<div data-test="transfer-form" />',
+  template: '<div data-test="transfer-form"><slot name="fields" /></div>',
   props: ['tokens', 'loading', 'modelValue'],
   emits: ['transfer', 'closeModal']
 }
 
-type MutationOpts = { onSuccess?: () => void; onError?: (e: unknown) => void }
+type MutationOpts = {
+  onSuccess?: (result: { hash: string }) => void
+  onError?: (e: unknown) => void
+}
+
+const { saveTransactionMemo } = vi.hoisted(() => ({ saveTransactionMemo: vi.fn() }))
+
+vi.mock('@/composables/accounting/useSaveTransactionMemo', () => ({
+  useSaveTransactionMemo: () => ({ saveTransactionMemo })
+}))
+
+const PAYMENT_TX = `0x${'e'.repeat(64)}`
 
 import type { BudgetLimit, ExpenseApproval } from '@/types/expense-account'
 
@@ -225,13 +236,28 @@ describe('TransferAction.vue', () => {
   it('closes the modal when the transfer mutation resolves', async () => {
     vi.mocked(readContract).mockResolvedValueOnce(OWNER_ADDRESS)
     transfer.mutate.mockImplementationOnce((_v: unknown, opts?: MutationOpts) =>
-      opts?.onSuccess?.()
+      opts?.onSuccess?.({ hash: PAYMENT_TX })
     )
 
     const wrapper = createComponent()
     await submitTransfer(wrapper)
 
     expect(wrapper.find('[data-test="transfer-form"]').exists()).toBe(false)
+  })
+
+  it('[AC-US-ACCT-011-02] saves the typed memo against the payment transaction', async () => {
+    vi.mocked(readContract).mockResolvedValueOnce(OWNER_ADDRESS)
+    transfer.mutate.mockImplementationOnce((_v: unknown, opts?: MutationOpts) =>
+      opts?.onSuccess?.({ hash: PAYMENT_TX })
+    )
+    const wrapper = createComponent()
+    await wrapper.find('[data-test="transfer-button"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('textarea[data-test="memo-input"]').setValue('Figma seat')
+
+    await submitTransfer(wrapper)
+
+    expect(saveTransactionMemo).toHaveBeenCalledWith(PAYMENT_TX, 'Figma seat')
   })
 
   it('shows the classified error when estimateGas rejects on native transfer', async () => {

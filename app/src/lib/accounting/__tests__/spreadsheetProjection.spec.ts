@@ -31,7 +31,7 @@ describe('fractional report projections', () => {
     expect(sheets[1]!.rows.find((row) => row[0] === 'Total revenue')![1]).toBe(1.01)
     expect(sheets[2]!.rows.find((row) => row[0] === 'Total assets')![2]).toBe(1.01)
     expect(sheets[3]!.rows.find((row) => row[0] === 'Total')!.slice(2)).toEqual([1.01, 1.01])
-    expect(sheets[4]!.rows.at(-1)![9]).toBe(1.01)
+    expect(sheets[4]!.rows.at(-1)![10]).toBe(1.01)
     expect(sheets[5]!.rows.find((row) => row[0] === 'Total revenue')![1]).toBe(0)
   })
 })
@@ -41,7 +41,7 @@ describe('account totals', () => {
     const [ledger] = buildSheets({ journal: [] }, [
       { key: 'ledger', journalAccountLabel: 'Selected account' }
     ])
-    expect(ledger.rows.at(-1)![9]).toBe('Unavailable')
     expect(ledger.rows.at(-1)![10]).toBe('Unavailable')
+    expect(ledger.rows.at(-1)![11]).toBe('Unavailable')
   })
 })
