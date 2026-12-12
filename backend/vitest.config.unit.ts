@@ -6,7 +6,11 @@ export default mergeConfig(
   defineConfig({
     test: {
       include: ['src/**/*.test.ts'],
-      coverage: { enabled: false },
+      coverage: {
+        enabled: false,
+        include: ['src/**/*.ts'],
+        exclude: ['src/**/*.test.ts', 'src/**/*.d.ts'],
+      },
     },
   })
 );
