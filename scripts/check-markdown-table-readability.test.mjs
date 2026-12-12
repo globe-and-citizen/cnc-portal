@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { inspectTables, selectAnnotations } from './check-markdown-table-readability.mjs'
+import { formatWarning, inspectTables, selectAnnotations } from './check-markdown-table-readability.mjs'
 
 const header = '| Item | Detail |\n| --- | --- |\n'
 
@@ -50,4 +50,25 @@ test('spreads limited CI annotations across files by severity', () => {
     { file: 'b.md', maxCell: 200, visible: 200, links: 0 },
   ]
   assert.deepEqual(selectAnnotations(findings, 2), [findings[0], findings[2]])
+})
+
+test('retains readable local paths and escapes annotation filenames', () => {
+  const result = {
+    file: 'docs/team,100%\r\nnotes.md', line: 6, tableLine: 3, flaggedRows: 2,
+    visible: 201, maxCell: 135, links: 1,
+  }
+  const local = formatWarning(result)
+  assert.ok(local.startsWith(result.file + ':6: warning: '))
+  assert.ok(local.includes('Table starting at line 3 has 2 dense row(s)'))
+  const github = formatWarning(result, true)
+  assert.ok(github.startsWith('::warning file=docs/team%2C100%25%0D%0Anotes.md,line=6,title=Markdown table readability::'))
+  assert.ok(github.endsWith(local.split(': warning: ')[1]))
+})
+
+test('ranks equal severity by file and uses leftover slots for additional findings', () => {
+  const a = { file: 'a.md', maxCell: 200, visible: 200, links: 0 }
+  const b = { ...a, file: 'b.md' }
+  const smaller = { ...a, maxCell: 130, visible: 130 }
+  assert.deepEqual(selectAnnotations([b, smaller, a], 3), [a, b, smaller])
+  assert.deepEqual(selectAnnotations([a], 0), [])
 })
