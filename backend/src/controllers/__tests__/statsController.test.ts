@@ -321,58 +321,57 @@ describe('Statistics Controller', () => {
     });
   });
 
-  // describe('GET /stats/wages', () => {
-  //   it('returns wage statistics', async () => {
-  //     // TODO: thoses rate a deprecate
-  //     const mockWages = [
-  //       { cashRatePerHour: 20, tokenRatePerHour: 0, usdcRatePerHour: 0 },
-  //       { cashRatePerHour: 0, tokenRatePerHour: 10, usdcRatePerHour: 0 },
-  //       { cashRatePerHour: 0, tokenRatePerHour: 0, usdcRatePerHour: 15 },
-  //     ];
+  describe('GET /stats/wages', () => {
+    it('computes averages and the positive-rate distribution from current wage records', async () => {
+      vi.mocked(prisma.wage.findMany)
+        .mockResolvedValueOnce([
+          {
+            ratePerHour: [
+              { type: 'cash', amount: 2 },
+              { type: 'token', amount: 0 },
+            ],
+          },
+          {
+            ratePerHour: [
+              { type: 'cash', amount: 3 },
+              { type: 'other', amount: 7 },
+            ],
+          },
+        ])
+        .mockResolvedValueOnce([{ userAddress: 'member' }]);
+      vi.mocked(prisma.user.count).mockResolvedValueOnce(3);
+      const response = await request(app).get('/stats/wages').query({ teamId: 7, period: '90d' });
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({
+        totalWages: 2,
+        averageRates: { cash: 2.5, token: 0, usdc: 0 },
+        wageDistribution: { cash: 2, token: 0, usdc: 0 },
+        membersWithWages: 1,
+        percentageWithWages: 33.33,
+        period: '90d',
+      });
+      expect(prisma.wage.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { teamId: 7, createdAt: { gte: expect.any(Date) } } })
+      );
+    });
 
-  //     vi.mocked(prisma.wage.count).mockResolvedValue(50);
-  //     vi.mocked(prisma.wage.aggregate)
-  //       .mockResolvedValueOnce({
-  //         _sum: null,
-  //         _count: null,
-  //         _avg: { cashRatePerHour: 20 },
-  //         _min: null,
-  //         _max: null,
-  //       })
-  //       .mockResolvedValueOnce({
-  //         _sum: null,
-  //         _count: null,
-  //         _avg: { tokenRatePerHour: 10 },
-  //         _min: null,
-  //         _max: null,
-  //       })
-  //       .mockResolvedValueOnce({
-  //         _sum: null,
-  //         _count: null,
-  //         _avg: { usdcRatePerHour: 15 },
-  //         _min: null,
-  //         _max: null,
-  //       });
-
-  //     vi.mocked(prisma.wage.findMany)
-  //       .mockResolvedValueOnce(mockWages) // allWages
-  //       .mockResolvedValueOnce([{ userAddress: '0x1' }, { userAddress: '0x2' }]); // membersWithWages
-
-  //     vi.mocked(prisma.user.count).mockResolvedValue(100);
-
-  //     const response = await request(app).get('/stats/wages?period=30d');
-
-  //     expect(response.status).toBe(200);
-  //     expect(response.body).toHaveProperty('totalWages', 50);
-  //     expect(response.body).toHaveProperty('averageRates');
-  //     expect(response.body.averageRates).toHaveProperty('cash', 20);
-  //     expect(response.body.averageRates).toHaveProperty('token', 10);
-  //     expect(response.body.averageRates).toHaveProperty('usdc', 15);
-  //     expect(response.body).toHaveProperty('wageDistribution');
-  //     expect(response.body).toHaveProperty('membersWithWages', 2);
-  //     expect(response.body).toHaveProperty('percentageWithWages');
-  //   });
-  // });
+    it('returns zero rates and percentages when no members have wages', async () => {
+      vi.mocked(prisma.wage.findMany).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+      vi.mocked(prisma.user.count).mockResolvedValueOnce(0);
+      const response = await request(app).get('/stats/wages?period=all');
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({
+        totalWages: 0,
+        membersWithWages: 0,
+        percentageWithWages: 0,
+        averageRates: { cash: 0, token: 0, usdc: 0 },
+        wageDistribution: { cash: 0, token: 0, usdc: 0 },
+      });
+      expect(prisma.wage.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { createdAt: { gte: new Date(0) } } })
+      );
+    });
+  });
 
   describe('GET /stats/expenses', () => {
     it('returns expense statistics', async () => {
@@ -545,6 +544,24 @@ describe('Statistics Controller', () => {
 
       expect(response.status).toBe(500);
       expect(response.body).toHaveProperty('message');
+    });
+
+    it.each([
+      ['teams', prisma.team.count],
+      ['users', prisma.user.count],
+      ['claims', prisma.claim.count],
+      ['wages', prisma.wage.findMany],
+      ['expenses', prisma.expense.count],
+      ['contracts', prisma.teamContract.count],
+      ['actions', prisma.boardOfDirectorActions.count],
+      ['activity/recent', prisma.weeklyClaim.findMany],
+    ] as const)('reports a failed database read for %s', async (path, dbRead) => {
+      for (const failure of [new Error('unavailable'), null]) {
+        vi.mocked(dbRead).mockRejectedValueOnce(failure);
+        const response = await request(app).get('/stats/' + path);
+        expect(response.status).toBe(500);
+        expect(response.body.message).toBe('Internal server error has occured');
+      }
     });
 
     it('validates query parameters', async () => {

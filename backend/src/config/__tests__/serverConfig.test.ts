@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMissingConfig } from '../../services/storageService';
 import type { Express } from 'express';
 
+vi.mock('../../utils/prismaClient', () => ({ prisma: {} }));
 vi.mock('../../instrument', () => ({}));
 vi.mock('@sentry/node', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@sentry/node')>()),
