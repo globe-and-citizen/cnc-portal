@@ -117,7 +117,9 @@ describe('FixedReturn token decimals', () => {
   it('uses six decimals for an unregistered token in both the offer and its lender amounts', async () => {
     mockTeamStore.getContractAddressByType.mockReturnValue(contract)
     reads.useFixedReturnAllOffers()
-    const offers = vi.mocked(useQuery).mock.lastCall![0] as { queryFn: () => Promise<unknown> }
+    const offers = vi.mocked(useQuery).mock.lastCall![0] as unknown as {
+      queryFn: () => Promise<unknown>
+    }
     mockWagmiCore.readContract
       .mockResolvedValueOnce(1n)
       .mockResolvedValueOnce({ token: lender })
@@ -126,13 +128,13 @@ describe('FixedReturn token decimals', () => {
       { offerId: 1, offer: { token: lender }, lenderAddresses: [lender], decimals: 6 }
     ])
     reads.useFixedReturnOfferLenders(1, lender)
-    const deposits = vi.mocked(useQuery).mock.lastCall![0] as { queryFn: () => Promise<unknown> }
+    const deposits = vi.mocked(useQuery).mock.lastCall![0] as unknown as {
+      queryFn: () => Promise<unknown>
+    }
     mockWagmiCore.readContract
       .mockResolvedValueOnce([lender])
       .mockResolvedValueOnce(2500000n)
       .mockResolvedValueOnce(3000000n)
-    expect(await deposits.queryFn()).toEqual([
-      { address: lender, principal: 2.5, expected: 3 }
-    ])
+    expect(await deposits.queryFn()).toEqual([{ address: lender, principal: 2.5, expected: 3 }])
   })
 })
