@@ -20,10 +20,15 @@
 <script setup lang="ts">
 import { MEMO_MAX_LENGTH } from '@/queries/transactionMemo.queries'
 
-defineProps<{
-  /** Who sees the memo and where, shown under the field. */
-  help: string
-}>()
+withDefaults(
+  defineProps<{
+    /** Who sees the memo and where, shown under the field. */
+    help?: string
+  }>(),
+  {
+    help: 'Shown on this transaction in Accounting to team members. Saved by the portal, not on the blockchain.'
+  }
+)
 
 const memo = defineModel<string>({ required: true })
 </script>

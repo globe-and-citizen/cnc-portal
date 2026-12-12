@@ -9,9 +9,4 @@ export interface TransactionMemoRecord {
   authorAddress: string | null
   createdAt: string
   updatedAt: string
-  author?: {
-    name: string | null
-    address: string
-    imageUrl: string | null
-  } | null
 }

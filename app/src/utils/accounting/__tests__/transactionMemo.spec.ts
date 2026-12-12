@@ -86,10 +86,7 @@ describe('applyTransactionMemos', () => {
       memoRecord(DEPOSIT_TX.toUpperCase().replace('0X', '0x'), '  Invoice #142  ')
     ])
 
-    expect(entryOf(annotated, DEPOSIT_TX).transactionMemo).toEqual({
-      text: 'Invoice #142',
-      authorAddress: DEPOSITOR
-    })
+    expect(entryOf(annotated, DEPOSIT_TX).transactionMemo).toBe('Invoice #142')
     expect(entryOf(annotated, PAYMENT_TX).transactionMemo).toBeUndefined()
   })
 
@@ -113,7 +110,7 @@ describe('ledgerMemoOf', () => {
     )
     expect(ledgerMemoOf(annotated!)).toEqual({
       memo: 'Figma seat',
-      memoTarget: { txHash: PAYMENT_TX, memo: 'Figma seat', senderAddress: SPENDER }
+      memoTarget: { txHash: PAYMENT_TX, senderAddress: SPENDER }
     })
   })
 

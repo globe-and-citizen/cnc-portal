@@ -11,10 +11,6 @@ type GetTransactionMemosQuery = z.infer<typeof getTransactionMemosQuerySchema>;
 type DeleteTransactionMemoQuery = z.infer<typeof deleteTransactionMemoQuerySchema>;
 type UpsertTransactionMemoBody = z.infer<typeof upsertTransactionMemoBodySchema>;
 
-const AUTHOR_SELECT = {
-  author: { select: { name: true, address: true, imageUrl: true } },
-} as const;
-
 const isRecordNotFound = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2025';
 
@@ -26,7 +22,6 @@ export const getTransactionMemos = async (req: Request, res: Response) => {
     const memos = await prisma.transactionMemo.findMany({
       where: { teamId },
       orderBy: { updatedAt: 'desc' },
-      include: AUTHOR_SELECT,
     });
     return res.status(200).json(memos);
   } catch (error) {
@@ -44,7 +39,6 @@ export const upsertTransactionMemo = async (req: Request, res: Response) => {
       where: { teamId_txHash: { teamId, txHash } },
       create: { teamId, txHash, memo, authorAddress },
       update: { memo, authorAddress },
-      include: AUTHOR_SELECT,
     });
     return res.status(200).json(saved);
   } catch (error) {

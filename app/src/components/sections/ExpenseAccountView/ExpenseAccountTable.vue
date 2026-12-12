@@ -2,11 +2,7 @@
   <PreviousApprovalNotice :team-id="teamStore.currentTeamId" :approvals="formattedExpenseData" />
   <URadioGroup v-model="selectedRadio" :items="statuses" orientation="horizontal" />
   <div class="bg-default w-full">
-    <UTable
-      :data="filteredApprovals"
-      :columns="SPENDING_APPROVAL_COLUMNS"
-      :loading="isFetchingExpenseData"
-    >
+    <UTable :data="filteredApprovals" :columns="columns" :loading="isFetchingExpenseData">
       <template #action-cell="{ row: { original: row } }">
         <span
           v-if="row.sourceGeneration === 'previous' && row.sourceEnforcesDisabled === false"
@@ -112,14 +108,9 @@
         >
       </template>
       <template #memo-cell="{ row: { original: row } }">
-        <span
-          v-if="row.memo"
-          class="line-clamp-2 max-w-xs text-sm whitespace-pre-line"
-          :title="row.memo"
-          data-test="approval-memo"
-          >{{ row.memo }}</span
-        >
-        <span v-else class="text-muted">—</span>
+        <p class="line-clamp-2 max-w-xs text-sm" :title="row.memo ?? ''" data-test="approval-memo">
+          {{ row.memo || '—' }}
+        </p>
       </template>
       <template #empty>
         <div
@@ -153,7 +144,6 @@ import {
 } from '@/composables/expenseAccount/writes'
 import { useTeamStore, useUserDataStore } from '@/stores'
 import PreviousApprovalNotice from './PreviousApprovalNotice.vue'
-import { SPENDING_APPROVAL_COLUMNS } from './approvalColumns'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
 import { expenseAccountEip712Abi } from '@/artifacts/abi/generated'
 import { isExpenseApprovalOwner } from '@/composables/expenseAccount/approvalOwner'
@@ -196,6 +186,16 @@ const statusIcon = (status: string): string => {
   if (status === 'unavailable') return 'i-lucide-circle-alert'
   return 'i-lucide-clock'
 }
+const columns = [
+  { accessorKey: 'member', header: 'Member', enableSorting: false },
+  { accessorKey: 'startDate', header: 'Start Date', enableSorting: true },
+  { accessorKey: 'endDate', header: 'End Date', enableSorting: true },
+  { accessorKey: 'frequencyType', header: 'Frequency', enableSorting: false },
+  { accessorKey: 'amountTransferred', header: 'Max Amount', enableSorting: false },
+  { accessorKey: 'memo', header: 'Memo', enableSorting: false },
+  { accessorKey: 'status', header: 'Status' },
+  { accessorKey: 'action', header: 'Action', enableSorting: false }
+]
 
 //#endregion Composables
 const { data: contractOwnerAddress, error: errorGetOwner } = useReadContract({

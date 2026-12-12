@@ -69,7 +69,7 @@ describe('MyApprovedExpenseSection', () => {
 
     const memos = createWrapper().findAll('[data-test="approval-memo"]')
 
-    expect(memos.map((memo) => memo.text())).toEqual(['Figma seats for Q1'])
+    expect(memos.map((memo) => memo.text())).toEqual(['Figma seats for Q1', '—'])
   })
 
   it('[AC-US-EXP-004-09] shows an empty state when the user has no approvals', () => {

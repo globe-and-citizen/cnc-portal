@@ -1,7 +1,7 @@
 <template>
   <UCard data-test="my-approved-expenses">
     <template #header>My Approved Expense</template>
-    <UTable :data="myExpenses" :columns="MY_APPROVAL_COLUMNS" :loading="isLoading">
+    <UTable :data="myExpenses" :columns="columns" :loading="isLoading">
       <template #action-cell="{ row: { original: row } }">
         <span v-if="row.status === 'unavailable'" data-test="expense-unavailable">
           Unavailable to spend
@@ -48,14 +48,9 @@
         >
       </template>
       <template #memo-cell="{ row: { original: row } }">
-        <span
-          v-if="row.memo"
-          class="line-clamp-2 max-w-xs text-sm whitespace-pre-line"
-          :title="row.memo"
-          data-test="approval-memo"
-          >{{ row.memo }}</span
-        >
-        <span v-else class="text-muted">—</span>
+        <p class="line-clamp-2 max-w-xs text-sm" :title="row.memo ?? ''" data-test="approval-memo">
+          {{ row.memo || '—' }}
+        </p>
       </template>
       <template #empty>
         <div class="py-6 text-center text-sm text-gray-500" data-test="my-expenses-empty">
@@ -71,7 +66,6 @@
 import { formatDateTime, fromUnix } from '@/utils/format'
 import { getCustomFrequency, getFrequencyType } from '@/utils/expenses/model'
 import { useTeamStore, useUserDataStore } from '@/stores'
-import { MY_APPROVAL_COLUMNS } from './approvalColumns'
 import TransferAction from './TransferAction.vue'
 import { computed } from 'vue'
 import { getCurrentUserExpenses } from '@/utils/expenses/model'
@@ -89,4 +83,42 @@ const { data: newExpenseData, isLoading } = useGetExpensesQuery({
 const myExpenses = computed(() =>
   getCurrentUserExpenses(newExpenseData.value ?? [], currentUserAddress)
 )
+
+const columns = [
+  {
+    accessorKey: 'startDate',
+    header: 'Start Date',
+    enableSorting: true
+  },
+  {
+    accessorKey: 'endDate',
+    header: 'End Date',
+    enableSorting: true
+  },
+  {
+    accessorKey: 'frequencyType',
+    header: 'Frequency',
+    enableSorting: false
+  },
+  {
+    accessorKey: 'amountTransferred',
+    header: 'Max Amount',
+    enableSorting: false
+  },
+  {
+    accessorKey: 'memo',
+    header: 'Memo',
+    enableSorting: false
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    enableSorting: false
+  },
+  {
+    accessorKey: 'action',
+    header: 'Action',
+    enableSorting: false
+  }
+]
 </script>

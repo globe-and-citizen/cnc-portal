@@ -239,11 +239,11 @@ every section that same period, and `balanceExportRows` gives both export format
 page saves its selected date under a key containing the team id.
 
 The route provider annotates that journal with the company's
-[transaction memos](../../features/accounting/README.md#us-acct-011-annotate-a-transaction-with-a-memo): `useTransactionMemoJournal`
-attaches each saved memo to the entries of its lowercase transaction hash as `transactionMemo` and never changes a line. The journal
-presenter puts the memo, and the memo target editable by the sender or owner, on the entry's first ledger row only; the General Ledger,
-drill-downs and both exports read that row value. Saved General Ledger and drill-down column choices use new storage keys so the Memo column
-appears once for every user.
+[transaction memos](../../features/accounting/README.md#us-acct-011-annotate-a-transaction-with-a-memo): `applyTransactionMemos` attaches
+each saved memo to the entries of its lowercase transaction hash as `transactionMemo` and never changes a line. The journal presenter puts
+the memo, and the memo target editable by the sender or owner, on the entry's first ledger row only; the General Ledger, drill-downs and
+both exports read that row value. Saved General Ledger and drill-down column choices use new storage keys so the Memo column appears once
+for every user.
 
 ### Source Mapping Boundaries
 

@@ -1150,10 +1150,8 @@ valuation gap. The existing completeness rules apply to every booked movement. S
   [sender-or-owner guard](../../../backend/src/middleware/transactionSenderMiddleware.ts) and
   [memo validation](../../../backend/src/validation/schemas/transactionMemo.ts);
   [memo queries](../../../app/src/queries/transactionMemo.queries.ts),
-  [memo journal annotation](../../../app/src/composables/accounting/useTransactionMemoJournal.ts),
-  [memo write permission](../../../app/src/composables/accounting/useTransactionMemoPermission.ts),
+  [memo journal annotation](../../../app/src/utils/accounting/transactionMemo.ts),
   [memo save after a transaction](../../../app/src/composables/accounting/useSaveTransactionMemo.ts),
-  [form memo field](../../../app/src/components/forms/TransactionMemoField.vue) on the shared
   [memo input](../../../app/src/components/forms/MemoField.vue), and
   [ledger memo cell](../../../app/src/components/sections/AccountingView/LedgerMemoCell.vue)
 - [Accounting exports](../../../app/src/composables/accounting/useAccountingExport.ts),

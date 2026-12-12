@@ -81,10 +81,9 @@ import {
   useUpsertTransactionMemoMutation
 } from '@/queries/transactionMemo.queries'
 import { computed, ref, watch } from 'vue'
+import { useTeamStore, useUserDataStore } from '@/stores'
 import type { TransactionMemoTarget } from '@/utils/accounting/transactionMemo'
-import { useTeamStore } from '@/stores'
 import { useToast } from '@nuxt/ui/composables'
-import { useTransactionMemoPermission } from '@/composables/accounting/useTransactionMemoPermission'
 
 const props = defineProps<{
   memo?: string
@@ -94,7 +93,7 @@ const props = defineProps<{
 
 const toast = useToast()
 const teamStore = useTeamStore()
-const { canWriteMemo } = useTransactionMemoPermission()
+const userStore = useUserDataStore()
 
 const open = ref(false)
 const draft = ref(props.memo ?? '')
@@ -102,7 +101,16 @@ watch(open, (isOpen) => {
   if (isOpen) draft.value = props.memo ?? ''
 })
 
-const editable = computed(() => !!props.target && canWriteMemo(props.target.senderAddress))
+const isSameAddress = (a?: string | null, b?: string | null) =>
+  !!a && !!b && a.toLowerCase() === b.toLowerCase()
+
+/** The owner and the member who sent the transaction may write its memo; the API enforces the same rule. */
+const editable = computed(
+  () =>
+    !!props.target &&
+    (isSameAddress(userStore.address, teamStore.currentTeam?.ownerAddress) ||
+      isSameAddress(userStore.address, props.target.senderAddress))
+)
 
 const upsert = useUpsertTransactionMemoMutation()
 const remove = useDeleteTransactionMemoMutation()

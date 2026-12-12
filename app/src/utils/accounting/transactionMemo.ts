@@ -12,7 +12,6 @@ const MEMO_USE_CASES: ReadonlySet<UseCase> = new Set<UseCase>(['UC-BANK-02', 'UC
 /** The transaction whose memo can be written from a ledger row, and by whom. */
 export interface TransactionMemoTarget {
   txHash: string
-  memo?: string
   /** The member who sent the transaction: the depositor or the Expense Account spender. */
   senderAddress?: string
 }
@@ -27,14 +26,13 @@ export function ledgerMemoOf(entry: JournalEntry): {
   memo?: string
   memoTarget?: TransactionMemoTarget
 } {
-  const memo = entry.transactionMemo?.text
+  const memo = entry.transactionMemo
   const memoField = memo ? { memo } : {}
   if (!acceptsTransactionMemo(entry)) return memoField
   return {
     ...memoField,
     memoTarget: {
       txHash: entry.txHash!,
-      ...memoField,
       ...(entry.counterparty ? { senderAddress: entry.counterparty } : {})
     }
   }
@@ -49,14 +47,7 @@ export function applyTransactionMemos(
 
   return journal.map((entry) => {
     const record = entry.txHash ? byHash.get(entry.txHash.toLowerCase()) : undefined
-    const text = record?.memo.trim()
-    if (!record || !text) return entry
-    return {
-      ...entry,
-      transactionMemo: {
-        text,
-        ...(record.authorAddress ? { authorAddress: record.authorAddress } : {})
-      }
-    }
+    const transactionMemo = record?.memo.trim()
+    return transactionMemo ? { ...entry, transactionMemo } : entry
   })
 }

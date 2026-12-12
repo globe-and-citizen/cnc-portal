@@ -50,8 +50,6 @@ app.use(
   transactionMemoRoutes
 );
 
-const AUTHOR_INCLUDE = { author: { select: { name: true, address: true, imageUrl: true } } };
-
 const mockMemo = {
   id: 1,
   teamId: 1,
@@ -102,7 +100,6 @@ describe('TransactionMemo Controller', () => {
       expect(prisma.transactionMemo.findMany).toHaveBeenCalledWith({
         where: { teamId: 1 },
         orderBy: { updatedAt: 'desc' },
-        include: AUTHOR_INCLUDE,
       });
     });
 
@@ -141,7 +138,6 @@ describe('TransactionMemo Controller', () => {
           authorAddress: CALLER_ADDRESS,
         },
         update: { memo: 'Client invoice #INV-0142', authorAddress: CALLER_ADDRESS },
-        include: AUTHOR_INCLUDE,
       });
     });
 

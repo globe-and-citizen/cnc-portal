@@ -55,7 +55,7 @@
       </dl>
     </template>
 
-    <TransactionMemoField v-model="memo" class="mt-4" />
+    <MemoField v-model="memo" class="mt-4" />
 
     <UAlert
       v-if="errorMessage"
@@ -105,9 +105,9 @@ import { contractBalanceKeys, useContractBalance } from '@/composables/useContra
 import { formatPercent, formatTokenUnits } from '@/utils/format'
 import { isPositiveDecimal, useBankDepositFee } from '@/composables/bank/useBankDepositFee'
 import { useCurrencyStore, useUserDataStore } from '@/stores'
+import MemoField from '@/components/forms/MemoField.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
-import TransactionMemoField from '@/components/forms/TransactionMemoField.vue'
 import { bankEventKeys } from '@/composables/bank/useBankEventsViaLogs'
 import { useChainId } from '@wagmi/vue'
 import { useDepositToken } from '@/composables/bank/writes'

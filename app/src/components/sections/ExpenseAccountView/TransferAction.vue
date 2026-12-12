@@ -97,7 +97,7 @@
             </span>
           </template>
           <template #fields>
-            <TransactionMemoField v-model="memo" />
+            <MemoField v-model="memo" />
           </template>
         </TransferForm>
       </template>
@@ -127,8 +127,8 @@ import { computed, ref } from 'vue'
 import { estimateGas, readContract } from '@wagmi/core'
 import type { BudgetLimit } from '@/types'
 import type { ExpenseApproval } from '@/types/expense-account'
+import MemoField from '@/components/forms/MemoField.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import TransactionMemoField from '@/components/forms/TransactionMemoField.vue'
 import TransferForm from '@/components/forms/TransferForm.vue'
 import type { WriteFunctionArgs } from '@/composables/contracts/useContractWritesV3'
 import { classifyError } from '@/utils/errors/classifyContractError'
