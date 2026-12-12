@@ -1,5 +1,6 @@
 import {
   assetMarketFromResponse,
+  coinGeckoRateOfRecord,
   coinGeckoRateTargets,
   historicalRateFromResponse,
   retryAfterDelay
@@ -73,5 +74,51 @@ describe('CoinGecko response interpretation', () => {
   it('retains the HTTP-date Retry-After interpretation used by Safe', () => {
     const now = Date.UTC(2026, 9, 9)
     expect(retryAfterDelay(new Date(now + 120_000).toUTCString(), now)).toBe(120_000)
+  })
+})
+
+describe('contract-specific historical price targets', () => {
+  it('resolves only validated markets on the requested chain, preserving unresolved asset identities', () => {
+    const other = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    const date = '2026-03-13'
+    const tokens = [
+      `erc20:137:${address}`,
+      `erc20:137:${other}`,
+      `erc20:1:${address}`,
+      'erc20:137:'
+    ] as const
+    const data = { id: 'asset', platforms: { 'polygon-pos': address } }
+    expect(
+      coinGeckoRateTargets(
+        tokens.map((token) => ({ token, date })),
+        [
+          { chainId: 1, address, data },
+          { chainId: 137, address: other, data },
+          { chainId: 137, address, data }
+        ]
+      )
+    ).toEqual({
+      assets: [
+        { chainId: 137, address },
+        { chainId: 137, address: other },
+        { chainId: 1, address }
+      ],
+      targets: [{ coinId: 'asset', token: tokens[0], date }],
+      requests: [{ coinId: 'asset', date }]
+    })
+  })
+
+  it('uses only a valid snapshot for the same asset and UTC day', () => {
+    const date = '2026-03-13'
+    const at = new Date('2026-03-13T23:20:00Z')
+    const targets = [{ token: 'usdc' as const, coinId: 'usd-coin', date }]
+    const data = { market_data: { current_price: { usd: 1.002 } } }
+    expect(coinGeckoRateOfRecord(targets, [{ coinId: 'usd-coin', date, data }], 'usdc', at)).toBe(
+      1.002
+    )
+    expect(
+      coinGeckoRateOfRecord(targets, [{ coinId: 'usd-coin', date, data: {} }], 'usdc', at)
+    ).toBe(0)
+    expect(coinGeckoRateOfRecord(targets, [{ coinId: 'other', date, data }], 'usdc', at)).toBe(0)
   })
 })
