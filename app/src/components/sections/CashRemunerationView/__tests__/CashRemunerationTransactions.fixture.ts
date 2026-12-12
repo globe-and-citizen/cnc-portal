@@ -2,6 +2,7 @@ import { type VueWrapper, mount } from '@vue/test-utils'
 import type { Address } from 'viem'
 import CashRemunerationTransactions from '../CashRemunerationTransactions.vue'
 
+import TransactionHistoryTable from '@/tests/stubs/TransactionHistoryTable.vue'
 import { defineComponent } from 'vue'
 
 export type CRRow = {
@@ -23,7 +24,7 @@ export const tableLoading = (wrapper: VueWrapper) =>
 
 const UCardStub = defineComponent({
   name: 'UCard',
-  template: '<div><slot name="header" /><slot /></div>'
+  template: '<div><slot name="header" /><slot /><slot name="footer" /></div>'
 })
 
 const UAlertStub = defineComponent({
@@ -31,44 +32,6 @@ const UAlertStub = defineComponent({
   props: ['title', 'description'],
   template:
     '<div v-bind="$attrs"><strong>{{ title }}</strong><span>{{ description }}</span><slot name="actions" /></div>'
-})
-
-const UTableStub = defineComponent({
-  name: 'UTable',
-  props: {
-    data: { type: Array, required: false },
-    columns: { type: Array, required: false },
-    loading: { type: Boolean, required: false },
-    getSubRows: { type: Function, required: false }
-  },
-  methods: {
-    rowContext(original: CRRow, depth: number) {
-      return {
-        original,
-        depth
-      }
-    }
-  },
-  template: `
-    <div data-test="cash-remuneration-table">
-      <template v-for="(row, index) in data || []" :key="index">
-        <div data-test="cash-remuneration-rendered-row">
-          <slot name="type-cell" :row="rowContext(row, 0)" />
-          <slot name="counterparty-cell" :row="rowContext(row, 0)" />
-          <slot name="value-cell" :row="rowContext(row, 0)" />
-        </div>
-        <div
-          v-for="(child, childIndex) in (typeof getSubRows === 'function' ? getSubRows(row) : row.subRows || [])"
-          :key="String(index) + '-' + String(childIndex)"
-          data-test="cash-remuneration-rendered-child-row"
-        >
-          <slot name="type-cell" :row="rowContext(child, 1)" />
-          <slot name="counterparty-cell" :row="rowContext(child, 1)" />
-          <slot name="value-cell" :row="rowContext(child, 1)" />
-        </div>
-      </template>
-    </div>
-  `
 })
 
 const USelectStub = defineComponent({
@@ -172,7 +135,10 @@ export const createWrapper = (cashRemunerationAddress: Address = CONTRACT_ADDRES
       stubs: {
         UCard: UCardStub,
         UAlert: UAlertStub,
-        UTable: UTableStub,
+        TablePagination: true,
+        TransactionDetailSlideover: true,
+        UTable: TransactionHistoryTable,
+        Table: TransactionHistoryTable,
         USelect: USelectStub,
         UBadge: UBadgeStub,
         AddressTooltip: AddressTooltipStub,

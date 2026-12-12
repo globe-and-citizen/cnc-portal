@@ -7,18 +7,6 @@ import { nextTick } from 'vue'
 import { useCurrencyStore } from '@/stores/currencyStore'
 import { useTeamStore } from '@/stores'
 
-// Auto-imported @nuxt/ui components bypass `config.global.stubs` because the
-// Nuxt UI Vite plugin resolves them through their file path. Mocking the
-// module ensures our stub is actually rendered so we can inspect props
-// instead of reaching into `wrapper.vm`.
-vi.mock('@nuxt/ui/components/Table.vue', () => ({
-  default: {
-    name: 'UTable',
-    props: ['data', 'columns', 'loading'],
-    template: '<div data-test="investor-table"></div>'
-  }
-}))
-
 import {
   INVESTOR_ADDRESS,
   SAFE_ROUTER_ADDRESS,
@@ -134,6 +122,7 @@ describe('InvestorsTransactions advanced', () => {
       return null
     })
     vi.mocked(useTeamStore).mockReturnValue({
+      currentTeamMeta: { data: undefined },
       getContractAddressByType: mockGetContractAddressByType,
       getInvestorAddress: () =>
         mockGetContractAddressByType('Investor') || mockGetContractAddressByType('InvestorV1')
@@ -147,6 +136,67 @@ describe('InvestorsTransactions advanced', () => {
 
   afterEach(() => {
     if (wrapper) wrapper.unmount()
+  })
+
+  it('shows dividends as a share of the group, reports individual failures, and distinguishes a Safe configuration change', async () => {
+    const base = { contractAddress: INVESTOR_ADDRESS, token: USDC_ADDRESS, timestamp: 1700000001 }
+    const shareholder = buildInvestorResult().investorMints.items[0]!.shareholder
+    eventFeedState.investorResult.value = {
+      events: {
+        ...buildInvestorResult(),
+        investorDividendDistributeds: {
+          items: [
+            {
+              ...base,
+              id: '0xdividend-0',
+              distributor: SAFE_ROUTER_ADDRESS,
+              totalAmount: '10000000',
+              shareholderCount: '2'
+            }
+          ]
+        },
+        investorDividendPaids: {
+          items: [{ ...base, id: '0xdividend-1', shareholder, amount: '2500000' }]
+        },
+        investorDividendPaymentFaileds: {
+          items: [
+            {
+              ...base,
+              id: '0xdividend-2',
+              shareholder,
+              amount: '7500000',
+              reason: 'Token transfer failed'
+            }
+          ]
+        }
+      }
+    }
+    eventFeedState.safeResult.value = {
+      events: {
+        ...buildSafeResult(),
+        safeAddressUpdateds: {
+          items: [{ ...base, id: '0xchange-0', oldSafe: shareholder, newSafe: SAFE_ROUTER_ADDRESS }]
+        }
+      }
+    }
+    wrapper = createWrapper()
+    const parent = wrapper.get('tr[data-tx="0xdividend"]')
+    expect(parent.get('[data-column="counterparty"]').text()).toBe('—')
+    await parent.get('[aria-label="Expand transaction events"]').trigger('click')
+    const children = wrapper.findAll('tr[data-depth="1"]')
+    expect(children[0]?.get('[data-column="value"]').text()).toMatch(/25(\.00)?%/)
+    expect(children[1]?.get('[data-column="type"]').text()).toContain('Token transfer failed')
+    expect(children[1]?.get('[data-column="value"]').text()).toMatch(/75(\.00)?%/)
+    const change = wrapper.get('tr[data-tx="0xchange"]')
+    expect(change.get('[data-column="value"]').text()).toBe('—')
+    expect(change.get('[data-column="type"]').text()).toContain('→')
+    const pager = wrapper.getComponent({ name: 'TablePagination' })
+    pager.vm.$emit('update:pageSize', 50)
+    await nextTick()
+    expect(pager.props('pageSize')).toBe(50)
+    pager.vm.$emit('update:page', 1)
+    await nextTick()
+    expect(pager.props('page')).toBe(1)
   })
 
   it('uses fallback defaults when addresses are missing', () => {
