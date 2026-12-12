@@ -18,6 +18,7 @@ import claimRoutes from '../routes/claimRoute';
 import weeklyClaimRoutes from '../routes/weeklyClaimRoute';
 import expenseRoutes from '../routes/expenseRoute';
 import journalAccountAssignmentRoutes from '../routes/journalAccountAssignmentRoute';
+import transactionMemoRoutes from '../routes/transactionMemoRoute';
 import fixedReturnOfferingRoutes from '../routes/fixedReturnOfferingRoute';
 import investorMigrationRoutes from '../routes/investorMigrationRoute';
 import uploadRoute from '../routes/uploadRoute';
@@ -120,6 +121,7 @@ class Server {
       weeklyClaim: '/api/weeklyclaim/',
       expense: '/api/expense/',
       accountingAccountAssignment: '/api/accounting/account-assignment/',
+      accountingTransactionMemo: '/api/accounting/transaction-memo/',
       fixedReturnOffering: '/api/fixed-return-offering/',
       investorMigration: '/api/investor-migration/',
       claim: '/api/claim/',
@@ -218,6 +220,7 @@ class Server {
       authorizeUser,
       journalAccountAssignmentRoutes
     );
+    this.app.use(this.paths.accountingTransactionMemo, authorizeUser, transactionMemoRoutes);
     this.app.use(this.paths.fixedReturnOffering, authorizeUser, fixedReturnOfferingRoutes);
     this.app.use(this.paths.investorMigration, authorizeUser, investorMigrationRoutes);
     this.app.use(this.paths.upload, authorizeUser, uploadRoute);

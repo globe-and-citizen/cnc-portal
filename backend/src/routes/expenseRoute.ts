@@ -34,6 +34,10 @@ const expenseRoutes = express.Router();
  *             data:
  *               type: string
  *               description: The expense data
+ *             memo:
+ *               type: string
+ *               maxLength: 500
+ *               description: Optional reason for the approval, shown with it (not in Accounting)
  *   responses:
  *     201:
  *       description: Expense created successfully

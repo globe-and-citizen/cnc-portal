@@ -240,6 +240,40 @@ describe('Expense Controller', () => {
       expect(response.body).toEqual(mockExpense);
     });
 
+    it('[AC-US-EXP-001-16] stores the trimmed memo explaining the approval', async () => {
+      vi.spyOn(prisma.teamContract, 'findFirst').mockResolvedValueOnce({
+        id: 1,
+        teamId: 1,
+        address: mockExpenseContractAddress,
+        type: 'ExpenseAccountEIP712',
+        deployer: '0x1234567890123456789012345678901234567890',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+      vi.spyOn(prisma.expense, 'create').mockResolvedValueOnce(mockExpense);
+      vi.spyOn(publicClient, 'readContract').mockResolvedValue(
+        '0x1234567890123456789012345678901234567890'
+      );
+
+      const response = await request(app)
+        .post('/')
+        .send({ ...validCreateExpenseBody, memo: '  Figma seats for Q1  ' });
+
+      expect(response.status).toBe(201);
+      expect(prisma.expense.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ memo: 'Figma seats for Q1' }),
+      });
+    });
+
+    it('[AC-US-EXP-001-17] rejects a memo longer than 500 characters without creating the approval', async () => {
+      const response = await request(app)
+        .post('/')
+        .send({ ...validCreateExpenseBody, memo: 'x'.repeat(501) });
+
+      expect(response.status).toBe(400);
+      expect(prisma.expense.create).not.toHaveBeenCalled();
+    });
+
     it('returns 500 if there is a server error', async () => {
       vi.spyOn(prisma.team, 'findFirst').mockResolvedValueOnce(mockTeam);
       vi.spyOn(prisma.teamContract, 'findFirst').mockResolvedValueOnce({
