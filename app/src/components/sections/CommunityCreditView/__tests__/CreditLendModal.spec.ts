@@ -1,6 +1,8 @@
 import type { CreditRound, LendingOfferStruct } from '@/types'
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
+import { MINUTES_PER_DAY, UNCAPPED_ALLOCATION } from '@/utils/communityCredit/model'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fixedReturnKeys, useFixedReturnAddress } from '@/composables/fixedReturn/reads'
 import {
   mockERC20Reads,
   mockERC20Writes,
@@ -10,9 +12,8 @@ import {
   useQueryClientFn
 } from '@/tests/mocks'
 import CreditLendModal from '../CreditLendModal.vue'
-import { MINUTES_PER_DAY } from '@/utils/communityCredit/model'
 import { USDC_ADDRESS } from '@/constant'
-import { fixedReturnKeys } from '@/composables/fixedReturn/reads'
+import { computed } from 'vue'
 import { mockToast } from '@/tests/mocks/store.mock'
 
 function offerStruct(over: Partial<LendingOfferStruct> = {}): LendingOfferStruct {
@@ -82,6 +83,60 @@ describe('CreditLendModal.vue', () => {
   // Teleported content isn't auto-removed between tests.
   afterEach(() => {
     document.body.innerHTML = ''
+  })
+
+  it('opens on the next round, focuses the panel and clears a previous validation error', async () => {
+    const { wrapper, modal } = mountModal(null)
+    expect(modal.find('[role="dialog"]').exists()).toBe(false)
+    await wrapper.setProps({ round: sampleRound({ maturity: '' }) })
+    await flushPromises()
+    expect(document.activeElement).toBe(modal.get('[role="dialog"]').element)
+    expect(modal.text()).toContain('repaid at maturity')
+    expect(modal.text()).toContain('Capital and interest returned at maturity')
+    await modal.get('[data-test="lend-amount-input"]').setValue(99_000)
+    await modal.get('[data-test="lend-confirm"]').trigger('click')
+    expect(modal.get('[data-test="lend-amount-error"]').text()).not.toBe('')
+    expect(mockFixedReturnWrites.lendFunds.mutateAsync).not.toHaveBeenCalled()
+    await wrapper.setProps({ round: sampleRound({ id: '2' }) })
+    expect(modal.find('[data-test="lend-amount-error"]').exists()).toBe(false)
+    expect((modal.get('[data-test="lend-amount-input"]').element as HTMLInputElement).value).toBe(
+      ''
+    )
+    await modal.get('[data-test="credit-lend-modal"]').trigger('click')
+    expect(wrapper.emitted('close')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it.each(['missing account', 'unsupported asset'])(
+    'explains why the contribution cannot start with %s',
+    async (reason) => {
+      if (reason === 'missing account')
+        vi.mocked(useFixedReturnAddress).mockReturnValueOnce(computed(() => undefined))
+      const round = sampleRound({ token: reason === 'unsupported asset' ? 'XYZ' : 'USDC' })
+      const { wrapper, modal } = mountModal(round)
+      await modal.get('[data-test="lend-amount-input"]').setValue(5)
+      await modal.get('[data-test="lend-confirm"]').trigger('click')
+      expect(modal.get('[data-test="lend-error"]').text()).toContain(
+        reason === 'missing account' ? 'No Credit Account is deployed' : 'Unsupported token'
+      )
+      expect(mockFixedReturnWrites.lendFunds.mutateAsync).not.toHaveBeenCalled()
+      wrapper.unmount()
+    }
+  )
+
+  it('presents an uncapped allocation and disables confirmation while approval is pending', async () => {
+    mockFixedReturnReads.lenderAllocation.data.value = UNCAPPED_ALLOCATION
+    mockFixedReturnReads.getLendingOffer.data.value = offerStruct({ fundingAccess: 1 })
+    const { wrapper, modal } = mountModal()
+    expect(modal.get('[data-test="lend-cap"]').text()).toBe('No cap')
+    await modal.get('[data-test="lend-amount-input"]').setValue(15)
+    mockERC20Writes.approve.isPending.value = true
+    await flushPromises()
+    const button = modal.get('[data-test="lend-confirm"]')
+    expect(button.text()).toContain('Signing')
+    expect((button.element as HTMLButtonElement).disabled).toBe(true)
+    mockERC20Writes.approve.isPending.value = false
+    wrapper.unmount()
   })
 
   it('[AC-US-CC-003-10] skips approval when allowance is sufficient', async () => {
