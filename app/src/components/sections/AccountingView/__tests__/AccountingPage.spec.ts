@@ -4,9 +4,9 @@ import type {
   AccountingSourceStatus
 } from '@/utils/accounting/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref, toValue } from 'vue'
 import AccountingPage from '../AccountingPage.vue'
 import { provideAccounting } from '@/composables/accounting/useAccountingContext'
-import { ref } from 'vue'
 import { renderWithProviders } from '@/tests/mocks'
 
 vi.mock('@/composables/accounting/useAccountingContext', () => ({ provideAccounting: vi.fn() }))
@@ -101,5 +101,15 @@ describe('AccountingPage', () => {
 
     expect(wrapper.find('[data-test="accounting-error"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="router-view"]').exists()).toBe(false)
+  })
+  it('describes withheld blocks when transaction hashes or source labels are absent', () => {
+    setAccountingState('partial', [
+      { kind: 'block-timestamp-unavailable', source: 'safe-transfers', blockNumber: '42' },
+      { kind: 'block-timestamp-unavailable', source: 'safe-transfers' }
+    ])
+    const wrapper = renderWithProviders(AccountingPage, { route: { params: { id: '42' } } })
+    expect(toValue(vi.mocked(provideAccounting).mock.lastCall![0])).toBe('42')
+    expect(wrapper.text()).toContain('safe-transfers withheld block 42')
+    expect(wrapper.text()).toContain('safe-transfers withheld block unknown')
   })
 })

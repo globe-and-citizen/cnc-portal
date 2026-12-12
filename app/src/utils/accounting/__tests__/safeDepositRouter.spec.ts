@@ -55,4 +55,7 @@ describe('mapSafeDepositRouterEvents', () => {
     expect(entry).toMatchObject({ token: 'native', shares: 2 })
     expect(draftUsdValue(entry)).toBe(2)
   })
+  it('produces no equity journal entries while the deposit feed is absent', () => {
+    expect(mapSafeDepositRouterEvents({}, ctx)).toEqual([])
+  })
 })
