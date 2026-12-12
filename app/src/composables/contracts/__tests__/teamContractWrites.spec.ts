@@ -1,15 +1,18 @@
 import type { Abi, Address } from 'viem'
-import { type Ref, ref } from 'vue'
+import { type Ref, computed, ref } from 'vue'
 import {
   bankAbi,
   cashRemunerationEip712Abi,
   electionsAbi,
   expenseAccountEip712Abi,
+  fixedReturnAbi,
   investorAbi,
   safeDepositRouterAbi
 } from '@/artifacts/abi/generated'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockInvalidateQueries, mockTeamStore, useQueryClientFn } from '@/tests/mocks'
+
+import { useFixedReturnAddress } from '@/composables/fixedReturn/reads'
 
 interface WriteOptions {
   contractAddress: Ref<string | undefined>
@@ -25,6 +28,9 @@ vi.mock('@/composables/contracts/useContractWritesV3', async (importOriginal) =>
   useContractWritesV3: register
 }))
 
+const fixedReturn = await vi.importActual<typeof import('../../fixedReturn/writes')>(
+  '../../fixedReturn/writes'
+)
 const bank = await vi.importActual<typeof import('../../bank/writes')>('../../bank/writes')
 const cash = await vi.importActual<typeof import('../../cashRemuneration/writes')>(
   '../../cashRemuneration/writes'
@@ -56,6 +62,24 @@ describe('team contract writes', () => {
     })
   })
 
+  it.each([
+    ['createLendingOffer', fixedReturn.useFixedReturnCreateLendingOffer],
+    ['lendFunds', fixedReturn.useFixedReturnLendFunds],
+    ['refundLenders', fixedReturn.useFixedReturnRefundLenders],
+    ['acceptPartialFunding', fixedReturn.useFixedReturnAcceptPartialFunding],
+    ['addTokenSupport', fixedReturn.useFixedReturnAddTokenSupport],
+    ['removeTokenSupport', fixedReturn.useFixedReturnRemoveTokenSupport]
+  ] as const)('routes %s to the active FixedReturn deployment', (name, write) => {
+    const deployment = ref<string>()
+    vi.mocked(useFixedReturnAddress).mockReturnValueOnce(computed(() => deployment.value))
+    write()
+    const [options] = register.mock.lastCall!
+    expect(options.functionName).toBe(name)
+    expect(options.abi).toBe(fixedReturnAbi)
+    expect(options.contractAddress.value).toBeUndefined()
+    deployment.value = current
+    expect(options.contractAddress.value).toBe(current)
+  })
   it.each([
     ['Bank', 'depositToken', bank.useDepositToken, bankAbi],
     ['Bank', 'distributeNativeDividends', bank.useDistributeNativeDividends, bankAbi],
