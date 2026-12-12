@@ -261,4 +261,24 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     expect(find('safe-swaps-error').exists()).toBe(true)
     expect(find('safe-swap-positions').exists()).toBe(false)
   })
+  it('closes an open history and leaves today’s result unavailable for an unpriced position', async () => {
+    mockSwapPnl.costBasis.value = basis({ positions: [weth({ valueUsd: null, pnlUsd: null })] })
+    createWrapper()
+    const toggle = find('safe-swap-history-WETH')
+    await toggle.trigger('click')
+    const today = find('safe-swap-position-history').findAll('tbody tr').at(-1)!
+    expect(today.text()).toContain('Today')
+    expect(today.get('[data-test="safe-pnl-amount"]').text()).toBe('—')
+    await toggle.trigger('click')
+    expect(find('safe-swap-position-history').exists()).toBe(false)
+  })
+
+  it('keeps a swap without a reported fee visible in the exchange list', async () => {
+    mockSwapPnl.costBasis.value = basis({ swaps: [exchange({ fee: null })] })
+    createWrapper()
+    await openSwapsTab()
+    const [row] = rows('safe-swaps-table')
+    expect(row!.findAll('td')[3]!.text()).toBe('—')
+    expect(row!.text()).toContain('0xswap')
+  })
 })
