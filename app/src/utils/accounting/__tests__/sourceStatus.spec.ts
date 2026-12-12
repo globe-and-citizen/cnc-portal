@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest'
 import {
   accountingEventSource,
   accountingQuerySource,
   availabilityOf,
   eventPartialReason
 } from '../sourceStatus'
+import { describe, expect, it } from 'vitest'
 
 describe('accounting evidence availability', () => {
   it.each(['loading', 'isLoading', 'isPending'] as const)(

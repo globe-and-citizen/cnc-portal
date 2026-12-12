@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
 import LegacyExpenseApprovalWarning from '../LegacyExpenseApprovalWarning.vue'
+import { mount } from '@vue/test-utils'
 
 describe('legacy spending approval warning', () => {
   it('explains the lifetime of signed approvals and links to the current team', async () => {
