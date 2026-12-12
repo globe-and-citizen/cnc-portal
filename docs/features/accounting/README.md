@@ -105,6 +105,7 @@ flowchart LR
 | [US-ACCT-008](#us-acct-008-access-synchronized-company-books)        | Access synchronized company books        | Company member | 🚧 In Progress | Not assessed   |
 | [US-ACCT-009](#us-acct-009-investigate-treasury-balance-differences) | Investigate treasury balance differences | Company member | 🚧 In Progress | Not assessed   |
 | [US-ACCT-010](#us-acct-010-classify-direct-external-receipts)        | Classify direct external receipts        | Company owner  | 🚧 In Progress | Not assessed   |
+| [US-ACCT-011](#us-acct-011-annotate-a-transaction-with-a-memo)       | Annotate a transaction with a memo       | Company member | 🚧 In Progress | Not assessed   |
 
 ## Test Coverage Overview
 
@@ -125,6 +126,7 @@ three consecutive missing criteria use inclusive ranges with full AC IDs at both
 | US-ACCT-008 | ⬜ Planned    | ❌ 0/10 met     | `AC-US-ACCT-008-01`–`AC-US-ACCT-008-10`                                           |
 | US-ACCT-009 | ⬜ Planned    | ❌ 0/9 met      | `AC-US-ACCT-009-01`–`AC-US-ACCT-009-09`                                           |
 | US-ACCT-010 | ⬜ Planned    | ❌ 0/19 met     | `AC-US-ACCT-010-01`–`AC-US-ACCT-010-19`                                           |
+| US-ACCT-011 | ⬜ Planned    | ⚠️ 9/10 met     | `AC-US-ACCT-011-01`                                                               |
 
 ### Accounting Use-Case Test Evidence
 
@@ -1023,6 +1025,74 @@ participating stories.
 | External tokens reach Vesting without a grant operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                  | Owns eligible receipt classification. | [US-VESTING-002](../vesting/README.md#us-vesting-002-view-schedules-and-aggregate-totals) — separates holdings from granted and claimable shares; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                           |
 | External tokens reach another verified company-held contract without an established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — owns auxiliary contract inspection; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                              |
 
+## FEAT-ACCT-011: Annotate a Transaction With a Memo
+
+**Intended scope:** Not assessed
+
+**Specification status:** Not assessed
+
+### US-ACCT-011: Annotate a Transaction With a Memo
+
+**As a** company member\
+**I want to** attach a memo to a Bank deposit or an Expense Account payment\
+**So that** the books say what the money was for
+
+#### Acceptance Criteria
+
+##### Happy Path
+
+- [x] `AC-US-ACCT-011-01` A member can write an optional memo while depositing into the Bank, and it is saved with the deposit once the
+      transaction is confirmed.
+- [x] `AC-US-ACCT-011-02` A member can write an optional memo while spending from the Expense Account, and it is saved with the payment once
+      the transaction is confirmed.
+- [x] `AC-US-ACCT-011-03` The General Ledger and account drill-downs show each memo once, on the journal entry of its transaction.
+- [x] `AC-US-ACCT-011-04` The member who sent a deposit or payment, and the owner, can later add, replace, or remove its memo from
+      Accounting.
+- [x] `AC-US-ACCT-011-05` The General Ledger PDF and Excel exports include each memo when the Memo column is selected.
+
+##### Business Rules
+
+- [x] `AC-US-ACCT-011-06` The portal stores one memo per company and lowercase transaction hash, at most 500 characters; nothing is written
+      on the blockchain.
+- [x] `AC-US-ACCT-011-07` A memo never changes an amount, an account, or a balance.
+- [x] `AC-US-ACCT-011-08` Every company member can read memos; only the transaction sender or the owner can change one, and an archived
+      company rejects changes.
+
+##### Edge & Error Cases
+
+- [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member to
+      add the memo from Accounting.
+- [x] `AC-US-ACCT-011-10` An empty or too long memo, a malformed hash, or a transaction unknown to the chain is rejected without changing
+      the saved memo.
+
+#### Test Coverage
+
+| Acceptance Criterion | Proof Strategy             | Current Evidence   | Status          |
+| -------------------- | -------------------------- | ------------------ | --------------- |
+| `AC-US-ACCT-011-01`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
+| `AC-US-ACCT-011-01`  | `PS-FULL-STACK-INTEGRATED` | Frontend           | ⚠️ Insufficient |
+| `AC-US-ACCT-011-02`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
+| `AC-US-ACCT-011-03`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
+| `AC-US-ACCT-011-04`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
+| `AC-US-ACCT-011-04`  | `PS-FRONTEND`              | Frontend + Backend | ✅ Met          |
+| `AC-US-ACCT-011-05`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
+| `AC-US-ACCT-011-06`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
+| `AC-US-ACCT-011-07`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
+| `AC-US-ACCT-011-08`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
+| `AC-US-ACCT-011-08`  | `PS-FRONTEND`              | Frontend + Backend | ✅ Met          |
+| `AC-US-ACCT-011-09`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
+| `AC-US-ACCT-011-10`  | `PS-BACKEND`               | Backend            | ✅ Met          |
+
+Representative tests: [memo API](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts),
+[journal and export projection](../../../app/src/utils/accounting/__tests__/transactionMemo.spec.ts),
+[ledger memo cell](../../../app/src/components/sections/AccountingView/__tests__/LedgerMemoCell.spec.ts),
+[memo save after a transaction](../../../app/src/composables/accounting/__tests__/useSaveTransactionMemo.spec.ts),
+[Bank deposit form](../../../app/src/components/sections/BankView/forms/__tests__/DepositBankForm.spec.ts) and
+[Expense Account spend](../../../app/src/components/sections/ExpenseAccountView/__tests__/TransferAction.spec.ts).
+
+**Dependencies:** US-ACCT-002, [US-BANK-001](../accounts/README.md#us-bank-001-fund-the-bank) and
+[US-EXP-002](../accounts/README.md#us-exp-002-spend-from-the-expense-account).
+
 ## Human Validation
 
 Not yet completed. The feature owner must run the Accounting `@integrated` journeys through Playwright against the prepared local G7 stack,
@@ -1075,6 +1145,17 @@ valuation gap. The existing completeness rules apply to every booked movement. S
 - [Account assignment boundary](../../../app/src/utils/accounting/journalAccountAssignment.ts),
   [assignment route](../../../app/src/views/team/%5Bid%5D/Accounting/AccountAssignmentsView.vue), and
   [assignment API](../../../backend/src/controllers/journalAccountAssignmentController.ts)
+- Transaction memos: [memo route](../../../backend/src/routes/transactionMemoRoute.ts),
+  [memo API](../../../backend/src/controllers/transactionMemoController.ts),
+  [sender-or-owner guard](../../../backend/src/middleware/transactionSenderMiddleware.ts) and
+  [memo validation](../../../backend/src/validation/schemas/transactionMemo.ts);
+  [memo queries](../../../app/src/queries/transactionMemo.queries.ts),
+  [memo journal annotation](../../../app/src/composables/accounting/useTransactionMemoJournal.ts),
+  [memo write permission](../../../app/src/composables/accounting/useTransactionMemoPermission.ts),
+  [memo save after a transaction](../../../app/src/composables/accounting/useSaveTransactionMemo.ts),
+  [form memo field](../../../app/src/components/forms/TransactionMemoField.vue) on the shared
+  [memo input](../../../app/src/components/forms/MemoField.vue), and
+  [ledger memo cell](../../../app/src/components/sections/AccountingView/LedgerMemoCell.vue)
 - [Accounting exports](../../../app/src/composables/accounting/useAccountingExport.ts),
   [report section picker](../../../app/src/components/sections/AccountingView/ExportReportModal.vue), and
   [journal export snapshot](../../../app/src/utils/accounting/exportSpec.ts)
