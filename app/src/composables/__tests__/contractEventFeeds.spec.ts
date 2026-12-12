@@ -6,6 +6,8 @@ import { useFixedReturnEventsViaLogs } from '../fixedReturn/useFixedReturnEvents
 import { useInvestorEventsViaLogs } from '../investor/useInvestorEventsViaLogs'
 import { useSafeDepositRouterEventsViaLogs } from '../investor/useSafeDepositRouterEventsViaLogs'
 
+import { useVestingEventsViaLogs } from '../vesting/useVestingEventsViaLogs'
+
 const { scan } = vi.hoisted(() => ({ scan: vi.fn() }))
 vi.mock('@/composables/eventsViaLogs', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../eventsViaLogs')>()),
@@ -21,6 +23,8 @@ const timestamp = 1710000000
 const args = {
   addressWhoChanged: alice,
   amount: 19n,
+  index: 7n,
+  member: bob,
   depositor: alice,
   disabledBy: bob,
   distributor: bob,
@@ -228,4 +232,10 @@ testFeed('fixed-return-events-logs', useFixedReturnEventsViaLogs, [
   ],
   ['TokenSupportAdded', 'fixedReturnTokenSupportAddeds', { tokenAddress: token }],
   ['TokenSupportRemoved', 'fixedReturnTokenSupportRemoveds', { tokenAddress: token }]
+])
+
+testFeed('vesting-events-logs', useVestingEventsViaLogs, [
+  ['VestingCreated', 'vestingCreateds', { member: bob, scheduleIndex: '7', amount: '19' }],
+  ['TokensReleased', 'vestingTokensReleaseds', { member: bob, scheduleIndex: '7', amount: '19' }],
+  ['VestingStopped', 'vestingStoppeds', { member: bob, scheduleIndex: '7' }]
 ])
