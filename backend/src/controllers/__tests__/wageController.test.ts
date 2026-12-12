@@ -96,6 +96,18 @@ describe('Wage Controller', () => {
       });
     });
 
+    it('reports a failed active wage lookup before creating a version', async () => {
+      vi.mocked(prisma.wage.findFirst).mockRejectedValueOnce(new Error('unavailable'));
+      const response = await request(app).put('/setWage').send({
+        teamId: mockTeam.id,
+        userAddress: mockWage.userAddress,
+        maximumHoursPerWeek: mockWage.maximumHoursPerWeek,
+        ratePerHour: mockWage.ratePerHour,
+      });
+      expect(response.status).toBe(500);
+      expect(prisma.wage.create).not.toHaveBeenCalled();
+    });
+
     it('returns 400 if required parameters are missing', async () => {
       const response = await request(app).put('/setWage').send({});
 
@@ -524,6 +536,12 @@ describe('Wage Controller', () => {
         req.address = '0x1234567890123456789012345678901234567890';
         next();
       });
+    });
+
+    it('returns a server error when the wage list cannot be read', async () => {
+      vi.mocked(prisma.team.findFirst).mockResolvedValueOnce(mockTeam);
+      vi.mocked(prisma.wage.findMany).mockRejectedValueOnce(new Error('unavailable'));
+      expect((await request(app).get('/').query({ teamId: 1 })).status).toBe(500);
     });
 
     it('returns 400 if teamId is invalid', async () => {

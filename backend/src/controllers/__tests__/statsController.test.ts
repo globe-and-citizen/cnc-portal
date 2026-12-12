@@ -2,6 +2,17 @@ import express, { NextFunction, Request, Response } from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authorizeUser } from '../../middleware/authMiddleware';
+import {
+  getActionsStats,
+  getClaimsStats,
+  getContractsStats,
+  getExpensesStats,
+  getOverviewStats,
+  getRecentActivity,
+  getTeamsStats,
+  getUsersStats,
+  getWagesStats,
+} from '../statsController';
 import statsRoutes from '../../routes/statsRoute';
 import { prisma } from '../../utils';
 import rateLimit from 'express-rate-limit';
@@ -574,6 +585,191 @@ describe('Statistics Controller', () => {
   describe('Authorization', () => {
     it('[AC-US-STATS-001-04] requires authorization for statistics', async () => {
       expect(authorizeUser).toBeDefined();
+    });
+  });
+  describe('empty reports', () => {
+    beforeEach(() => {
+      for (const count of [
+        prisma.team.count,
+        prisma.user.count,
+        prisma.claim.count,
+        prisma.weeklyClaim.count,
+        prisma.expense.count,
+        prisma.notification.count,
+        prisma.teamContract.count,
+        prisma.boardOfDirectorActions.count,
+      ])
+        vi.mocked(count).mockResolvedValue(0);
+      for (const list of [
+        prisma.team.findMany,
+        prisma.memberTeamsData.findMany,
+        prisma.claim.findMany,
+        prisma.weeklyClaim.findMany,
+        prisma.weeklyClaim.groupBy,
+        prisma.wage.findMany,
+        prisma.expense.findMany,
+        prisma.expense.groupBy,
+        prisma.notification.groupBy,
+        prisma.teamContract.groupBy,
+        prisma.teamContract.findMany,
+        prisma.boardOfDirectorActions.groupBy,
+        prisma.boardOfDirectorActions.findMany,
+      ])
+        vi.mocked(list).mockResolvedValue([]);
+      vi.mocked(prisma.claim.aggregate).mockResolvedValue({
+        _sum: { minutesWorked: null },
+        _avg: { minutesWorked: null },
+      } as never);
+    });
+
+    it.each([
+      {
+        name: 'overview',
+        run: getOverviewStats,
+        result: {
+          totalHoursWorked: 0,
+          notificationReadRate: 0,
+          actionsExecutionRate: 0,
+          growthMetrics: { teamsGrowth: 0, membersGrowth: 0, claimsGrowth: 0 },
+          period: '30d',
+        },
+      },
+      {
+        name: 'teams',
+        run: getTeamsStats,
+        result: { avgMembersPerTeam: 0, pagination: { page: 1, limit: 10, totalPages: 0 } },
+      },
+      {
+        name: 'users',
+        run: getUsersStats,
+        result: { avgTeamsPerUser: 0, multiTeamUsers: 0, pagination: { page: 1, limit: 10 } },
+      },
+      {
+        name: 'claims',
+        run: getClaimsStats,
+        result: {
+          totalHoursWorked: 0,
+          avgMinutesPerClaim: 0,
+          avgHoursPerClaim: 0,
+          claimsByTeam: [],
+        },
+      },
+      {
+        name: 'wages',
+        run: getWagesStats,
+        result: { totalWages: 0, percentageWithWages: 0, period: '30d' },
+      },
+      {
+        name: 'expenses',
+        run: getExpensesStats,
+        result: { expensesByTeam: [], pagination: { page: 1, limit: 10 } },
+      },
+      {
+        name: 'contracts',
+        run: getContractsStats,
+        result: { avgContractsPerTeam: 0, contractsByType: {} },
+      },
+      {
+        name: 'actions',
+        run: getActionsStats,
+        result: { executionRate: 0, actionsByTeam: [], pagination: { page: 1, limit: 10 } },
+      },
+      { name: 'activity', run: getRecentActivity, result: { activities: [], total: 0 } },
+    ])(
+      'returns a finite, empty $name report under its default filters',
+      async ({ run, result }) => {
+        const res = {
+          locals: { validatedQuery: {} },
+          status: vi.fn().mockReturnThis(),
+          json: vi.fn(),
+        };
+        await run({} as Request, res as unknown as Response);
+        expect(res.status).toHaveBeenCalledWith(200);
+        expect(res.json).toHaveBeenCalledWith(expect.objectContaining(result));
+      }
+    );
+
+    it('reports growth from a zero baseline and groups legacy claims without a status', async () => {
+      vi.mocked(prisma.user.count)
+        .mockResolvedValueOnce(3)
+        .mockResolvedValueOnce(3)
+        .mockResolvedValueOnce(0);
+      vi.mocked(prisma.weeklyClaim.groupBy).mockResolvedValueOnce([
+        { status: null, _count: 2 },
+      ] as never);
+      const response = await request(app).get('/stats/overview');
+      expect(response.status).toBe(200);
+      expect(response.body.growthMetrics.membersGrowth).toBe(100);
+      expect(response.body.weeklyClaimsByStatus).toEqual({ unknown: 2 });
+    });
+
+    it('groups expired and signed expenses by team and queries only the selected team', async () => {
+      const team = { id: 5, name: 'Team' };
+      vi.mocked(prisma.expense.findMany).mockResolvedValueOnce([
+        { team, status: 'expired' },
+        { team, status: 'signed' },
+      ] as never);
+      const response = await request(app).get('/stats/expenses').query({ teamId: 5 });
+      expect(response.status).toBe(200);
+      expect(response.body.expensesByTeam).toEqual([
+        { teamId: 5, teamName: 'Team', expenseCount: 2, signedCount: 1, expiredCount: 1 },
+      ]);
+      expect(prisma.expense.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: expect.objectContaining({ teamId: 5 }) })
+      );
+    });
+
+    it('groups claims belonging to the same team and skips claims without a linked week', async () => {
+      const week = { team: { id: 3, name: 'Team' } };
+      vi.mocked(prisma.claim.findMany).mockResolvedValueOnce([
+        { minutesWorked: 30, weeklyClaim: week },
+        { minutesWorked: 60, weeklyClaim: week },
+        { minutesWorked: 60, weeklyClaim: null },
+      ] as never);
+      const response = await request(app).get('/stats/claims');
+      expect(response.status).toBe(200);
+      expect(response.body.claimsByTeam).toEqual([
+        { teamId: 3, teamName: 'Team', claimCount: 2, totalMinutes: 90, totalHours: 1.5 },
+      ]);
+    });
+
+    it('returns the newest contract and action events with their displayed statuses', async () => {
+      const team = { id: 7, name: 'Team' };
+      const user = { address: 'member', name: 'Member' };
+      const earliest = new Date('2026-01-01');
+      const middle = new Date('2026-01-02');
+      const latest = new Date('2026-01-03');
+      vi.mocked(prisma.boardOfDirectorActions.findMany).mockResolvedValueOnce([
+        {
+          id: 1,
+          team,
+          createdBy: user,
+          description: 'first',
+          isExecuted: false,
+          createdAt: earliest,
+        },
+        {
+          id: 2,
+          team,
+          createdBy: user,
+          description: 'second',
+          isExecuted: true,
+          createdAt: latest,
+        },
+      ] as never);
+      vi.mocked(prisma.teamContract.findMany).mockResolvedValueOnce([
+        { id: 3, team, type: 'Safe', deployer: user.address, createdAt: middle },
+      ] as never);
+      const response = await request(app).get('/stats/activity/recent').query({ teamId: 7 });
+      expect(response.status).toBe(200);
+      expect(response.body.activities).toMatchObject([
+        { type: 'action', id: 2, status: 'executed', user },
+        { type: 'contract', id: 3, status: 'deployed', user: { address: 'member', name: null } },
+        { type: 'action', id: 1, status: 'pending', user },
+      ]);
+      expect(prisma.teamContract.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { teamId: 7 } })
+      );
     });
   });
 });
