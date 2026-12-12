@@ -1,7 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import type { TransactionHistoryItemRow } from '@/types/transaction-history'
 import { defineComponent } from 'vue'
-import { mount } from '@vue/test-utils'
+import { mockWagmiCore } from '@/tests/mocks'
+
+const rpc = { getTransactionReceipt: vi.fn(), getTransaction: vi.fn() }
 
 vi.mock('@nuxt/ui/components/Badge.vue', () => ({
   default: {
@@ -161,5 +164,94 @@ describe('[US-PAYGATE-004] TransactionDetailSlideover', () => {
     const wrapper = mountComponent()
 
     expect(wrapper.text()).toContain('Timestamp')
+  })
+})
+
+describe('on-chain transaction details', () => {
+  beforeEach(() => {
+    mockWagmiCore.getPublicClient.mockReturnValue(rpc)
+  })
+  afterEach(() => {
+    rpc.getTransaction.mockReset()
+    rpc.getTransactionReceipt.mockReset()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  it('decodes the transfer into named inputs, shows the receipt and copies exactly the submitted calldata', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const recipient = '0x2222222222222222222222222222222222222222'
+    const { encodeFunctionData, erc20Abi } = await vi.importActual<typeof import('viem')>('viem')
+    const input = encodeFunctionData({
+      abi: erc20Abi,
+      functionName: 'transfer',
+      args: [recipient, 42n]
+    })
+    rpc.getTransactionReceipt.mockResolvedValue({
+      status: 'success',
+      blockNumber: 24n,
+      gasUsed: 900n
+    })
+    rpc.getTransaction.mockResolvedValue({ from: recipient, to: BASE_TRANSACTION.from, input })
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }))
+    const wrapper = mountComponent()
+    expect(wrapper.text()).toContain('Loading on-chain data')
+    await flushPromises()
+    expect(rpc.getTransaction).toHaveBeenCalledWith({ hash: BASE_TRANSACTION.txHash })
+    expect(wrapper.text()).toContain('Decoded Inputs')
+    expect(wrapper.text()).toContain('transfer(…)')
+    expect(wrapper.text()).toContain('42')
+    expect(wrapper.text()).toContain('Success')
+    expect(wrapper.text()).toContain('Initiator')
+    expect(wrapper.text()).toContain('900')
+    const button = (name: string) => wrapper.findAll('button').find((b) => b.text() === name)!
+    await button('Copy raw calldata').trigger('click')
+    expect(writeText).toHaveBeenCalledWith(input)
+    expect(button('Copied!')).toBeDefined()
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(button('Copy raw calldata')).toBeDefined()
+    await button('Close').trigger('click')
+    expect(wrapper.emitted('update:open')).toEqual([[false]])
+    wrapper.unmount()
+  })
+
+  it('keeps grouped events and reverted receipts visible when input cannot be decoded', async () => {
+    rpc.getTransactionReceipt.mockResolvedValue({
+      status: 'reverted',
+      blockNumber: 15n,
+      gasUsed: 7n
+    })
+    rpc.getTransaction.mockResolvedValue({ to: BASE_TRANSACTION.from, input: '0xab' })
+    const group = {
+      ...BASE_TRANSACTION,
+      subRows: [{ ...BASE_TRANSACTION, token: '-', amount: 0, from: '', to: '' }]
+    }
+    const wrapper = mountComponent(group)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Events · 2')
+    expect(wrapper.text()).toContain('Reverted')
+    expect(wrapper.text()).not.toContain('Decoded Inputs')
+    expect(wrapper.text()).not.toContain('Initiator')
+    await wrapper.setProps({ transaction: { ...BASE_TRANSACTION, txHash: 'another' } })
+    await flushPromises()
+    expect(rpc.getTransaction).toHaveBeenLastCalledWith({ hash: 'another' })
+    wrapper.unmount()
+  })
+
+  it('shows the event details after a failed lookup and skips lookups for an empty hash', async () => {
+    rpc.getTransactionReceipt.mockRejectedValue(new Error('Provider unavailable'))
+    rpc.getTransaction.mockResolvedValue({})
+    const wrapper = mountComponent({ txHash: '' })
+    expect(rpc.getTransaction).not.toHaveBeenCalled()
+    await wrapper.setProps({ transaction: BASE_TRANSACTION })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Events · 1')
+    expect(wrapper.text()).not.toContain('Gas used')
+    expect(wrapper.text()).not.toContain('Loading on-chain data')
+    expect(
+      wrapper.findAll('button').find((b) => b.text() === 'Copy raw calldata')?.element.disabled
+    ).toBe(true)
+    wrapper.unmount()
   })
 })
