@@ -224,3 +224,42 @@ describe('JournalEntry', () => {
     ])
   })
 })
+
+describe('journal integrity at construction', () => {
+  it.each([
+    [{ id: ' ' }, 'entry id is required'],
+    [{ sourceOperationId: '' }, 'source operation id is required'],
+    [{ timestamp: NaN }, 'timestamp must be finite'],
+    [{ kind: 'memo' as const }, 'memo entries cannot contain monetary lines'],
+    [{ lines: [] }, 'monetary entries require journal lines']
+  ] as const)('rejects a malformed journal header or line set', (overrides, reason) => {
+    expect(() => createJournalEntry({ ...monetaryEntry(), ...overrides })).toThrow(reason)
+  })
+
+  it('rejects missing line and account identifiers before projecting a balance', () => {
+    const entry = monetaryEntry()
+    const [debit, credit] = entry.lines
+    const incomplete = { ...debit!.account, id: '', family: { ...debit!.account.family, id: '' } }
+    const invalid = { ...entry, lines: [{ ...debit!, id: '', account: incomplete }, credit!] }
+    expect(() => createJournalEntry(invalid)).toThrow(
+      /line id is required.*account id is required.*account family is required/
+    )
+  })
+
+  it('rejects contradictory resolution and negative debit amounts', () => {
+    const entry = monetaryEntry()
+    const [debit, credit] = entry.lines
+    const contradictory = {
+      ...debit!.account,
+      resolution: 'unresolved' as const,
+      contractAddress: '0x1111111111111111111111111111111111111111' as const
+    }
+    const invalid = {
+      ...entry,
+      lines: [{ ...debit!, account: contradictory, debit: -1n }, credit!]
+    }
+    expect(() => createJournalEntry(invalid)).toThrow(
+      /cannot be unresolved and include a contract address.*amount must be non-negative/
+    )
+  })
+})
