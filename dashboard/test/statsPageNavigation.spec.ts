@@ -94,6 +94,16 @@ describe('platform statistics pages', () => {
     expect(wrapper.get('[role="alert"]').text()).toBe('Statistics are unavailable')
   })
 
+  it('keeps refresh available after selecting a tab on the statistics route', async () => {
+    const wrapper = await mountPage(Statistics)
+    const tab = wrapper.findAll('nav button').find(button => button.text() === 'Teams')!
+    await tab.trigger('click')
+    const refresh = wrapper.findAll('button').find(button => button.text() === 'Refresh')!
+    await refresh.trigger('click')
+    expect(stats.getTeamsStats).toHaveBeenCalledTimes(2)
+    expect(stats.getTeamsStats).toHaveBeenLastCalledWith('30d', 1, 10)
+  })
+
   it('updates the home panels when changing period and displays the selected section and team totals', async () => {
     const wrapper = await mountPage(Overview)
     expect(wrapper.get('[data-tvl]').text()).toBe('0')
