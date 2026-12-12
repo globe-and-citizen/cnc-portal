@@ -1,13 +1,10 @@
-import {
-  type CreditCallTermsSchemaContext,
-  createCreditCallTermsSchema
-} from '@/types/communityCredit.schemas'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildCreditOfferingForm,
   createDefaultCreditCallForm,
   creditCallDeadlineContext
 } from '@/utils/communityCredit/wizard'
+import { createCreditCallTermsSchema } from '@/types/communityCredit.schemas'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -32,7 +29,7 @@ describe('createDefaultCreditCallForm', () => {
     at('2026-08-01T00:00:00Z')
 
     const form = createDefaultCreditCallForm()
-    const context: CreditCallTermsSchemaContext = creditCallDeadlineContext()
+    const context = creditCallDeadlineContext()
     const result = createCreditCallTermsSchema(context).safeParse({
       rate: form.rate,
       deadline: form.deadline,
