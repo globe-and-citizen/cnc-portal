@@ -74,7 +74,7 @@
     <div class="flex flex-col gap-3">
       <span class="font-semibold">Duration</span>
       <UFormField label="Start Date" name="startDate">
-        <UPopover>
+        <UPopover v-model:open="isStartDateOpen">
           <UButton
             color="neutral"
             variant="outline"
@@ -84,7 +84,12 @@
             data-test="start-date-picker"
           />
           <template #content>
-            <UCalendar v-model="startDate" :min-value="todayDate" class="p-2" />
+            <UCalendar
+              v-model="startDate"
+              :min-value="todayDate"
+              class="p-2"
+              @update:model-value="isStartDateOpen = false"
+            />
           </template>
         </UPopover>
       </UFormField>
@@ -166,6 +171,8 @@ const props = defineProps<{
 // the nominal CalendarDate type (which uses #private class fields).
 const startDate = shallowRef<CalendarDate | null>(null)
 const endDate = shallowRef<CalendarDate | null>(null)
+/** Closed once a start day is picked, so the calendar never covers the End Date picker. */
+const isStartDateOpen = shallowRef(false)
 
 const state = reactive({
   input: { name: '', address: '', token: '' },
