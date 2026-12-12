@@ -269,4 +269,65 @@ describe('shared CoinGecko market cache', () => {
       expect(options.redirect).toBe('error');
     }
   );
+  const request = { kind: 'coin', coinId: 'ethereum' } as const;
+
+  it.each([null, {}, { id: '' }, { id: 'ethereum', market_data: {} }])(
+    'rejects an incomplete provider body %j',
+    async (body) => {
+      provider.mockResolvedValueOnce(new Response(JSON.stringify(body)));
+      await expect(getCoinGeckoData(request)).rejects.toMatchObject({ status: 502 });
+    }
+  );
+
+  it('rejects a non-JSON provider response', async () => {
+    provider.mockResolvedValueOnce(new Response('not JSON'));
+    await expect(getCoinGeckoData(request)).rejects.toMatchObject({ status: 502 });
+  });
+
+  it('accepts a validated cache entry filled by another caller while acquiring the lock', async () => {
+    cache.get.mockResolvedValueOnce(null).mockResolvedValueOnce(JSON.stringify(coin));
+    await expect(getCoinGeckoData(request)).resolves.toEqual(coin);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('replaces invalid cache values found before and after locking', async () => {
+    cache.get.mockResolvedValueOnce('{}').mockResolvedValueOnce('{}');
+    await expect(getCoinGeckoData(request)).resolves.toEqual(coin);
+    expect(provider).toHaveBeenCalledOnce();
+  });
+
+  it('keeps a validated response when releasing its expiring lease fails', async () => {
+    cache.eval.mockResolvedValueOnce(0).mockRejectedValueOnce(new Error('unavailable'));
+    await expect(getCoinGeckoData(request)).resolves.toEqual(coin);
+    expect(provider).toHaveBeenCalledOnce();
+  });
+
+  it('honors a cooldown that begins between acquiring the lock and provider admission', async () => {
+    cache.eval.mockResolvedValueOnce(-1501);
+    await expect(getCoinGeckoData(request)).rejects.toMatchObject({ status: 429, retryAfter: 2 });
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('bounds the wait for a busy provider slot', async () => {
+    cache.eval.mockResolvedValue(250);
+    const observed = expect(getCoinGeckoData(request)).rejects.toMatchObject({
+      status: 503,
+      retryAfter: 2,
+    });
+    await vi.advanceTimersByTimeAsync(12000);
+    await observed;
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, 'invalid', '50'])(
+    'uses the default pacing interval for configuration %s',
+    async (interval) => {
+      vi.stubEnv('COINGECKO_REQUEST_INTERVAL_MS', interval);
+      await getCoinGeckoData(request);
+      expect(cache.eval).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ arguments: ['2100'] })
+      );
+    }
+  );
 });

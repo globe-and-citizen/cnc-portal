@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { rejectIfArchived, requireTeamMember } from '../teamAuthzMiddleware';
+import { rejectIfArchived, requireTeamMember, requireTeamOwner } from '../teamAuthzMiddleware';
 import { prisma } from '../../utils';
 
 vi.mock('../../utils', async () => {
@@ -225,5 +225,74 @@ describe('requireTeamMember', () => {
 
     expect(mockNext).toHaveBeenCalledTimes(2);
     expect(prisma.weeklyClaim.findUnique).toHaveBeenCalledTimes(1);
+  });
+  it.each([undefined, null, '', 0, -1, 'invalid', '1.5'])(
+    'rejects invalid direct team ID %j before checking ownership',
+    async (teamId) => {
+      mockReq.body = { teamId };
+      await requireTeamOwner('body.teamId')(
+        mockReq as Request,
+        mockRes as Response,
+        mockNext as NextFunction
+      );
+      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(prisma.team.findUnique).not.toHaveBeenCalled();
+      expect(mockNext).not.toHaveBeenCalled();
+    }
+  );
+
+  const entityLocations = [
+    ['params.claimId', 'claimId', prisma.claim.findUnique],
+    ['params.wageId', 'wageId', prisma.wage.findUnique],
+    ['params.actionId', 'id', prisma.boardOfDirectorActions.findUnique],
+    ['params.weeklyClaimId', 'id', prisma.weeklyClaim.findUnique],
+    ['params.expenseId', 'id', prisma.expense.findUnique],
+  ] as const;
+  it.each(entityLocations)('rejects an invalid row ID for %s', async (location, key, lookup) => {
+    for (const id of ['0', 'abc']) {
+      const req = { ...mockReq, params: { [key]: id } } as Request;
+      await rejectIfArchived(location)(req, mockRes as Response, mockNext as NextFunction);
+    }
+    expect(mockRes.status).toHaveBeenCalledWith(400);
+    expect(lookup).not.toHaveBeenCalled();
+    expect(mockNext).not.toHaveBeenCalled();
+  });
+
+  it.each(entityLocations)(
+    'rejects a missing row for %s and caches its absence for subsequent guards',
+    async (location, key, lookup) => {
+      mockReq.params = { [key]: '3' };
+      vi.mocked(lookup).mockResolvedValueOnce(null);
+      const req = mockReq as Request;
+      await requireTeamMember(location)(req, mockRes as Response, mockNext as NextFunction);
+      await rejectIfArchived(location)(req, mockRes as Response, mockNext as NextFunction);
+      expect(lookup).toHaveBeenCalledTimes(1);
+      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).not.toHaveBeenCalled();
+    }
+  );
+
+  it('rejects an unavailable entity lookup before authorizing the request', async () => {
+    mockReq.params = { wageId: '3' };
+    vi.mocked(prisma.wage.findUnique).mockRejectedValueOnce(new Error('unavailable'));
+    await rejectIfArchived('params.wageId')(
+      mockReq as Request,
+      mockRes as Response,
+      mockNext as NextFunction
+    );
+    expect(mockRes.status).toHaveBeenCalledWith(400);
+    expect(mockNext).not.toHaveBeenCalled();
+  });
+
+  it('reports an unavailable archive check', async () => {
+    mockReq.body = { teamId: 3 };
+    vi.mocked(prisma.team.findUnique).mockRejectedValueOnce(new Error('unavailable'));
+    await rejectIfArchived('body.teamId')(
+      mockReq as Request,
+      mockRes as Response,
+      mockNext as NextFunction
+    );
+    expect(mockRes.status).toHaveBeenCalledWith(500);
+    expect(mockNext).not.toHaveBeenCalled();
   });
 });

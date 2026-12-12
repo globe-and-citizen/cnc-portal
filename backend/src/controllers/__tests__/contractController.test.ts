@@ -846,4 +846,60 @@ describe('contractController', () => {
       expect(response.status).toBe(500);
     });
   });
+  describe('GET /officers', () => {
+    it('returns the current and previous officers with JSON-safe block numbers', async () => {
+      vi.mocked(prisma.team.findUnique).mockResolvedValueOnce(mockTeam);
+      const current = {
+        ...buildMockTeamOfficer({
+          id: 2,
+          previousOfficerId: 1,
+          deployBlockNumber: 9007199254740993n,
+        }),
+        nextOfficer: null,
+        contracts: [],
+      };
+      const earlier = { ...buildMockTeamOfficer(), nextOfficer: { id: 2 }, contracts: [] };
+      vi.mocked(prisma.teamOfficer.findMany).mockResolvedValueOnce([current, earlier]);
+
+      const response = await request(app).get('/officers').query({ teamId: 1 });
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject([
+        { id: 2, deployBlockNumber: '9007199254740993', isCurrent: true, contracts: [] },
+        { id: 1, deployBlockNumber: null, isCurrent: false, contracts: [] },
+      ]);
+      expect(response.body[0]).not.toHaveProperty('nextOfficer');
+      expect(prisma.teamOfficer.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { teamId: 1 } })
+      );
+    });
+
+    it('returns 404 before querying officer history for a missing team', async () => {
+      vi.mocked(prisma.team.findUnique).mockResolvedValueOnce(null);
+      const response = await request(app).get('/officers').query({ teamId: 1 });
+      expect(response.status).toBe(404);
+      expect(prisma.teamOfficer.findMany).not.toHaveBeenCalled();
+    });
+
+    it('reports an unavailable officer history', async () => {
+      vi.mocked(prisma.team.findUnique).mockResolvedValueOnce(mockTeam);
+      vi.mocked(prisma.teamOfficer.findMany).mockRejectedValueOnce(new Error('unavailable'));
+      expect((await request(app).get('/officers').query({ teamId: 1 })).status).toBe(500);
+    });
+  });
+
+  it('rejects synchronization without a current officer', async () => {
+    vi.mocked(prisma.team.findUnique).mockResolvedValue(mockTeam);
+    vi.mocked(prisma.teamOfficer.findFirst).mockResolvedValueOnce(null);
+    const response = await request(app).put('/sync').send({ teamId: 1 });
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Team has no Officer deployed');
+    expect(publicClient.readContract).not.toHaveBeenCalled();
+  });
+
+  it('reports an upstream chain failure during synchronization', async () => {
+    vi.mocked(prisma.team.findUnique).mockResolvedValue(mockTeam);
+    vi.mocked(publicClient.getChainId).mockRejectedValueOnce(new Error('offline'));
+    expect((await request(app).put('/sync').send({ teamId: 1 })).status).toBe(500);
+    expect(prisma.teamContract.createMany).not.toHaveBeenCalled();
+  });
 });
