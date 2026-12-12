@@ -120,7 +120,7 @@ three consecutive missing criteria use inclusive ranges with full AC IDs at both
 | US-ACCT-003 | ✅ Integrated | ✅ 12/12        | —                                                                                 |
 | US-ACCT-004 | ✅ Integrated | ✅ 12/12        | —                                                                                 |
 | US-ACCT-005 | ✅ Integrated | ✅ 16/16 met    | —                                                                                 |
-| US-ACCT-006 | ✅ Integrated | ⚠️ 7/12 met     | `AC-US-ACCT-006-01`–`AC-US-ACCT-006-03`, `AC-US-ACCT-006-05`, `AC-US-ACCT-006-09` |
+| US-ACCT-006 | ✅ Integrated | ⚠️ 8/13 met     | `AC-US-ACCT-006-01`–`AC-US-ACCT-006-03`, `AC-US-ACCT-006-05`, `AC-US-ACCT-006-09` |
 | US-ACCT-007 | ⬜ Planned    | ❌ 0/17 met     | `AC-US-ACCT-007-01`–`AC-US-ACCT-007-17`                                           |
 | US-ACCT-008 | ⬜ Planned    | ❌ 0/10 met     | `AC-US-ACCT-008-01`–`AC-US-ACCT-008-10`                                           |
 | US-ACCT-009 | ⬜ Planned    | ❌ 0/9 met      | `AC-US-ACCT-009-01`–`AC-US-ACCT-009-09`                                           |
@@ -556,6 +556,7 @@ first change and for the current router when no change event exists.
 - [x] `AC-US-ACCT-006-03` Removing an assignment restores the account inferred from source evidence.
 - [x] `AC-US-ACCT-006-04` Account Assignments shows the same complete entry as the General Ledger, including transaction fees.
 - [x] `AC-US-ACCT-006-12` An entry with no saved assignment says it sits on its default account and has not been reviewed.
+- [x] `AC-US-ACCT-006-13` A reporting period narrows the list to the withdrawals booked inside it.
 
 ##### Business Rules
 
@@ -593,6 +594,7 @@ first change and for the current router when no change event exists.
 | `AC-US-ACCT-006-10`  | `PS-BACKEND`             | Backend                   | ✅ Met          |
 | `AC-US-ACCT-006-11`  | `PS-FRONTEND`            | Frontend                  | ✅ Met          |
 | `AC-US-ACCT-006-12`  | `PS-FRONTEND`            | Frontend                  | ✅ Met          |
+| `AC-US-ACCT-006-13`  | `PS-FRONTEND`            | Frontend                  | ✅ Met          |
 
 **Dependencies:** US-ACCT-002 and the journal account-assignment API
 
@@ -1052,7 +1054,7 @@ valuation gap. The existing completeness rules apply to every booked movement. S
 [Safe pagination and metadata unit tests](../../../app/src/queries/__tests__/safe.queries.spec.ts) and
 [Safe source-mapping tests](../../../app/src/utils/accounting/__tests__/safe.spec.ts). Live product review remains pending.
 
-**Implementation evidence reviewed against:** `afed113648736c861fb19c4319333717f14221c3`
+**Implementation evidence reviewed against:** `af4b92972e643ad1efbc23e1f2ca03204b12dc5a`
 
 - [Accounting page](../../../app/src/components/sections/AccountingView/AccountingPage.vue),
   [team routes](../../../app/src/router/index.ts), and [Accounting data layer](../../../app/src/composables/accounting/useCNCAccounting.ts)
