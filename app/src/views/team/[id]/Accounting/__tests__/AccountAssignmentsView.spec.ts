@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockTeamData, mockToast, mockUserStore, renderWithProviders } from '@/tests/mocks'
 import AccountAssignmentsView from '../AccountAssignmentsView.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import type { JournalAccountAssignmentRecord } from '@/types/journal-account-assignment'
 import type { JournalEntry } from '@/utils/accounting/types'
 import { NETWORK } from '@/constant'
@@ -228,5 +229,30 @@ describe('Journal account assignment owner workflow', () => {
     state.loading!.value = false
     await flushPromises()
     expect(view.find('[data-test="assignment-empty"]').exists()).toBe(true)
+  })
+})
+
+describe('Journal account assignment period filter', () => {
+  /** The fixture withdrawal is booked at Unix second 100 (1 January 1970). */
+  const windowWithWithdrawal = { start: new Date(0), end: new Date('1970-01-02T00:00:00Z') }
+  const emptyWindow = { start: new Date('2020-01-01'), end: new Date('2020-12-31') }
+
+  it('[AC-US-ACCT-006-13] keeps the withdrawals booked inside the selected period', async () => {
+    const view = render()
+    await view.findComponent(DatePicker).vm.$emit('update:modelValue', windowWithWithdrawal)
+    await flushPromises()
+    expect(view.get('[data-test="assignment-count"]').text()).toContain('1 journal')
+    expect(view.find('[data-test="account-assignment-table"]').exists()).toBe(true)
+  })
+
+  it('[AC-US-ACCT-006-13] hides the withdrawals outside the selected period', async () => {
+    const view = render()
+    await view.findComponent(DatePicker).vm.$emit('update:modelValue', emptyWindow)
+    await flushPromises()
+    expect(view.get('[data-test="assignment-count"]').text()).toContain('0 journal entries')
+    expect(view.find('[data-test="account-assignment-table"]').exists()).toBe(false)
+    expect(view.get('[data-test="assignment-empty"]').text()).toBe(
+      'No eligible external Bank or Safe withdrawals in this period.'
+    )
   })
 })

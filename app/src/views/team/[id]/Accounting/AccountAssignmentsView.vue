@@ -1,17 +1,20 @@
 <template>
   <UCard class="w-full">
     <template #header>
-      <div class="flex items-center gap-2.5">
-        <span class="bg-muted text-muted flex size-7 items-center justify-center rounded-lg">
-          <UIcon name="i-heroicons-tag" class="size-4.5" />
-        </span>
-        <span class="text-[15px] font-semibold">Journal account assignments</span>
-        <UBadge
-          color="primary"
-          variant="subtle"
-          :label="`${view.entryCount} journal ${view.entryCount === 1 ? 'entry' : 'entries'}`"
-          data-test="assignment-count"
-        />
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-muted text-muted flex size-7 items-center justify-center rounded-lg">
+            <UIcon name="i-heroicons-tag" class="size-4.5" />
+          </span>
+          <span class="text-[15px] font-semibold">Journal account assignments</span>
+          <UBadge
+            color="primary"
+            variant="subtle"
+            :label="`${view.entryCount} journal ${view.entryCount === 1 ? 'entry' : 'entries'}`"
+            data-test="assignment-count"
+          />
+        </div>
+        <DatePicker v-model="period" mode="range" :storage-key="periodStorageKey" />
       </div>
       <p class="text-muted mt-2 text-sm">
         Review the journal lines for external Bank and Safe withdrawals, including any fees.
@@ -32,7 +35,11 @@
       class="text-muted py-10 text-center text-sm"
       data-test="assignment-empty"
     >
-      No eligible external Bank or Safe withdrawals to assign yet.
+      {{
+        dateSelected
+          ? 'No eligible external Bank or Safe withdrawals in this period.'
+          : 'No eligible external Bank or Safe withdrawals to assign yet.'
+      }}
     </div>
 
     <UTable v-else :data="view.rows" :columns="columns" data-test="account-assignment-table">
@@ -114,10 +121,12 @@ import {
   type JournalAccountAssignmentRow,
   presentJournalAccountAssignments
 } from '@/utils/accounting/journalAccountAssignmentPresenter'
+import { type Range, defaultValueForMode, isAllTimeRange } from '@/utils/dates/picker'
+import { computed, ref } from 'vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import LedgerAccountAssignmentCell from '@/components/sections/AccountingView/LedgerAccountAssignmentCell.vue'
 import { NETWORK } from '@/constant'
 import type { TableColumn } from '@nuxt/ui'
-import { computed } from 'vue'
 import { formatTxHash } from '@/utils/format'
 import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
 import { useGetTeamQuery } from '@/queries/team.queries'
@@ -135,7 +144,14 @@ const isOwner = computed(() => {
   return !!owner && !!me && owner.toLowerCase() === me.toLowerCase()
 })
 
-const view = computed(() => presentJournalAccountAssignments(accounting.journal.value))
+/** Reporting period (range mode), "All time" by default and remembered per team. */
+const period = ref<Range>(defaultValueForMode('range') as Range)
+const periodStorageKey = `cnc-accounting-${teamId.value}-assignments-period`
+const dateSelected = computed(() => !isAllTimeRange(period.value))
+
+const view = computed(() =>
+  presentJournalAccountAssignments(accounting.journal.value, period.value.start, period.value.end)
+)
 
 const columns: TableColumn<JournalAccountAssignmentRow>[] = ACCOUNT_ASSIGNMENT_COLUMNS.map(
   ({ value, label }) => ({ id: value, header: label })
