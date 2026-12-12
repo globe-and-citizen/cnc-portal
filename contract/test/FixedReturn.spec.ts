@@ -1224,6 +1224,10 @@ describe('FixedReturn', () => {
       )
       await fundOffer(fixedReturn, offerId, lenderA, lenderB)
 
+      expect(await fixedReturn.getHasDeposited(offerId, lenderA.address)).to.equal(true)
+      expect(await fixedReturn.getHasDeposited(offerId, owner.address)).to.equal(false)
+      expect(await fixedReturn.totalEntitlementOf(offerId, owner.address)).to.equal(0n)
+      expect(await fixedReturn.getTotalPaidToLender(offerId, lenderA.address)).to.equal(0n)
       const balanceABefore = await token.balanceOf(lenderA.address)
       const balanceBBefore = await token.balanceOf(lenderB.address)
       const repayAmount = ethers.parseUnits('108000', 6) // 100k principal + 8% interest
@@ -1234,6 +1238,9 @@ describe('FixedReturn', () => {
         .to.emit(fixedReturn, 'RepaymentDistributed')
         .withArgs(offerId, repayAmount)
 
+      expect(await fixedReturn.getTotalPaidToLender(offerId, lenderA.address)).to.equal(
+        ethers.parseUnits('64800', 6)
+      )
       // lenderA holds 60% of principal → 60% of the repayment; lenderB holds 40%
       expect(await token.balanceOf(lenderA.address)).to.equal(
         balanceABefore + ethers.parseUnits('64800', 6)
