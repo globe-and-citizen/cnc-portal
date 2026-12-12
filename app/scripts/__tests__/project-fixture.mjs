@@ -28,7 +28,9 @@ export async function recordReferenceBaseline(t, project, filename, baseline) {
   const baselinePath = 'app/scripts/' + filename
   await project.put(baselinePath, JSON.stringify(baseline))
   const gitEnvironment = {
-    ...process.env,
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))),
+    GIT_CONFIG_NOSYSTEM: '1',
+    GIT_CONFIG_GLOBAL: join(project.root, 'gitconfig'),
     GIT_DIR: join(project.root, '.git'),
     GIT_WORK_TREE: project.root
   }
