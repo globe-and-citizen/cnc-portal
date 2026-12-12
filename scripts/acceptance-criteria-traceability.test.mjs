@@ -1147,3 +1147,11 @@ test('reports incomplete overview tables and ignores malformed strategy and cove
   assert.ok(!errors.some((error) => error.includes('must list every detailed story once')))
   assert.deepEqual(singleIdCoverageComments(testDocument('/** Ordinary API documentation */')), [])
 })
+
+test('reports the expected ratio when an assessable story lacks an overview target', () => {
+  const withoutTarget = feature(composableFeature.content.replace(
+    /^\| US-EXAMPLE-001 \| ⬜ Planned .*$/m, '|'
+  ))
+  const errors = validateFeatureCoverageStructure([withoutTarget], sharedProofStrategies)
+  assert.ok(errors.some(error => error.includes('reports no coverage target for US-EXAMPLE-001; expected 1/2')))
+})

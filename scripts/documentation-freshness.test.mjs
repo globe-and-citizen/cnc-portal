@@ -443,3 +443,20 @@ test('requires review when a caller supplies attested evidence without a revisio
   })
   assert.match(errors[0], /predates the changed source/)
 })
+
+test('exempts named imports of a relocated TypeScript module and keeps metadata-only changes in scope', () => {
+  const old = 'app/src/queries/old.ts'
+  const current = 'app/src/queries/current.ts'
+  const view = 'app/src/views/Users.vue'
+  const changed = [
+    'diff --git a/' + old + ' b/' + current,
+    'similarity index 100%', 'rename from ' + old, 'rename to ' + current,
+    'diff --git a/' + view + ' b/' + view,
+    '@@ -1 +1 @@',
+    "-import { loadUsers } from '@/queries/old.ts'",
+    "+import { loadUsers } from '@/queries/current.ts'",
+    'diff --git a/app/src/views/Admin.vue b/app/src/views/Admin.vue',
+    'old mode 100644', 'new mode 100755'
+  ].join('\n')
+  assert.deepEqual(nonBehavioralPathsFromDiffs([changed], repositoryRoot), [current, view])
+})
