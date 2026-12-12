@@ -21,6 +21,7 @@ function monetaryEntry(overrides: Partial<JournalEntry> = {}): JournalEntry {
     timestamp: 1_700_000_000,
     useCase: 'UC-BANK-03',
     memo: 'Fund payroll',
+    activityAmount: usd(10),
     internal: true,
     kind: 'monetary',
     lines: [
@@ -99,6 +100,7 @@ describe('JournalEntry', () => {
         sourceOperationId: 'operation-99',
         useCase: 'DEFAULT-D',
         memo: 'Direct SHER mint',
+        activityAmount: ZERO_USD_AMOUNT,
         internal: false,
         kind: 'memo',
         lines: []
