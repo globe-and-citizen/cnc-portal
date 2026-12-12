@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  acceptanceCoverageLabels,
   classifyE2eCoverageMode,
   classifyTestCoverageLayer,
   countStaticTestDeclarations,
@@ -981,4 +982,168 @@ test('rejects a test reference to an unchecked criterion', () => {
   assert.deepEqual(result.errors, [
     'app/src/example/__tests__/example.spec.ts references unchecked acceptance criterion AC-US-EXAMPLE-001-02 at docs/features/example/README.md:13.'
   ])
+})
+
+test('identifies missing sections, mismatched story order and an invalid overview header', () => {
+  const status = '## Status Overview\n| US-EXAMPLE-001 | Example | User | Ready |'
+  const overview =
+    '## Test Coverage Overview\n| User Story | Main Journey | Coverage Target | Gaps |\n| US-EXAMPLE-001 | Flow | 0/2 | Missing |'
+  const story = validFeature.content
+  for (const [document, message] of [
+    [overview + '\n' + story, /missing Status Overview/],
+    [status + '\n' + story, /missing Test Coverage Overview/],
+    [
+      [status, overview.replace('Main Journey', 'Journey'), story].join('\n'),
+      /must use User Story, Main Journey/
+    ],
+    [
+      [status, overview, story.replace('## US-EXAMPLE-001:', '## US-EXAMPLE-002:')].join('\n'),
+      /every detailed story once/
+    ],
+    [
+      [status, overview.replace('US-EXAMPLE-001', 'US-EXAMPLE-002'), story].join('\n'),
+      /every owned story once/
+    ],
+    [[status, overview, story].join('\n'), /missing Proof Strategy Reference/]
+  ]) {
+    assert.ok(
+      validateFeatureCoverageStructure([feature(document)]).some((error) => message.test(error))
+    )
+  }
+  const unlinked = feature([status, overview, story].join('\n'))
+  assert.ok(
+    validateFeatureCoverageStructure([unlinked], sharedProofStrategies).some((error) =>
+      error.includes('must link to the shared proof-strategy registry')
+    )
+  )
+  const missingRegistry = validateAcceptanceCriteriaTraceability({
+    featureDocuments: [],
+    testDocuments: [],
+    enforceFeatureCoverage: true
+  })
+  assert.deepEqual(missingRegistry.errors, [
+    'Strict feature coverage requires the shared proof-strategy registry.'
+  ])
+})
+
+test('reports unsupported proof assignments, misplaced criteria and empty shared registries', () => {
+  const first = 'AC-US-EXAMPLE-001-01'
+  const rows = (story, coverage) => feature(story + '\n\n### Test Coverage\n' + coverage)
+  const validate = (document, proofStrategyDocument = null) =>
+    validateAcceptanceCriteriaTraceability({
+      featureDocuments: [document],
+      proofStrategyDocument,
+      testDocuments: []
+    }).errors
+  const individual = rows(
+    validFeature.content,
+    '| ' + first + ' | Frontend | None linked | ❌ Missing |'
+  )
+  assert.ok(
+    validate(individual, sharedProofStrategies).some((error) =>
+      error.includes('must reference a shared proof strategy')
+    )
+  )
+  assert.ok(
+    validate(individual, feature('## Proof Strategy Reference')).some((error) =>
+      error.includes('has no proof-strategy definitions')
+    )
+  )
+  const legacy = rows(
+    validFeature.content,
+    '| ' + first + ' | Mobile | Screenshot | | None linked | ❌ Missing |'
+  )
+  const findings = validate(legacy)
+  assert.ok(findings.some((error) => error.includes('unsupported responsibilities Mobile')))
+  assert.ok(findings.some((error) => error.includes('missing a proof rationale')))
+  assert.ok(findings.some((error) => error.includes('unsupported expected coverage Screenshot')))
+  const moved = rows(
+    validFeature.content + '\n## US-EXAMPLE-002: Another story',
+    [
+      '| ' + first + ' | Backend | None linked | ❌ Missing |',
+      '| AC-US-EXAMPLE-002-99 | Backend | None linked | ❌ Missing |'
+    ].join('\n')
+  )
+  const mismatches = validate(moved)
+  assert.ok(
+    mismatches.some((error) =>
+      error.includes('under US-EXAMPLE-002, but it belongs to US-EXAMPLE-001')
+    )
+  )
+  assert.ok(
+    mismatches.some((error) => error.includes('unknown acceptance criterion AC-US-EXAMPLE-002-99'))
+  )
+})
+
+test('maps tracked tests to normalized evidence links and keeps only static test titles', () => {
+  const staticTest = testDocument(
+    ['test(name, () => {})', 'it(\`static title\`, () => <div />)', "it('fixed', () => {})"].join(
+      '\n'
+    ),
+    'app/src/orders/Order View.spec.tsx'
+  )
+  const owner = feature(
+    [
+      '[test](<../../../app/src/orders/Order%20View.spec.tsx#case>)',
+      '[external](https://example.invalid/Order%20View.spec.tsx)',
+      '[invalid](%XX)',
+      '[outside](../../../../private.ts)',
+      '[local](#overview)',
+      '[empty anchor](<#overview>)'
+    ].join('\n')
+  )
+  const [record] = summarizeTestFileInventory([], [staticTest], [owner])
+  assert.deepEqual(record.titles, ['static title', 'fixed'])
+  assert.deepEqual(record.mappingSources, ['canonical evidence'])
+  assert.deepEqual(record.featureDocuments, [owner.path])
+})
+
+test('preserves evidence layer order and classifies legacy E2E references without a mode', () => {
+  const criterion = parseAcceptanceCriteria(validFeature)[0]
+  const references = [
+    ['app/test/e2e/session.spec.ts', 'integrated'],
+    ['app/test/e2e/controls.spec.ts', 'mocked'],
+    ['app/test/e2e/legacy.spec.ts', undefined],
+    ['app/src/controls.spec.ts'],
+    ['backend/session.test.ts'],
+    ['contract/test/session.ts'],
+    ['dashboard/session.spec.ts'],
+    ['scripts/session.test.mjs']
+  ].map(([documentPath, e2eMode]) => ({ id: criterion.id, documentPath, e2eMode }))
+  const [summary] = summarizeAcceptanceCriterionCoverage([criterion], references)
+  assert.deepEqual(summary.e2eModes.unclassified, ['app/test/e2e/legacy.spec.ts'])
+  assert.deepEqual(acceptanceCoverageLabels(summary), [
+    'Integrated E2E',
+    'Mocked browser',
+    'Frontend',
+    'Backend',
+    'Contract',
+    'Dashboard',
+    'Unclassified E2E',
+    'Other'
+  ])
+})
+
+test('reports incomplete overview tables and ignores malformed strategy and coverage rows', () => {
+  const document = feature(
+    [
+      '## Proof Strategy Reference',
+      '| PS-EXAMPLE | Backend |',
+      '## US-EXAMPLE-001: Main',
+      '### US-EXAMPLE-001: Main',
+      '#### Test Coverage',
+      '| AC-US-EXAMPLE-001-01 | Backend |',
+      '## Status Overview',
+      '|',
+      '| US-EXAMPLE-001 | Main | Team | Ready |',
+      '## Test Coverage Overview'
+    ].join('\n')
+  )
+  assert.deepEqual(parseProofStrategies(document), [])
+  assert.deepEqual(parseAcceptanceCoverageRows(document), [])
+  const errors = validateFeatureCoverageStructure([document])
+  assert.ok(errors.some((error) => error.includes('must use User Story, Main Journey')))
+  assert.ok(errors.some((error) => error.includes('must list every owned story once')))
+  assert.ok(!errors.some((error) => error.includes('must list every detailed story once')))
+  assert.deepEqual(singleIdCoverageComments(testDocument('/** Ordinary API documentation */')), [])
 })
