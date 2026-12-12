@@ -12,8 +12,14 @@ const surface = { template: '<div><slot /></div>' }
 const request = vi.fn()
 let queryClient: QueryClient
 const route = reactive({ query: {} as Record<string, string> })
-const replace = vi.fn((next: typeof route) => { route.query = next.query })
-const date = { props: ['modelValue'], emits: ['update:modelValue'], template: '<button @click="$emit(\'update:modelValue\', new Date(0))">At opening</button>' }
+const replace = vi.fn((next: typeof route) => {
+  route.query = next.query
+})
+const date = {
+  props: ['modelValue'],
+  emits: ['update:modelValue'],
+  template: '<button @click="$emit(\'update:modelValue\', new Date(0))">At opening</button>'
+}
 
 function openPage() {
   return mount(AccountingPage, {
@@ -21,13 +27,27 @@ function openPage() {
       plugins: [[VueQueryPlugin, { queryClient }]],
       components: { AccountingSummary, AccountingIdentitiesCard, AccountingBalanceSheet },
       stubs: {
-        UPageCard: surface, UFormField: surface, UIcon: true, UBadge: surface, UTooltip: surface,
+        UPageCard: surface,
+        UFormField: surface,
+        UIcon: true,
+        UBadge: surface,
+        UTooltip: surface,
         UPopover: { template: '<div><slot/><slot name="content"/></div>' },
-        DatePicker: date, AccountingIncomeStatement: true, AccountingLedger: true, AccountingPositions: true,
+        DatePicker: date,
+        AccountingIncomeStatement: true,
+        AccountingLedger: true,
+        AccountingPositions: true,
         UTabs: { template: '<div><slot name="summary"/><slot name="balance"/></div>' },
-        UInput: { props: ['modelValue'], emits: ['update:modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">' },
+        UInput: {
+          props: ['modelValue'],
+          emits: ['update:modelValue'],
+          template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">'
+        },
         UButton: { props: ['label', 'to'], template: '<button :data-href="to">{{ label }}</button>' },
-        UAlert: { props: ['title', 'description'], template: '<div role="alert">{{ title }} {{ description }}</div>' }
+        UAlert: {
+          props: ['title', 'description'],
+          template: '<div role="alert">{{ title }} {{ description }}</div>'
+        }
       }
     }
   })
@@ -44,7 +64,11 @@ beforeEach(() => {
   vi.stubGlobal('useRouter', () => ({ replace }))
   vi.stubGlobal('$fetch', request.mockReset())
 })
-afterEach(() => { queryClient.clear(); localStorage.clear(); vi.unstubAllGlobals() })
+afterEach(() => {
+  queryClient.clear()
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
 
 describe('accounting wallet reports', () => {
   it('loads the selected wallet, shows truncation and recomputes historical figures at the selected date', async () => {
@@ -69,7 +93,9 @@ describe('accounting wallet reports', () => {
       expect(wrapper.text()).toContain('Snapshot as of a past date')
       await wrapper.get('input').setValue('')
       expect(route.query).toEqual({ view: 'summary' })
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('surfaces a required-feed error, then recovers on refresh while profile P&L is unavailable', async () => {
@@ -77,7 +103,10 @@ describe('accounting wallet reports', () => {
     let available = false
     request.mockImplementation(async (url: string) => {
       if (url.endsWith('/transfers')) {
-        if (!available) throw Object.assign(new Error('Network unavailable'), { data: { statusMessage: 'Transfer service offline' } })
+        if (!available)
+          throw Object.assign(new Error('Network unavailable'), {
+            data: { statusMessage: 'Transfer service offline' }
+          })
         return { transfers: [], truncated: false }
       }
       if (url.endsWith('/user-pnl')) throw new Error('Profile unavailable')
@@ -88,9 +117,14 @@ describe('accounting wallet reports', () => {
       await vi.waitFor(() => expect(wrapper.text()).toContain('Transfer service offline'))
       expect(wrapper.findComponent(AccountingSummary).exists()).toBe(false)
       available = true
-      await wrapper.findAll('button').find(button => button.text() === 'Refresh')!.trigger('click')
+      await wrapper
+        .findAll('button')
+        .find(button => button.text() === 'Refresh')!
+        .trigger('click')
       await vi.waitFor(() => expect(wrapper.text()).toContain('Books reconciled'))
       expect(wrapper.find('[role=alert]').exists()).toBe(false)
-    } finally { wrapper.unmount() }
+    } finally {
+      wrapper.unmount()
+    }
   })
 })
