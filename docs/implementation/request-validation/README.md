@@ -4,7 +4,7 @@
 
 **Last verified:** 2026-11-24
 
-**Implementation evidence reviewed against:** `94d4f40e3be7b20cd077be72bb5ff554b3291332`
+**Implementation evidence reviewed against:** `3b466e1e364aa70a35589ece723e2448fabb7cb0`
 
 **Scope:** Own the backend request pipeline for input parsing and normalization. Authentication, resource loading and persisted
 authorization are separate shared capabilities.
