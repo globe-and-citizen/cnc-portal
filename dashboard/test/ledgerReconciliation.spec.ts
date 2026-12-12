@@ -145,4 +145,69 @@ describe('accounting reconciliation', () => {
     expect(rows.map(row => row.account)).toEqual(accounts)
     expect(rows.filter(row => row.isFirst)).toHaveLength(1)
   })
+  it('books trading fees, losses and both directions of a settlement adjustment inside a reporting period', () => {
+    const line = (
+      category: LedgerEntry['category'],
+      id: string,
+      amount: number,
+      cashFlow: number
+    ): LedgerEntry => ({ ...deposit, category, id, timestamp: 2, amount, cashFlow })
+    const purchase = { ...line('TRADE_BUY', 'buy', 6.25, -6.25), quantity: 2, unitPrice: 3 }
+    const negative = line('SETTLEMENT_ADJUSTMENT', 'negative', 1, -1)
+    const positive = line('SETTLEMENT_ADJUSTMENT', 'positive', 2, 2)
+    const reward = line('REWARD', 'reward', 10, 10)
+    const withdrawal = line('WITHDRAWAL', 'draw', 2, -2)
+    const redemption = {
+      ...sale,
+      kind: 'REDEEM' as const,
+      proceeds: 0.25,
+      fee: 0.25,
+      costBasis: 1,
+      realizedPnl: -0.75
+    }
+    const ledger = buildGeneralLedger({
+      ledgerEntries: [deposit, purchase, negative, positive, reward, withdrawal, line('OTHER', 'ignore', 0, 0)],
+      realizedTrades: [redemption, { ...loss, timestamp: 4 }],
+      periodStart: 2,
+      asOf: 3
+    })
+    expect(ledger.balanced).toBe(true)
+    const postings = (id: string) =>
+      ledger.entries.find(row => row.id === id)?.lines.map(l => [l.account, l.debit, l.credit])
+    expect(postings('gl-buy')).toEqual([
+      ['Open Contracts', 6, 0],
+      ['Trading Fees', 0.25, 0],
+      ['Cash', 0, 6.25]
+    ])
+    expect(postings('gl-negative')).toEqual([
+      ['Settlement Adjustments', 1, 0],
+      ['Cash', 0, 1]
+    ])
+    expect(postings('gl-positive')).toEqual([
+      ['Cash', 2, 0],
+      ['Settlement Adjustments', 0, 2]
+    ])
+    expect(postings('gl-rt-A-2-REDEEM')).toEqual([
+      ['Trading Fees', 0.25, 0],
+      ['Trading Losses', 0.75, 0],
+      ['Open Contracts', 0, 1]
+    ])
+    expect(ledger.entries).toHaveLength(6)
+    const sheet = buildBalanceSheet({
+      ledgerEntries: [deposit, purchase, positive, negative, reward, withdrawal, { ...deposit, timestamp: 4 }],
+      realizedTrades: [redemption, { ...loss, timestamp: 4 }],
+      asOf: 3,
+      positions: [{ asset: 'A', currentValue: 8, cashPnl: 3 }, { asset: 'B' }]
+    })
+    expect(sheet).toMatchObject({
+      ownerCapital: 8,
+      settlementAdjustments: 1,
+      rewards: 10,
+      disposedCost: 1,
+      tradingFees: 0.25,
+      asOf: 3,
+      openContractsMarketValue: 8,
+      unrealizedPnl: 3
+    })
+  })
 })
