@@ -489,6 +489,7 @@ callbacks, not real wallet transactions or product acceptance.
   [Campaign Manager deployment mutation](../../../app/src/composables/useContractFunctions.ts)
 - [Deployment history section](../../../app/src/components/sections/ContractManagementView/OfficerDeploymentHistorySection.vue)
 - [Officer redeploy entry point](../../../app/src/components/sections/ContractManagementView/CurrentOfficerContractsSection.vue)
+- [Company dashboard warning and owner shortcut for legacy contracts](../../../app/src/components/sections/DashboardView/LegacyContractBanner.vue)
 - [Officer redeploy form and recovery actions](../../../app/src/components/sections/ContractManagementView/RedeployOfficerModal.vue)
 - [Officer redeploy workflow](../../../app/src/composables/contracts/useOfficerRedeploy.ts)
 - [Integrated shareholder migration lifecycle](../../../app/test/e2e/shareholder/shareholder-migration.integrated.spec.ts), which reuses the
