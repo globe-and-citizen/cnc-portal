@@ -59,7 +59,7 @@ controlled read results and shared chain/mutation mocks; they do not prove live 
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
+**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
 
 - [`reads.ts`](../../../app/src/composables/campaign/reads.ts)
 

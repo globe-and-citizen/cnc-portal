@@ -188,10 +188,12 @@ per Safe between the single-Safe and every-Safe transfer queries. The asset-tran
 recovers missing contract metadata through the calling observer's TanStack client. Concurrent rows for one contract share its metadata
 query; enriched rows are copied without modifying provider objects. Failed metadata reads retain the original movement and its completeness
 diagnostic. Accounting keeps its Transaction Service movement feeds and historical market snapshots; other account surfaces keep their RPC
-balances and existing price queries. Gateway discovery does not expand CNC transfer currencies. Confirmed operations use
+balances and existing price queries. Gateway discovery does not expand CNC transfer currencies. Executed transactions and transfers use
 [one Safe invalidation helper](../../../app/src/queries/safe.mutations.ts) for the entire Safe service prefix and the affected wallet's
-balance prefix, which also reaches all Gateway fiat entries. Proposals refresh only pending transactions until execution. Direct hosted
-Gateway access is a runtime dependency; mocked query tests do not establish an availability guarantee.
+balance prefix, which also reaches all Gateway fiat entries. Transfer proposals refresh pending transactions. Signer and threshold changes
+refresh both Safe information and transactions, including when the change is proposed. After an approval or deployment, the mutation reports
+success independently of its background cache refresh. Direct hosted Gateway access is a runtime dependency; mocked query tests do not
+establish an availability guarantee.
 
 Executable evidence: [Gateway request tests](../../../app/src/queries/__tests__/safeClient.queries.spec.ts) and
 [holdings presentation tests](../../../app/src/utils/safe/__tests__/portfolio.spec.ts).
@@ -226,7 +228,7 @@ market query.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
+**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
 
 - [`action.queries.ts`](../../../app/src/queries/action.queries.ts)
 - [`expense.queries.ts`](../../../app/src/queries/expense.queries.ts)
