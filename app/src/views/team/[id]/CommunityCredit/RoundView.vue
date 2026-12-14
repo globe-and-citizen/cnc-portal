@@ -16,11 +16,12 @@
       :is-error="store.isError || lenderDataError"
     />
     <CreditRoundDetailSection
-      v-model="activeVariant"
+      :model-value="activeVariant"
       :round="round"
       :repayment="repayment"
       :is-owner="store.isOwner"
       :fixed-return-address="fixedReturnAddress"
+      @update:model-value="selectVariant"
       @repay="repayRound"
       @cancel="goRound"
     >
@@ -34,7 +35,7 @@
           :is-refund-pending="refundLendersResult.isPending.value"
           :is-partial-funding-pending="acceptPartialFundingResult.isPending.value"
           @lend="lendRound = $event"
-          @repay="activeVariant = 'repay'"
+          @repay="selectVariant('repay')"
           @refund="refundLenders"
           @accept-partial-funding="acceptPartialFunding"
           @retry-lend-position="retryLendPosition"
@@ -111,25 +112,24 @@ const roundId = computed(() => String(route.params.roundId))
 const offerId = computed(() => BigInt(roundId.value || '0'))
 const DEFAULT_VARIANT: RoundDetailVariant = 'ledger'
 
-const activeVariant = computed<RoundDetailVariant>({
-  get: () => {
-    const raw = route.params.view
-    const value = Array.isArray(raw) ? raw[0] : raw
-    return ROUND_VARIANT_TAB_ITEMS.some((item) => item.value === value)
-      ? (value as RoundDetailVariant)
-      : DEFAULT_VARIANT
-  },
-  set: (value: RoundDetailVariant) => {
-    router.replace({
-      name: 'community-credit-round',
-      params: {
-        id: teamId.value,
-        roundId: roundId.value,
-        view: value === DEFAULT_VARIANT ? undefined : value
-      }
-    })
-  }
+const activeVariant = computed<RoundDetailVariant>(() => {
+  const raw = route.params.view
+  const value = Array.isArray(raw) ? raw[0] : raw
+  return ROUND_VARIANT_TAB_ITEMS.some((item) => item.value === value)
+    ? (value as RoundDetailVariant)
+    : DEFAULT_VARIANT
 })
+
+function selectVariant(value: RoundDetailVariant) {
+  return router.replace({
+    name: 'community-credit-round',
+    params: {
+      id: teamId.value,
+      roundId: roundId.value,
+      view: value === DEFAULT_VARIANT ? undefined : value
+    }
+  })
+}
 const fixedReturnAddress = useFixedReturnAddress()
 const baseRound = computed(() => store.getRound(roundId.value))
 const { data: rawOffer, refetch: refetchOffer } = useFixedReturnGetLendingOffer(offerId)
@@ -211,12 +211,12 @@ const isLendPositionUnavailable = computed(
   () => !!round.value?.restricted && myAllocation.isError.value
 )
 function retryLendPosition() {
-  myAllocation.refetch()
+  return myAllocation.refetch()
 }
 const goList = () => router.push({ name: 'community-credit', params: { id: teamId.value } })
 
 function goRound() {
-  router.push({
+  return router.push({
     name: 'community-credit-round',
     params: { id: teamId.value, roundId: roundId.value }
   })
@@ -288,7 +288,7 @@ async function repayRound(amount: string) {
       : `Repaid ${formatAmount(Number(formatUnits(validation.amountUnits, decimals.value)), round.value.token)} towards the outstanding balance`,
     color: 'success'
   })
-  if (validation.isFullRepayment) goRound()
+  if (validation.isFullRepayment) return goRound()
 }
 function onLent() {
   lendRound.value = null

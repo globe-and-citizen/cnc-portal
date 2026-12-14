@@ -150,19 +150,19 @@ const activeLabel = computed(() => {
 })
 
 function goNew() {
-  router.push({ name: 'community-credit-new', params: { id: teamId.value } })
+  return router.push({ name: 'community-credit-new', params: { id: teamId.value } })
 }
 function goRound(roundId: string) {
-  router.push({ name: 'community-credit-round', params: { id: teamId.value, roundId } })
+  return router.push({ name: 'community-credit-round', params: { id: teamId.value, roundId } })
 }
 function goRepay(roundId: string) {
-  router.push({
+  return router.push({
     name: 'community-credit-round',
     params: { id: teamId.value, roundId, view: 'repay' }
   })
 }
 function onHistorySelect(round: CreditRound) {
-  goRound(round.id)
+  return goRound(round.id)
 }
 function showLendHint() {
   toast.add({ title: 'Pick an open round below to lend' })
