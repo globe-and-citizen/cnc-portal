@@ -17,16 +17,12 @@ import PaymentGateWidgetView, {
   type WidgetPane,
   type WidgetPaymentStep
 } from '@/components/sections/PaymentGateView/PaymentGateWidgetView.vue'
-import { type WidgetPaymentStatus, payWithWidget } from './payment'
+import { type WidgetPaymentStatus, type WidgetToken, payWithWidget } from './payment'
 import { describeWidgetError } from './errorMessage'
 import { ref } from 'vue'
 import { widgetChain } from './wagmiConfig'
 
-export interface WidgetToken {
-  address: Address
-  symbol: string
-  decimals: number
-}
+export type { WidgetToken } from './payment'
 
 const props = defineProps<{
   bankAddress: Address

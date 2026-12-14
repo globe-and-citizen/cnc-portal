@@ -228,7 +228,7 @@ export interface JournalEntryDraft {
 }
 
 /** Checksum-normalize an address, returning `undefined` for invalid input. */
-function normalizeAddress(address: Address | string | null | undefined): Address | undefined {
+function normalizeAddress(address: string | null | undefined): Address | undefined {
   if (!address || !isAddress(address)) return undefined
   return getAddress(address)
 }
@@ -250,13 +250,13 @@ export function makeJournalEntryDraft(
     | 'sourceContract'
   > &
     Partial<Pick<JournalEntryDraft, 'internal' | 'enrichment'>> & {
-      counterparty?: Address | string | null
+      counterparty?: string | null
       /** Cash-pocket instance for the debit leg — checksum-normalized, invalid dropped. */
-      debitInstance?: Address | string | null
+      debitInstance?: string | null
       /** Cash-pocket instance for the credit leg — checksum-normalized, invalid dropped. */
-      creditInstance?: Address | string | null
+      creditInstance?: string | null
       /** Contract that emitted this source event — checksum-normalized, invalid dropped. */
-      sourceContract?: Address | string | null
+      sourceContract?: string | null
     }
 ): JournalEntryDraft {
   const {

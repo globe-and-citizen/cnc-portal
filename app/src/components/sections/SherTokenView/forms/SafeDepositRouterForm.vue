@@ -103,9 +103,9 @@ const sherAmount = ref<string>('0')
 const selectedTokenId = ref<TokenId>('usdc')
 const tokenAmountModel = computed({
   get: () => ({ amount: amount.value, tokenId: selectedTokenId.value }),
-  set: (value: { amount: string; tokenId: TokenId | string }) => {
+  set: (value: { amount: string; tokenId: TokenId }) => {
     amount.value = value.amount ?? ''
-    selectedTokenId.value = (value.tokenId as TokenId) ?? 'usdc'
+    selectedTokenId.value = value.tokenId ?? 'usdc'
     guardError.value = null
   }
 })

@@ -28,6 +28,12 @@ import { widgetChain, widgetWagmiConfig } from './wagmiConfig'
 import { describeWidgetError } from './errorMessage'
 import { encodeDepositTokenWithFactureId } from '@/utils/paymentGate/factureCalldata'
 
+export interface WidgetToken {
+  address: Address
+  symbol: string
+  decimals: number
+}
+
 export interface WidgetPaymentParams {
   bankAddress: Address
   tokenAddress: Address

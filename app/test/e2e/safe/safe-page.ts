@@ -58,7 +58,7 @@ const currentUser = (options: SafePageOptions): E2EUser =>
   options.user === 'member' ? member : owner
 
 /** The sidebar links to `/0x` while the team has no Safe yet (the setup journey). */
-const activeSafeAddress = (fixture: SafeE2EFixture, options: SafePageOptions): Address | '0x' =>
+const activeSafeAddress = (fixture: SafeE2EFixture, options: SafePageOptions): Address =>
   options.safeAddress === undefined ? fixture.safe : (options.safeAddress ?? '0x')
 
 const safeTeam = (fixture: SafeE2EFixture, options: SafePageOptions) => {

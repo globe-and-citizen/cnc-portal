@@ -60,7 +60,7 @@ export function collectInternalAddresses(
  * addresses are treated as external (returns `false`), never throwing.
  */
 export function isInternalAddress(
-  address: Address | string | null | undefined,
+  address: string | null | undefined,
   internalAddresses: ReadonlySet<Address>
 ): boolean {
   if (!address || !isAddress(address)) return false

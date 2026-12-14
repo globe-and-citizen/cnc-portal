@@ -79,7 +79,7 @@ interface UseCNCAccountingOptions {
   /** Deterministic non-pegged rate resolver override, primarily for isolated consumers/tests. */
   rateOfRecord?: accountingValuation.UsdRateOfRecord
   /** On-chain SHER token address, so SHER amounts resolve to the `sher` token. */
-  sherTokenAddress?: Address | string | null
+  sherTokenAddress?: Address | null
 }
 
 export function useCNCAccounting(
