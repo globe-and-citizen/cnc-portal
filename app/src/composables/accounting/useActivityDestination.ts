@@ -59,9 +59,9 @@ export function useActivityDestination() {
   }
 
   /** Navigate to where the posting happened; a no-op when there's nowhere to go. */
-  function open(destination?: ActivityDestination | null): void {
+  function open(destination?: ActivityDestination | null) {
     const to = routeFor(destination)
-    if (to) router.push(to)
+    if (to) return router.push(to)
   }
 
   return { routeFor, open }

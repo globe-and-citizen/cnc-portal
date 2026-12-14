@@ -107,8 +107,8 @@ const router = useRouter()
  * Jump to the Trial Balance for a clicked account — it reads the `account` query
  * param and auto-opens that account's JournalEntry drill-down.
  */
-function openInTrialBalance(account: string, instance?: string, accountId?: string): void {
-  router.push({
+function openInTrialBalance(account: string, instance?: string, accountId?: string) {
+  return router.push({
     name: 'accounting-trial',
     params: { id: route.params.id },
     // `accountId` is authoritative for resolved and unresolved deployments;

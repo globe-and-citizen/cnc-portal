@@ -238,17 +238,17 @@ const closeMenu = () => {
 
 const selectTeam = (team: Team) => {
   teamStore.setCurrentTeamId(team.id)
-  router.push(routeForSelectedTeam(route, team.id))
   closeMenu()
+  return router.push(routeForSelectedTeam(route, team.id))
 }
 
 const goAllCompanies = () => {
-  router.push('/teams')
   closeMenu()
+  return router.push('/teams')
 }
 
 const createCompany = () => {
-  router.push({ path: '/teams', query: { create: '1' } })
   closeMenu()
+  return router.push({ path: '/teams', query: { create: '1' } })
 }
 </script>

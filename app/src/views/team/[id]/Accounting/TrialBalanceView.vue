@@ -252,7 +252,7 @@ watch(
     delete query.account
     delete query.instance
     delete query.accountId
-    router.replace({ query })
+    return router.replace({ query })
   },
   { immediate: true }
 )
