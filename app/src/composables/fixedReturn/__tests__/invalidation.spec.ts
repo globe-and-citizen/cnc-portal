@@ -58,10 +58,10 @@ describe.each([
 })
 
 describe('invalidateAfterCreateLendingOffer', () => {
-  it('invalidates only the overview list, not the full FixedReturn scope', () => {
+  it('invalidates only the overview list, not the full FixedReturn scope', async () => {
     const queryClient = makeQueryClient()
 
-    invalidateAfterCreateLendingOffer(queryClient)
+    await invalidateAfterCreateLendingOffer(queryClient)
 
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: fixedReturnKeys.allOffers
@@ -71,10 +71,10 @@ describe('invalidateAfterCreateLendingOffer', () => {
 })
 
 describe('retryFixedReturnReads', () => {
-  it('invalidates the broad FixedReturn prefix, not the events log or any token', () => {
+  it('invalidates the broad FixedReturn prefix, not the events log or any token', async () => {
     const queryClient = makeQueryClient()
 
-    retryFixedReturnReads(queryClient)
+    await retryFixedReturnReads(queryClient)
 
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: fixedReturnKeys.all })
     expect(queryClient.invalidateQueries).toHaveBeenCalledTimes(1)
@@ -82,10 +82,10 @@ describe('retryFixedReturnReads', () => {
 })
 
 describe('retryMyLenderPositions', () => {
-  it('invalidates only the connected-lender-positions query', () => {
+  it('invalidates only the connected-lender-positions query', async () => {
     const queryClient = makeQueryClient()
 
-    retryMyLenderPositions(queryClient)
+    await retryMyLenderPositions(queryClient)
 
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: fixedReturnKeys.myLenderPositions
