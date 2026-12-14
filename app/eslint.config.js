@@ -240,7 +240,9 @@ const bannedDatePattern = {
 
 const formattingSelectors = [bannedIntlFormatter, bannedToLocale, bannedToFixed, bannedDatePattern]
 
-export default withVueTs([
+const testFiles = ['**/__tests__/**/*.{ts,tsx,vue}', '**/*.spec.{ts,tsx}', '**/*.test.{ts,tsx}']
+
+const appConfig = await withVueTs([
   {
     name: 'app/files-to-lint',
     files: ['**/*.{ts,mts,tsx,vue}'],
@@ -270,7 +272,7 @@ export default withVueTs([
   vueTsConfigs.recommended,
   {
     name: 'app/vitest-tests',
-    files: ['**/__tests__/**/*.{ts,tsx,vue}', '**/*.spec.{ts,tsx}', '**/*.test.{ts,tsx}'],
+    files: testFiles,
     plugins: { vitest: pluginVitest },
     rules: {
       'vitest/no-disabled-tests': 'warn'
@@ -365,3 +367,18 @@ export default withVueTs([
     }
   }
 ])
+
+// withVueTs enables the project service globally for type-aware rule overrides.
+export default [
+  ...appConfig,
+  {
+    name: 'app/vitest-unbound-method',
+    files: testFiles,
+    ignores: ['test/e2e/**'],
+    languageOptions: { parserOptions: { projectService: true, extraFileExtensions: ['.vue'] } },
+    rules: {
+      '@typescript-eslint/unbound-method': 'off',
+      'vitest/unbound-method': 'error'
+    }
+  }
+]
