@@ -36,7 +36,6 @@
 </template>
 
 <script setup lang="ts">
-import { type Address, formatUnits } from 'viem'
 import { computed, watch } from 'vue'
 import {
   useInvestorBalanceOf,
@@ -49,6 +48,7 @@ import { EMPTY_VALUE } from '@/utils/format'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
 import bagIcon from '@/assets/bag.svg'
 import cartIcon from '@/assets/cart.svg'
+import { formatUnits } from 'viem'
 import { log } from '@/lib/logging'
 import personIcon from '@/assets/person.svg'
 import { useToast } from '@nuxt/ui/composables'
@@ -59,9 +59,7 @@ const userStore = useUserDataStore()
 
 const { data: tokenSymbol, error: tokenSymbolError } = useInvestorSymbol()
 const { data: totalSupply, error: totalSupplyError } = useInvestorTotalSupply()
-const { data: tokenBalance, error: tokenBalanceError } = useInvestorBalanceOf(
-  userStore.address as Address
-)
+const { data: tokenBalance, error: tokenBalanceError } = useInvestorBalanceOf(userStore.address)
 const { data: shareholders, error: shareholderError } = useInvestorShareholders()
 
 const tokenSymbolText = computed(() =>

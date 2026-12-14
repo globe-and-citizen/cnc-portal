@@ -183,7 +183,7 @@ test.describe(
       })
       await expect
         .poll(async () => (await voterChoice(fixture, E2E_MEMBER)).toLowerCase())
-        .toBe(candidates[0]!.toLowerCase())
+        .toBe(candidates[0].toLowerCase())
       await expect.poll(() => voteCount(fixture)).toBe(1n)
       await expect(memberPage.getByText('Your Vote', { exact: true })).toBeVisible()
 

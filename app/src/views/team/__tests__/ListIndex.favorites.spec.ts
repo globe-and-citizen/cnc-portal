@@ -49,9 +49,9 @@ describe('[US-COMPANIES-009] ListIndex - pinning a company', () => {
     const { mutate } = mockUpdateMutation()
     const wrapper = createWrapper([{ ...mockTeamData, id: '1', isFavorite: false }])
 
-    cardsOf(wrapper)[0]!.vm.$emit('toggleFavorite')
+    cardsOf(wrapper)[0].vm.$emit('toggleFavorite')
 
-    expect(mutate.mock.calls[0]![0]).toEqual({
+    expect(mutate.mock.calls[0][0]).toEqual({
       pathParams: { id: '1' },
       body: { isFavorite: true }
     })
@@ -61,17 +61,17 @@ describe('[US-COMPANIES-009] ListIndex - pinning a company', () => {
     const { mutate } = mockUpdateMutation()
     const wrapper = createWrapper([{ ...mockTeamData, id: '1', isFavorite: true }])
 
-    cardsOf(wrapper)[0]!.vm.$emit('toggleFavorite')
+    cardsOf(wrapper)[0].vm.$emit('toggleFavorite')
 
-    expect(mutate.mock.calls[0]![0].body).toEqual({ isFavorite: false })
+    expect(mutate.mock.calls[0][0].body).toEqual({ isFavorite: false })
   })
 
   it('[AC-US-COMPANIES-009-07] reports a failed pin', () => {
     const { mutate } = mockUpdateMutation()
     const wrapper = createWrapper([{ ...mockTeamData, id: '1', name: 'Acme' }])
 
-    cardsOf(wrapper)[0]!.vm.$emit('toggleFavorite')
-    mutate.mock.calls[0]![1].onError()
+    cardsOf(wrapper)[0].vm.$emit('toggleFavorite')
+    mutate.mock.calls[0][1].onError()
 
     expect(mockToast.add).toHaveBeenCalledWith({
       title: 'Could not update the pin on Acme',

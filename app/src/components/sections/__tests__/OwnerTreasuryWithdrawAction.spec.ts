@@ -137,9 +137,7 @@ describe('OwnerTreasuryWithdrawAction', () => {
   })
 
   it('does not submit without a resolved contract address', async () => {
-    mockTeamStore.getContractAddressByType = vi.fn(
-      () => undefined as unknown as string
-    ) as unknown as typeof mockTeamStore.getContractAddressByType
+    mockTeamStore.getContractAddressByType = vi.fn(() => undefined as unknown as string)
     await submit()
     expect(mockCashRemunerationWrites.ownerWithdrawAllToBank.mutateAsync).not.toHaveBeenCalled()
   })

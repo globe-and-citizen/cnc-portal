@@ -78,7 +78,7 @@ export async function executeSendTransaction(
   const receipt = await waitForTransactionReceipt(wagmiConfig, {
     hash,
     chainId
-  } as WaitParams)
+  })
 
   if (receipt.status !== 'success') {
     throw new Error(`Transaction reverted on-chain (hash: ${hash})`)

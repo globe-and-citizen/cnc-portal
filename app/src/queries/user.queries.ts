@@ -50,7 +50,7 @@ export interface UpdateUserParams {
 export const useUpdateUserMutation = createMutationHook<User, UpdateUserParams>({
   method: 'PUT',
   endpoint: 'user/{address}',
-  invalidateKeys: (params) => [userKeys.detail(params.pathParams.address as Address), teamKeys.all]
+  invalidateKeys: (params) => [userKeys.detail(params.pathParams.address), teamKeys.all]
 })
 
 // ============================================================================

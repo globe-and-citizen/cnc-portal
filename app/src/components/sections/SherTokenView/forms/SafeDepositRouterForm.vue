@@ -136,15 +136,13 @@ const formattedMultiplier = computed(() =>
 
 const multiplierNumber = computed(() => parseFloat(formattedMultiplier.value) || 0)
 
-const { data: balance, isLoading: isBalanceLoading } = useContractBalance(
-  userDataStore.address as Address
-)
+const { data: balance, isLoading: isBalanceLoading } = useContractBalance(userDataStore.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 const ROUTER_SUPPORTED_TOKENS: TokenId[] = ['usdc']
 
 const tokenList = computed(() =>
-  SUPPORTED_TOKENS.filter((t) => ROUTER_SUPPORTED_TOKENS.includes(t.id as TokenId)).map((t) => ({
+  SUPPORTED_TOKENS.filter((t) => ROUTER_SUPPORTED_TOKENS.includes(t.id)).map((t) => ({
     symbol: t.symbol,
     tokenId: t.id,
     name: t.name,
@@ -210,7 +208,7 @@ watch(multiplierNumber, (newMultiplier) => {
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  userDataStore.address as Address,
+  userDataStore.address,
   safeDepositRouterAddress as unknown as Address
 )
 
@@ -235,7 +233,7 @@ const isLoading = computed(
 // effects sit next to the action that triggered them.
 const errorMessage = computed(() => {
   if (guardError.value) return guardError.value
-  const err = (approveWrite.error.value || depositWrite.error.value) as Error | null
+  const err = approveWrite.error.value || depositWrite.error.value
   return err ? classifyError(err, { contract: 'SafeDepositRouter' }).userMessage : null
 })
 

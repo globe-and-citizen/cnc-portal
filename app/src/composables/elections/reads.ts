@@ -173,7 +173,7 @@ export function useElectionsGetCandidateVoteCounts(
 
       return Object.fromEntries(
         candidateAddresses.value.map((candidate, index) => [candidate, counts[index] ?? 0n])
-      ) as CandidateVoteCounts
+      )
     }
   })
 

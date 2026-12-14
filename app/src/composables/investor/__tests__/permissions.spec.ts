@@ -31,8 +31,8 @@ describe('Investor permissions', () => {
       teamContracts: []
     }
     const officers = ref([
-      { address: officer as Address, isCurrent: true },
-      { address: owner as Address, isCurrent: false }
+      { address: officer, isCurrent: true },
+      { address: owner, isCurrent: false }
     ])
     const readContract = vi.fn(({ functionName, args }) =>
       Promise.resolve(

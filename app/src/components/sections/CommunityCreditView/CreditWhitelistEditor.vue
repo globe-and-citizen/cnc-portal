@@ -164,11 +164,10 @@ const showResults = ref(false)
 
 const members = computed<Member[]>(() => teamStore.currentTeamMeta.data?.members ?? [])
 
-const filteredMembers = computed<Member[]>(
-  () =>
-    filterDirectoryItems(members.value, search.value).filter(
-      (m) => !props.whitelist.some((w) => w.address === m.address)
-    ) as Member[]
+const filteredMembers = computed<Member[]>(() =>
+  filterDirectoryItems(members.value, search.value).filter(
+    (m) => !props.whitelist.some((w) => w.address === m.address)
+  )
 )
 
 watchDebounced(

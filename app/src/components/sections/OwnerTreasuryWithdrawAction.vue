@@ -105,9 +105,7 @@ const outstandingObligationWarning = computed(() =>
     : 'This return does not cancel spending approvals. Approved expenses may lack funds until the Expense Account is funded again. Native currency and currently supported tokens are returned; other token balances may remain.'
 )
 
-const contractAddress = computed(
-  () => teamStore.getContractAddressByType(props.contractType) as Address | undefined
-)
+const contractAddress = computed(() => teamStore.getContractAddressByType(props.contractType))
 
 const abi = computed(() => (isCash.value ? cashRemunerationEip712Abi : expenseAccountEip712Abi))
 

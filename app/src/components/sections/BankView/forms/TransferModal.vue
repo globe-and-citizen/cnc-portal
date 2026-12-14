@@ -90,7 +90,7 @@ const { data: bankOwner } = useReadContract({
   functionName: 'owner'
 })
 
-const { isBodAction } = useBodIsBodAction(props.bankAddress as Address)
+const { isBodAction } = useBodIsBodAction(props.bankAddress)
 
 const isBankOwner = computed(() => bankOwner.value === userStore.address)
 
@@ -198,7 +198,7 @@ const handleTransfer = (data: {
       : encodeFunctionData({
           abi: bankAbi,
           functionName: 'transferToken',
-          args: [tokenAddress as Address, data.address.address, transferAmount]
+          args: [tokenAddress, data.address.address, transferAmount]
         })
 
     const description = JSON.stringify({

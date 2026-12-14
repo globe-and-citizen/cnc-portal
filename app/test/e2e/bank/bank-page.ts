@@ -114,7 +114,7 @@ export async function transferBankToContract(
   await expect(page.getByText('Transferred successfully', { exact: true })).toBeVisible({
     timeout: 30_000
   })
-  return contractAddress as Address
+  return contractAddress
 }
 
 export async function completeCashOut(page: Page): Promise<void> {

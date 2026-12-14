@@ -15,7 +15,7 @@ function update(timestamp: number, oldX: number, newX: number): SafeMultiplierUp
     oldMultiplier: String(Math.round(oldX * 1e6)),
     newMultiplier: String(Math.round(newX * 1e6)),
     timestamp
-  } as SafeMultiplierUpdatedRow
+  }
 }
 
 /** A USDC `Deposited` row: `tokenAmount` (6 dp) → `sherAmount` (6 dp). */
@@ -28,7 +28,7 @@ function deposit(timestamp: number, usdc: number, sher: number): SafeDepositRow 
     tokenAmount: String(Math.round(usdc * 1e6)),
     sherAmount: String(Math.round(sher * 1e6)),
     timestamp
-  } as SafeDepositRow
+  }
 }
 
 describe('makeSherUsdRate (per-date timeline — freezes a leg at its own date)', () => {

@@ -61,8 +61,8 @@ describe('activityOf — community credit rows', () => {
   })
   const narrateOperation = (legs: JournalEntryDraft[]) => {
     const [journalEntry] = finalizeJournal(legs)
-    const cell = activityOf(journalEntry!) as { text: string }
-    return { useCase: journalEntry!.useCase, text: cell.text }
+    const cell = activityOf(journalEntry) as { text: string }
+    return { useCase: journalEntry.useCase, text: cell.text }
   }
 
   it('[AC-US-ACCT-002-20] names the principal and the interest of a funding at their own amounts', () => {

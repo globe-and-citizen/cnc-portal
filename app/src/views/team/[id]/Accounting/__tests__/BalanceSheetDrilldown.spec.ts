@@ -34,7 +34,7 @@ describe('Balance Sheet drill-down interactions', () => {
       ]
       const journal = finalizeJournal(
         accounts.map((debitInstance, index) => ({
-          ...catalogueLedger[0]!,
+          ...catalogueLedger[0],
           id: `bank-${index}`,
           debit: 'Cash — Bank' as const,
           credit: 'Owner Capital' as const,
@@ -78,7 +78,7 @@ describe('Balance Sheet drill-down interactions', () => {
 
   it('[AC-US-ACCT-003-04] opens the earnings aggregate with its contributing journal entries', async () => {
     const wrapper = renderWithProviders(BalanceSheetView)
-    const table = wrapper.findAllComponents(BalanceSheetTable)[2]!
+    const table = wrapper.findAllComponents(BalanceSheetTable)[2]
     const line = table.props('rows').find((candidate: StatementLineView) => candidate.accounts)
     expect(line.accounts.length).toBeGreaterThan(0)
     await table.get('[data-test="balance-equity-details-earnings-to-date"]').trigger('click')
@@ -89,7 +89,7 @@ describe('Balance Sheet drill-down interactions', () => {
     expect(modal.props('account')).toBe('Earnings to date')
     expect(modal.props('total')).toBe(line.value)
     expect(modal.props('entries')).toEqual(
-      entriesForAccount(accountingContext.journal.value as JournalEntry[], line.accounts)
+      entriesForAccount(accountingContext.journal.value, line.accounts)
     )
     expect(modal.props('balance').account).toBeNull()
     wrapper.unmount()

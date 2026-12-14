@@ -128,11 +128,11 @@
 </template>
 
 <script setup lang="ts">
-import { type Address, isAddress, keccak256 } from 'viem'
 import { computed, ref, watch } from 'vue'
 import { expenseKeys, useGetExpensesQuery } from '@/queries'
 import { formatDateTime, fromUnix } from '@/utils/format'
 import { getCustomFrequency, getFrequencyType } from '@/utils/expenses/model'
+import { isAddress, keccak256 } from 'viem'
 import {
   useExpenseAccountActivateApproval,
   useExpenseAccountDeactivateApproval
@@ -228,10 +228,8 @@ const { data: contractOwnerAddress, error: errorGetOwner } = useReadContract({
 const actionSourceAddress = computed(() => {
   const row = formattedExpenseData.value?.find((item) => item.signature === signatureToUpdate.value)
   const address = row?.data?.signedAgainstContractAddress ?? row?.signedAgainstContractAddress
-  if (typeof address === 'string' && isAddress(address)) return address as Address
-  return row?.sourceGeneration === 'previous'
-    ? undefined
-    : (expenseAccountEip712Address.value as Address | undefined)
+  if (typeof address === 'string' && isAddress(address)) return address
+  return row?.sourceGeneration === 'previous' ? undefined : expenseAccountEip712Address.value
 })
 const { mutate: executeDeactivateApproval } =
   useExpenseAccountDeactivateApproval(actionSourceAddress)

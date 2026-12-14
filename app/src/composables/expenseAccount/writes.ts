@@ -22,9 +22,7 @@ function useExpenseAccountContractWrite<F extends ExpenseAccountFunctionNames>(
 ) {
   const teamStore = useTeamStore()
   const contractAddress = computed(
-    () =>
-      toValue(address) ??
-      (teamStore.getContractAddressByType('ExpenseAccountEIP712') as Address | undefined)
+    () => toValue(address) ?? teamStore.getContractAddressByType('ExpenseAccountEIP712')
   )
   return useContractWritesV3({
     contractAddress,

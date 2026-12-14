@@ -60,7 +60,7 @@ export const tokenSymbolAddresses = {
 
 export const getTokenAddress = (tokenId: TokenId): string | undefined => {
   if (tokenId === 'native') return undefined
-  return tokenSymbolAddresses[tokenId as Exclude<TokenId, 'native'>]
+  return tokenSymbolAddresses[tokenId]
 }
 
 export const getTokenDecimals = (tokenId: TokenId): number => tokenDecimals[tokenId]

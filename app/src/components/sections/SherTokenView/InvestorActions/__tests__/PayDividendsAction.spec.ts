@@ -45,7 +45,7 @@ describe('PayDividendsAction.vue', () => {
       props: {
         tokenSymbol: 'SHER',
         shareholdersCount: 2,
-        investorsAddress: '0x2222222222222222222222222222222222222222' as Address,
+        investorsAddress: '0x2222222222222222222222222222222222222222',
         bankAddress,
         ...props
       }

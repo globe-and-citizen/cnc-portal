@@ -218,7 +218,7 @@ function finalizeOperation(
     ordered.find((entry) => entry.useCase === 'SAFE-SWAP') ??
     ordered.find((entry) => !isBankFeeDraft(entry) && !isCompanionDraft(entry)) ??
     ordered.find((entry) => !isBankFeeDraft(entry)) ??
-    ordered[0]!
+    ordered[0]
   const lineDrafts = [primary, ...ordered.filter((entry) => entry !== primary)]
   const monetary = ordered.some((entry) => entry.debit !== null || entry.credit !== null)
   const counterparties = new Set(
@@ -236,7 +236,7 @@ function finalizeOperation(
   return createJournalEntry({
     id: operationId,
     sourceOperationId: operationId,
-    timestamp: ordered[0]!.timestamp,
+    timestamp: ordered[0].timestamp,
     useCase: primary.useCase,
     memo: primary.memo,
     internal: nonFeeDrafts.length > 0 && nonFeeDrafts.every((entry) => entry.internal),
@@ -308,9 +308,7 @@ export function createJournalEntry(entry: JournalEntry): JournalEntry {
           accountAssignment: { ...entry.accountAssignment }
         }
       : {}),
-    lines: entry.lines.map(
-      (line) => ({ ...line, account: { ...line.account } }) as JournalEntryLine
-    )
+    lines: entry.lines.map((line) => ({ ...line, account: { ...line.account } }))
   }
   assertValidJournalEntry(validated)
   return validated

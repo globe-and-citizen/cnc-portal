@@ -4,7 +4,8 @@ import { completeMigration, sweepMigration } from '../useSweepMigration'
 import { executeContractWrite } from '@/composables/contracts/useContractWritesV3'
 
 vi.mock('@/composables/contracts/useContractWritesV3', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual =
+    await importOriginal<typeof import('@/composables/contracts/useContractWritesV3')>()
   return {
     ...actual,
     executeContractWrite: vi.fn()
@@ -19,7 +20,7 @@ describe('sweepMigration', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(executeContractWrite).mockResolvedValue({
-      hash: '0xhash' as never,
+      hash: '0xhash',
       receipt: { status: 'success' } as never,
       simulation: {} as never
     })

@@ -11,7 +11,8 @@ import { readContract } from '@wagmi/core'
 import { zeroHash } from 'viem'
 
 vi.mock('@/composables/contracts/useContractWritesV3', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual =
+    await importOriginal<typeof import('@/composables/contracts/useContractWritesV3')>()
   return {
     ...actual,
     executeContractWrite: vi.fn()

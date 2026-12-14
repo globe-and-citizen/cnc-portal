@@ -22,9 +22,7 @@ function useCashRemunerationContractWrite<F extends CashRemunerationFunctionName
 ) {
   const teamStore = useTeamStore()
   const contractAddress = computed(
-    () =>
-      toValue(address) ??
-      (teamStore.getContractAddressByType('CashRemunerationEIP712') as Address | undefined)
+    () => toValue(address) ?? teamStore.getContractAddressByType('CashRemunerationEIP712')
   )
   return useContractWritesV3({
     contractAddress,

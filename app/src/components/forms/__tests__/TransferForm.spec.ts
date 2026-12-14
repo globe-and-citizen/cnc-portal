@@ -11,11 +11,11 @@ const defaultTokens: TokenOption[] = [
   {
     symbol: NETWORK.currencySymbol,
     balance: 100,
-    tokenId: 'native' as TokenId,
+    tokenId: 'native',
     price: 2000,
     code: 'USD'
   },
-  { symbol: 'USDC', balance: 50, tokenId: 'usdc' as TokenId, price: 1, code: 'USD' }
+  { symbol: 'USDC', balance: 50, tokenId: 'usdc', price: 1, code: 'USD' }
 ]
 
 const defaultModelValue = {
@@ -135,7 +135,7 @@ describe('TransferForm.vue', () => {
   describe('Tokens watch', () => {
     it('updates selected token when prop tokens change and current tokenId is not in new list', async () => {
       const newTokens: TokenOption[] = [
-        { symbol: 'USDC', balance: 75, tokenId: 'usdc' as TokenId, price: 1, code: 'USD' }
+        { symbol: 'USDC', balance: 75, tokenId: 'usdc', price: 1, code: 'USD' }
       ]
 
       await wrapper.setProps({ tokens: newTokens })
@@ -149,7 +149,7 @@ describe('TransferForm.vue', () => {
         {
           symbol: NETWORK.currencySymbol,
           balance: 200,
-          tokenId: 'native' as TokenId,
+          tokenId: 'native',
           price: 3000,
           code: 'USD'
         }
@@ -231,7 +231,7 @@ describe('TransferForm.vue', () => {
             tokenId: undefined as unknown as TokenId,
             price: 0,
             code: 'USD'
-          } as unknown as typeof defaultModelValue.token
+          }
         })
       })
 
@@ -251,7 +251,7 @@ describe('TransferForm.vue', () => {
     it('tokenAmountModel setter handles undefined amount', async () => {
       await emitTokenAmount(wrapper, {
         amount: undefined,
-        tokenId: 'native' as TokenId
+        tokenId: 'native'
       })
 
       expect(wrapper.props('modelValue').amount).toBe('')

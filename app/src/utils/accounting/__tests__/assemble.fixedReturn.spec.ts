@@ -26,7 +26,7 @@ const CONTRACTS: TeamContract[] = (
     ['Safe', ADDR.safe],
     ['FixedReturn', FIXED_RETURN]
   ] as [ContractType, string][]
-).map(([type, address]) => ({ type, address: address as Address, deployer: DEPLOYER, admins: [] }))
+).map(([type, address]) => ({ type, address: address, deployer: DEPLOYER, admins: [] }))
 
 /** Stub rate of record: native $2 (USDC is pegged $1 by toUsd). */
 const RATE: UsdRateOfRecord = (tokenId) => (tokenId === 'native' ? 2 : 1)

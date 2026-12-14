@@ -88,7 +88,7 @@ const isLoading = computed(() => loadingRemoveAdmin.value || loadingAddAdmin.val
 // State for new admin address
 const newAdminAddress = ref('')
 
-const managerAddress = computed(() => (props.manager?.address || '') as Address)
+const managerAddress = computed(() => props.manager?.address || '')
 
 const {
   mutate: addAdmin,

@@ -102,7 +102,7 @@ const onDispatch = () => {
   sweep.mutate(
     {
       investorAddress: props.investorAddress,
-      holders: shareholdersWithProofs.value.map((sh) => sh.shareholder as Address),
+      holders: shareholdersWithProofs.value.map((sh) => sh.shareholder),
       amounts: shareholdersWithProofs.value.map((sh) => BigInt(sh.amount)),
       proofs: shareholdersWithProofs.value.map(
         (sh) => props.migrationData?.proofs[sh.shareholder.toLowerCase()] ?? []

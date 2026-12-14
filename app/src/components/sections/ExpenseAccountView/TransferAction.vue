@@ -103,7 +103,6 @@
 
 <script setup lang="ts">
 import {
-  type Address,
   type Hex,
   encodeFunctionData,
   isAddress,
@@ -119,7 +118,6 @@ import { estimateGas, readContract } from '@wagmi/core'
 import type { BudgetLimit } from '@/types'
 import type { ExpenseApproval } from '@/types/expense-account'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import { type TokenId } from '@/constant'
 import type { TransferData } from '@/types'
 import TransferForm from '@/components/forms/TransferForm.vue'
 import type { WriteFunctionArgs } from '@/composables/contracts/useContractWritesV3'
@@ -142,7 +140,7 @@ const chainId = useChainId()
 
 const expenseAccountEip712Address = computed(() => {
   const source = props.row.data.signedAgainstContractAddress
-  return typeof source === 'string' && isAddress(source) ? (source as Address) : undefined
+  return typeof source === 'string' && isAddress(source) ? source : undefined
 })
 const wrongNetwork = computed(
   () => typeof props.row.data.chainId === 'number' && props.row.data.chainId !== chainId.value
@@ -164,7 +162,7 @@ const createDefaultTransferData = (): TransferData => ({
   token: {
     symbol: '',
     balance: 0,
-    tokenId: 'usdc' as TokenId,
+    tokenId: 'usdc',
     price: 0,
     code: 'USD',
     spendableBalance: 0
@@ -237,11 +235,11 @@ const verifyApprovalSignature = async (budgetLimit: BudgetLimit): Promise<Hex | 
   }
 
   try {
-    const owner = (await readContract(config, {
+    const owner = await readContract(config, {
       address: sourceContract,
       abi: expenseAccountEip712Abi,
       functionName: 'owner'
-    })) as Address
+    })
 
     const recovered = await recoverTypedDataAddress({
       domain: {

@@ -49,7 +49,7 @@ describe('the fixed return owed', () => {
       timestamp: jan1,
       internal: false
     })
-    expect(draftUsdValue(owed[0]!)).toBe(12)
+    expect(draftUsdValue(owed[0])).toBe(12)
     expect(owed[0]?.counterparty?.toLowerCase()).toBe(ADDR.lender)
   })
 

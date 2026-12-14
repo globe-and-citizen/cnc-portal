@@ -143,9 +143,7 @@ const selectedActionSurface = ref<ContractActionSurface>(null)
 const pauseToggleRequest = ref<ContractPauseToggleRequest | null>(null)
 const nextPauseToggleRequestId = ref(0)
 const showActions = computed(() => props.showActions)
-const bodMemberAddress = computed<Address>(
-  () => (showActions.value ? userDataStore.address : '') as Address
-)
+const bodMemberAddress = computed<Address>(() => (showActions.value ? userDataStore.address : ''))
 const { data: isCurrentUserBodMember } = useBodIsMember(bodMemberAddress)
 const { data: bodActions } = useGetBodActionsQuery({
   queryParams: {

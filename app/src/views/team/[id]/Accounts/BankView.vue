@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-6">
-    <BankBalanceSection v-if="bankAddress" :bank-address="bankAddress!" />
+    <BankBalanceSection v-if="bankAddress" ref="bankBalanceSection" :bank-address="bankAddress!" />
     <TokenHoldingsSection v-if="bankAddress" :rows="holdingRows" :is-loading="isLoadingHoldings" />
 
     <ContractOwnerCard v-if="bankAddress" :contract-address="bankAddress" />

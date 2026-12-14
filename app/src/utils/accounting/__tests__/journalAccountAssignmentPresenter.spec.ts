@@ -83,7 +83,7 @@ describe('JournalEntry account-assignment projection', () => {
     const journal = applyJournalAccountAssignments(finalizeJournal([withdrawal()]), [
       assignment('interest-expense', 'Pay the founder interest')
     ])
-    const row = presentJournalAccountAssignments(journal).rows[0]!
+    const row = presentJournalAccountAssignments(journal).rows[0]
     expect(row.journalEntryId).toBe(TX)
     expect(row.target).toEqual({
       journalEntryId: TX,
@@ -96,7 +96,7 @@ describe('JournalEntry account-assignment projection', () => {
 
   it('reads amounts and concrete accounts only from journal lines', () => {
     const journal = finalizeJournal([withdrawal()])
-    journal[0]!.lines = [
+    journal[0].lines = [
       { id: 'debit', account: accountFor('Loan Payable'), debit: 9n },
       { id: 'credit', account: accountFor('Cash — Bank', BANK2), credit: 9n }
     ]
@@ -105,7 +105,7 @@ describe('JournalEntry account-assignment projection', () => {
       ['Loan Payable', '$0.00', ''],
       ['Cash — Bank', '', '$0.00']
     ])
-    expect(view.rows[1]!.accountInstance?.toLowerCase()).toBe(BANK2)
+    expect(view.rows[1].accountInstance?.toLowerCase()).toBe(BANK2)
   })
 
   it('numbers Bank generations from the whole journal and keeps unresolved accounts distinct', () => {
@@ -148,7 +148,7 @@ describe('JournalEntry account-assignment projection', () => {
       withdrawal({ useCase: 'UC-BANK-03', debit: 'Cash — Safe', internal: true }),
       fee()
     ])
-    expect(journal[0]!.internal).toBe(true)
+    expect(journal[0].internal).toBe(true)
     expect(presentJournalAccountAssignments(journal).entryCount).toBe(0)
   })
 
@@ -174,7 +174,7 @@ describe('JournalEntry account-assignment projection', () => {
     expect(view.entryCount).toBe(1)
     expect(view.rows).toHaveLength(4)
     expect(new Set(view.rows.map((row) => row.currency)).size).toBe(2)
-    expect(view.rows[0]!.target).toBeUndefined()
+    expect(view.rows[0].target).toBeUndefined()
   })
 })
 
@@ -188,13 +188,13 @@ describe('Account Assignments export', () => {
     const journal = applyJournalAccountAssignments(finalizeJournal([withdrawal()]), [
       assignment('interest-expense', 'Pay the founder interest')
     ])
-    const row = presentJournalAccountAssignments(journal).rows[0]!
+    const row = presentJournalAccountAssignments(journal).rows[0]
     expect(assignmentStatus(row)).toBe('Interest Expense — Pay the founder interest')
   })
 
   it('flags a compound withdrawal as read-only', () => {
     const journal = finalizeJournal([withdrawal(), withdrawal({ id: `${TX}-9` })])
-    const row = presentJournalAccountAssignments(journal).rows[0]!
+    const row = presentJournalAccountAssignments(journal).rows[0]
     expect(assignmentStatus(row)).toBe(`${COMBINED_MOVEMENTS_NOTE} ${DEFAULT_ASSIGNMENT}`)
   })
 
@@ -203,15 +203,15 @@ describe('Account Assignments export', () => {
     const [table] = buildTables(books, [{ key: 'assignments' }])
     const [sheet] = buildSheets(books, [{ key: 'assignments' }])
 
-    expect(table!.title).toBe('Account Assignments')
-    expect(table!.body[0]!.slice(2, 7)).toEqual([
+    expect(table.title).toBe('Account Assignments')
+    expect(table.body[0].slice(2, 7)).toEqual([
       formatTxHash(TX),
       'Operating Expense',
       'USDC',
       '$100.00',
       ''
     ])
-    expect(sheet!.name).toBe('Account Assignments')
-    expect(sheet!.rows[3]!.slice(2, 7)).toEqual([TX, 'Operating Expense', 'USDC', 100, ''])
+    expect(sheet.name).toBe('Account Assignments')
+    expect(sheet.rows[3].slice(2, 7)).toEqual([TX, 'Operating Expense', 'USDC', 100, ''])
   })
 })

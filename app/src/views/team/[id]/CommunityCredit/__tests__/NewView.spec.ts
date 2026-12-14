@@ -182,7 +182,7 @@ describe('NewView', () => {
       hash: '0xhash',
       receipt: { logs: [] },
       simulation: {}
-    } as never)
+    })
     mockParseEventLogs.mockReturnValueOnce([{ args: { offerId: 1n } }] as never)
     const wrapper = mount(NewView)
 
@@ -219,7 +219,7 @@ describe('NewView', () => {
       hash: '0xhash',
       receipt: { logs: [] },
       simulation: {}
-    } as never)
+    })
     mockParseEventLogs.mockReturnValueOnce([{ args: { offerId: 3n } }] as never)
     mockCreateMetadata.mockRejectedValueOnce(new Error('metadata down'))
 
@@ -253,7 +253,7 @@ describe('NewView', () => {
       hash: '0xhash',
       receipt: { logs: [] },
       simulation: {}
-    } as never)
+    })
     mockParseEventLogs.mockReturnValueOnce([{ args: { offerId: 3n } }] as never)
     mockCreateMetadata.mockRejectedValueOnce(new Error('metadata down'))
 

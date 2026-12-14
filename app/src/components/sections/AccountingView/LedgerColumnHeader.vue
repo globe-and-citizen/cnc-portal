@@ -68,7 +68,7 @@ function isTouchEvent(event: Event): event is TouchEvent {
 }
 
 function pointerX(event: Event): number {
-  if (isTouchEvent(event) && event.touches.length) return event.touches[0]!.clientX
+  if (isTouchEvent(event) && event.touches.length) return event.touches[0].clientX
   return event instanceof MouseEvent ? event.clientX : 0
 }
 

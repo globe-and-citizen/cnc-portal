@@ -160,7 +160,7 @@ export const mockWeeklyClaimData: WeeklyClaim[] = [
     signedAgainstContractAddress: null,
     weeklyGoals: null,
     wageId: 1,
-    wage: mockWageData[0] as Wage,
+    wage: mockWageData[0],
     claims: [
       {
         id: 1,
@@ -171,7 +171,7 @@ export const mockWeeklyClaimData: WeeklyClaim[] = [
         updatedAt: '2024-01-01T08:00:00Z',
         memo: '',
         wageId: 1,
-        wage: mockWageData[0] as Wage
+        wage: mockWageData[0]
       }
     ],
     createdAt: '2024-01-01T00:00:00Z',

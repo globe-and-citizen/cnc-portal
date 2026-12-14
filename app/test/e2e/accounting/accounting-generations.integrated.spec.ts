@@ -48,7 +48,7 @@ test.describe(
         await openAccounting(page, teamId, 'ledger', WHOLE_BOOK)
         const firstGeneration = await readLedger(page)
         expect(firstGeneration.entries).toHaveLength(1)
-        expect(entryAccounts(firstGeneration.entries[0]!)).toContain(FIRST_BANK)
+        expect(entryAccounts(firstGeneration.entries[0])).toContain(FIRST_BANK)
 
         // A second generation of contracts, then an operation on the new Bank.
         await redeployContractsThroughUi(page, teamId)
@@ -68,7 +68,7 @@ test.describe(
         expect(usdValue(consolidated.total)).toBeGreaterThan(usdValue(firstGeneration.total))
         const hashes = consolidated.entries.map((entry) => entry.txHash)
         expect(new Set(hashes).size).toBe(2)
-        expect(hashes).toContain(firstGeneration.entries[0]!.txHash)
+        expect(hashes).toContain(firstGeneration.entries[0].txHash)
         for (const hash of [firstDepositHash, secondDepositHash]) {
           expect(entriesForTransaction(consolidated.entries, hash)).toHaveLength(1)
           expect(entriesForTransaction(consolidated.entries, hash)[0]?.label).toBe(

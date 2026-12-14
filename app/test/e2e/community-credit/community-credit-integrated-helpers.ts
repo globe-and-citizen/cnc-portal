@@ -15,12 +15,12 @@ const deploymentManifest = JSON.parse(
     'utf8'
   )
 ) as Record<string, string>
-export const usdc = deploymentManifest['MockTokens#USDC'] as Address
+export const usdc = deploymentManifest['MockTokens#USDC']
 
 export function contractAddress(team: OperationalTeamFixture, type: string): Address {
   const contract = team.team.teamContracts.find((item) => item.type === type)
   if (!contract) throw new Error(`The operational team has no ${type} contract`)
-  return contract.address as Address
+  return contract.address
 }
 
 export async function openRealCredit(page: Page, teamId: string): Promise<void> {

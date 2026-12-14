@@ -63,9 +63,7 @@ describe('SetSafeAddressAction.vue', () => {
   })
 
   it('[AC-US-SHER-005-08] blocks Safe configuration when the company Safe is missing', async () => {
-    mockTeamStore.getContractAddressByType = vi.fn(
-      () => ''
-    ) as unknown as typeof mockTeamStore.getContractAddressByType
+    mockTeamStore.getContractAddressByType = vi.fn(() => '')
     const wrapper = createWrapper()
 
     await wrapper.findComponent({ name: 'ActionButton' }).vm.$emit('click')

@@ -116,7 +116,7 @@ export function buildTokenTransferData(params: {
       data: encodeFunctionData({
         abi: erc20Abi,
         functionName: 'transfer',
-        args: [to as Address, parseUnits(amount, getTokenDecimals(tokenId))]
+        args: [to, parseUnits(amount, getTokenDecimals(tokenId))]
       }),
       operation: 0
     }
@@ -141,7 +141,7 @@ export async function buildOwnerManagementTransactions(
 
   for (const owner of ownersToAdd) {
     const safeTx = await safeSdk.createAddOwnerTx({
-      ownerAddress: owner as Address,
+      ownerAddress: owner,
       threshold: newThreshold
     })
     transactionData.push({
@@ -154,7 +154,7 @@ export async function buildOwnerManagementTransactions(
 
   for (const owner of ownersToRemove) {
     const safeTx = await safeSdk.createRemoveOwnerTx({
-      ownerAddress: owner as Address,
+      ownerAddress: owner,
       threshold: newThreshold || currentThreshold
     })
     transactionData.push({

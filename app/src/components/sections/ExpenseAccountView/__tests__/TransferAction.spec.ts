@@ -136,7 +136,7 @@ describe('TransferAction.vue', () => {
         signedAgainstContractAddress: '0x6666666666666666666666666666666666666666'
       })
 
-      const [addressSource] = useContractBalanceSpy.mock.calls[0]!
+      const [addressSource] = useContractBalanceSpy.mock.calls[0]
       expect(toValue(addressSource)).toBe('0x6666666666666666666666666666666666666666')
     })
 

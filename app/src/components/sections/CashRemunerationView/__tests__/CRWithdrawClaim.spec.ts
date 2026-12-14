@@ -40,20 +40,21 @@ describe('CRWithdrawClaim', () => {
     status: 'signed',
     weekStart: '2024-01-01T00:00:00Z',
     data: {
-      ownerAddress: '0xOwnerAddress' as Address
+      ownerAddress: '0xOwnerAddress'
     },
-    memberAddress: '0xEmployeeAddress' as Address,
+    memberAddress: '0xEmployeeAddress',
     teamId: 1,
     signature: '0xSignature',
     wageId: 1,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
-    hoursWorked: 2400,
+    weeklyGoals: null,
+    signedAgainstContractAddress: null,
     minutesWorked: 2400,
     wage: {
       id: 1,
       teamId: 1,
-      userAddress: '0xEmployeeAddress' as Address,
+      userAddress: '0xEmployeeAddress',
       ratePerHour: [
         {
           type: 'native' as const,
@@ -61,6 +62,7 @@ describe('CRWithdrawClaim', () => {
         }
       ],
       maximumHoursPerWeek: 40,
+      disabled: false,
       nextWageId: null,
       createdAt: '2024-01-01T00:00:00Z',
       updatedAt: '2024-01-01T00:00:00Z'
@@ -359,7 +361,7 @@ describe('CRWithdrawClaim', () => {
       category: 'user_rejected',
       userMessage: 'User rejected',
       raw: new Error('rejected')
-    } as ReturnType<typeof contractErrors.classifyError>)
+    })
 
     mockCashRemunerationWrites.withdraw.mutate = vi.fn(
       (_variables: unknown, options?: { onError?: (error: unknown) => void }) => {
@@ -379,7 +381,7 @@ describe('CRWithdrawClaim', () => {
       category: 'unknown',
       userMessage: 'Failure',
       raw: new Error('boom')
-    } as ReturnType<typeof contractErrors.classifyError>)
+    })
 
     mockCashRemunerationWrites.withdraw.mutate = vi.fn(
       (_variables: unknown, options?: { onError?: (error: unknown) => void }) => {
@@ -397,8 +399,8 @@ describe('CRWithdrawClaim', () => {
     const claimOnOtherContract: WeeklyClaim = {
       ...mockClaim,
       data: {
-        ownerAddress: '0xOwnerAddress' as Address,
-        contractAddress: '0xDeadBeefDeadBeefDeadBeefDeadBeefDeadBeef' as Address,
+        ownerAddress: '0xOwnerAddress',
+        contractAddress: '0xDeadBeefDeadBeefDeadBeefDeadBeefDeadBeef',
         chainId: 1
       }
     }
@@ -413,8 +415,8 @@ describe('CRWithdrawClaim', () => {
     const claimOnOtherChain: WeeklyClaim = {
       ...mockClaim,
       data: {
-        ownerAddress: '0xOwnerAddress' as Address,
-        contractAddress: MOCK_CONTRACT_ADDRESS as Address,
+        ownerAddress: '0xOwnerAddress',
+        contractAddress: MOCK_CONTRACT_ADDRESS,
         chainId: 999999
       }
     }
@@ -427,7 +429,7 @@ describe('CRWithdrawClaim', () => {
 
   it('[AC-US-PAYROLL-010-07] blocks withdraw when recovered signer does not match contract owner', async () => {
     vi.spyOn(viem, 'recoverTypedDataAddress').mockResolvedValueOnce(
-      '0x3333333333333333333333333333333333333333' as Address
+      '0x3333333333333333333333333333333333333333'
     )
 
     createWrapper()
@@ -438,13 +440,13 @@ describe('CRWithdrawClaim', () => {
 
   it('[AC-US-PAYROLL-010-07] asks for a new signature when a signature on the active contract no longer recovers the owner', async () => {
     vi.spyOn(viem, 'recoverTypedDataAddress').mockResolvedValueOnce(
-      '0x3333333333333333333333333333333333333333' as Address
+      '0x3333333333333333333333333333333333333333'
     )
     const claimOnActiveContract: WeeklyClaim = {
       ...mockClaim,
       data: {
-        ownerAddress: '0xOwnerAddress' as Address,
-        contractAddress: MOCK_CONTRACT_ADDRESS as Address,
+        ownerAddress: '0xOwnerAddress',
+        contractAddress: MOCK_CONTRACT_ADDRESS,
         chainId: mockUseChainId.value
       }
     }
@@ -461,7 +463,7 @@ describe('CRWithdrawClaim', () => {
   it('allows withdraw for legacy claims with no data.contractAddress when recovery matches owner', async () => {
     const legacyClaim: WeeklyClaim = {
       ...mockClaim,
-      data: { ownerAddress: '0xOwnerAddress' as Address }
+      data: { ownerAddress: '0xOwnerAddress' }
     }
 
     createWrapper({ weeklyClaim: legacyClaim })

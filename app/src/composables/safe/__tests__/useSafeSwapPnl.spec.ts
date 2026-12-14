@@ -107,7 +107,7 @@ describe('[US-SAFE-007] useSafeSwapPnl', () => {
   })
 
   it('requests each unknown ERC-20 market once and skips configured tokens and native transfers', () => {
-    const token = swapLegs[1]!
+    const token = swapLegs[1]
     mockTransfers.data.value = [
       ...swapLegs,
       { ...token, tokenAddress: token.tokenAddress!.toUpperCase() },
@@ -216,13 +216,13 @@ describe('[US-SAFE-007] useSafeSwapPnl', () => {
   it('[AC-US-SAFE-007-02] filters swap transactions while retaining the original transfer objects', () => {
     const costBasis = vi.spyOn(swapValuation, 'buildSafeCostBasis')
     const sent = Object.freeze({
-      ...swapLegs[1]!,
+      ...swapLegs[1],
       transferId: 'sent',
       executionDate: '2026-06-01T10:00:00.123Z'
     })
-    const received = Object.freeze({ ...swapLegs[0]!, transferId: 'received' })
+    const received = Object.freeze({ ...swapLegs[0], transferId: 'received' })
     const refund = Object.freeze({
-      ...swapLegs[1]!,
+      ...swapLegs[1],
       transferId: 'refund',
       from: SETTLEMENT,
       to: SAFE,

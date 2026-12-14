@@ -27,7 +27,8 @@ const TX_HASH = '0xdeadbeef00000000000000000000000000000000000000000000000000000
 // Stub out the V3 executor dependency — we're testing the deployment helper,
 // not its simulate/write/wait plumbing.
 vi.mock('@/composables/contracts/useContractWritesV3', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual =
+    await importOriginal<typeof import('@/composables/contracts/useContractWritesV3')>()
   return {
     ...actual,
     executeContractWrite: vi.fn()
@@ -36,7 +37,7 @@ vi.mock('@/composables/contracts/useContractWritesV3', async (importOriginal) =>
 
 // Fix the Safe infra addresses so tests don't depend on chain/network config.
 vi.mock('@/constant', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual = await importOriginal<typeof import('@/constant')>()
   return {
     ...actual,
     getSafeInfraAddresses: vi.fn(() => ({
@@ -83,9 +84,9 @@ describe('[US-SAFE-001] deploySafe', () => {
   })
 
   it('throws when an owner address is invalid', async () => {
-    await expect(
-      deploySafe({ owners: ['not-an-address' as Address], threshold: 1 })
-    ).rejects.toThrow(/Invalid owner address/)
+    await expect(deploySafe({ owners: ['not-an-address'], threshold: 1 })).rejects.toThrow(
+      /Invalid owner address/
+    )
   })
 
   it('calls createProxyWithNonce on the resolved proxy factory with the singleton and encoded initializer', async () => {

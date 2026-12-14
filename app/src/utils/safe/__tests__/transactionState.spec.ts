@@ -51,7 +51,7 @@ describe('getSafeTransactionState', () => {
     [{ confirmations: [makeConfirmation(signer)] }, 'pending'],
     [{ confirmations: [makeConfirmation(signer), makeConfirmation('0xother')] }, 'ready']
   ])('[AC-US-SAFE-005-05] classifies the transaction state', (overrides, expectedState) => {
-    const transaction = makeTransaction(overrides as Partial<SafeTransaction>)
+    const transaction = makeTransaction(overrides)
 
     expect(getSafeTransactionState(transaction, { currentNonce: 3 }).state).toBe(expectedState)
   })

@@ -83,7 +83,7 @@ export function useFactureHistory(bankAddress: MaybeRefOrGetter<Address | undefi
       return [
         {
           factureId,
-          txHash: txHash as Hex,
+          txHash: txHash,
           date: formatBankTransactionDate(Number(item.timestamp)),
           from: item.depositor,
           to: item.contractAddress,

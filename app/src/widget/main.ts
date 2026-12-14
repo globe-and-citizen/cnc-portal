@@ -120,7 +120,7 @@ function readScriptConfig(): { bankAddress: Address; tokenSymbol: string } | und
     console.error(`[CNC Pay] data-bank "${bankAddress}" ${reason}`)
     return undefined
   }
-  return { bankAddress: addressResult.data as Address, tokenSymbol }
+  return { bankAddress: addressResult.data, tokenSymbol }
 }
 
 /**

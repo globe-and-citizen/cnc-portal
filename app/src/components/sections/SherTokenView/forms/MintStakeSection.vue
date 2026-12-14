@@ -77,10 +77,10 @@ const emit = defineEmits<{
 }>()
 
 // State stores RAW numeric values (or 0 for invalid/empty)
-const state = reactive({
+const state = reactive<Pick<StakePayload, 'amount' | 'percentage' | 'stakeMode'>>({
   amount: 0,
   percentage: 0,
-  stakeMode: 'ending' as StakeMode
+  stakeMode: 'ending'
 })
 
 // Track which field the user last edited

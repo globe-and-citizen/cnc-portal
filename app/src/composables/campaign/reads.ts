@@ -27,14 +27,6 @@ export interface AdvertisingCampaign {
   status: AdvertisingCampaignStatus
 }
 
-interface CampaignContractRecord {
-  budget: bigint
-  amountSpent: bigint
-  status: number
-  campaignCode: string
-  advertiser: Address
-}
-
 export interface CampaignManagerSettings {
   costPerClick: string
   costPerImpression: string
@@ -114,18 +106,15 @@ export async function fetchAdvertisingCampaigns(
     )
   )
 
-  return campaigns.map((campaign, index) => {
-    const record = campaign as CampaignContractRecord
-    return {
-      id: index + 1,
-      code: record.campaignCode,
-      budget: record.budget,
-      amountSpent: record.amountSpent,
-      remainingBudget: record.budget > record.amountSpent ? record.budget - record.amountSpent : 0n,
-      advertiser: record.advertiser,
-      status: record.status === 0 ? 'active' : 'completed'
-    }
-  })
+  return campaigns.map((record, index) => ({
+    id: index + 1,
+    code: record.campaignCode,
+    budget: record.budget,
+    amountSpent: record.amountSpent,
+    remainingBudget: record.budget > record.amountSpent ? record.budget - record.amountSpent : 0n,
+    advertiser: record.advertiser,
+    status: record.status === 0 ? 'active' : 'completed'
+  }))
 }
 
 export function useAdvertisingCampaigns(

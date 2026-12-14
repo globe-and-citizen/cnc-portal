@@ -40,7 +40,7 @@ describe('NavBreadcrumb', () => {
   })
 
   it('marks the user as Owner when they own the team', () => {
-    mockUserStore.address = mockTeamData.ownerAddress as string
+    mockUserStore.address = mockTeamData.ownerAddress
     expect(mountBreadcrumb().text()).toContain('Owner')
   })
 

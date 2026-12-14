@@ -58,7 +58,7 @@ async function currentBankAddress(page: Page): Promise<Address> {
   const text = await page.locator('[data-test="bank-contract-address"]').textContent()
   const address = text?.match(/0x[a-fA-F0-9]{40}/)?.[0]
   if (!address) throw new Error('Expected the current Bank address')
-  return address as Address
+  return address
 }
 
 /** The same settling wait for the Expense Account's own contract-backed forms. */
@@ -140,7 +140,7 @@ export async function fundContractFromBank(
     event: parseAbiItem(
       'event TokenTransfer(address indexed sender, address indexed to, address indexed token, uint256 amount)'
     ),
-    args: { to: address as Address, token: INTEGRATED_USDC },
+    args: { to: address, token: INTEGRATED_USDC },
     fromBlock: fromBlock + 1n,
     toBlock: 'latest'
   })
@@ -148,7 +148,7 @@ export async function fundContractFromBank(
   if (operationLogs.length !== 1 || !operationLogs[0]?.transactionHash) {
     throw new Error(`Expected one USDC treasury funding event for ${amount} to ${address}`)
   }
-  return { address: address as Address, txHash: operationLogs[0].transactionHash }
+  return { address: address, txHash: operationLogs[0].transactionHash }
 }
 
 /**

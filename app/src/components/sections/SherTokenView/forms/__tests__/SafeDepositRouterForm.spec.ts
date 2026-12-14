@@ -209,7 +209,7 @@ describe('SafeDepositRouterForm.vue', () => {
     expect(mockSafeDepositRouterWrites.deposit.mutate).not.toHaveBeenCalled()
 
     vm.selectedTokenId = 'usdc'
-    mockSafeDepositRouterReads.multiplier.data.value = undefined as never
+    mockSafeDepositRouterReads.multiplier.data.value = undefined
     vm.submitForm()
     expect(mockSafeDepositRouterWrites.deposit.mutate).not.toHaveBeenCalled()
   })

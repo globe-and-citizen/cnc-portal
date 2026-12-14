@@ -1,5 +1,4 @@
 import { ABI, ADDRESS, HASH, okSimulation, successReceipt } from './useContractWritesV3.test-utils'
-import { type Abi, type Address } from 'viem'
 import { type ContractWriteV3Config, useContractWritesV3 } from '../useContractWritesV3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -9,6 +8,7 @@ import {
   useQueryClientFn
 } from '@/tests/mocks/composables.mock'
 import { simulateContract, waitForTransactionReceipt, writeContract } from '@wagmi/core'
+import { type Address } from 'viem'
 import { ref } from 'vue'
 
 beforeEach(() => {
@@ -24,7 +24,7 @@ beforeEach(() => {
 
 const baseConfig = (overrides: Partial<ContractWriteV3Config> = {}): ContractWriteV3Config => ({
   contractAddress: ADDRESS,
-  abi: ABI as unknown as Abi,
+  abi: ABI,
   functionName: 'foo',
   ...overrides
 })
@@ -44,7 +44,7 @@ describe('useContractWritesV3 — onSuccess invalidation predicate', () => {
     await m.mutateAsync({})
     const call = mockInvalidateQueries.mock.calls[0]
     expect(call, 'invalidateQueries was not called').toBeDefined()
-    const arg = call![0] as { predicate: Predicate }
+    const arg = call[0] as { predicate: Predicate }
     expect(typeof arg.predicate).toBe('function')
     return arg.predicate
   }
@@ -66,7 +66,7 @@ describe('useContractWritesV3 — onSuccess invalidation predicate', () => {
 
   it('matches addresses regardless of case (checksum drift)', async () => {
     const predicate = await captureInvalidationPredicate(
-      baseConfig({ contractAddress: ADDRESS.toUpperCase() as Address })
+      baseConfig({ contractAddress: ADDRESS.toUpperCase() })
     )
     expect(
       predicate({ queryKey: ['readContract', { address: ADDRESS.toLowerCase(), chainId: 1 }] })
@@ -92,7 +92,7 @@ describe('useContractWritesV3 — onSuccess invalidation predicate', () => {
   it('rejects malformed query keys defensively', async () => {
     const predicate = await captureInvalidationPredicate(baseConfig())
     expect(predicate({ queryKey: 'not-an-array' as unknown as unknown[] })).toBe(false)
-    expect(predicate({ queryKey: ['readContract', null as unknown as object] })).toBe(false)
+    expect(predicate({ queryKey: ['readContract', null] })).toBe(false)
     expect(predicate({ queryKey: ['readContract', { address: 12345 as unknown as string }] })).toBe(
       false
     )

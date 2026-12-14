@@ -24,9 +24,9 @@ const { useQueries } =
 const actualViem = await vi.importActual<typeof import('viem')>('viem')
 const BANK = '0x1111111111111111111111111111111111111111'
 const OTHER_BANK = '0x2222222222222222222222222222222222222222'
-const FIRST = `0x${'a'.repeat(64)}` as Hex
-const SECOND = `0x${'b'.repeat(64)}` as Hex
-const THIRD = `0x${'c'.repeat(64)}` as Hex
+const FIRST: Hex = `0x${'a'.repeat(64)}`
+const SECOND: Hex = `0x${'b'.repeat(64)}`
+const THIRD: Hex = `0x${'c'.repeat(64)}`
 const token = SUPPORTED_TOKENS.find(({ symbol }) => symbol === 'USDC')!
 const getTransaction = vi.fn()
 let wrapper: VueWrapper

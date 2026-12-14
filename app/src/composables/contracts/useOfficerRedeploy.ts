@@ -198,9 +198,7 @@ export function useOfficerRedeploy() {
     const { previousOfficer } = registerResult
 
     if (previousOfficer) {
-      const previousInvestorAddress = await findPreviousInvestorAddress(
-        previousOfficer.address as Address
-      )
+      const previousInvestorAddress = await findPreviousInvestorAddress(previousOfficer.address)
       if (!previousInvestorAddress) {
         log.error('Previous Investor address not found in Officer.getTeam()')
         workflowError.value = new Error(
@@ -219,7 +217,7 @@ export function useOfficerRedeploy() {
       }
       pendingMigration.value = {
         teamId,
-        previousOfficerAddress: previousOfficer.address as Address,
+        previousOfficerAddress: previousOfficer.address,
         previousInvestorAddress,
         newInvestorAddress
       }

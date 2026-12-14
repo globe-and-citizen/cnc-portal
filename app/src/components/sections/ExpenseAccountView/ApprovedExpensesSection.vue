@@ -168,7 +168,7 @@ const approveUser = async (data: BudgetLimit) => {
     name: 'CNCExpenseAccount',
     version: '1',
     chainId: chainId.value,
-    verifyingContract: verifyingContract as Address
+    verifyingContract: verifyingContract
   }
   const signedApproval = await signTypedDataAsync({
     types: budgetLimitTypes,

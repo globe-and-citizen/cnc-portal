@@ -126,7 +126,6 @@
 </template>
 
 <script setup lang="ts">
-import type { Address } from 'viem'
 import CashOutAllAction from '@/components/sections/DashboardView/CashOutAllAction.vue'
 import { computed } from 'vue'
 import { formatCurrency } from '@/utils/format'
@@ -148,12 +147,12 @@ const expenseAddress = computed(() => teamStore.getContractAddressByType('Expens
 const cashRemAddress = computed(() => teamStore.getContractAddressByType('CashRemunerationEIP712'))
 
 // Balances
-const bankBalance = useContractBalance(bankAddress as unknown as Address)
+const bankBalance = useContractBalance(bankAddress)
 const safeBalance = useGetSafeBalancesQuery({
   pathParams: { safeAddress, fiatCode: () => currencyStore.localCurrency.code }
 })
-const expenseBalance = useContractBalance(expenseAddress as unknown as Address)
-const cashRemBalance = useContractBalance(cashRemAddress as unknown as Address)
+const expenseBalance = useContractBalance(expenseAddress)
+const cashRemBalance = useContractBalance(cashRemAddress)
 
 const safeTotal = computed(() =>
   safeAddress.value ? (getSafeValuedFiatTotal(safeBalance.data.value) ?? null) : 0

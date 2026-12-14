@@ -51,15 +51,15 @@ describe('payWithWidget', () => {
     // No existing allowance by default — forces the approve branch; tests
     // that don't care about approve behavior still exercise it, same as a
     // first-time payer would.
-    vi.mocked(readContract).mockResolvedValue(0n as never)
+    vi.mocked(readContract).mockResolvedValue(0n)
     vi.mocked(simulateContract).mockResolvedValue({ request: {} } as never)
-    vi.mocked(writeContract).mockResolvedValue('0xapprovehash' as never)
+    vi.mocked(writeContract).mockResolvedValue('0xapprovehash')
     vi.mocked(waitForTransactionReceipt).mockResolvedValue({
       status: 'success',
       blockNumber: 100n
     } as never)
     vi.mocked(call).mockResolvedValue({} as never)
-    vi.mocked(sendTransaction).mockResolvedValue('0xpayhash' as never)
+    vi.mocked(sendTransaction).mockResolvedValue('0xpayhash')
   })
 
   it('walks through connecting -> approving -> paying -> success and submits the payment', async () => {
@@ -103,7 +103,7 @@ describe('payWithWidget', () => {
   })
 
   it('[AC-US-PAYGATE-003-05] skips approval when the existing allowance covers the amount', async () => {
-    vi.mocked(readContract).mockResolvedValue(AMOUNT as never)
+    vi.mocked(readContract).mockResolvedValue(AMOUNT)
 
     await payWithWidget(baseParams)
 

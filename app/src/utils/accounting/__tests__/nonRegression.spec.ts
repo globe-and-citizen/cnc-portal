@@ -8,7 +8,6 @@
  * record, so this also proves the POL price-of-record now feeds the fee metric
  * and the asset side (both previously stuck at $0.00).
  */
-import { type Address, parseEther } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { usdAmountToNumber, usdRateFromNumber } from '../monetaryAmount'
 import type { BankEventFeed } from '@/types/contract-events/bank'
@@ -20,6 +19,7 @@ import { buildAccountingSummary } from '../accountingSummary'
 import { buildBalanceSheet } from '../balanceSheet'
 import { buildGeneralLedger } from '../generalLedger'
 import { buildIncomeStatement } from '../incomeStatement'
+import { parseEther } from 'viem'
 
 // All-numeric hex so `getAddress` is a no-op — the addresses survive the
 // checksum normalization the mapper context applies (matches the shared fixtures).
@@ -38,7 +38,7 @@ const BANK_OUTFLOW_OPERATION = `0x${'f'.repeat(64)}`
 const rateOfRecord: UsdRateOfRecord = (tokenId) => (tokenId === 'native' ? POL_USD : 0)
 
 function contract(type: TeamContract['type'], address: string): TeamContract {
-  return { type, address: address as Address, deployer: address as Address, admins: [] }
+  return { type, address: address, deployer: address, admins: [] }
 }
 
 /** A minimal `BankEventFeed` carrying only the events the mappers read. */

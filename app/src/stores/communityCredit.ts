@@ -46,7 +46,7 @@ export const useCommunityCreditStore = defineStore('communityCredit', () => {
         address: fixedReturnAddress.value as Address,
         abi: fixedReturnAbi,
         functionName: 'owner'
-      }) as Promise<Address>,
+      }),
     enabled: computed(() => !!fixedReturnAddress.value && isAddress(fixedReturnAddress.value))
   })
 

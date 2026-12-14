@@ -113,7 +113,7 @@ test.describe(
         await card.locator('[data-test="team-link"]').click()
         await expect(page).toHaveURL(new RegExp(`/teams/${teamId}$`))
         await openCompanyMetadataActions(page, team.name)
-        await expect(page.getByText(team.description!, { exact: true })).toBeVisible()
+        await expect(page.getByText(team.description, { exact: true })).toBeVisible()
         await expect(page.getByText('Team Members', { exact: true })).toBeVisible()
         await expect(page.locator(`a[href="/teams/${teamId}/accounts/bank-account"]`)).toBeVisible()
       } finally {

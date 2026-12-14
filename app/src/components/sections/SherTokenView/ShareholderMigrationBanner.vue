@@ -72,7 +72,7 @@ const migrate = useMigrateShareholders()
 
 const previousOfficerAddress = computed<Address | null>(() => {
   const prev = teamStore.currentTeamMeta.data?.currentOfficer?.previousOfficer
-  return prev?.address ? (prev.address as Address) : null
+  return prev?.address ? prev.address : null
 })
 
 const needsSnapshotRepair = computed(() => {
@@ -107,7 +107,7 @@ const onRun = () => {
     {
       teamId,
       previousOfficerAddress: previousOfficerAddress.value,
-      newInvestorAddress: currentInvestorAddress.value as Address
+      newInvestorAddress: currentInvestorAddress.value
     },
     {
       onSuccess: async () => {

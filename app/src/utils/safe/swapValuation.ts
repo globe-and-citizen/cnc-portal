@@ -182,6 +182,6 @@ function safeSwapPricing(sources: SafeSwapValuationSources) {
     return Number.isFinite(price) && price > 0 ? price : priceOn(asset, sources.today)
   }
   const feeOf: SafeSwapFeeOf = (rows) =>
-    cowSwapFee(rows, orders.get(rows[0]!.transactionHash) ?? [], sources.safeAddress)
+    cowSwapFee(rows, orders.get(rows[0].transactionHash) ?? [], sources.safeAddress)
   return { prices: { on: priceOn, now: priceNow }, isStable, feeOf }
 }

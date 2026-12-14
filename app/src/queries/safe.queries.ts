@@ -84,7 +84,7 @@ export const safeKeys = {
    * provider and fiat currency, so existing operation invalidations reach them too.
    */
   balance: (address: string | undefined, chainId: number | undefined) =>
-    contractBalanceKeys.detail(safeAddressKey(address) as Address | undefined, chainId)
+    contractBalanceKeys.detail(safeAddressKey(address), chainId)
 }
 
 /** One Safe's movements query, shared by the one-Safe and the several-Safes hooks below. */

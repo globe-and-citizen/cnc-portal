@@ -91,7 +91,7 @@ function parseSemver(value?: string | null): Semver | null {
 
 function compareSemver(left: Semver, right: Semver): number {
   for (let index = 0; index < left.length; index += 1) {
-    const difference = left[index]! - right[index]!
+    const difference = left[index] - right[index]
     if (difference !== 0) return difference
   }
   return 0

@@ -84,7 +84,7 @@ describe('useLedgerDrilldown', () => {
   })
 
   it('uses the concrete Account of a Trial Balance row for a running balance', () => {
-    const account = journal[0]!.lines[0]!.account
+    const account = journal[0].lines[0].account
     const drilldown = useLedgerDrilldown(entries, bounds)
     drilldown.openFor(account, '$0.00', account.family.name)
 
@@ -97,7 +97,7 @@ describe('useLedgerDrilldown', () => {
       .find((entry) => entry.lines.some((line) => line.account.family.name === 'Cash — Safe'))!
       .lines.find((line) => line.account.family.name === 'Cash — Safe')!.account
     const all = entriesForAccount(journal, account)
-    const from = new Date((all[1]!.timestamp + 1) * 1000)
+    const from = new Date((all[1].timestamp + 1) * 1000)
     const drilldown = useLedgerDrilldown(entries, () => ({ from, to: null }))
     drilldown.openFor(account, '$0.00', 'Cash — Safe')
 

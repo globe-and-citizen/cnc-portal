@@ -87,7 +87,7 @@ describe('GeneralLedgerView account filter', () => {
 
     // Clear all, then pick a single account — the journal narrows to its postings.
     await filter.find('[data-test="account-filter-all"]').trigger('click')
-    const one = filter.findAll('[data-test^="account-filter-"]')[1]!
+    const one = filter.findAll('[data-test^="account-filter-"]')[1]
     await one.trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('Total movements')
@@ -111,8 +111,8 @@ describe('GeneralLedgerView currency filter', () => {
 
     // Clear all, then pick one currency — only that currency's postings remain.
     const options = optionsOf(filter)
-    await options[0]!.trigger('click') // "All currencies" → none
-    await optionsOf(filter)[1]!.trigger('click') // first currency
+    await options[0].trigger('click') // "All currencies" → none
+    await optionsOf(filter)[1].trigger('click') // first currency
     await flushPromises()
 
     // The active currency subset flows into the export spec.
@@ -161,7 +161,7 @@ describe('GeneralLedgerView empty and paginated scopes', () => {
     // would leave the ledger empty while the badge still counts its entries.
     const filter = wrapper.findComponent(AccountFilterSelect)
     await filter.find('[data-test="account-filter-all"]').trigger('click')
-    await filter.findAll('[data-test^="account-filter-"]')[1]!.trigger('click')
+    await filter.findAll('[data-test^="account-filter-"]')[1].trigger('click')
     await flushPromises()
 
     expect(mockRoute.query.ledgerPage).toBeUndefined()

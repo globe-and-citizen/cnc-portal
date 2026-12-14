@@ -121,7 +121,7 @@ export function groupCampaignEventsByCode(logs: CampaignEventLogs): EventsByCamp
     if (!eventsByCampaignCode[event.campaignCode]) {
       eventsByCampaignCode[event.campaignCode] = []
     }
-    eventsByCampaignCode[event.campaignCode]!.push(event)
+    eventsByCampaignCode[event.campaignCode].push(event)
   }
   for (const { args } of logs.adCreated) {
     push({

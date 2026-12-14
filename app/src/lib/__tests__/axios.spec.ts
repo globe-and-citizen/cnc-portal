@@ -83,7 +83,7 @@ describe('apiClient retry interceptor', () => {
     const adapter = vi.fn((config) =>
       Promise.reject(Object.assign(new Error('unauthorized'), fakeError(401), { config }))
     )
-    apiClient.defaults.adapter = adapter as unknown as AxiosAdapter
+    apiClient.defaults.adapter = adapter
     const promise = apiClient.get('test').catch((e) => e)
     await vi.runAllTimersAsync()
     await promise
@@ -95,7 +95,7 @@ describe('apiClient retry interceptor', () => {
     const adapter = vi.fn((config) =>
       Promise.reject(Object.assign(new Error('bad gw'), fakeError(502), { config }))
     )
-    apiClient.defaults.adapter = adapter as unknown as AxiosAdapter
+    apiClient.defaults.adapter = adapter
     const promise = apiClient.get('test').catch((e) => e)
     await vi.runAllTimersAsync()
     const err = (await promise) as AxiosError
@@ -111,7 +111,7 @@ describe('apiClient retry interceptor', () => {
     const adapter = vi.fn((config) =>
       Promise.reject(Object.assign(new Error('network down'), fakeError(undefined), { config }))
     )
-    apiClient.defaults.adapter = adapter as unknown as AxiosAdapter
+    apiClient.defaults.adapter = adapter
     const promise = apiClient.get('test').catch((e) => e)
     await vi.runAllTimersAsync()
     await promise

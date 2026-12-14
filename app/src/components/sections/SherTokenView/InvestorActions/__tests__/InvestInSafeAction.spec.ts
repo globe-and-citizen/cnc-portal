@@ -36,7 +36,7 @@ describe('InvestInSafeAction', () => {
     mockTeamStore.getContractAddressByType = vi.fn((type) => {
       if (type === 'Safe') return '0x1234567890123456789012345678901234567890'
       return '0x0000000000000000000000000000000000000000'
-    }) as unknown as typeof mockTeamStore.getContractAddressByType
+    })
   })
 
   it('renders invest button', () => {
@@ -71,9 +71,7 @@ describe('InvestInSafeAction', () => {
   })
 
   it('[AC-US-SHER-001-05] disables investment when the company Safe is missing', () => {
-    mockTeamStore.getContractAddressByType = vi.fn(
-      () => ''
-    ) as unknown as typeof mockTeamStore.getContractAddressByType
+    mockTeamStore.getContractAddressByType = vi.fn(() => '')
     const wrapper = createWrapper()
 
     expect(wrapper.find('[data-test="invest-in-safe-button"]').attributes('disabled')).toBeDefined()

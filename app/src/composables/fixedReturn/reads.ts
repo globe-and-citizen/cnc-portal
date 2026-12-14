@@ -197,20 +197,18 @@ export function useFixedReturnAllOffers(address?: MaybeRefOrGetter<string | unde
   // themselves (the accounting data layer) pass their own address instead of
   // going through the store.
   const fromStore = useFixedReturnAddress()
-  const fixedReturnAddress = computed(
-    () => (toValue(address) || fromStore.value || undefined) as Address | undefined
-  )
+  const fixedReturnAddress = computed(() => toValue(address) || fromStore.value || undefined)
 
   async function fetchAllOffers(): Promise<FixedReturnRawOffer[]> {
     const address = fixedReturnAddress.value
     if (!address) return []
 
     try {
-      const total = (await readContract(config, {
+      const total = await readContract(config, {
         address,
         abi: fixedReturnAbi,
         functionName: 'getTotalOfferings'
-      })) as bigint
+      })
 
       const count = Number(total)
       if (count < 1) return []
@@ -289,13 +287,13 @@ export function useFixedReturnOfferLenders(
               abi: fixedReturnAbi,
               functionName: 'getLenderDeposits',
               args: [offerIdValue, lender]
-            }) as Promise<bigint>,
+            }),
             readContract(config, {
               address,
               abi: fixedReturnAbi,
               functionName: 'totalEntitlementOf',
               args: [offerIdValue, lender]
-            }) as Promise<bigint>
+            })
           ])
           return {
             address: lender,
@@ -371,13 +369,13 @@ export function useFixedReturnMyLenderPositions() {
               abi: fixedReturnAbi,
               functionName: 'getLenderAllocation',
               args: [BigInt(offerId), lender]
-            }) as Promise<bigint>,
+            }),
             readContract(config, {
               address,
               abi: fixedReturnAbi,
               functionName: 'getLenderDeposits',
               args: [BigInt(offerId), lender]
-            }) as Promise<bigint>
+            })
           ])
           return [offerId, { status: 'ok', allocation, deposited }] as const
         } catch (error) {

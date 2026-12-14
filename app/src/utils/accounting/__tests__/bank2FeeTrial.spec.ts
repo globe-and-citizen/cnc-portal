@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { makeCtx, usd } from './fixtures'
-import type { AccountName } from '@/utils/accounting/chartOfAccounts'
 import { buildGeneralLedger } from '@/utils/accounting/generalLedger'
 import { entriesForAccount } from '@/utils/accounting/accountLedger'
 import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
@@ -18,8 +17,8 @@ const TX = '0xdeadbeef00000000000000000000000000000000000000000000000000000001'
 const ctx = makeCtx({
   pocketOf: (address) => {
     const a = address?.toLowerCase()
-    if (a === BANK_A || a === BANK_B) return 'Cash — Bank' as AccountName
-    if (a === PAYROLL) return 'Cash — Payroll' as AccountName
+    if (a === BANK_A || a === BANK_B) return 'Cash — Bank'
+    if (a === PAYROLL) return 'Cash — Payroll'
     return null
   }
 })

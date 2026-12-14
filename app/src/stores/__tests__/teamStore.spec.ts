@@ -44,7 +44,7 @@ describe('[US-COMPANIES-003] Team Store', () => {
       const calls = vi.mocked(useGetTeamQuery).mock.calls
       const params = calls[calls.length - 1]?.[0]
       expect(params).toBeDefined()
-      expect(toValue(params!.pathParams.teamId)).toBeNull()
+      expect(toValue(params.pathParams.teamId)).toBeNull()
     })
   })
 
@@ -72,7 +72,7 @@ describe('[US-COMPANIES-003] Team Store', () => {
     it('flows the new id through to the query params ref', () => {
       const store = useTeamStore()
       const calls = vi.mocked(useGetTeamQuery).mock.calls
-      const params = calls[calls.length - 1]![0]
+      const params = calls[calls.length - 1][0]
       store.setCurrentTeamId('xyz')
       expect(toValue(params.pathParams.teamId)).toBe('xyz')
     })
@@ -81,7 +81,7 @@ describe('[US-COMPANIES-003] Team Store', () => {
       const store = useTeamStore()
       store.setCurrentTeamId('42')
       const calls = vi.mocked(useGetTeamQuery).mock.calls
-      const params = calls[calls.length - 1]![0]
+      const params = calls[calls.length - 1][0]
       const teamIdRef = params.pathParams.teamId as { value: string | null }
       const valueRef = teamIdRef.value
       store.setCurrentTeamId('42')

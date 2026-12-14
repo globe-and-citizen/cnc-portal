@@ -142,10 +142,7 @@ const handleSubmit = async (value: bigint, selectedTokenId: TokenId) => {
       abi: bankAbi,
       functionName:
         selectedTokenId === 'native' ? 'distributeNativeDividends' : 'distributeTokenDividends',
-      args:
-        selectedTokenId === 'native'
-          ? [value]
-          : [tokenSymbolAddresses[selectedTokenId] as Address, value]
+      args: selectedTokenId === 'native' ? [value] : [tokenSymbolAddresses[selectedTokenId], value]
     })
 
     const description = JSON.stringify({
@@ -169,7 +166,7 @@ const handleSubmit = async (value: bigint, selectedTokenId: TokenId) => {
     if (selectedTokenId === 'native') {
       await distributeNativeDividendsWrite.mutateAsync({ args: [value] })
     } else {
-      const tokenAddress = tokenSymbolAddresses[selectedTokenId] as Address
+      const tokenAddress = tokenSymbolAddresses[selectedTokenId]
       await distributeTokenDividendsWrite.mutateAsync({ args: [tokenAddress, value] })
     }
 

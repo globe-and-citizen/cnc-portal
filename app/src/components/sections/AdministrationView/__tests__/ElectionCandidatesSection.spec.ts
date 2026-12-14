@@ -66,7 +66,7 @@ describe('ElectionCandidatesSection', () => {
     expect(cards).toHaveLength(2)
     expect(useElectionsGetCandidateVoteCounts).toHaveBeenCalledTimes(1)
     const [readElectionId, readCandidates] = vi.mocked(useElectionsGetCandidateVoteCounts).mock
-      .calls[0]!
+      .calls[0]
     expect(unref(readElectionId)).toBe(4n)
     expect(unref(readCandidates)).toEqual([ALEX, BLAIR])
     expect(cards[0]?.props('candidate')).toMatchObject({

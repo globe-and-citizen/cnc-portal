@@ -154,7 +154,7 @@ export function useLedgerDrilldown(
         ? (() => {
             const { debits, credits } = accountMovements(
               drilldownEntries.value,
-              balanceAccount.value!
+              balanceAccount.value
             )
             return { debit: debits, credit: credits }
           })()

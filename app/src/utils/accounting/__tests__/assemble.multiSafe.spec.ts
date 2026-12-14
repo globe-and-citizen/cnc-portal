@@ -1,10 +1,10 @@
-import { type Address, getAddress } from 'viem'
 import { describe, expect, it } from 'vitest'
 import { transfer, tx } from './safeExchangeFixtures'
 import { ADDR } from './fixtures'
 import type { TeamContract } from '@/types/teamContract'
 import { USDC_ADDRESS } from '@/constant'
 import { assembleAccounting } from './assembleAccounting'
+import { getAddress } from 'viem'
 import { journalLedgerRows } from '../journalLedgerPresenter'
 
 const OLD_SAFE = ADDR.safe
@@ -12,12 +12,12 @@ const NEW_SAFE = '0x2424242424242424242424242424242424242424'
 const ROUTER = '0x2525252525252525252525252525252525252525'
 
 const CONTRACTS: TeamContract[] = [
-  { type: 'Safe', address: OLD_SAFE as Address, deployer: ADDR.founder as Address, admins: [] },
-  { type: 'Safe', address: NEW_SAFE as Address, deployer: ADDR.founder as Address, admins: [] },
+  { type: 'Safe', address: OLD_SAFE, deployer: ADDR.founder, admins: [] },
+  { type: 'Safe', address: NEW_SAFE, deployer: ADDR.founder, admins: [] },
   {
     type: 'SafeDepositRouter',
-    address: ROUTER as Address,
-    deployer: ADDR.founder as Address,
+    address: ROUTER,
+    deployer: ADDR.founder,
     admins: []
   }
 ]
@@ -84,7 +84,7 @@ describe('[US-SAFE-001] accounting for a team with several Safes', () => {
 
     expect(moves).toHaveLength(1)
     expect(moves[0]).toMatchObject({ internal: true })
-    expect(moves[0]!.lines.map((line) => line.account.id)).toEqual([
+    expect(moves[0].lines.map((line) => line.account.id)).toEqual([
       safeAccount(NEW_SAFE),
       safeAccount(OLD_SAFE)
     ])
@@ -93,7 +93,7 @@ describe('[US-SAFE-001] accounting for a team with several Safes', () => {
   it('[AC-US-SAFE-001-20] books a router deposit in the Safe that received it', () => {
     const deposit = accounting().journal.find((entry) => entry.useCase === 'UC-SDR-01')!
 
-    expect(deposit.lines[0]!.account.id).toBe(safeAccount(NEW_SAFE))
+    expect(deposit.lines[0].account.id).toBe(safeAccount(NEW_SAFE))
   })
 
   it('[AC-US-SAFE-001-20] numbers the Safe accounts in the order they were first used', () => {

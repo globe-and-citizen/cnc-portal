@@ -61,7 +61,7 @@ const transfersInRange = (
   return [
     ...events.expenseTransfers.items
       .filter((t) => inRange(t.timestamp))
-      .map((t) => ({ amount: BigInt(t.amount), tokenAddress: zeroAddress as string })),
+      .map((t) => ({ amount: BigInt(t.amount), tokenAddress: zeroAddress })),
     ...events.expenseTokenTransfers.items
       .filter((t) => inRange(t.timestamp))
       .map((t) => ({ amount: BigInt(t.amount), tokenAddress: t.token }))
@@ -81,7 +81,7 @@ const sumInLocalCurrency = (
       (t) => t.address.toLowerCase() === transaction.tokenAddress.toLowerCase()
     )
     if (token && spentByToken[token.id] !== undefined) {
-      spentByToken[token.id]! += parseFloat(formatUnits(transaction.amount, token.decimals))
+      spentByToken[token.id] += parseFloat(formatUnits(transaction.amount, token.decimals))
     }
   })
 

@@ -162,7 +162,7 @@ const {
 const submitForm = async (event: FormSubmitEvent<UserSchema>) => {
   try {
     const updatedUser = await updateUser({
-      pathParams: { address: userStore.address! },
+      pathParams: { address: userStore.address },
       body: {
         name: event.data.name,
         imageUrl: event.data.imageUrl
@@ -173,7 +173,7 @@ const submitForm = async (event: FormSubmitEvent<UserSchema>) => {
       toast.add({ title: 'User updated', color: 'success' })
       userStore.setUserData(
         updatedUser.name ?? '',
-        (updatedUser.address ?? '') as `0x${string}`,
+        updatedUser.address ?? '',
         String(updatedUser.nonce ?? ''),
         updatedUser.imageUrl ?? ''
       )

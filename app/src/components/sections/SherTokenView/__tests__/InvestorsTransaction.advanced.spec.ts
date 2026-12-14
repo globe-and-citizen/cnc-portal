@@ -140,7 +140,7 @@ describe('InvestorsTransactions advanced', () => {
 
   it('shows dividends as a share of the group, reports individual failures, and distinguishes a Safe configuration change', async () => {
     const base = { contractAddress: INVESTOR_ADDRESS, token: USDC_ADDRESS, timestamp: 1700000001 }
-    const shareholder = buildInvestorResult().investorMints.items[0]!.shareholder
+    const shareholder = buildInvestorResult().investorMints.items[0].shareholder
     eventFeedState.investorResult.value = {
       events: {
         ...buildInvestorResult(),

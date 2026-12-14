@@ -22,7 +22,6 @@ import type { AxiosError, AxiosRequestConfig } from 'axios'
 import type { QueryKey, UseMutationOptions, UseQueryOptions } from '@tanstack/vue-query'
 import { computed, toValue } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import type { MaybeRefOrGetter } from 'vue'
 import apiClient from '@/lib/axios'
 
 // ============================================================================
@@ -124,7 +123,7 @@ export function unwrapParams<T extends Record<string, unknown>>(
 
   const result: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(params)) {
-    result[key] = toValue(value as MaybeRefOrGetter<unknown>)
+    result[key] = toValue(value)
   }
   return result
 }

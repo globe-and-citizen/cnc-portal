@@ -73,7 +73,7 @@ describe('ContractOwnerCard real owner-query lifecycle', () => {
 
   beforeEach(() => {
     useReadContractFn.mockImplementation(wagmi.useReadContract as never)
-    useChainIdFn.mockImplementation(wagmi.useChainId as never)
+    useChainIdFn.mockImplementation(wagmi.useChainId)
     useQueryFn.mockImplementation(query.useQuery as never)
     useQueryClientFn.mockImplementation(query.useQueryClient as never)
     useMutationFn.mockImplementation(query.useMutation as never)

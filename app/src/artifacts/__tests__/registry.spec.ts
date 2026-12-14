@@ -88,7 +88,7 @@ describe('artifacts/registry', () => {
     // Sanity: the current folder carries the module-key maps the backend/app
     // address resolvers depend on. Values are Ignition module keys
     // (`Module#Contract`), not addresses.
-    const folder = registry.folders[CURRENT_VERSION as keyof typeof registry.folders]
+    const folder = registry.folders[CURRENT_VERSION]
     expect(folder).toBeDefined()
     expect(folder.beacons.Bank).toContain('#')
     expect(folder.implementations.FeeCollector).toContain('#')

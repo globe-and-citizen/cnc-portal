@@ -37,17 +37,17 @@ const ENRICHED_CONTRACTS: contractReads.ManagedContractReadModel[] = CONTRACTS.m
 }))
 
 const CAPABILITY_CONTRACTS: contractReads.ManagedContractReadModel[] = [
-  ENRICHED_CONTRACTS[0]!,
-  { ...ENRICHED_CONTRACTS[1]!, pauseStatus: 'paused' as const },
+  ENRICHED_CONTRACTS[0],
+  { ...ENRICHED_CONTRACTS[1], pauseStatus: 'paused' as const },
   {
-    ...ENRICHED_CONTRACTS[0]!,
+    ...ENRICHED_CONTRACTS[0],
     address: '0x0000000000000000000000000000000000000003',
     type: 'Proposals',
     pauseStatus: 'not-supported' as const,
     pauseCapability: { support: 'none' as const, scope: 'No usable pause lifecycle.' }
   },
   {
-    ...ENRICHED_CONTRACTS[0]!,
+    ...ENRICHED_CONTRACTS[0],
     address: '0x0000000000000000000000000000000000000004',
     type: 'UnknownContract',
     pauseStatus: 'unavailable' as const,
@@ -104,7 +104,7 @@ function mountComponent() {
 describe('[US-CONTRACT-001][US-CONTRACT-002] ManagedContractsTable.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.spyOn(contractReads, 'readManagedContracts').mockResolvedValue(ENRICHED_CONTRACTS as never)
+    vi.spyOn(contractReads, 'readManagedContracts').mockResolvedValue(ENRICHED_CONTRACTS)
   })
 
   it('uses one Board-action query and one selected-contract controller for both responsive triggers', async () => {
@@ -117,27 +117,25 @@ describe('[US-CONTRACT-001][US-CONTRACT-002] ManagedContractsTable.vue', () => {
     expect(wrapper.findAll('[data-test="contract-action-trigger"]')).toHaveLength(4)
 
     const triggers = wrapper.findAll('[data-test="contract-action-trigger"]')
-    await triggers[0]!.trigger('click')
+    await triggers[0].trigger('click')
     await wrapper.vm.$nextTick()
 
     expect(wrapper.getComponent(ActionControllerStub).props()).toMatchObject({
-      row: expect.objectContaining({ address: CONTRACTS[0]!.address }),
+      row: expect.objectContaining({ address: CONTRACTS[0].address }),
       open: 'details'
     })
 
-    await triggers[3]!.trigger('click')
+    await triggers[3].trigger('click')
     await wrapper.vm.$nextTick()
 
     expect(wrapper.getComponent(ActionControllerStub).props()).toMatchObject({
-      row: expect.objectContaining({ address: CONTRACTS[1]!.address }),
+      row: expect.objectContaining({ address: CONTRACTS[1].address }),
       open: 'details'
     })
   })
 
   it('[AC-US-CONTRACT-001-02] filters only contracts with verified active or paused states', async () => {
-    vi.spyOn(contractReads, 'readManagedContracts').mockResolvedValueOnce(
-      CAPABILITY_CONTRACTS as never
-    )
+    vi.spyOn(contractReads, 'readManagedContracts').mockResolvedValueOnce(CAPABILITY_CONTRACTS)
     const wrapper = mountComponent()
     await flushPromises()
 

@@ -50,7 +50,7 @@ describe('journalLedgerPresenter', () => {
       quantityDisplay: '0.000382',
       rate: '$2,698.41899'
     })
-    expect(rows[1]!.quantityDisplay).toBe('0.000382')
+    expect(rows[1].quantityDisplay).toBe('0.000382')
     expect(journal).toEqual(original)
   })
 

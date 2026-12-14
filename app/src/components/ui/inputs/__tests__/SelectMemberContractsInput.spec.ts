@@ -117,7 +117,7 @@ describe('SelectMemberContractsInput.vue', () => {
     const memberRows = wrapper.findAll('[data-test="user-row"]')
     expect(memberRows.length).toBeGreaterThan(0)
     expect(memberRows[0]).toBeDefined()
-    await memberRows[0]!.trigger('click')
+    await memberRows[0].trigger('click')
     await wrapper.vm.$nextTick()
 
     const emitted = wrapper.emitted('selectItem')
@@ -135,7 +135,7 @@ describe('SelectMemberContractsInput.vue', () => {
     const contractRows = wrapper.findAll('[data-test="contract-row"]')
     expect(contractRows.length).toBeGreaterThan(0)
     expect(contractRows[0]).toBeDefined()
-    await contractRows[0]!.trigger('click')
+    await contractRows[0].trigger('click')
     await wrapper.vm.$nextTick()
 
     const emitted = wrapper.emitted('selectItem')

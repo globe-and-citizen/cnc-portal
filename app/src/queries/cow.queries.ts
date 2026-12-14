@@ -45,6 +45,6 @@ export function useGetCowTransactionOrdersQuery(txHashes: MaybeRefOrGetter<reado
       }))
     ),
     combine: (queries) =>
-      queries.map((query, index) => ({ ...query, txHash: toValue(txHashes)[index]! }))
+      queries.map((query, index) => ({ ...query, txHash: toValue(txHashes)[index] }))
   })
 }

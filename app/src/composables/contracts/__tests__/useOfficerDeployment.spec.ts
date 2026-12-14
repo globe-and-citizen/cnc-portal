@@ -28,7 +28,7 @@ const TX_HASH = '0xdeadbeef00000000000000000000000000000000000000000000000000000
 // Stub out the V3 executor dependency — we're testing the deployment helper,
 // not its simulate/write/wait plumbing.
 vi.mock('../useContractWritesV3', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual = await importOriginal<typeof import('../useContractWritesV3')>()
   return {
     ...actual,
     executeContractWrite: vi.fn()
@@ -37,7 +37,7 @@ vi.mock('../useContractWritesV3', async (importOriginal) => {
 
 // Fix OFFICER_BEACON so the `if (!OFFICER_BEACON)` guard doesn't fire.
 vi.mock('@/constant', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual = await importOriginal<typeof import('@/constant')>()
   return {
     ...actual,
     OFFICER_BEACON: '0xbeac00000000000000000000000000000000beac' as Address,
@@ -47,7 +47,7 @@ vi.mock('@/constant', async (importOriginal) => {
 
 // Stub beacon / deployment config helpers so we don't pull env.
 vi.mock('@/utils/contracts/deployment', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual = await importOriginal<typeof import('@/utils/contracts/deployment')>()
   return {
     ...actual,
     validateBeaconAddresses: vi.fn(),

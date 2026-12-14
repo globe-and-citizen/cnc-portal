@@ -161,12 +161,7 @@ export const triggerVModelUpdate = (
     }
   }
 
-  let component = element.__vueParentComponent as
-    | {
-        vnode?: { props?: Record<string, unknown> }
-        parent?: unknown
-      }
-    | undefined
+  let component = element.__vueParentComponent
 
   while (component) {
     const handler = component.vnode?.props?.['onUpdate:modelValue']

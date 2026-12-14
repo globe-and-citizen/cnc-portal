@@ -23,7 +23,7 @@ const source = (useCase: UseCase, over: Partial<JournalEntryDraft> = {}): Journa
   ...over
 })
 const entry = (useCase: UseCase, over: Partial<JournalEntryDraft> = {}) =>
-  finalizeJournal([source(useCase, over)])[0]!
+  finalizeJournal([source(useCase, over)])[0]
 
 describe('categoryLabelOf', () => {
   it('gathers the borrowing lifecycle from its liability and interest accounts', () => {
@@ -72,7 +72,7 @@ describe('categoryLabelOf', () => {
         credit: 'Cash — Bank',
         rawAmount: '1000000'
       })
-    ])[0]!
+    ])[0]
     expect(journal.internal).toBe(true)
     expect(categoryLabelOf(journal)).toBe('Transfer')
   })

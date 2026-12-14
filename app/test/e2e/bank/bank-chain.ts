@@ -36,7 +36,7 @@ async function readAddress(
     address,
     abi,
     functionName,
-    args: args as never
+    args: args
   }) as Promise<Address>
 }
 

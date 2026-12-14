@@ -1,7 +1,6 @@
 import { ADDR, usd } from './fixtures'
 import type { ContractType, TeamContract } from '@/types/teamContract'
 import { describe, expect, it } from 'vitest'
-import type { Address } from 'viem'
 import { assembleAccounting } from './assembleAccounting'
 
 const ROUTER = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
@@ -13,9 +12,9 @@ const contracts: TeamContract[] = (
     ['InvestorV1', INVESTOR]
   ] as [ContractType, string][]
 ).map(([type, address]) => ({
-  address: address as Address,
+  address: address,
   type,
-  deployer: ADDR.founder as Address,
+  deployer: ADDR.founder,
   admins: []
 }))
 

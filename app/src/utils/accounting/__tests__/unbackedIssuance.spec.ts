@@ -123,7 +123,7 @@ describe('splitUnbackedIssuance', () => {
     const entries = splitUnbackedIssuance([accrual(6), directMint(9)])
     const [owedLeg, unbackedLeg] = entries.filter((entry) => entry.useCase === 'DEFAULT-D')
 
-    expect(unbackedLeg!.sourceOperationId).toBe(`0x${'d'.repeat(64)}`)
-    expect(unbackedLeg!.id).not.toBe(owedLeg!.id)
+    expect(unbackedLeg.sourceOperationId).toBe(`0x${'d'.repeat(64)}`)
+    expect(unbackedLeg.id).not.toBe(owedLeg.id)
   })
 })

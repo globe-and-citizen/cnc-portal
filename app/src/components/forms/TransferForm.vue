@@ -147,7 +147,7 @@ const model = defineModel<TransferModel>({
   required: true,
   default: () => ({
     address: { name: '', address: '' },
-    token: { symbol: '', balance: 0, tokenId: 'usdc' as TokenId, price: 0, code: 'USD' },
+    token: { symbol: '', balance: 0, tokenId: 'usdc', price: 0, code: 'USD' },
     amount: '0'
   })
 })
@@ -158,7 +158,7 @@ const emit = defineEmits<{
 }>()
 
 const selectedTokenId = computed<TokenId>({
-  get: () => (model.value.token?.tokenId ?? 'usdc') as TokenId,
+  get: () => model.value.token?.tokenId ?? 'usdc',
   set: (id) => {
     const token = props.tokens.find((t) => t.tokenId === id)
     if (token) model.value.token = token

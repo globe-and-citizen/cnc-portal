@@ -84,7 +84,7 @@ describe('TrialBalanceView', () => {
     // Empty books show only the total row; only exercise row-select when account
     // rows are present. Clicking the row (not the account button) fires @select.
     if (rows.length <= 1) return wrapper.unmount()
-    await rows[0]!.trigger('click')
+    await rows[0].trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-test="drilldown-export-pdf"]').exists()).toBe(true)
     wrapper.unmount()

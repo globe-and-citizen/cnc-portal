@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildTables, exportTablesPdf } from '../pdf'
-import type { Address } from 'viem'
 import type { CncAccounting } from '@/utils/accounting/assemble'
 import { LEDGER_COLUMN_WIDTHS } from '@/utils/accounting/ledgerColumns'
 import { USDC_ADDRESS } from '@/constant'
@@ -15,7 +14,7 @@ const TX_HASH = `0x${'a'.repeat(64)}`
 /** A tiny live book: one $100 client deposit into the Bank → Service Revenue 100. */
 function sampleBooks(): CncAccounting {
   return assembleAccounting({
-    contracts: [{ type: 'Bank', address: BANK as Address, deployer: BANK as Address, admins: [] }],
+    contracts: [{ type: 'Bank', address: BANK, deployer: BANK, admins: [] }],
     bankEvents: {
       bankDeposits: { items: [] },
       bankTokenDeposits: {
@@ -115,7 +114,7 @@ describe('buildTables (complete report selection)', () => {
     expect(totalRow[2]).toBe('Total movements')
     expect(totalRow[9]).toBe('$100.00') // Debit total
     expect(totalRow[10]).toBe('$100.00') // Credit total
-    expect(ledger.body[0]![3]).toBe(formatTxHash(TX_HASH))
+    expect(ledger.body[0][3]).toBe(formatTxHash(TX_HASH))
   })
 
   it('renders the Activity column via the supplied name resolver', () => {
@@ -158,11 +157,11 @@ describe('buildTables (section selection)', () => {
 
   it('honours a concrete-account filter and retains every journal line', () => {
     const books = sampleBooks()
-    const accountId = books.journal[0]!.lines[0]!.account.id
+    const accountId = books.journal[0].lines[0].account.id
     const [ledger] = buildTables(books, [{ key: 'ledger', journalAccounts: [accountId] }])
     expect(ledger.body).toHaveLength(3)
-    expect(ledger.body[0]![5]).toBe('Cash — Bank')
-    expect(ledger.body[1]![5]).toBe('Service Revenue')
+    expect(ledger.body[0][5]).toBe('Cash — Bank')
+    expect(ledger.body[1][5]).toBe('Service Revenue')
     expect(ledger.body.at(-1)![9]).toBe('$100.00')
   })
 
@@ -181,7 +180,7 @@ describe('buildTables (section selection)', () => {
 
   it('drills a single account, heading and total scoped to it (issue #2249)', () => {
     const books = sampleBooks()
-    const accountId = books.journal[0]!.lines[0]!.account.id
+    const accountId = books.journal[0].lines[0].account.id
     const [ledger] = buildTables(books, [
       {
         key: 'ledger',
@@ -202,7 +201,7 @@ describe('buildTables (section selection)', () => {
     const [ledger] = buildTables(sampleBooks(), [
       {
         key: 'ledger',
-        journalAccounts: [sampleBooks().journal[0]!.lines[1]!.account.id],
+        journalAccounts: [sampleBooks().journal[0].lines[1].account.id],
         journalAccountLabel: 'Earnings to date',
         journalAccountMovements: { debit: '$100.00', credit: '$100.00' }
       }

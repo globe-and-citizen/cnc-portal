@@ -41,7 +41,7 @@ async function read<T>(
     address: contract,
     abi: loadedArtifact.abi,
     functionName,
-    args: args as never
+    args: args
   }) as Promise<T>
 }
 

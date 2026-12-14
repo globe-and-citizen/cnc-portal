@@ -105,12 +105,12 @@ describe('exact accounting precision', () => {
     ])
 
     expect(journal).toHaveLength(1)
-    expect(journal[0]!.lines.map((line) => line.debit ?? line.credit)).toEqual([
+    expect(journal[0].lines.map((line) => line.debit ?? line.credit)).toEqual([
       usd(100),
       usd(1),
       usd(101)
     ])
-    expect(journal[0]!.lines[0]!.movement).toMatchObject({
+    expect(journal[0].lines[0].movement).toMatchObject({
       rawAmount: 100_000_000n,
       decimals: 6,
       rate: usdRateFromNumber(1)

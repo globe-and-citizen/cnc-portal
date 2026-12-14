@@ -250,7 +250,7 @@ watch(
         try {
           const { functionName, args } = decodeFunctionData({ abi, data: txData.input })
           const abiFunction = abi.find(
-            (item) => item.type === 'function' && (item as AbiFunction).name === functionName
+            (item) => item.type === 'function' && item.name === functionName
           ) as AbiFunction | undefined
 
           const params: DecodedParam[] = (args ?? []).map((arg, i) => {

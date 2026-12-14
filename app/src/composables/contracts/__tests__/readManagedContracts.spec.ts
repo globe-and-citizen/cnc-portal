@@ -57,7 +57,7 @@ describe('readManagedContracts pause capability reads', () => {
       return Promise.reject(new Error('Unexpected contract read'))
     })
 
-    const result = await readManagedContracts([CONTRACTS[0]!], '2.0.1')
+    const result = await readManagedContracts([CONTRACTS[0]], '2.0.1')
 
     expect(result?.[0]?.pauseStatus).toBe('paused')
   })
@@ -70,13 +70,13 @@ describe('readManagedContracts pause capability reads', () => {
       return Promise.reject(new Error('RPC unavailable'))
     })
 
-    const result = await readManagedContracts([CONTRACTS[0]!], '2.0.1')
+    const result = await readManagedContracts([CONTRACTS[0]], '2.0.1')
 
     expect(result?.[0]?.pauseStatus).toBe('unavailable')
   })
 
   it('[AC-US-CONTRACT-001-10] does not probe pause state for an unresolved generation', async () => {
-    const result = await readManagedContracts([CONTRACTS[0]!], 'unknown')
+    const result = await readManagedContracts([CONTRACTS[0]], 'unknown')
 
     expect(result?.[0]?.pauseStatus).toBe('unavailable')
     expect(

@@ -141,15 +141,15 @@ describe('useTeamListTreasuryBalances', () => {
       '27%',
       '73%'
     ])
-    const queries = toValue(useQueriesFn.mock.calls[0]![0].queries)
+    const queries = toValue(useQueriesFn.mock.calls[0][0].queries)
     expect(queries).toHaveLength(1)
     expect(queries[0].queryKey).toContain('safe-client')
     expect(queries[0].queryKey.at(-1)).toBe('USD')
     expect(queries[0].refetchInterval({ state: { error: null } })).toBe(60000)
 
     currency.code = 'EUR'
-    safeResults.value[0]!.data = { fiatTotal: '1.05624', items: [] }
-    expect(toValue(useQueriesFn.mock.calls[0]![0].queries)[0].queryKey.at(-1)).toBe('EUR')
+    safeResults.value[0].data = { fiatTotal: '1.05624', items: [] }
+    expect(toValue(useQueriesFn.mock.calls[0][0].queries)[0].queryKey.at(-1)).toBe('EUR')
     expect(treasuryByTeamId.value['1']?.formattedTotal).toBe('€1.46')
   })
 
@@ -158,11 +158,11 @@ describe('useTeamListTreasuryBalances', () => {
       ref([makeTeam('1', [BANK, SAFE]), makeTeam('2', [BANK])])
     )
     queryData.value = { [BANK]: { usdc: 500000n } }
-    safeResults.value[0]!.isLoading = true
+    safeResults.value[0].isLoading = true
     expect(treasuryByTeamId.value['1']?.state).toBe('loading')
     expect(treasuryByTeamId.value['2']?.formattedTotal).toBe('$0.50')
 
-    safeResults.value[0]!.isLoading = false
+    safeResults.value[0].isLoading = false
     expect(treasuryByTeamId.value['1']?.formattedTotal).toBe('$0.50')
     expect(treasuryByTeamId.value['1']?.accountShares.map((share) => share.label)).toEqual(['Bank'])
   })

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Address } from 'viem'
 import ClaimHistoryWeekNavigator from '@/components/sections/ClaimHistoryView/ClaimHistoryWeekNavigator.vue'
 import type { WeeklyClaim } from '@/types'
 import { createTestingPinia } from '@pinia/testing'
@@ -51,7 +50,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
   const createWrapper = () =>
     mount(ClaimHistoryWeekNavigator, {
       props: {
-        memberAddress: baseWeeklyClaim.memberAddress as Address,
+        memberAddress: baseWeeklyClaim.memberAddress,
         modelValue: selectedWeek
       },
       global: {
@@ -111,7 +110,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
       isoString: thirdWeek.isoString
     })
 
-    await wrapper.setProps({ modelValue: secondWeek as typeof selectedWeek })
+    await wrapper.setProps({ modelValue: secondWeek })
     expect(wrapper.find('.text-emerald-900').exists()).toBe(true)
   })
 
@@ -122,7 +121,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
       ...currentClaim,
       weekStart: selectedWeek.isoString,
       claims: []
-    } as WeeklyClaim
+    }
 
     const wrapper = createWrapper()
     const chartOption = getChartOption(wrapper)
@@ -141,7 +140,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
     mockWeeklyClaimData[0] = {
       ...currentClaim,
       weekStart: '2030-01-07T00:00:00.000Z'
-    } as WeeklyClaim
+    }
 
     const wrapper = createWrapper()
     const chartOption = getChartOption(wrapper)
@@ -186,7 +185,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
           wage: currentClaim.wage
         }
       ]
-    } as WeeklyClaim
+    }
 
     const wrapper = createWrapper()
     const chartOption = getChartOption(wrapper)

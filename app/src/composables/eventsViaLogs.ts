@@ -257,8 +257,7 @@ export async function scanContractLogs<T>(
   const gaps: ScanGap[] = []
 
   await Promise.all(
-    targets.map(async ({ address, fromBlock }) => {
-      const contract = address as Address
+    targets.map(async ({ address: contract, fromBlock }) => {
       try {
         const rawLogs = await client.getLogs({
           address: contract,
@@ -281,7 +280,7 @@ export async function scanContractLogs<T>(
           }
         }
       } catch (error) {
-        gaps.push({ address, error })
+        gaps.push({ address: contract, error })
       }
     })
   )

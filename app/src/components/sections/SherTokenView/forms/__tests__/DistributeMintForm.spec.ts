@@ -98,7 +98,7 @@ describe('DistributeMintForm.vue', () => {
     expect(submitted).toBeTruthy()
     const payload = submitted?.[0]?.[0] as Array<{ shareholder: string; amount: bigint }>
     expect(payload).toHaveLength(1)
-    expect(payload[0]!.shareholder).toBe(validAddress)
-    expect(typeof payload[0]!.amount).toBe('bigint')
+    expect(payload[0].shareholder).toBe(validAddress)
+    expect(typeof payload[0].amount).toBe('bigint')
   })
 })

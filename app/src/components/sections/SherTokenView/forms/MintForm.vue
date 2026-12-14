@@ -58,11 +58,11 @@
 </template>
 
 <script setup lang="ts">
-import { type StakeMode, type StakePayload } from '@/types/investor'
 import { computed, reactive, ref, watch } from 'vue'
 import { isAddress, parseUnits } from 'viem'
 import MintStakeSection from './MintStakeSection.vue'
 import SelectMemberContractsInput from '@/components/ui/inputs/SelectMemberContractsInput.vue'
+import { type StakePayload } from '@/types/investor'
 import { TOKEN_DECIMALS } from '@/utils/investors/mintAllocation'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import { formatAmountWithPrecision } from '@/utils/currency/display'
@@ -77,7 +77,7 @@ const state = reactive({
   stake: {
     amount: 0,
     percentage: 0,
-    stakeMode: 'ending' as StakeMode
+    stakeMode: 'ending'
   }
 })
 const mintErrorMessage = ref<string | null>(null)

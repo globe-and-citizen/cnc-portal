@@ -172,7 +172,7 @@ export function toFixedReturnOfferParams(
   const isWhitelist = form.access === 'whitelist'
 
   return {
-    token: token.address as Address,
+    token: token.address,
     fundingTarget: parseUnits(String(form.principal), token.decimals),
     interestRateBps: BigInt(Math.round(form.rate * 100)),
     maturityDate: BigInt(
@@ -182,7 +182,7 @@ export function toFixedReturnOfferParams(
     fundingAccess: FUNDING_ACCESS_INDEX[form.access],
     isCapEnabled: form.capOn,
     lenderCap: form.capOn ? parseUnits(String(form.cap), token.decimals) : 0n,
-    whitelistAddrs: isWhitelist ? whitelist.map((w) => w.address as Address) : [],
+    whitelistAddrs: isWhitelist ? whitelist.map((w) => w.address) : [],
     allocations: isWhitelist
       ? whitelist.map((w) => parseUnits(String(w.amount ?? 0), token.decimals))
       : []

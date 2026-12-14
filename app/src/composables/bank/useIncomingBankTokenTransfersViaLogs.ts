@@ -1,5 +1,4 @@
 import {
-  type ContractAddressInput,
   type EventMapContext,
   type ScanTarget,
   str,
@@ -64,7 +63,7 @@ export function useIncomingBankTokenTransfersViaLogs(
   const targets = computed(() => bankScanTargets(officers.data.value, toValue(currentBankAddress)))
 
   const events = useContractEventsViaLogs<IncomingBankTokenTransferFeed>({
-    contractAddress: targets as unknown as MaybeRefOrGetter<ContractAddressInput>,
+    contractAddress: targets,
     queryKey: computed(() => `incoming-bank-token-transfers-${recipient.value}`),
     eventAbi: BANK_TOKEN_TRANSFER_ABI,
     empty,

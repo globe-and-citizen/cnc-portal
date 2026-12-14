@@ -15,7 +15,7 @@ const walletWriteMethods = new Set([
 
 export function getInjectedProvider(): Eip1193Provider {
   // @ts-expect-error - TypeScript may not recognize window.ethereum as Eip1193Provider
-  const provider = (globalThis.window as Window & typeof globalThis)?.ethereum
+  const provider = globalThis.window?.ethereum
 
   if (!provider) {
     throw new Error('No injected Ethereum provider found')

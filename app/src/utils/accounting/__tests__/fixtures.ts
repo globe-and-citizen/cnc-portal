@@ -3,9 +3,9 @@
  * {@link MapperContext} with hand-picked addresses and a stub FX rate, so each
  * mapper spec can exercise pure logic without Vue, the chain, or a price oracle.
  */
-import { type Address, formatUnits, parseUnits } from 'viem'
 import type { JournalEntry, UsdAmount } from '@/utils/accounting/types'
 import { type TokenId, USDC_ADDRESS } from '@/constant'
+import { formatUnits, parseUnits } from 'viem'
 import {
   usdAmountFromToken,
   usdAmountToNumber,
@@ -132,7 +132,7 @@ export function makeCtx(overrides: Partial<MapperContext> = {}): MapperContext {
     return 'native'
   }
   return {
-    internalAddresses: new Set(Object.keys(POCKETS) as Address[]),
+    internalAddresses: new Set(Object.keys(POCKETS)),
     toUsd: (amount, token) => Number(formatUnits(amount, DECIMALS[token])) * RATE[token],
     tokenIdOf,
     pocketOf: (address) => (address ? (POCKETS[address.toLowerCase()] ?? null) : null),
@@ -202,11 +202,11 @@ export function draftUsdValue(entry: JournalEntryDraft): number {
 export function sampleBooks(): CncAccounting {
   return assembleAccounting({
     contracts: [
-      { type: 'Bank', address: ADDR.bank as Address, deployer: ADDR.bank as Address, admins: [] },
+      { type: 'Bank', address: ADDR.bank, deployer: ADDR.bank, admins: [] },
       {
         type: 'ExpenseAccountEIP712',
-        address: ADDR.expense as Address,
-        deployer: ADDR.bank as Address,
+        address: ADDR.expense,
+        deployer: ADDR.bank,
         admins: []
       }
     ],

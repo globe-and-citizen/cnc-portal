@@ -43,7 +43,7 @@ export const mockUseSafeBalances = {
         ...mockUseSafeBalances.assets.data.value.map((row): SafeClientBalance => ({
           tokenInfo: {
             type: 'ERC20',
-            address: row.asset.address!,
+            address: row.asset.address,
             name: row.asset.name,
             symbol: row.asset.symbol,
             decimals: row.asset.decimals ?? 18,

@@ -98,13 +98,13 @@
 </template>
 
 <script setup lang="ts">
-import { type Address, isAddress } from 'viem'
 import { onMounted, ref } from 'vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
 import OwnershipRecipientOptionCard from '../OwnershipRecipientOptionCard.vue'
 import SelectMemberInput from '@/components/ui/inputs/SelectMemberInput.vue'
 import type { User } from '@/types'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
+import { isAddress } from 'viem'
 import { onClickOutside } from '@vueuse/core'
 import { useTeamStore } from '@/stores'
 import { z } from 'zod'
@@ -145,7 +145,7 @@ const handleTransferOwnership = () => {
   }
   addressError.value = ''
   if (selectedOption.value === 'member') {
-    emits('transfer-ownership', input.value.address as Address)
+    emits('transfer-ownership', input.value.address)
   } else if (selectedOption.value === 'bod') {
     emits('transfer-ownership', teamStore.getContractAddressByType('BoardOfDirectors'))
   }

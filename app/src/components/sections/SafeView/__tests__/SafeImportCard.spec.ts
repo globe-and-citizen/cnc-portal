@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { mockTeamData, mockTeamStore, mockToast, mockUserStore } from '@/tests/mocks'
-import type { Address } from 'viem'
 import SafeImportCard from '../SafeImportCard.vue'
 import { ref } from 'vue'
 
@@ -148,7 +147,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
     const DEFAULT_SAFE = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
     const REMOVED_SAFE = '0xcccccccccccccccccccccccccccccccccccccccc'
     const safe = (address: string, removedAt: string | null = null) => ({
-      address: address as Address,
+      address: address,
       type: 'Safe' as const,
       deployer: mockTeamData.ownerAddress,
       admins: [],

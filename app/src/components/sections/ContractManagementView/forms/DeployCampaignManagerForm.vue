@@ -108,7 +108,7 @@ function deployCampaignManager(event: FormSubmitEvent<CampaignManagerDeploymentS
   submissionError.value = null
   deployContract.mutate(
     {
-      bankAddress: event.data.bankAddress as Address,
+      bankAddress: event.data.bankAddress,
       costPerClick: event.data.costPerClick,
       costPerImpression: event.data.costPerImpression
     },

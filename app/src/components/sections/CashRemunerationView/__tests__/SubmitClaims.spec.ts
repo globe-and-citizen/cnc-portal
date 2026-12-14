@@ -133,7 +133,7 @@ describe('SubmitClaims', () => {
     mockTeamStore.currentTeamMeta = {
       isPending: false,
       data: { ...previous.data, isMigrated: false }
-    } as typeof mockTeamStore.currentTeamMeta
+    }
 
     try {
       const wrapper = createComponent({ weeklyClaim: { status: 'pending' } })
@@ -293,7 +293,7 @@ describe('SubmitClaims', () => {
       mockTeamStore.currentTeamMeta = {
         ...teamMetaBefore,
         data: { ...teamMetaBefore.data, requireWeeklyGoals }
-      } as typeof mockTeamStore.currentTeamMeta
+      }
     }
 
     beforeEach(() => setTeamRequiresWeeklyGoals(true))

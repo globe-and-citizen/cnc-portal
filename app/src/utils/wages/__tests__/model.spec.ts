@@ -122,7 +122,7 @@ describe('buildWageClaimPayload', () => {
 
     const payload = buildWageClaimPayload({
       weeklyClaim,
-      getTokenAddress: (type) => `0x${type}` as Address
+      getTokenAddress: (type) => `0x${type}`
     })
 
     expect(payload.minutesWorked).toBe(MINUTES_26H30)

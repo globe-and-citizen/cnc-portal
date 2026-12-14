@@ -59,7 +59,7 @@ describe('Contract Management pause status presentation', () => {
 
   it('[AC-US-CONTRACT-001-05] labels an unsupported pause capability on mobile', () => {
     const wrapper = mount(ManagedContractMobileCard, {
-      props: { row: rows[2]! },
+      props: { row: rows[2] },
       global: { stubs: globalStubs }
     })
 

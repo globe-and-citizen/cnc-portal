@@ -117,7 +117,7 @@ export async function rawTokenTransferLogs(
       return [...incoming, ...outgoing]
     })
   )
-  return perToken.flat() as unknown as DecodedLogLike[]
+  return perToken.flat()
 }
 
 export const empty = (): BankEventFeed => ({

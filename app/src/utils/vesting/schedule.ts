@@ -193,7 +193,7 @@ export function buildAddVestingArgs(
   data: VestingCreation
 ): readonly [Address, bigint, bigint, bigint, bigint] {
   return [
-    data.member.address as Address,
+    data.member.address,
     BigInt(Math.floor(data.startAt.getTime() / 1000)),
     BigInt(data.durationMinutes * 60),
     BigInt(data.cliffMinutes * 60),

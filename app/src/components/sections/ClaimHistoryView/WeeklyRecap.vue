@@ -172,7 +172,7 @@ const hourlyRateInUserCurrency = computed(() =>
 
 const overtimeHourlyRateInUserCurrency = computed(() =>
   effectiveWage.value?.overtimeRatePerHour
-    ? getHourlyRateInUserCurrency(effectiveWage.value.overtimeRatePerHour as RatePerHour[])
+    ? getHourlyRateInUserCurrency(effectiveWage.value.overtimeRatePerHour)
     : 0
 )
 

@@ -9,7 +9,6 @@ import {
   toLenderOffering
 } from '../offer'
 import { describe, expect, it } from 'vitest'
-import type { Address } from 'viem'
 import { USDC_ADDRESS } from '@/constant'
 
 const ARBITRARY_TOKEN = '0x1111111111111111111111111111111111111111' as const
@@ -337,7 +336,7 @@ describe('isLendingOfferAcceptingFunds', () => {
 describe('decimalsForFixedReturnToken', () => {
   it('resolves a known token from SUPPORTED_TOKENS', () => {
     // USDC is always present and 6-decimal — see SUPPORTED_TOKENS in @/constant.
-    expect(decimalsForFixedReturnToken(findCreditToken('USDC')!.address as Address)).toBe(6)
+    expect(decimalsForFixedReturnToken(findCreditToken('USDC')!.address)).toBe(6)
   })
 
   it('returns undefined for a token outside SUPPORTED_TOKENS', () => {

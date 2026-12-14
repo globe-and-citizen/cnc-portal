@@ -11,9 +11,9 @@ const FEE_COLLECTOR = '0x5FbDB2315678afecb367f032d93F642f64180aa3'
 const EXTERNAL = '0x9999999999999999999999999999999999999999'
 
 const contract = (type: TeamContract['type'], address: string): TeamContract => ({
-  address: address as TeamContract['address'],
+  address: address,
   type,
-  deployer: BANK as TeamContract['deployer'],
+  deployer: BANK,
   admins: []
 })
 

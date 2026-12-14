@@ -1,5 +1,4 @@
 import { mockElectionsReads, mockElectionsWrites } from '../mocks/contract.mock'
-import type { Address } from 'viem'
 import { computed } from 'vue'
 import { vi } from 'vitest'
 
@@ -10,9 +9,7 @@ import { vi } from 'vitest'
  * away and exercise what the pages do before the team's contracts have landed.
  */
 vi.mock('@/composables/elections/reads', () => ({
-  useElectionsAddress: vi.fn(() =>
-    computed(() => mockElectionsReads.address.data.value as Address | undefined)
-  ),
+  useElectionsAddress: vi.fn(() => computed(() => mockElectionsReads.address.data.value)),
   useElectionsOwner: vi.fn(() => mockElectionsReads.owner),
   useElectionsNextElectionId: vi.fn(() => mockElectionsReads.nextElectionId),
   useElectionsGetElection: vi.fn(() => mockElectionsReads.getElection),

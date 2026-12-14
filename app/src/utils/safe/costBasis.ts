@@ -160,12 +160,12 @@ function chronologicalTransactions(
   safeAddress: string
 ): Transaction[] {
   return [...groupSafeTransfers([...movements].reverse())]
-    .sort(([, a], [, b]) => a[0]!.blockNumber - b[0]!.blockNumber)
+    .sort(([, a], [, b]) => a[0].blockNumber - b[0].blockNumber)
     .map(([txHash, rows]) => {
       const { interest, exchanged } = splitAccruedInterest(rows, safeAddress)
       return {
         txHash,
-        executionDate: rows[0]!.executionDate,
+        executionDate: rows[0].executionDate,
         rows: exchanged,
         legs: safeTransactionLegs(exchanged, safeAddress),
         interestLegs: safeTransactionLegs(interest, safeAddress)
@@ -269,8 +269,8 @@ function createLedger({ prices, isStable, feeOf }: SafeCostBasisSources) {
     }
     const event = { txHash, executionDate, kind: 'swap' as const, swap: exchange }
     prorate(valueUsd, given, day).forEach((proceeds, index) => {
-      const { quantity } = given[index]!
-      const position = positionOf(given[index]!)
+      const { quantity } = given[index]
+      const position = positionOf(given[index])
       const pnlUsd = realizeExit(position, proceeds, exitAtAverageCost(position, quantity))
       const priceUsd = proceeds === null ? null : proceeds / quantity
       record(position, { ...event, quantity, priceUsd, pnlUsd })
@@ -287,8 +287,8 @@ function createLedger({ prices, isStable, feeOf }: SafeCostBasisSources) {
       })
     }
     entryCosts(received, valueUsd, day).forEach((costUsd, index) => {
-      const { quantity } = received[index]!
-      const position = positionOf(received[index]!)
+      const { quantity } = received[index]
+      const position = positionOf(received[index])
       enterPosition(position, quantity, costUsd)
       const priceUsd = costUsd === null ? null : costUsd / quantity
       record(position, { ...event, quantity, priceUsd, pnlUsd: null })

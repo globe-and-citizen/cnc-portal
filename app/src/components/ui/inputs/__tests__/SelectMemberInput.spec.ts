@@ -58,7 +58,7 @@ describe('SelectMemberInput', () => {
     mockTeamStore.currentTeamMeta.data = {
       ...mockTeamStore.currentTeam,
       members: [TEAM_MEMBER as Member]
-    } as typeof mockTeamStore.currentTeamMeta.data
+    }
     vi.mocked(useGetSearchUsersQuery).mockReturnValue({
       data: ref({ users: [TEAM_MEMBER, EXTERNAL_USER] }),
       isFetching: ref(false),
