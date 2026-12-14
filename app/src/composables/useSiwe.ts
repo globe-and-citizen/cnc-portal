@@ -154,7 +154,9 @@ export function useSiweMutation() {
         user.nonce || '',
         user.imageUrl || ''
       )
-      if (userDataStore.confirmSession(accessToken)) router.push('/teams')
+      if (userDataStore.confirmSession(accessToken)) {
+        router.push('/teams').catch((error) => log.error('Failed to navigate after sign-in', error))
+      }
     },
     onError: (err) => {
       log.error('siwe error', err)
