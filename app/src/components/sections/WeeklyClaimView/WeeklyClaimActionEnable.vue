@@ -65,9 +65,9 @@ const enableClaim = () => {
           toast.add({ title: 'Failed to update Claim status', color: 'error' })
         }
 
-        queryClient.invalidateQueries({
-          queryKey: weeklyClaimKeys.teams()
-        })
+        queryClient
+          .invalidateQueries({ queryKey: weeklyClaimKeys.teams() })
+          .catch((error) => log.error('Failed to refresh weekly claims:', error))
 
         emit('close')
       },

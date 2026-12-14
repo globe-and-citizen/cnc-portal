@@ -276,7 +276,9 @@ const submitExpenseAccountTransfer = (args: ExpenseTransferArgs) => {
       onSuccess: () => {
         toast.add({ title: 'Transfer Successful', color: 'success' })
         showModal.value = { mount: false, show: false }
-        queryClient.invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+        queryClient
+          .invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+          .catch((error) => log.error('Failed to refresh expenses:', error))
       },
       onError: (err) => {
         log.error('Expense account transfer failed:', err)

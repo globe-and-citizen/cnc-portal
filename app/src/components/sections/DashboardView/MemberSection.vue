@@ -143,6 +143,7 @@ import SetMemberWageModal from './SetMemberWageModal.vue'
 import type { TableColumn } from '@nuxt/ui'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
+import { log } from '@/lib/logging'
 import { teamKeys } from '@/queries/team.queries'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useTeamStore } from '@/stores'
@@ -188,7 +189,9 @@ const toggleWageStatus = (wage: Wage) => {
     {
       onSuccess: () => {
         toast.add({ title: `Wage ${actionLabel} successfully`, color: 'success' })
-        queryClient.invalidateQueries({ queryKey: teamKeys.detail(String(teamId.value)) })
+        queryClient
+          .invalidateQueries({ queryKey: teamKeys.detail(String(teamId.value)) })
+          .catch((error) => log.error('Failed to refresh team members:', error))
       },
       onError: () => toast.add({ title: `Failed to ${action} wage`, color: 'error' })
     }

@@ -110,11 +110,7 @@ const {
   functionName: 'removeAdmin'
 })
 
-const {
-  data: admins,
-  refetch: executeGetAdminList,
-  error: errorGetAdminList
-} = useReadContract({
+const { data: admins, error: errorGetAdminList } = useReadContract({
   functionName: 'getAdminList',
   address: managerAddress,
   abi: adCampaignManagerAbi
@@ -149,7 +145,6 @@ function submitAdminChange(adminAddress: Address, action: string) {
       {
         onSuccess: () => {
           toast.add({ title: 'Admin removed successfully', color: 'success' })
-          executeGetAdminList()
         }
       }
     )
@@ -160,7 +155,6 @@ function submitAdminChange(adminAddress: Address, action: string) {
         onSuccess: () => {
           toast.add({ title: 'Admin added successfully', color: 'success' })
           newAdminAddress.value = ''
-          executeGetAdminList()
         }
       }
     )

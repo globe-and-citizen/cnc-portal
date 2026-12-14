@@ -33,7 +33,7 @@ vi.mock('@nuxt/ui/components/Table.vue', () => ({
 }))
 
 const mockMutateToggle = vi.fn()
-const mockInvalidateQueries = vi.fn()
+const mockInvalidateQueries = vi.fn().mockResolvedValue(undefined)
 
 const teamStoreState = {
   currentTeamId: '1',

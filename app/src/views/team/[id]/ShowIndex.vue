@@ -59,7 +59,7 @@ const teamOutletKey = computed(() => {
 })
 
 const { mutate: syncWeeklyClaims } = useSyncWeeklyClaimsMutation()
-const { mutateAsync: syncContracts } = useSyncContractsMutation()
+const { mutate: syncContracts } = useSyncContractsMutation()
 
 onMounted(() => {
   if (route.params.id) {
