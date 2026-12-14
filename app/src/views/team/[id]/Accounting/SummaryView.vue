@@ -133,7 +133,7 @@ function onGenerate({ format, keys }: { format: ExportFormat; keys: SectionKey[]
   const specs = keys.map((key): SectionSpec => ({ key, from, to, asOf: to }))
   const report: SectionSpec = { key: 'summary', from, to }
   if (format === 'pdf') {
-    exportPdf(
+    void exportPdf(
       specs,
       {
         filename: exportFilename(report, 'pdf'),
@@ -143,7 +143,7 @@ function onGenerate({ format, keys }: { format: ExportFormat; keys: SectionKey[]
       'Accounting report exported to PDF'
     )
   } else {
-    exportExcel(specs, exportFilename(report, 'xlsx'), 'Accounting report exported to Excel')
+    void exportExcel(specs, exportFilename(report, 'xlsx'), 'Accounting report exported to Excel')
   }
 }
 </script>
