@@ -213,7 +213,7 @@ watch(
   { deep: true }
 )
 
-const handleAddSigners = async () => {
+const handleAddSigners = () => {
   if (!canSubmit.value) {
     errorMessage.value = 'Please add at least one valid signer'
     return

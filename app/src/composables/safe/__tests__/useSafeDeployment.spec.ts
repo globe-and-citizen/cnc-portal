@@ -52,7 +52,7 @@ const setConnectedUser = (address: Address | null) => {
 }
 
 describe('[US-SAFE-001] deploySafe', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
     setConnectedUser(OWNER)
     vi.mocked(executeContractWrite).mockResolvedValue({
@@ -128,7 +128,7 @@ describe('[US-SAFE-001] deploySafe', () => {
 })
 
 describe('useDeploySafe (TanStack wrapper)', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
     setConnectedUser(OWNER)
     vi.mocked(executeContractWrite).mockResolvedValue({

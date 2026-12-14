@@ -63,28 +63,28 @@ describe('[US-COMPANIES-003] Team Store', () => {
   })
 
   describe('setCurrentTeamId', () => {
-    it('updates currentTeamId', async () => {
+    it('updates currentTeamId', () => {
       const store = useTeamStore()
-      await store.setCurrentTeamId('42')
+      store.setCurrentTeamId('42')
       expect(store.currentTeamId).toBe('42')
     })
 
-    it('flows the new id through to the query params ref', async () => {
+    it('flows the new id through to the query params ref', () => {
       const store = useTeamStore()
       const calls = vi.mocked(useGetTeamQuery).mock.calls
       const params = calls[calls.length - 1]![0]
-      await store.setCurrentTeamId('xyz')
+      store.setCurrentTeamId('xyz')
       expect(toValue(params.pathParams.teamId)).toBe('xyz')
     })
 
-    it('is a no-op when the id is unchanged', async () => {
+    it('is a no-op when the id is unchanged', () => {
       const store = useTeamStore()
-      await store.setCurrentTeamId('42')
+      store.setCurrentTeamId('42')
       const calls = vi.mocked(useGetTeamQuery).mock.calls
       const params = calls[calls.length - 1]![0]
       const teamIdRef = params.pathParams.teamId as { value: string | null }
       const valueRef = teamIdRef.value
-      await store.setCurrentTeamId('42')
+      store.setCurrentTeamId('42')
       expect(teamIdRef.value).toBe(valueRef)
       expect(store.currentTeamId).toBe('42')
     })

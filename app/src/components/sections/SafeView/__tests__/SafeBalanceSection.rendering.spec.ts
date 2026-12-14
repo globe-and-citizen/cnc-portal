@@ -191,7 +191,7 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
 
     vi.mocked(useStorage).mockReturnValue(mockCurrency as never)
     useQueryClientFn.mockReturnValue({
-      invalidateQueries: vi.fn(async () => undefined),
+      invalidateQueries: vi.fn(() => Promise.resolve(undefined)),
       getQueryData: vi.fn(() => undefined),
       setQueryData: vi.fn(() => undefined),
       removeQueries: vi.fn(() => undefined)

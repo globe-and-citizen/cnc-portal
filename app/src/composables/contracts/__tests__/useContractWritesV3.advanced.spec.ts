@@ -104,9 +104,9 @@ describe('useContractWritesV3 — onSuccess invalidation predicate', () => {
     // runs — e.g. the user navigated to another team mid-flight.
     const address = ref<Address | undefined>(ADDRESS)
     vi.mocked(simulateContract).mockResolvedValueOnce(okSimulation)
-    vi.mocked(writeContract).mockImplementationOnce(async () => {
+    vi.mocked(writeContract).mockImplementationOnce(() => {
       address.value = undefined
-      return HASH
+      return Promise.resolve(HASH)
     })
     vi.mocked(waitForTransactionReceipt).mockResolvedValueOnce(successReceipt())
 

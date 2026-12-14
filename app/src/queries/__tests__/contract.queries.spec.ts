@@ -8,7 +8,7 @@ vi.unmock('@/queries/contract.queries')
 vi.unmock('@/queries/team.queries')
 
 describe('contract.queries', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
     useMutationFn.mockImplementation(smartUseMutation)
     useQueryClientFn.mockReturnValue({

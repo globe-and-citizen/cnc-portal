@@ -284,8 +284,9 @@ describe('useContractWritesV3 — caller callbacks', () => {
     vi.mocked(waitForTransactionReceipt).mockResolvedValueOnce(successReceipt())
 
     const order: string[] = []
-    mockInvalidateQueries.mockImplementationOnce(async () => {
+    mockInvalidateQueries.mockImplementationOnce(() => {
       order.push('builtin-invalidate')
+      return Promise.resolve()
     })
     const onSuccess = vi.fn(async () => {
       order.push('caller-onSuccess-start')
@@ -304,9 +305,9 @@ describe('useContractWritesV3 — caller callbacks', () => {
   it('still fires onSuccess when the address went undefined and built-in invalidation was skipped', async () => {
     const address = ref<Address | undefined>(ADDRESS)
     vi.mocked(simulateContract).mockResolvedValueOnce(okSimulation)
-    vi.mocked(writeContract).mockImplementationOnce(async () => {
+    vi.mocked(writeContract).mockImplementationOnce(() => {
       address.value = undefined
-      return HASH
+      return Promise.resolve(HASH)
     })
     vi.mocked(waitForTransactionReceipt).mockResolvedValueOnce(successReceipt())
 

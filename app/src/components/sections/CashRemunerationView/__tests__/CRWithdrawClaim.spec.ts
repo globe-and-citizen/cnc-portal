@@ -362,7 +362,7 @@ describe('CRWithdrawClaim', () => {
     } as ReturnType<typeof contractErrors.classifyError>)
 
     mockCashRemunerationWrites.withdraw.mutate = vi.fn(
-      async (_variables: unknown, options?: { onError?: (error: unknown) => void }) => {
+      (_variables: unknown, options?: { onError?: (error: unknown) => void }) => {
         options?.onError?.(new Error('rejected'))
       }
     )
@@ -382,7 +382,7 @@ describe('CRWithdrawClaim', () => {
     } as ReturnType<typeof contractErrors.classifyError>)
 
     mockCashRemunerationWrites.withdraw.mutate = vi.fn(
-      async (_variables: unknown, options?: { onError?: (error: unknown) => void }) => {
+      (_variables: unknown, options?: { onError?: (error: unknown) => void }) => {
         options?.onError?.(new Error('boom'))
       }
     )

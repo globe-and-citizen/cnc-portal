@@ -53,7 +53,7 @@ const isDisabled = computed(() => {
 })
 
 // Methods
-const handleRemove = async () => {
+const handleRemove = () => {
   if (props.totalOwners <= 1) {
     return
   }

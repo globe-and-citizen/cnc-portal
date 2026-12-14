@@ -83,9 +83,9 @@
               :tabindex="disableTx.isPending.value ? -1 : 0"
               :style="{ pointerEvents: disableTx.isPending.value ? 'none' : undefined }"
               @click="
-                async () => {
+                () => {
                   if (disableTx.isPending.value || isWriteDisabled) return
-                  await disableClaim()
+                  disableClaim()
                 }
               "
             >
@@ -240,7 +240,7 @@ const { mutateAsync: syncWeeklyClaim } = useSyncWeeklyClaimsMutation()
 
 const disableTx = useDisableClaim()
 
-const disableClaim = async () => {
+const disableClaim = () => {
   if (!isCashRemunerationOwner.value) return
   if (disableTx.isPending.value) return
 

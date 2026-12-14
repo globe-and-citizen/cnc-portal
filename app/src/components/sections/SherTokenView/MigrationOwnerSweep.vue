@@ -89,7 +89,7 @@ const shareholdersWithProofs = computed(() => {
 const snapshotClaimCount = computed(() => shareholdersWithProofs.value.length)
 const shareholderCount = computed(() => props.migrationData?.shareholders?.length ?? 0)
 
-const onDispatch = async () => {
+const onDispatch = () => {
   if (snapshotClaimCount.value === 0) {
     toast.add({
       title: 'Migration proofs unavailable',

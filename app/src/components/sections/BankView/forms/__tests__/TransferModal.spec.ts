@@ -66,7 +66,7 @@ describe('TransferModal', () => {
   }
 
   const createQueryClient = () => {
-    const invalidateQueries = vi.fn(async () => undefined)
+    const invalidateQueries = vi.fn(() => Promise.resolve(undefined))
     useQueryClientFn.mockReturnValue({
       invalidateQueries,
       getQueryData: vi.fn(() => undefined),

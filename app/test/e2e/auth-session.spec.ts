@@ -51,7 +51,7 @@ test.describe(
       await stubBackend(page, {
         user,
         team: {},
-        respond: async (path) => {
+        respond: (path) => {
           if (path === '/api/teams') return json([])
           if (path !== '/api/auth/token') return
           requests++
@@ -106,7 +106,7 @@ test.describe(
         await stubBackend(page, {
           user,
           team: {},
-          respond: async (path) => {
+          respond: (path) => {
             if (path === '/api/teams') return json([])
             if (!failing) return
             if (step === 'nonce' && path.startsWith('/api/user/nonce/')) {

@@ -34,8 +34,10 @@ describe('Investor permissions', () => {
       { address: officer as Address, isCurrent: true },
       { address: owner as Address, isCurrent: false }
     ])
-    const readContract = vi.fn(async ({ functionName, args }) =>
-      functionName === 'owner' ? owner : args[0] === MINTER_ROLE && args[1] === officer
+    const readContract = vi.fn(({ functionName, args }) =>
+      Promise.resolve(
+        functionName === 'owner' ? owner : args[0] === MINTER_ROLE && args[1] === officer
+      )
     )
     mockWagmiCore.getPublicClient.mockReturnValue({
       readContract,

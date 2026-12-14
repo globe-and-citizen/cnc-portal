@@ -57,7 +57,7 @@ describe('SelectMemberWithTokenInput.vue', () => {
     await addressInput.setValue('0x123')
     await wrapper.vm.$nextTick()
 
-    await vi.advanceTimersByTime(500)
+    await vi.advanceTimersByTimeAsync(500)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="user-dropdown"]').exists()).toBe(true)
@@ -70,7 +70,7 @@ describe('SelectMemberWithTokenInput.vue', () => {
     await nameInput.trigger('focus')
     await wrapper.vm.$nextTick()
 
-    await vi.advanceTimersByTime(500)
+    await vi.advanceTimersByTimeAsync(500)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="user-dropdown"]').exists()).toBe(true)
@@ -78,7 +78,7 @@ describe('SelectMemberWithTokenInput.vue', () => {
     await nameInput.trigger('blur')
     await wrapper.vm.$nextTick()
 
-    await vi.advanceTimersByTime(500)
+    await vi.advanceTimersByTimeAsync(500)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="user-dropdown"]').exists()).toBe(false)
@@ -91,7 +91,7 @@ describe('SelectMemberWithTokenInput.vue', () => {
     await nameInput.setValue('John')
     await wrapper.vm.$nextTick()
 
-    await vi.advanceTimersByTime(500)
+    await vi.advanceTimersByTimeAsync(500)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="user-dropdown"]').exists()).toBe(true)

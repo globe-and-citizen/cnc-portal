@@ -45,13 +45,19 @@ describe('apiClient retry interceptor', () => {
     failureStatus: number | undefined
   ): AxiosAdapter => {
     let calls = 0
-    return vi.fn(async (config) => {
+    return vi.fn((config) => {
       calls++
       if (calls <= failuresFirst) {
         const err = Object.assign(new Error('fake'), fakeError(failureStatus), { config })
-        throw err
+        return Promise.reject(err)
       }
-      return { data: { ok: calls }, status: 200, statusText: 'OK', headers: {}, config }
+      return Promise.resolve({
+        data: { ok: calls },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config
+      })
     })
   }
 
@@ -74,9 +80,9 @@ describe('apiClient retry interceptor', () => {
   })
 
   it('does NOT retry on 401 (non-retriable status)', async () => {
-    const adapter = vi.fn(async (config) => {
-      throw Object.assign(new Error('unauthorized'), fakeError(401), { config })
-    })
+    const adapter = vi.fn((config) =>
+      Promise.reject(Object.assign(new Error('unauthorized'), fakeError(401), { config }))
+    )
     apiClient.defaults.adapter = adapter as unknown as AxiosAdapter
     const promise = apiClient.get('test').catch((e) => e)
     await vi.runAllTimersAsync()
@@ -86,9 +92,9 @@ describe('apiClient retry interceptor', () => {
   })
 
   it('gives up after 3 retries (4 total attempts) on persistent 502', async () => {
-    const adapter = vi.fn(async (config) => {
-      throw Object.assign(new Error('bad gw'), fakeError(502), { config })
-    })
+    const adapter = vi.fn((config) =>
+      Promise.reject(Object.assign(new Error('bad gw'), fakeError(502), { config }))
+    )
     apiClient.defaults.adapter = adapter as unknown as AxiosAdapter
     const promise = apiClient.get('test').catch((e) => e)
     await vi.runAllTimersAsync()
@@ -102,9 +108,9 @@ describe('apiClient retry interceptor', () => {
   })
 
   it('captures a non-retriable network failure', async () => {
-    const adapter = vi.fn(async (config) => {
-      throw Object.assign(new Error('network down'), fakeError(undefined), { config })
-    })
+    const adapter = vi.fn((config) =>
+      Promise.reject(Object.assign(new Error('network down'), fakeError(undefined), { config }))
+    )
     apiClient.defaults.adapter = adapter as unknown as AxiosAdapter
     const promise = apiClient.get('test').catch((e) => e)
     await vi.runAllTimersAsync()
@@ -123,10 +129,10 @@ describe('apiClient retry interceptor', () => {
     async ({ url, status, changed, clearsSession }) => {
       localStorage.setItem('authToken', 'current-token')
       setupAuthInterceptor()
-      apiClient.defaults.adapter = async (config) => {
+      apiClient.defaults.adapter = (config) => {
         expect(config.headers.get('Authorization')).toBe('Bearer current-token')
         if (changed) localStorage.setItem('authToken', 'new-token')
-        throw Object.assign(new Error('Rejected'), fakeError(status), { config })
+        return Promise.reject(Object.assign(new Error('Rejected'), fakeError(status), { config }))
       }
 
       await expect(apiClient.get(url)).rejects.toMatchObject({ response: { status } })

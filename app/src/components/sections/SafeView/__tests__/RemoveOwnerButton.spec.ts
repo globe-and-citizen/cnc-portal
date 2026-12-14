@@ -108,7 +108,7 @@ describe('[US-SAFE-004] RemoveOwnerButton', () => {
     expect(mockLog.error).not.toHaveBeenCalled()
   })
 
-  it('shows loading state from mutation pending ref', async () => {
+  it('shows loading state from mutation pending ref', () => {
     mockIsPending.value = true
     const wrapper = mountComponent()
 

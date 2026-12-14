@@ -54,12 +54,14 @@ describe('useCashOutAll', () => {
     mockBankWrites.transferToken.mutateAsync.mockResolvedValue(undefined)
     mockWagmiCore.getBalance.mockResolvedValue(nativeBalance(5n))
     mockWagmiCore.readContract.mockImplementation(
-      async (_config: unknown, parameters: { functionName?: string }) =>
-        parameters.functionName === 'getSupportedTokens'
-          ? SUPPORTED_TOKENS.filter((token) => token.id !== 'native')
-              .slice(0, 2)
-              .map((token) => token.address)
-          : 1000n
+      (_config: unknown, parameters: { functionName?: string }) =>
+        Promise.resolve(
+          parameters.functionName === 'getSupportedTokens'
+            ? SUPPORTED_TOKENS.filter((token) => token.id !== 'native')
+                .slice(0, 2)
+                .map((token) => token.address)
+            : 1000n
+        )
     )
   })
 
@@ -107,12 +109,14 @@ describe('useCashOutAll', () => {
   it('[AC-US-BANK-004-04] skips Bank assets that have a zero balance', async () => {
     mockWagmiCore.getBalance.mockResolvedValue(nativeBalance(0n))
     mockWagmiCore.readContract.mockImplementation(
-      async (_config: unknown, parameters: { functionName?: string }) =>
-        parameters.functionName === 'getSupportedTokens'
-          ? SUPPORTED_TOKENS.filter((token) => token.id !== 'native')
-              .slice(0, 2)
-              .map((token) => token.address)
-          : 0n
+      (_config: unknown, parameters: { functionName?: string }) =>
+        Promise.resolve(
+          parameters.functionName === 'getSupportedTokens'
+            ? SUPPORTED_TOKENS.filter((token) => token.id !== 'native')
+                .slice(0, 2)
+                .map((token) => token.address)
+            : 0n
+        )
     )
 
     const flow = useCashOutAll()

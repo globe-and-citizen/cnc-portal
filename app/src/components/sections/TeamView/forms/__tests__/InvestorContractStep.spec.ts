@@ -179,7 +179,7 @@ describe('[US-COMPANIES-002] InvestorContractStep', () => {
     expect(wrapper.emitted('contractDeployed')).toBeTruthy()
   })
 
-  it('shows loading state on the deploy button while the deploy mutation is pending', async () => {
+  it('shows loading state on the deploy button while the deploy mutation is pending', () => {
     mockDeployMutation.isPending.value = true
     const wrapper = mountStep()
 

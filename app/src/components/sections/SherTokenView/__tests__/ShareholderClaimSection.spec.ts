@@ -107,7 +107,7 @@ describe('ShareholderClaimSection', () => {
     expect(wrapper.findComponent({ name: 'MerkleClaimForm' }).exists()).toBe(true)
   })
 
-  it('[AC-US-SHER-006-03] hides migration actions without a root or persisted snapshot', async () => {
+  it('[AC-US-SHER-006-03] hides migration actions without a root or persisted snapshot', () => {
     mockInvestorReads.migrationRoot.data.value = zeroHash
     const wrapper = createWrapper()
 

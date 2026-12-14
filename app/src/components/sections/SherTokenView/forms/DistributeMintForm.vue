@@ -182,7 +182,7 @@ watch(errorSearchUser, (value) => {
   }
 })
 
-const searchUsers = async (input: string) => {
+const searchUsers = (input: string) => {
   if (input !== search.value && input.length > 0) {
     search.value = input
   }

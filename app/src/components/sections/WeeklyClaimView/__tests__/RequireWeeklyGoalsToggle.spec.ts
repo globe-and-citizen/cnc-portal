@@ -54,10 +54,10 @@ describe('[AC-US-PAYROLL-015-01] RequireWeeklyGoalsToggle', () => {
     expect(findSwitch(wrapper).props('modelValue')).toBe(true)
   })
 
-  it('saves the new rule on the team when the owner flips it', async () => {
+  it('saves the new rule on the team when the owner flips it', () => {
     const wrapper = mountToggle({ requireWeeklyGoals: false })
 
-    await findSwitch(wrapper).vm.$emit('update:modelValue', true)
+    findSwitch(wrapper).vm.$emit('update:modelValue', true)
 
     expect(mutateSpy).toHaveBeenCalledWith(
       { pathParams: { id: '7' }, body: { requireWeeklyGoals: true } },

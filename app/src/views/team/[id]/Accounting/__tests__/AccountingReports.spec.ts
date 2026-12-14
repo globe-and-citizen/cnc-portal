@@ -344,7 +344,7 @@ describe('StatementLine', () => {
 })
 
 describe('GeneralLedgerView', () => {
-  it('shows the movement total without category filter controls', async () => {
+  it('shows the movement total without category filter controls', () => {
     const wrapper = renderWithProviders(GeneralLedgerView)
     const text = wrapper.text()
     expect(text).toContain('Total movements')

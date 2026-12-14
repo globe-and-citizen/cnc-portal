@@ -159,7 +159,7 @@ describe('[US-CC-002] CreditCallAccessStep', () => {
       const wrapper = mountStep(form)
 
       await wrapper.find('[data-test="whitelist-search-name"]').setValue('Bob')
-      await vi.advanceTimersByTime(300)
+      await vi.advanceTimersByTimeAsync(300)
       await wrapper.vm.$nextTick()
 
       expect(wrapper.find('[data-test="whitelist-search-results"]').exists()).toBe(true)

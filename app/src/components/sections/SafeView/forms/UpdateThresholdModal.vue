@@ -180,7 +180,7 @@ const isOpen = computed({
 const hasChanges = computed(() => formState.threshold !== props.currentThreshold)
 
 // Methods
-const handleUpdateThreshold = async () => {
+const handleUpdateThreshold = () => {
   if (!hasChanges.value) {
     errorMessage.value = 'No changes to apply'
     return

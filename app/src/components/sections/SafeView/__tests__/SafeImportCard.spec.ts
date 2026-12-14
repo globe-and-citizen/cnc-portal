@@ -200,7 +200,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
     })
   })
 
-  it('[AC-US-SAFE-001-13] shows the backend reason when the import is refused', async () => {
+  it('[AC-US-SAFE-001-13] shows the backend reason when the import is refused', () => {
     mockCreateContract.error.value = Object.assign(
       new Error('Request failed with status code 409'),
       {

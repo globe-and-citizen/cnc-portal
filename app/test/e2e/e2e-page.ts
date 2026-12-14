@@ -33,7 +33,10 @@ export interface BackendStub {
   users?: E2EUser[]
   team: unknown
   /** Journey-specific endpoints, consulted before the common ones. */
-  respond?: (pathname: string, request: Request) => Promise<StubResponse | undefined>
+  respond?: (
+    pathname: string,
+    request: Request
+  ) => StubResponse | undefined | Promise<StubResponse | undefined>
 }
 
 export const json = (body: unknown, status = 200): StubResponse => ({

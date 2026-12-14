@@ -22,7 +22,7 @@ interface AddSignerModalInstance extends ComponentPublicInstance {
       error?: { issues: Array<{ message: string }> }
     }
   }
-  handleAddSigners(): Promise<void>
+  handleAddSigners(): void
 }
 
 const { mockUpdateOwnersMutate, mockUpdateOwnersPending } = vi.hoisted(() => ({
@@ -104,7 +104,7 @@ describe('AddSignerModal', () => {
   })
 
   describe('Validation', () => {
-    it('rejects invalid signer addresses in form schema', async () => {
+    it('rejects invalid signer addresses in form schema', () => {
       wrapper = createWrapper()
 
       const result = wrapper.vm.formSchema.safeParse({
@@ -118,7 +118,7 @@ describe('AddSignerModal', () => {
       )
     })
 
-    it('rejects schema payloads without any valid new signer', async () => {
+    it('rejects schema payloads without any valid new signer', () => {
       wrapper = createWrapper()
 
       const result = wrapper.vm.formSchema.safeParse({
@@ -163,7 +163,7 @@ describe('AddSignerModal', () => {
     it('shows error when submitting without valid signers', async () => {
       wrapper = createWrapper()
 
-      await wrapper.vm.handleAddSigners()
+      wrapper.vm.handleAddSigners()
       await flushPromises()
 
       expect(wrapper.vm.errorMessage).toBe('Please add at least one valid signer')
@@ -176,7 +176,7 @@ describe('AddSignerModal', () => {
       wrapper.vm.newSigners = [MOCK_USERS[0]!]
       await nextTick()
 
-      await wrapper.vm.handleAddSigners()
+      wrapper.vm.handleAddSigners()
       await flushPromises()
 
       expect(mockUpdateOwnersMutate).toHaveBeenCalledTimes(1)
@@ -207,7 +207,7 @@ describe('AddSignerModal', () => {
       wrapper.vm.newSigners = [MOCK_USERS[0]!]
       await nextTick()
 
-      await wrapper.vm.handleAddSigners()
+      wrapper.vm.handleAddSigners()
       await flushPromises()
 
       expect(mockUpdateOwnersMutate).toHaveBeenCalledWith(
@@ -237,7 +237,7 @@ describe('AddSignerModal', () => {
       wrapper.vm.newSigners = [MOCK_USERS[0]!]
       await nextTick()
 
-      await wrapper.vm.handleAddSigners()
+      wrapper.vm.handleAddSigners()
       await flushPromises()
 
       expect(wrapper.vm.errorMessage).toBe('Failed to add signers')
@@ -251,7 +251,7 @@ describe('AddSignerModal', () => {
       wrapper.vm.newSigners = [MOCK_USERS[0]!]
       await nextTick()
 
-      await wrapper.vm.handleAddSigners()
+      wrapper.vm.handleAddSigners()
       await flushPromises()
 
       expect(wrapper.vm.errorMessage).toBe('Failed to add signers: Network error')
@@ -263,7 +263,7 @@ describe('AddSignerModal', () => {
       wrapper.vm.newSigners = [MOCK_USERS[0]!]
       await nextTick()
 
-      await wrapper.vm.handleAddSigners()
+      wrapper.vm.handleAddSigners()
       await flushPromises()
 
       expect(wrapper.emitted('signer-added')).toBeFalsy()

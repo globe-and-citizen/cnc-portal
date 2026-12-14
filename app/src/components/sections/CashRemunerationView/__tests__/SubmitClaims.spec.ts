@@ -187,7 +187,7 @@ describe('SubmitClaims', () => {
     expect(mockToast.add).toHaveBeenCalledWith({ title: 'Team not selected', color: 'error' })
   })
 
-  it('passes loading state to button when mutation is pending', async () => {
+  it('passes loading state to button when mutation is pending', () => {
     vi.mocked(useSubmitClaimMutation).mockReturnValueOnce(
       createMockMutationResponse(null, true) as ReturnType<typeof useSubmitClaimMutation>
     )

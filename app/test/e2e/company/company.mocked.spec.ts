@@ -86,7 +86,7 @@ async function openMockedCompanyCreation(page: Page): Promise<MockedCompanyApi> 
     user: owner,
     users: [member],
     team: null,
-    respond: async (pathname, request) => respond(api, pathname, request)
+    respond: (pathname, request) => respond(api, pathname, request)
   })
   await page.goto('/')
   await page.getByTestId('sign-in').click()

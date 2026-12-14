@@ -61,7 +61,7 @@ const setConnectedUser = (address: Address | null) => {
 }
 
 describe('deployOfficer (pure)', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
     setConnectedUser(USER)
     vi.mocked(executeContractWrite).mockResolvedValue({
@@ -110,7 +110,7 @@ describe('deployOfficer (pure)', () => {
 })
 
 describe('useDeployOfficer (TanStack wrapper)', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
     setConnectedUser(USER)
     vi.mocked(executeContractWrite).mockResolvedValue({

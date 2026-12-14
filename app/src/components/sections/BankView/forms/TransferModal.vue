@@ -174,7 +174,7 @@ const openModal = () => {
 }
 
 // Handle transfer
-const handleTransfer = async (data: {
+const handleTransfer = (data: {
   address: { address: Address }
   token: { symbol: string }
   amount: string

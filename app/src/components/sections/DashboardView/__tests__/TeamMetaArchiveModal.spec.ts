@@ -57,7 +57,7 @@ describe('[US-COMPANIES-006] TeamMetaArchiveModal.vue', () => {
     expect(wrapper.text()).toContain('Archive Co')
   })
 
-  it('treats missing isArchived as not archived', async () => {
+  it('treats missing isArchived as not archived', () => {
     const full = teamProps()
     const { isArchived: _ignored, ...withoutArchived } = full
     void _ignored

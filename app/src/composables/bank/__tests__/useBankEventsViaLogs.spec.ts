@@ -42,7 +42,7 @@ const makeClient = (over: {
   fees?: DecodedLogLike[]
 }) => ({
   getLogs: vi.fn(
-    async ({
+    ({
       address,
       event,
       args
@@ -51,13 +51,13 @@ const makeClient = (over: {
       event?: { name?: string }
       args?: { to?: string; from?: string }
     }) => {
-      if (event?.name === 'TokenSupportAdded') return over.supported ?? []
-      if (event?.name === 'FeePaid') return over.fees ?? []
+      if (event?.name === 'TokenSupportAdded') return Promise.resolve(over.supported ?? [])
+      if (event?.name === 'FeePaid') return Promise.resolve(over.fees ?? [])
       if (event?.name === 'Transfer') {
-        if (args?.to) return over.incoming?.(address.toLowerCase()) ?? []
-        if (args?.from) return over.outgoing?.(address.toLowerCase()) ?? []
+        if (args?.to) return Promise.resolve(over.incoming?.(address.toLowerCase()) ?? [])
+        if (args?.from) return Promise.resolve(over.outgoing?.(address.toLowerCase()) ?? [])
       }
-      return []
+      return Promise.resolve([])
     }
   )
 })

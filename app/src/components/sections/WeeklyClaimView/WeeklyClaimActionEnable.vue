@@ -10,9 +10,9 @@
     :style="{ pointerEvents: enableTx.isPending.value || isTeamArchived ? 'none' : undefined }"
     :title="isTeamArchived ? archivedTooltip : undefined"
     @click="
-      async () => {
+      () => {
         if (enableTx.isPending.value || isTeamArchived) return
-        await enableClaim()
+        enableClaim()
       }
     "
   >
@@ -49,7 +49,7 @@ const queryClient = useQueryClient()
 const enableTx = useEnableClaim()
 const { mutateAsync: syncWeeklyClaim } = useSyncWeeklyClaimsMutation()
 
-const enableClaim = async () => {
+const enableClaim = () => {
   if (!props.isCashRemunerationOwner) return
   if (enableTx.isPending.value) return
 

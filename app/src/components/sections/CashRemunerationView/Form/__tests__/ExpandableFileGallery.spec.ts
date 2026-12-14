@@ -24,10 +24,12 @@ describe('ExpandableFileGallery', () => {
   }
   beforeEach(() => {
     useFileUrl().clearCache()
-    mockGetFileUrlApi.mockImplementation(async (key) => ({
-      url: `https://files.example/${key}`,
-      expiresIn: 3600
-    }))
+    mockGetFileUrlApi.mockImplementation((key) =>
+      Promise.resolve({
+        url: `https://files.example/${key}`,
+        expiresIn: 3600
+      })
+    )
   })
   afterEach(() => wrapper?.unmount())
 

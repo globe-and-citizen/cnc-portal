@@ -72,7 +72,7 @@ describe('useTransactionEvidence', () => {
   })
 
   it('reads an unresolved receipt once and returns its transfer evidence', async () => {
-    const getTransactionReceipt = vi.fn(async () => ({ logs: [] }))
+    const getTransactionReceipt = vi.fn(() => Promise.resolve({ logs: [] }))
     const getTransaction = vi.fn()
     mockWagmiCore.getPublicClient.mockReturnValue({ getTransactionReceipt, getTransaction })
     useEvidence([unresolvedEntry(HASH_A), unresolvedEntry(HASH_A)])
@@ -90,9 +90,9 @@ describe('useTransactionEvidence', () => {
   })
 
   it('keeps receipt failures visible without losing successful evidence', async () => {
-    const getTransactionReceipt = vi.fn(async ({ hash }: { hash: string }) => {
-      if (hash === HASH_A) return { logs: [] }
-      throw new Error('receipt unavailable')
+    const getTransactionReceipt = vi.fn(({ hash }: { hash: string }) => {
+      if (hash === HASH_A) return Promise.resolve({ logs: [] })
+      return Promise.reject(new Error('receipt unavailable'))
     })
     mockWagmiCore.getPublicClient.mockReturnValue({ getTransactionReceipt })
     useEvidence([unresolvedEntry(HASH_A), unresolvedEntry(HASH_B)])

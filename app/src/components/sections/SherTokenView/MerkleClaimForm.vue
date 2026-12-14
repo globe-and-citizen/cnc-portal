@@ -90,7 +90,7 @@ const formattedUserAmount = computed(() => {
   return formatUnits(BigInt(userAmount.value), 6)
 })
 
-const onClaim = async () => {
+const onClaim = () => {
   if (!userProof.value || !userAmount.value) {
     toast.add({
       title: 'Error',

@@ -116,9 +116,9 @@ describe('useTeamListTreasuryBalances', () => {
 
   it('[AC-US-COMPANIES-003-12] keeps a failed account out without discarding successful peers', async () => {
     useTeamListTreasuryBalances(ref([makeTeam('1', [BANK, SAFE])]))
-    mockWagmiCore.getBalance.mockImplementation(async (_, { address }) => {
-      if (address === SAFE) throw new Error('read failed')
-      return { value: 0n }
+    mockWagmiCore.getBalance.mockImplementation((_, { address }) => {
+      if (address === SAFE) return Promise.reject(new Error('read failed'))
+      return Promise.resolve({ value: 0n })
     })
     mockWagmiCore.readContract.mockResolvedValue(0n)
 

@@ -213,7 +213,7 @@ watch(errorGetOwner, (newVal) => {
   if (newVal)
     toast.add({ title: errorMessage(newVal, 'Error Getting Contract Owner'), color: 'error' })
 })
-watch(signTypedDataError, async (newVal) => {
+watch(signTypedDataError, (newVal) => {
   if (newVal) {
     approveErrorMessage.value = 'Error signing expense data'
     log.error('signTypedDataError.value', newVal)

@@ -129,7 +129,7 @@ describe('TransferAction.vue', () => {
       await flushPromises()
     }
 
-    it('[AC-US-EXP-004-14] keys the balance query on the signed source contract', async () => {
+    it('[AC-US-EXP-004-14] keys the balance query on the signed source contract', () => {
       mockTeamStore.getContractAddressByType = vi.fn(() => CURRENT_EXPENSE_ACCOUNT)
       createComponent({
         ...ERC20_BUDGET,

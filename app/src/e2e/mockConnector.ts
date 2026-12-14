@@ -174,30 +174,33 @@ export function e2eMockConnector() {
       id: 'e2e-mock',
       name: 'E2E Mock Wallet',
       type: 'mock',
-      async connect({ chainId }: { chainId?: number } = {}) {
+      connect({ chainId }: { chainId?: number } = {}) {
         connected = true
         if (chainId) setChainId(chainId)
         // `as never` matches wagmi's own mock connector: the connector type
         // expects a `withCapabilities`-conditional account shape we don't use.
-        return { accounts: [account.address] as never, chainId: currentChainId }
+        return Promise.resolve({ accounts: [account.address] as never, chainId: currentChainId })
       },
-      async disconnect() {
+      disconnect() {
         connected = false
+        return Promise.resolve()
       },
-      async getAccounts() {
-        return [account.address] as const
+      getAccounts() {
+        return Promise.resolve([account.address] as const)
       },
-      async getChainId() {
-        return currentChainId
+      getChainId() {
+        return Promise.resolve(currentChainId)
       },
-      async getProvider() {
-        return provider
+      getProvider() {
+        return Promise.resolve(provider)
       },
-      async isAuthorized() {
-        return connected
+      isAuthorized() {
+        return Promise.resolve(connected)
       },
-      async switchChain({ chainId }: { chainId: number }) {
-        return switchNetwork(chainId)
+      switchChain({ chainId }: { chainId: number }) {
+        return new Promise<(typeof config.chains)[number]>((resolve) => {
+          resolve(switchNetwork(chainId))
+        })
       },
       onAccountsChanged() {},
       onChainChanged(chainId: string) {

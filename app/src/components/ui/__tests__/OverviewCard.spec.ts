@@ -4,7 +4,7 @@ import bagIcon from '@/assets/bag.svg'
 import { mount } from '@vue/test-utils'
 
 describe('OverviewCard', () => {
-  it('renders the supplied title and subtitle', async () => {
+  it('renders the supplied title and subtitle', () => {
     const wrapper = mount(OverviewCard, {
       props: {
         title: '73.9K USD',

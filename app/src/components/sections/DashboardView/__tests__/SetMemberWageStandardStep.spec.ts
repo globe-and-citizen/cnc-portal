@@ -86,7 +86,7 @@ describe('[US-PAYROLL-001] SetMemberWageStandardStep.vue', () => {
     expect(wrapper.find('[data-test="daily-cap-hint"]').text()).toContain('6 hrs/day')
   })
 
-  it('falls back to the default daily cap in the hint when the field is emptied', async () => {
+  it('falls back to the default daily cap in the hint when the field is emptied', () => {
     const wrapper = createWrapper(createWageData({ maximumHoursPerDay: 0 }))
 
     expect(wrapper.find('[data-test="daily-cap-hint"]').text()).toContain('8 hrs/day')

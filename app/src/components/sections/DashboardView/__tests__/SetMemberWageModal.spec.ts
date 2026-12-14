@@ -150,7 +150,7 @@ describe('SetMemberWageModal', () => {
       ? wrapper.findComponent(StandardStepStub)
       : wrapper.findComponent(OvertimeStepStub)
     const current = step.props('wageData') as WageDataVm
-    await step.vm.$emit('update:wageData', { ...current, ...patch })
+    step.vm.$emit('update:wageData', { ...current, ...patch })
     await wrapper.vm.$nextTick()
   }
 
@@ -192,7 +192,7 @@ describe('SetMemberWageModal', () => {
     await updateWageData(wrapper, { maximumHoursPerWeek: 99 })
     expect(currentWageData(wrapper).maximumHoursPerWeek).toBe(99)
 
-    await wrapper.findComponent(StandardStepStub).vm.$emit('reset')
+    wrapper.findComponent(StandardStepStub).vm.$emit('reset')
     await wrapper.vm.$nextTick()
 
     expect(currentWageData(wrapper).maximumHoursPerWeek).toBe(mockWage.maximumHoursPerWeek)
