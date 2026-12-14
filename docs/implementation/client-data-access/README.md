@@ -228,7 +228,7 @@ market query.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
+**Implementation evidence reviewed against:** `00d699610bb0caa1dab2251174158af2b94b3fe3`
 
 - [`action.queries.ts`](../../../app/src/queries/action.queries.ts)
 - [`expense.queries.ts`](../../../app/src/queries/expense.queries.ts)

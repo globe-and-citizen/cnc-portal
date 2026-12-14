@@ -47,6 +47,8 @@ submission chain. API signature-network validation is a separate responsibility.
 
 - Writes reject a target outside the configured application chain, simulate on that chain, and retain it through wallet submission and
   receipt tracking. They return the transaction result and propagate rejection or decoded revert errors.
+- For a recognized contract error, the client displays the reason even when the wallet omits its arguments. When the error includes amounts,
+  the message retains each usable value at its original precision. A missing token address or contract name uses a generic label.
 - Successful writes invalidate reads for the written address and configured chain before caller success handling completes.
 - Parameterless contract reads retain successful values when sibling reads fail and expose total failure separately.
 - Shared recipient selection emits an explicit member or contract selection and remains disabled while its source is unavailable.
@@ -58,7 +60,7 @@ submission chain. API signature-network validation is a separate responsibility.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `afed113648736c861fb19c4319333717f14221c3`
+**Implementation evidence reviewed against:** `00d699610bb0caa1dab2251174158af2b94b3fe3`
 
 - [`SelectContractResults.vue`](../../../app/src/components/ui/inputs/SelectContractResults.vue)
 - [`reads.ts`](../../../app/src/composables/erc20/reads.ts)
@@ -66,6 +68,9 @@ submission chain. API signature-network validation is a separate responsibility.
 
 - [Configured wallet network policy](../../../app/src/lib/walletNetwork.ts) and
   [contract write executor](../../../app/src/composables/contracts/useContractWritesV3.ts)
+- [Contract error classifier](../../../app/src/utils/errors/classifyContractError.ts),
+  [message catalog](../../../app/src/utils/errors/contractCatalog.ts), and
+  [decoded argument formatting](../../../app/src/utils/errors/contractCatalog.arguments.ts)
 - [Contract write guide](../../../app/src/composables/contracts/README.md),
   [contract write tests](../../../app/src/composables/contracts/__tests__/useContractWritesV3.spec.ts), and
   [advanced invalidation tests](../../../app/src/composables/contracts/__tests__/useContractWritesV3.advanced.spec.ts)
