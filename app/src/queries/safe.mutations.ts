@@ -20,6 +20,7 @@ import externalApiClient from '@/lib/external.axios.ts'
 import { getConnectedSigner } from '@/utils/wallet/address'
 import { getTokenAddress } from '@/utils/tokens/metadata'
 import { isAddress } from 'viem'
+import { log } from '@/lib/logging'
 import { safeKeys } from './safe.queries'
 import { transferFromSafeSchema } from '@/types/safe.schemas'
 import { useSafeSDK } from '@/composables/safe/useSafeSdk'
@@ -70,9 +71,9 @@ export function useApproveTransactionMutation() {
       )
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: safeKeys.transactions(variables.pathParams.safeAddress)
-      })
+      queryClient
+        .invalidateQueries({ queryKey: safeKeys.transactions(variables.pathParams.safeAddress) })
+        .catch((error) => log.error('Failed to refresh approved Safe transactions:', error))
     }
   })
 }
@@ -191,11 +192,11 @@ export function useUpdateSafeOwnersMutation() {
         transactionData
       })
     },
-    onSuccess: (txHash, variables) => {
-      queryClient.invalidateQueries({ queryKey: safeKeys.info(variables.pathParams.safeAddress) })
-      queryClient.invalidateQueries({
-        queryKey: safeKeys.transactions(variables.pathParams.safeAddress)
-      })
+    onSuccess: (_, { pathParams: { safeAddress } }) => {
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: safeKeys.info(safeAddress) }),
+        queryClient.invalidateQueries({ queryKey: safeKeys.transactions(safeAddress) })
+      ]).catch((error) => log.error('Failed to refresh Safe owners and transactions:', error))
     }
   })
 }

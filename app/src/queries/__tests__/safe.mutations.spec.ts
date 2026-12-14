@@ -15,6 +15,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockInvalidateQueries, useQueryClientFn } from '@/tests/mocks/composables.mock'
 import { USDC_ADDRESS } from '@/constant'
 import externalApiClient from '@/lib/external.axios'
+import { flushPromises } from '@vue/test-utils'
+import { mockLog } from '@/tests/mocks/utils.mock'
 import { mockSafeTransactionData } from '@/tests/mocks/query.mock'
 import { ref } from 'vue'
 import { safeKeys } from '../safe.queries'
@@ -91,6 +93,30 @@ describe('Safe transaction mutations', () => {
       { signature: '0xccc' }
     )
     expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: safeKeys.transactions(safe) })
+  })
+
+  it('keeps approval successful if refreshing transactions later fails', async () => {
+    sdk(2)
+    let failRefresh!: (error: Error) => void
+    const refresh = new Promise<void>((_, reject) => {
+      failRefresh = reject
+    })
+    mockInvalidateQueries.mockReturnValueOnce(refresh)
+    const approval = observe<ApproveTransactionParams, void>(
+      mutations.useApproveTransactionMutation
+    )
+    const signing = approval.mutate(params)
+    await flushPromises()
+    expect(approval.getCurrentResult().status).toBe('success')
+
+    const error = new Error('Refresh unavailable')
+    failRefresh(error)
+    await flushPromises()
+    await expect(signing).resolves.toBeUndefined()
+    expect(mockLog.error).toHaveBeenCalledWith(
+      'Failed to refresh approved Safe transactions:',
+      error
+    )
   })
 
   it('requires a transaction hash before signing or executing', async () => {

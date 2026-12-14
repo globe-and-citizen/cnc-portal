@@ -150,9 +150,13 @@ describe('useDeploySafe (TanStack wrapper)', () => {
     })
   })
 
-  it('invalidates safeKeys.info(safeAddress) on success', async () => {
+  it('keeps the confirmed result when refreshing Safe information fails', async () => {
+    mockInvalidateQueries.mockRejectedValueOnce(new Error('Refresh unavailable'))
     const m = useDeploySafe()
-    await m.mutateAsync({ owners: [OWNER], threshold: 1 })
+    await expect(m.mutateAsync({ owners: [OWNER], threshold: 1 })).resolves.toMatchObject({
+      hash: TX_HASH,
+      safeAddress: getAddress(SAFE_ADDRESS)
+    })
 
     const keys = mockInvalidateQueries.mock.calls.map((c) => c[0]?.queryKey)
     expect(keys).toContainEqual(['safe', 'info', { safeAddress: getAddress(SAFE_ADDRESS) }])
