@@ -96,11 +96,11 @@ const visibleColumns = useLocalStorage<LedgerColumnKey[]>(
 
 // Reporting period (range mode) — defaults to "All time" (whole book).
 const period = ref<Range>(defaultValueForMode('range') as Range)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-ledger-period`
+const route = useRoute()
+const periodStorageKey = `cnc-accounting-${String(route.params.id)}-ledger-period`
 
 const accounting = useAccountingContext()
 
-const route = useRoute()
 const router = useRouter()
 
 /**

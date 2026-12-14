@@ -100,7 +100,7 @@ import { useSectionExport } from '@/composables/accounting/useSectionExport'
 
 // Reporting period (range mode) — defaults to "All time".
 const period = ref<Range>(defaultValueForMode('range') as Range)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-income-period`
+const periodStorageKey = `cnc-accounting-${String(useRoute().params.id)}-income-period`
 
 const accounting = useAccountingContext()
 const income = computed(() =>

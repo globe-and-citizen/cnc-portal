@@ -89,7 +89,7 @@ import { useSectionExport } from '@/composables/accounting/useSectionExport'
 
 // Point-in-time "as of" date (date mode) — defaults to end of today.
 const asOf = ref<Date>(defaultValueForMode('date') as Date)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-balance-asof`
+const periodStorageKey = `cnc-accounting-${String(useRoute().params.id)}-balance-asof`
 
 const accounting = useAccountingContext()
 const balance = computed(() => presentBalance(accounting.journal.value, asOf.value))

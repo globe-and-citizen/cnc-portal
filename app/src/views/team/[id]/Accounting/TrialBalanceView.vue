@@ -155,7 +155,8 @@ const REDEPLOY_HINT =
 // Point-in-time "as of" date (date mode) — defaults to end of today. The trial
 // balance is rebuilt from the slice of entries up to this date.
 const asOf = ref<Date>(defaultValueForMode('date') as Date)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-trial-asof`
+const route = useRoute()
+const periodStorageKey = `cnc-accounting-${String(route.params.id)}-trial-asof`
 
 const accounting = useAccountingContext()
 const trial = computed(() => presentTrial(accounting.journal.value, asOf.value))
@@ -214,7 +215,6 @@ function openDrilldown(row: TrialTableRow): void {
   openFor(row.account, value, row.label)
 }
 
-const route = useRoute()
 const router = useRouter()
 
 /**

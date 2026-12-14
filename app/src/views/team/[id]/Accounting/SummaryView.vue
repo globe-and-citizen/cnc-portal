@@ -92,7 +92,7 @@ const accounting = useAccountingContext()
 // The period of the cards and of the exported report. The other Accounting pages
 // keep their own dates.
 const period = ref<Range>(defaultValueForMode('range') as Range)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-summary-period`
+const periodStorageKey = `cnc-accounting-${String(useRoute().params.id)}-summary-period`
 // "All time" starts at the epoch, which is not a user choice: it means no bounds.
 const bounds = computed(() =>
   isAllTimeRange(period.value)
