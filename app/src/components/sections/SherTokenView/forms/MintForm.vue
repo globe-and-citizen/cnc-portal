@@ -71,14 +71,15 @@ import { useIndividualMint } from '@/composables/investor/writes'
 import { useQueryClient } from '@tanstack/vue-query'
 import { z } from 'zod'
 
+const initialStake: Pick<StakePayload, 'amount' | 'percentage' | 'stakeMode'> = {
+  amount: 0,
+  percentage: 0,
+  stakeMode: 'ending'
+}
 const state = reactive({
   addressInput: { name: '', address: '' },
   address: '',
-  stake: {
-    amount: 0,
-    percentage: 0,
-    stakeMode: 'ending'
-  }
+  stake: initialStake
 })
 const mintErrorMessage = ref<string | null>(null)
 const issuedAmount = ref<number | null>(null)
