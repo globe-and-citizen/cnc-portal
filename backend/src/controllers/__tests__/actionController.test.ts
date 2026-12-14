@@ -2,6 +2,7 @@ import request from 'supertest';
 import express, { Request, Response, NextFunction } from 'express';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../utils';
+import { addAction } from '../actionController';
 import actionRoute from '../../routes/actionsRoute';
 
 // Hoisted mock variables
@@ -441,4 +442,21 @@ describe('Action Controller', () => {
       });
     });
   });
+  it.each([
+    { body: {}, status: 400, message: 'Missing required fields' },
+    {
+      body: { teamId: 1, description: 'proposal', targetAddress: 'target', data: '0x' },
+      status: 401,
+      message: 'User address not authenticated',
+    },
+  ])(
+    'refuses to persist an incomplete action with status $status',
+    async ({ body, status, message }) => {
+      const res = { status: vi.fn().mockReturnThis(), json: vi.fn() };
+      await addAction({ body } as Request, res as unknown as Response);
+      expect(res.status).toHaveBeenCalledWith(status);
+      expect(res.json).toHaveBeenCalledWith({ message });
+      expect(prisma.boardOfDirectorActions.create).not.toHaveBeenCalled();
+    }
+  );
 });

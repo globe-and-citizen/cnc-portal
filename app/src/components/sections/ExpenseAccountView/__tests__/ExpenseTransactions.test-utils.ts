@@ -6,57 +6,6 @@ export const UCardStub = defineComponent({
   template: '<div><slot name="header" /><slot /><slot name="footer" /></div>'
 })
 
-export const UTableStub = defineComponent({
-  name: 'UTable',
-  props: {
-    data: { type: Array, required: false },
-    columns: { type: Array, required: false },
-    loading: { type: Boolean, required: false },
-    getSubRows: { type: Function, required: false }
-  },
-  methods: {
-    rowContext(original: unknown, depth: number) {
-      return { original, depth }
-    }
-  },
-  template: `
-    <div data-test="expense-table" :data-loading="String(Boolean(loading))">
-      <div v-for="(column, index) in columns || []" :key="index" data-test="table-header">
-        {{ column.header }}
-      </div>
-      <template v-if="data && data.length > 0">
-        <div v-for="(row, index) in data" :key="index" data-test="table-row">
-          <span data-test="row-tx-hash">{{ row.txHash }}</span>
-          <span data-test="row-type">{{ row.type }}</span>
-          <span data-test="row-grouped-event-count">{{ row.groupedEventCount ?? 0 }}</span>
-          <span data-test="row-sub-row-count">{{ row.subRows?.length ?? 0 }}</span>
-          <span data-test="row-amount">{{ row.amount }}</span>
-          <span data-test="row-amount-local">{{ row.amountLocal }}</span>
-          <span data-test="row-token">{{ row.token }}</span>
-          <span data-test="row-type-slot">
-            <slot name="type-cell" :row="rowContext(row, 0)" />
-          </span>
-          <span data-test="row-counterparty-slot">
-            <slot name="counterparty-cell" :row="rowContext(row, 0)" />
-          </span>
-          <span data-test="row-value-slot">
-            <slot name="value-cell" :row="rowContext(row, 0)" />
-          </span>
-          <span
-            v-for="(child, childIndex) in (typeof getSubRows === 'function' ? getSubRows(row) : row.subRows || [])"
-            :key="childIndex"
-            data-test="table-child-row"
-          >
-            <slot name="counterparty-cell" :row="rowContext(child, 1)" />
-            <slot name="value-cell" :row="rowContext(child, 1)" />
-          </span>
-        </div>
-      </template>
-      <slot v-else name="empty" />
-    </div>
-  `
-})
-
 export const USelectStub = defineComponent({
   name: 'USelect',
   props: {
@@ -278,6 +227,17 @@ export const buildGroupedZeroChildExpenseQueryResult = () => ({
         depositor: '0x2222222222222222222222222222222222222222',
         amount: '1000000000000000000',
         timestamp: 1_700_000_700
+      }
+    ]
+  },
+  expenseOwnershipTransferreds: {
+    items: [
+      {
+        id: '0xsharedzerohash-2',
+        contractAddress: EXPENSE_ADDRESS,
+        previousOwner: '0x4444444444444444444444444444444444444444',
+        newOwner: '0x5555555555555555555555555555555555555555',
+        timestamp: 1700000698
       }
     ]
   },

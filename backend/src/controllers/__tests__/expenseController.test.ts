@@ -211,6 +211,24 @@ describe('Expense Controller', () => {
       expect(prisma.expense.create).not.toHaveBeenCalled();
     });
 
+    it('rejects a signature that cannot be recovered for a native-token approval', async () => {
+      vi.mocked(prisma.teamContract.findFirst).mockResolvedValueOnce({
+        address: mockExpenseContractAddress,
+      } as never);
+      vi.mocked(publicClient.readContract).mockResolvedValueOnce(mockExpense.userAddress);
+      vi.mocked(viem.recoverTypedDataAddress).mockRejectedValueOnce(new Error('invalid signature'));
+
+      const response = await request(app)
+        .post('/')
+        .send({
+          ...validCreateExpenseBody,
+          data: { ...validCreateExpenseBody.data, tokenAddress: viem.zeroAddress },
+        });
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe('Failed to verify signature');
+      expect(prisma.expense.create).not.toHaveBeenCalled();
+    });
+
     it('[AC-US-EXP-001-03] persists a new spending approval', async () => {
       vi.spyOn(prisma.team, 'findFirst').mockResolvedValueOnce(mockTeam);
       vi.spyOn(prisma.teamContract, 'findFirst').mockResolvedValueOnce({
@@ -498,45 +516,51 @@ describe('Expense Controller', () => {
       expect(disabled.body.map((row: { id: number }) => row.id)).toEqual([1]);
     });
 
-    it('[AC-US-EXP-004-14] exposes an old inactive record that its runtime does not enforce', async () => {
-      const oldContract = '0x3333333333333333333333333333333333333333';
-      vi.mocked(prisma.team.findFirst).mockResolvedValue(mockTeam);
-      vi.mocked(prisma.teamContract.findFirst).mockImplementation(
-        async ({ where }) =>
-          ({ address: 'address' in where! ? oldContract : mockExpenseContractAddress }) as never
-      );
-      vi.mocked(prisma.expense.findMany).mockResolvedValue([
-        {
-          ...mockExpense,
-          data: { ...mockExpenseData, signedAgainstContractAddress: oldContract, chainId: 1 },
-        },
-      ]);
-      vi.mocked(publicClient.readContract).mockImplementation(async ({ functionName }) => {
-        if (functionName === 'version') return '2.0.1' as never;
-        if (functionName === 'getExpenseBalance') {
-          return {
-            lastWithdrawnDate: 0n,
-            totalWithdrawn: 0n,
-            lastWithdrawnPeriod: 0n,
-            state: 2,
-          } as never;
-        }
-        return false as never;
-      });
-      vi.mocked(publicClient.getBlock).mockResolvedValue({
-        timestamp: BigInt(START_DATE),
-      } as never);
-      vi.mocked(prisma.expense.update).mockResolvedValue(mockExpense);
+    it.each(['2.0.1', 'unrecognized', null])(
+      '[AC-US-EXP-004-14] exposes an old inactive record that its runtime does not enforce',
+      async (version) => {
+        const oldContract = '0x3333333333333333333333333333333333333333';
+        vi.mocked(prisma.team.findFirst).mockResolvedValue(mockTeam);
+        vi.mocked(prisma.teamContract.findFirst).mockImplementation(
+          async ({ where }) =>
+            ({ address: 'address' in where! ? oldContract : mockExpenseContractAddress }) as never
+        );
+        vi.mocked(prisma.expense.findMany).mockResolvedValue([
+          {
+            ...mockExpense,
+            data: { ...mockExpenseData, signedAgainstContractAddress: oldContract, chainId: 1 },
+          },
+        ]);
+        vi.mocked(publicClient.readContract).mockImplementation(async ({ functionName }) => {
+          if (functionName === 'version') {
+            if (version === null) throw new Error('version unavailable');
+            return version as never;
+          }
+          if (functionName === 'getExpenseBalance') {
+            return {
+              lastWithdrawnDate: 0n,
+              totalWithdrawn: 0n,
+              lastWithdrawnPeriod: 0n,
+              state: 2,
+            } as never;
+          }
+          return false as never;
+        });
+        vi.mocked(publicClient.getBlock).mockResolvedValue({
+          timestamp: BigInt(START_DATE),
+        } as never);
+        vi.mocked(prisma.expense.update).mockResolvedValue(mockExpense);
 
-      const response = await request(app).get('/').query({ teamId: 1 });
+        const response = await request(app).get('/').query({ teamId: 1 });
 
-      expect(response.body[0]).toMatchObject({
-        status: 'enabled',
-        sourceGeneration: 'previous',
-        sourceEnforcesDisabled: false,
-        deactivationRecordedButUnenforced: true,
-      });
-    });
+        expect(response.body[0]).toMatchObject({
+          status: 'enabled',
+          sourceGeneration: 'previous',
+          sourceEnforcesDisabled: false,
+          deactivationRecordedButUnenforced: true,
+        });
+      }
+    );
 
     it('[AC-US-EXP-004-14] leaves missing or wrong-network signing provenance unavailable to spend', async () => {
       vi.mocked(prisma.team.findFirst).mockResolvedValue(mockTeam);

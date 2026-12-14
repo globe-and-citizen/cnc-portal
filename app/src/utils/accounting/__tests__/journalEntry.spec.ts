@@ -21,6 +21,7 @@ function monetaryEntry(overrides: Partial<JournalEntry> = {}): JournalEntry {
     timestamp: 1_700_000_000,
     useCase: 'UC-BANK-03',
     memo: 'Fund payroll',
+    activityAmount: usd(10),
     internal: true,
     kind: 'monetary',
     lines: [
@@ -99,6 +100,7 @@ describe('JournalEntry', () => {
         sourceOperationId: 'operation-99',
         useCase: 'DEFAULT-D',
         memo: 'Direct SHER mint',
+        activityAmount: ZERO_USD_AMOUNT,
         internal: false,
         kind: 'memo',
         lines: []
@@ -222,5 +224,53 @@ describe('JournalEntry', () => {
         ]
       }
     ])
+  })
+})
+
+describe('journal integrity at construction', () => {
+  it.each([
+    [{ id: ' ' }, 'entry id is required'],
+    [{ sourceOperationId: '' }, 'source operation id is required'],
+    [{ timestamp: NaN }, 'timestamp must be finite'],
+    [{ kind: 'memo' as const }, 'memo entries cannot contain monetary lines'],
+    [{ lines: [] }, 'monetary entries require journal lines']
+  ] satisfies [Partial<JournalEntry>, string][])(
+    'rejects a malformed journal header or line set',
+    (overrides, reason) => {
+      expect(() => createJournalEntry({ ...monetaryEntry(), ...overrides })).toThrow(reason)
+    }
+  )
+
+  it('rejects missing line and account identifiers before projecting a balance', () => {
+    const entry = monetaryEntry()
+    const [debit, credit] = entry.lines
+    const incomplete = structuredClone(debit!.account)
+    incomplete.id = ''
+    // External journal data can contain a family identifier outside the canonical type.
+    Object.assign(incomplete.family, { id: '' })
+    const invalid: JournalEntry = {
+      ...entry,
+      lines: [{ id: '', debit: usd(10), account: incomplete }, credit!]
+    }
+    expect(() => createJournalEntry(invalid)).toThrow(
+      /line id is required.*account id is required.*account family is required/
+    )
+  })
+
+  it('rejects contradictory resolution and negative debit amounts', () => {
+    const entry = monetaryEntry()
+    const [debit, credit] = entry.lines
+    const contradictory = {
+      ...debit!.account,
+      resolution: 'unresolved' as const,
+      contractAddress: '0x1111111111111111111111111111111111111111' as const
+    }
+    const invalid = {
+      ...entry,
+      lines: [{ id: debit!.id, account: contradictory, debit: -1n }, credit!]
+    }
+    expect(() => createJournalEntry(invalid)).toThrow(
+      /cannot be unresolved and include a contract address.*amount must be non-negative/
+    )
   })
 })

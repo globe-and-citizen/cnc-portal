@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addActionBodySchema } from '../actions';
+import { addActionBodySchema, getActionsQuerySchema } from '../actions';
 
 const validAction = {
   teamId: 1,
@@ -19,5 +19,11 @@ describe('addActionBodySchema', () => {
 
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.message).toBe('Must be a non-negative integer');
+  });
+});
+
+describe('action execution filter', () => {
+  it.each([true, false])('retains a boolean filter %s', (isExecuted) => {
+    expect(getActionsQuerySchema.parse({ isExecuted })).toEqual({ isExecuted });
   });
 });

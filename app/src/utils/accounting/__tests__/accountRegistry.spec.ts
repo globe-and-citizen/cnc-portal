@@ -108,3 +108,12 @@ describe('canonical account registry', () => {
     })
   })
 })
+
+it('retrieves known account IDs and leaves absent deployments outside the registry', () => {
+  const registry = buildAccountRegistry([posting('bank-1', 'Cash — Bank', BANK_1)])
+  const known = registry.resolve('Cash — Bank', BANK_1)
+  expect(registry.get(known.id)).toBe(known)
+  const other = registry.resolve('Cash — Bank', BANK_2)
+  expect(other.contractAddress).toBe(BANK_2)
+  expect(registry.get(other.id)).toBeUndefined()
+})

@@ -642,9 +642,20 @@ describe('Officer Contract', function () {
   })
 
   describe('Contract Type Management', () => {
+    it('requires board deployment through Elections for both single and batch deployment', async () => {
+      const init = boardOfDirectors.interface.encodeFunctionData('initialize', [[owner.address]])
+      await expect(
+        officer.deployBeaconProxy('BoardOfDirectors', init)
+      ).to.be.revertedWithCustomError(officer, 'Officer__BodMustBeDeployedViaElections')
+      await expect(
+        officer.deployAllContracts([{ contractType: 'BoardOfDirectors', initializerData: init }])
+      ).to.be.revertedWithCustomError(officer, 'Officer__BodMustBeDeployedViaElections')
+      expect(await officer.getBodContract()).to.equal(ethers.ZeroAddress)
+    })
+
     it('tracks configured contract types', async function () {
       const types = await officer.getConfiguredContractTypes()
-      // ✅ UPDATE: Now should include SafeDepositRouter (6 types total)
+      expect(await officer.getContractTypes()).to.deep.equal(types)
       expect(types).to.have.lengthOf(6)
       expect(types).to.include('Bank')
       expect(types).to.include('Elections')

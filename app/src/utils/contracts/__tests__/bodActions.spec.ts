@@ -1,7 +1,7 @@
 import type { Action, ActionResponse } from '@/types'
 import { describe, expect, it } from 'vitest'
+import { formatPendingBodActionsForContract, resolveBodActionParty } from '../bodActions'
 import type { Address } from 'viem'
-import { formatPendingBodActionsForContract } from '../bodActions'
 
 const contractAddress = '0x0000000000000000000000000000000000000001' as Address
 const userAddress = '0x0000000000000000000000000000000000000002' as Address
@@ -59,4 +59,38 @@ describe('formatPendingBodActionsForContract', () => {
       { title: 'Valid action', description: 'Still renders.' }
     ])
   })
+})
+
+describe('board action parties', () => {
+  it('identifies team contracts and the board before looking up the member', () => {
+    const contracts = [
+      { type: 'Bank' as const, address: contractAddress, deployer: userAddress, admins: [] }
+    ]
+    const members = [{ name: 'Ada', address: userAddress }]
+    expect(resolveBodActionParty(contractAddress, members, '', contracts)).toEqual({
+      name: 'Bank',
+      address: contractAddress
+    })
+    expect(resolveBodActionParty(contractAddress, members, contractAddress)).toEqual({
+      name: 'Board of Directors',
+      address: contractAddress
+    })
+    expect(resolveBodActionParty(userAddress, members)).toEqual(members[0])
+  })
+})
+
+it('preserves pending rows with a missing description and a recorded submission date', () => {
+  const action = {
+    ...makeAction(''),
+    description: null,
+    createdAt: '2026-01-10T12:00:00Z'
+  } as unknown as Action
+  const rows = formatPendingBodActionsForContract(
+    contractAddress,
+    { success: true, data: [action], total: 1 },
+    []
+  )
+  expect(rows).toHaveLength(1)
+  expect(rows[0]?.title).toBe('Action details unavailable')
+  expect(rows[0]?.dateCreated).toContain('2026')
 })

@@ -14,7 +14,8 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "test:unit:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.73",
@@ -41,6 +42,7 @@
     "@nuxt/eslint": "^1.10.0",
     "@types/node": "^24.10.1",
     "@vitejs/plugin-vue": "^6.0.10",
+    "@vitest/coverage-istanbul": "5.1.1",
     "@vue/test-utils": "^2.5.1",
     "eslint": "^10.15.0",
     "jsdom": "^29.1.1",

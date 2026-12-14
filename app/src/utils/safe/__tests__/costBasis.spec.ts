@@ -295,4 +295,14 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     expect(basis.swaps.map(({ txHash }) => txHash)).toEqual(['0xbuy'])
     expect(basis.positions.map(({ symbol }) => symbol)).toEqual(['WETH', 'USDC'])
   })
+  it('leaves assets that only appeared in a deposit out of the swap positions', () => {
+    const transactions = history(
+      deposit('0xunrelated', '2026-04-01', [pol, '50']),
+      deposit('0xfunding', '2026-05-01', [usdc, '500']),
+      swap('0xbuy', '2026-06-01', [[usdc, '500']], [[weth, '0.25']])
+    )
+    const result = compute(transactions, { now: { [WETH]: 2400 } })
+    expect(result.positions.map(({ symbol }) => symbol).sort()).toEqual(['USDC', 'WETH'])
+    expect(result.pnlUsd).toBe(100)
+  })
 })

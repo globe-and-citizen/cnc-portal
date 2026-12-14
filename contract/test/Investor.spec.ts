@@ -317,7 +317,13 @@ describe('Investor — Merkle-pull migration', () => {
     it('closes claims once migration completes', async () => {
       await investor.setMigrationRoot(tree.root)
       await investor.connect(addr1).claim(100n, tree.proof(0))
+      expect(await investor.isMigrationComplete()).to.equal(false)
       await expect(investor.completeMigration()).to.emit(investor, 'MigrationCompleted')
+      expect(await investor.isMigrationComplete()).to.equal(true)
+      await expect(investor.setMigrationRoot(tree.root)).to.be.revertedWithCustomError(
+        investor,
+        'Investor__MigrationAlreadyComplete'
+      )
 
       await expect(investor.connect(addr2).claim(50n, tree.proof(1))).to.be.revertedWithCustomError(
         investor,
@@ -340,6 +346,40 @@ describe('Investor — Merkle-pull migration', () => {
       await expect(
         investor.connect(bankSigner).distributeNativeDividends(100n, { value: 100n })
       ).to.emit(investor, 'DividendDistributed')
+    })
+  })
+
+  describe('dividend funding', () => {
+    it('requires the registered Bank and a funded distribution with outstanding shares', async () => {
+      const token = await ethers.deployContract('MockERC20', ['Dividend', 'DIV'])
+      const tokenAddress = await token.getAddress()
+      await expect(investor.connect(addr1).distributeTokenDividends(tokenAddress, 1n))
+        .to.be.revertedWithCustomError(investor, 'Investor__NotBank')
+        .withArgs(addr1.address)
+      const fromBank = investor.connect(bankSigner)
+      await expect(
+        fromBank.distributeTokenDividends(ethers.ZeroAddress, 1n)
+      ).to.be.revertedWithCustomError(investor, 'Investor__ZeroAddress')
+      await expect(
+        fromBank.distributeTokenDividends(tokenAddress, 0n)
+      ).to.be.revertedWithCustomError(investor, 'Investor__ZeroAmount')
+      await expect(
+        fromBank.distributeTokenDividends(tokenAddress, 1n)
+      ).to.be.revertedWithCustomError(investor, 'Investor__NoTokensMinted')
+      await expect(fromBank.distributeNativeDividends(0n)).to.be.revertedWithCustomError(
+        investor,
+        'Investor__ZeroAmount'
+      )
+      await expect(fromBank.distributeNativeDividends(2n, { value: 1n }))
+        .to.be.revertedWithCustomError(investor, 'Investor__InvalidNativeFunding')
+        .withArgs(2n, 1n)
+      await expect(
+        fromBank.distributeNativeDividends(2n, { value: 2n })
+      ).to.be.revertedWithCustomError(investor, 'Investor__NoTokensMinted')
+      await investor.individualMint(addr1.address, 1n)
+      await expect(fromBank.distributeTokenDividends(tokenAddress, 1n))
+        .to.be.revertedWithCustomError(investor, 'Investor__InsufficientFundedTokenBalance')
+        .withArgs(tokenAddress, 1n, 0n)
     })
   })
 

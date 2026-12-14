@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import {
   validateBody,
+  validateRequest,
   validateQuery,
   validateParams,
   validateBodyAndParams,
@@ -215,5 +216,21 @@ describe('validation/middleware/validate', () => {
 
       expect(mockNext).toHaveBeenCalled();
     });
+  });
+  it('continues when the request schema returns only a body', () => {
+    const schema = z.object({ body: z.object({ name: z.string().trim() }) });
+    mockRequest.body = { name: ' team ' };
+    validateRequest(schema)(mockRequest as Request, mockResponse as Response, mockNext);
+    expect(mockRequest.body).toEqual({ name: 'team' });
+    expect(mockNext).toHaveBeenCalledOnce();
+  });
+
+  it('reports an unexpected failure while parsing the request', () => {
+    const schema = z.unknown().transform(() => {
+      throw new Error('validation unavailable');
+    });
+    validateRequest(schema)(mockRequest as Request, mockResponse as Response, mockNext);
+    expect(mockResponse.status).toHaveBeenCalledWith(500);
+    expect(mockNext).not.toHaveBeenCalled();
   });
 });
