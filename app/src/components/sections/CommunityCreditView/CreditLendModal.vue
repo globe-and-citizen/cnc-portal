@@ -369,7 +369,7 @@ watch(
     amount.value = ''
     submitError.value = null
     errors.amount = ''
-    nextTick(() => panelRef.value?.focus())
+    return nextTick(() => panelRef.value?.focus())
   },
   { immediate: true }
 )
