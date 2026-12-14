@@ -66,7 +66,7 @@ observer with no side effect; removing that inert observer does not replace or a
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `0734f2515b5f0d6035b8031f485def164f49bb9d`
+**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
 
 - [`NavBreadcrumb.vue`](../../../app/src/components/layout/NavBreadcrumb.vue)
 - [`NotificationDropdown.vue`](../../../app/src/components/layout/NotificationDropdown.vue)

@@ -50,7 +50,7 @@ flowchart LR
 - [Investor migration API controller](../../../backend/src/controllers/investorMigrationController.ts) and
   [Board action API controller](../../../backend/src/controllers/actionController.ts)
 
-**Implementation evidence reviewed against:** `afed113648736c861fb19c4319333717f14221c3`
+**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
 
 - [`useContractVersion.ts`](../../../app/src/composables/contracts/useContractVersion.ts)
 - [`useOfficerBeaconFolder.ts`](../../../app/src/composables/contracts/useOfficerBeaconFolder.ts)
