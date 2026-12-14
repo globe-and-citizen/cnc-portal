@@ -73,7 +73,7 @@ export function resolveAddress(key: keyof AddressMapping): Address {
   }
 
   if (isAddress(address) === false) {
-    throw new Error(`Invalid address format for "${key}": ${address}`)
+    throw new Error(`Invalid address format for "${key}": ${String(address)}`)
   }
 
   return address
@@ -90,7 +90,7 @@ export function safeResolveAddress(key: keyof AddressMapping): Address | null {
     }
 
     if (isAddress(address) === false) {
-      console.warn(`Invalid address format for "${key}": ${address}`)
+      console.warn(`Invalid address format for "${key}": ${String(address)}`)
       return null
     }
 

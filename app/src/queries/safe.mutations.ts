@@ -157,7 +157,7 @@ export function useUpdateSafeOwnersMutation() {
       // Validate all addresses
       for (const owner of [...ownersToAdd, ...ownersToRemove]) {
         if (!isAddress(owner)) {
-          throw new Error(`Invalid owner address: ${owner}`)
+          throw new Error(`Invalid owner address: ${String(owner)}`)
         }
       }
 

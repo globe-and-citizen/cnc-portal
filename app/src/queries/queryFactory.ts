@@ -269,7 +269,7 @@ export function createMutationHook<TResponse, TParams extends BaseMutationParams
             response = await apiClient.get<TResponse>(url, requestConfig)
             break
           default:
-            throw new Error(`Unsupported HTTP method: ${config.method}`)
+            throw new Error(`Unsupported HTTP method: ${String(config.method)}`)
         }
 
         const data = response.data
