@@ -18,6 +18,26 @@ describe('resolveRevertMessage — IERC20Errors', () => {
     )
   })
 
+  it('preserves uint256 precision and zero allowance', () => {
+    const maxUint256 = 2n ** 256n - 1n
+    expect(resolveRevertMessage('ERC20InsufficientAllowance', ['0xSPENDER', 0, maxUint256])).toBe(
+      `Token allowance too low — needs ${maxUint256.toString()}, only 0 approved`
+    )
+  })
+
+  it('retains the usable detail when the other amount is missing or invalid', () => {
+    expect(resolveRevertMessage('ERC20InsufficientBalance', ['0xOWNER', '9007199254740993'])).toBe(
+      'Insufficient token balance — only 9007199254740993 available'
+    )
+    expect(
+      resolveRevertMessage('ERC20InsufficientAllowance', [
+        '0xSPENDER',
+        Number.MAX_SAFE_INTEGER + 1,
+        80n
+      ])
+    ).toBe('Token allowance too low — needs 80')
+  })
+
   it('resolves the plain-string IERC20Errors entries', () => {
     expect(resolveRevertMessage('ERC20InvalidSender', ['0xZERO'])).toBe('Invalid token sender')
     expect(resolveRevertMessage('ERC20InvalidReceiver', ['0xZERO'])).toBe('Invalid token recipient')

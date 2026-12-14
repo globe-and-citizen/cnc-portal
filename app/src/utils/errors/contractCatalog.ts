@@ -3,6 +3,7 @@ import type {
   ContractKey,
   RevertMessageResolver
 } from './contractCatalog.types'
+import { balanceMessage, expectedAmountMessage, revertText } from './contractCatalog.arguments'
 import { FIXED_RETURN_ERRORS } from './fixedReturnCatalog'
 import { resolveFromCatalog } from './contractCatalog.types'
 
@@ -14,50 +15,50 @@ export type {
 export { resolveFromCatalog } from './contractCatalog.types'
 
 const tokenAlreadySupported: RevertMessageResolver = (args) => {
-  const [token] = args ?? []
-  return `Token ${token ?? ''} is already supported`
+  const token = revertText(args?.[0])
+  return token ? `Token ${token} is already supported` : 'This token is already supported'
 }
 const tokenNotSupportedWithAddr: RevertMessageResolver = (args) => {
-  const [token] = args ?? []
-  return `Token ${token ?? ''} is not supported`
+  const token = revertText(args?.[0])
+  return token ? `Token ${token} is not supported` : 'This token is not supported'
 }
 const insufficientBalanceOZ: RevertMessageResolver = (args) => {
   const [balance, needed] = args ?? []
-  return `Contract has insufficient native balance — needs ${needed}, only ${balance} available`
+  return balanceMessage('Contract has insufficient native balance', needed, balance)
 }
 const insufficientTokenBalanceTokenFirst: RevertMessageResolver = (args) => {
   const [, required, available] = args ?? []
-  return `Insufficient token balance — needs ${required}, only ${available} available`
+  return balanceMessage('Insufficient token balance', required, available)
 }
 const insufficientTokenBalanceNoToken: RevertMessageResolver = (args) => {
   const [required, available] = args ?? []
-  return `Insufficient token balance — needs ${required}, only ${available} available`
+  return balanceMessage('Insufficient token balance', required, available)
 }
 const insufficientBalanceRequiredAvailable: RevertMessageResolver = (args) => {
   const [required, available] = args ?? []
-  return `Insufficient balance — needs ${required}, only ${available} available`
+  return balanceMessage('Insufficient balance', required, available)
 }
 const insufficientContractBalance: RevertMessageResolver = (args) => {
   const [required, available] = args ?? []
-  return `Insufficient contract balance — needs ${required}, only ${available}`
+  return balanceMessage('Insufficient contract balance', required, available, '')
 }
 const insufficientFundedTokenBalance: RevertMessageResolver = (args) => {
   const [, required, available] = args ?? []
-  return `Insufficient funded token balance — needs ${required}, only ${available}`
+  return balanceMessage('Insufficient funded token balance', required, available, '')
 }
 const insufficientNativeBalance: RevertMessageResolver = (args) => {
   const [required, available] = args ?? []
-  return `Insufficient native balance — needs ${required}, only ${available}`
+  return balanceMessage('Insufficient native balance', required, available, '')
 }
 // IERC20Errors (OZ v5's ERC20.sol) — `sender`/`spender` lead the tuple, unlike
 // this catalog's other (required, available) pairs.
 const erc20InsufficientBalance: RevertMessageResolver = (args) => {
   const [, balance, needed] = args ?? []
-  return `Insufficient token balance — needs ${needed}, only ${balance} available`
+  return balanceMessage('Insufficient token balance', needed, balance)
 }
 const erc20InsufficientAllowance: RevertMessageResolver = (args) => {
   const [, allowance, needed] = args ?? []
-  return `Token allowance too low — needs ${needed}, only ${allowance} approved`
+  return balanceMessage('Token allowance too low', needed, allowance, ' approved')
 }
 
 /**
@@ -147,10 +148,7 @@ export const CONTRACT_ERRORS: ContractErrorCatalog = {
       InsufficientMinterRole: 'Router is missing minter role on the investor token',
       TokenNotSupported: 'This token is not supported by the router',
       TokenAlreadySupported: 'This token is already supported',
-      SlippageExceeded: (args) => {
-        const [expected, actual] = args ?? []
-        return `Price moved too much — expected ${expected}, got ${actual}`
-      },
+      SlippageExceeded: (args) => expectedAmountMessage('Price moved too much', args),
       DepositsNotEnabled: 'Deposits are currently disabled'
     },
     Bank: {
@@ -186,10 +184,7 @@ export const CONTRACT_ERRORS: ContractErrorCatalog = {
     },
     Investor: {
       NotBank: 'Only the Bank contract can call this function',
-      InvalidNativeFunding: (args) => {
-        const [expected, actual] = args ?? []
-        return `Invalid native funding — expected ${expected}, got ${actual}`
-      },
+      InvalidNativeFunding: (args) => expectedAmountMessage('Invalid native funding', args),
       NoTokensMinted: 'No tokens have been minted',
       NoShareholders: 'No shareholders to distribute to',
       NativeTransferFailed: 'Native token transfer failed',
@@ -201,7 +196,7 @@ export const CONTRACT_ERRORS: ContractErrorCatalog = {
       MigrationAlreadyComplete: 'The migration is closed — no further claim is accepted',
       InvalidProof: 'The migration proof does not match this account and amount',
       AlreadyMigrated: (args) => {
-        const [account] = args ?? []
+        const account = revertText(args?.[0])
         return account
           ? `${account} has already claimed their migrated shares`
           : 'These migrated shares have already been claimed'
@@ -279,17 +274,13 @@ export const CONTRACT_ERRORS: ContractErrorCatalog = {
     Officer: {
       EmptyBeaconType: 'Beacon type cannot be empty',
       DuplicateBeaconType: 'Duplicate beacon type is not allowed',
-      BeaconNotConfigured: (args) => {
-        const [contractType] = args ?? []
-        return `Beacon not configured for ${contractType ?? 'this contract type'}`
-      },
+      BeaconNotConfigured: (args) =>
+        `Beacon not configured for ${revertText(args?.[0]) ?? 'this contract type'}`,
       BodMustBeDeployedViaElections: 'BoardOfDirectors must be deployed through Elections',
       Unauthorized: 'You are not authorized to perform this action',
       EmptyContractType: 'Contract type cannot be empty',
-      MissingInitializerData: (args) => {
-        const [contractType] = args ?? []
-        return `Missing initializer data for ${contractType ?? 'contract'}`
-      },
+      MissingInitializerData: (args) =>
+        `Missing initializer data for ${revertText(args?.[0]) ?? 'contract'}`,
       NotOwnerOrInitializing: 'Caller is not an owner and contract is not initializing'
     },
     FixedReturn: FIXED_RETURN_ERRORS
