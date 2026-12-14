@@ -10,18 +10,12 @@ import { log } from '@/lib/logging'
 import { nextTick } from 'vue'
 import { useCurrencyStore } from '@/stores/currencyStore'
 
-// Auto-imported @nuxt/ui components bypass `config.global.stubs` because the
+// Auto-imported @nuxt/ui select components bypass `config.global.stubs` because the
 // Nuxt UI Vite plugin resolves them through their file path. Mocking the
 // modules ensures our stubs are actually rendered so we can drive them by
 // emitting `update:modelValue` and read props instead of reaching into
 // `wrapper.vm`.
-vi.mock('@nuxt/ui/components/Table.vue', () => ({
-  default: {
-    name: 'UTable',
-    props: ['data', 'columns', 'loading', 'getSubRows'],
-    template: '<div data-test="bank-table"><slot v-if="!data?.length" name="empty" /></div>'
-  }
-}))
+
 vi.mock('@nuxt/ui/components/Select.vue', () => ({
   default: {
     name: 'USelect',
@@ -47,6 +41,7 @@ import {
   BANK_ADDRESS,
   USDC_ADDRESS,
   ZERO_ADDRESS,
+  buildBankEventsWithZeroChild,
   buildBankQueryResult,
   createWrapper,
   tableColumns,
@@ -72,6 +67,28 @@ describe('BankTransactions', () => {
 
   afterEach(() => {
     if (wrapper) wrapper.unmount()
+  })
+
+  it('opens the detail for the selected bank transaction and closes it on request', async () => {
+    wrapper = createWrapper()
+    const row = wrapper.get('tr[data-tx="0xdeposithash"]')
+    await row.get('[aria-label="Expand transaction events"]').trigger('click')
+    expect(wrapper.get('tr[data-depth="1"] [data-column="value"]').text()).toContain('USDC')
+    expect(row.get('[data-column="date"]').text()).not.toBe('')
+    await row.get('[data-test="bank-transaction-detail-button"]').trigger('click')
+    const details = wrapper.getComponent({ name: 'TransactionDetailSlideover' })
+    expect(details.props('transaction')).toMatchObject({ txHash: '0xdeposithash' })
+    expect(details.props('open')).toBe(true)
+    details.vm.$emit('update:open', false)
+    await nextTick()
+    expect(details.props('open')).toBe(false)
+    const pagination = wrapper.getComponent({ name: 'TablePagination' })
+    pagination.vm.$emit('update:pageSize', 50)
+    await nextTick()
+    expect(pagination.props('pageSize')).toBe(50)
+    pagination.vm.$emit('update:page', 1)
+    await nextTick()
+    expect(pagination.props('page')).toBe(1)
   })
 
   it('[AC-US-BANK-003-02] maps Bank activity into the transaction table', () => {
@@ -132,7 +149,7 @@ describe('BankTransactions', () => {
   it('[AC-US-BANK-003-03] filters displayed rows by date range', async () => {
     wrapper = createWrapper()
 
-    expect(wrapper.get('[data-test="bank-transaction-history-date-select"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="bank-transaction-history-date-select"]').exists()).toBe(true)
     const picker = wrapper.getComponent({ name: 'DatePicker' })
     expect(picker.props('mode')).toBe('range')
     expect(picker.props('storageKey')).toBe('transaction-history-range-bank-transaction-history')
@@ -156,20 +173,17 @@ describe('BankTransactions', () => {
     mockCurrencyStore.supportedTokens = []
     mockGetTokenPrice.mockImplementation((tokenId: string) => (tokenId === 'native' ? 3 : 0))
     mockBankQuery.data.value!.events = {
+      ...buildBankQueryResult(),
       bankDeposits: {
         items: [
           {
+            ...buildBankQueryResult().bankDeposits.items[0]!,
             id: '0xnativedeposit-0',
-            contractAddress: BANK_ADDRESS,
-            depositor: '0x2222222222222222222222222222222222222222',
-            amount: '1000000000000000000',
             timestamp: 1_700_000_500
           }
         ]
       },
-      bankTokenDeposits: {
-        items: []
-      },
+      bankTokenDeposits: { items: [] },
       bankTransfers: { items: [] },
       bankTokenTransfers: {
         items: [
@@ -182,11 +196,7 @@ describe('BankTransactions', () => {
             timestamp: 1_700_000_600
           }
         ]
-      },
-      bankDividendDistributionTriggereds: { items: [] },
-      bankFeePaids: { items: [] },
-      bankOwnershipTransferreds: { items: [] },
-      rawContractTokenTransfers: { items: [] }
+      }
     }
 
     wrapper = createWrapper()
@@ -201,42 +211,13 @@ describe('BankTransactions', () => {
     expect(unknownRow?.token).toBe('ERC20')
   })
 
-  it('renders child value fallback for grouped zero-value events', () => {
-    mockBankQuery.data.value!.events = {
-      bankDeposits: {
-        items: [
-          {
-            id: '0xsharedzerohash-0',
-            contractAddress: BANK_ADDRESS,
-            depositor: '0x2222222222222222222222222222222222222222',
-            amount: '1000000000000000000',
-            timestamp: 1_700_000_500
-          }
-        ]
-      },
-      bankTokenDeposits: {
-        items: [
-          {
-            id: '0xsharedzerohash-1',
-            depositor: '0x2222222222222222222222222222222222222222',
-            contractAddress: BANK_ADDRESS,
-            token: USDC_ADDRESS,
-            amount: '0',
-            timestamp: 1_700_000_501
-          }
-        ]
-      },
-      bankTransfers: { items: [] },
-      bankTokenTransfers: { items: [] },
-      bankDividendDistributionTriggereds: { items: [] },
-      bankFeePaids: { items: [] },
-      bankOwnershipTransferreds: { items: [] },
-      rawContractTokenTransfers: { items: [] }
-    }
+  it('renders child value fallback for grouped zero-value events', async () => {
+    mockBankQuery.data.value!.events = buildBankEventsWithZeroChild()
 
     wrapper = createWrapper()
 
-    expect(wrapper.find('[data-test="bank-rendered-child-row"]').text()).toContain('—')
+    await wrapper.get('[data-test="bank-transaction-expand-button"]').trigger('click')
+    expect(wrapper.get('tr[data-depth="1"] [data-column="value"]').text()).toBe('—')
   })
 
   it('maps token support and ownership transfer events with a — value', () => {
@@ -285,10 +266,10 @@ describe('BankTransactions', () => {
     data
       .filter((row) => newEventTypes.includes(row.type))
       .forEach((row) => expect(row.amount).toBe('0'))
-    expect(wrapper.findAll('[data-test="bank-rendered-row"]')[0]?.text()).toContain('—')
+    expect(wrapper.findAll('tr[data-depth="0"]')[0]?.text()).toContain('—')
 
     const ownershipRowIndex = data.findIndex((row) => row.type === 'ownershipTransferred')
-    const ownershipRow = wrapper.findAll('[data-test="bank-rendered-row"]')[ownershipRowIndex]
+    const ownershipRow = wrapper.findAll('tr[data-depth="0"]')[ownershipRowIndex]
     expect(ownershipRow?.text()).toContain('→')
   })
 
@@ -330,7 +311,7 @@ describe('BankTransactions', () => {
     const data = tableData(wrapper)
 
     const ownershipRowIndex = data.findIndex((row) => row.type === 'ownershipTransferred')
-    const ownershipRow = wrapper.findAll('[data-test="bank-rendered-row"]')[ownershipRowIndex]
+    const ownershipRow = wrapper.findAll('tr[data-depth="0"]')[ownershipRowIndex]
 
     expect(ownershipRow?.text()).toContain('2 tokens supported')
   })

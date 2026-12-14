@@ -89,4 +89,9 @@ describe('[US-SAFE-007] SafeSwapPnlCard', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-test="safe-swap-pnl"]').exists()).toBe(false)
   })
+  it('shows a singular count for the first recorded swap', () => {
+    mockSwapPnl.costBasis.value = basis({ count: 1 })
+    createWrapper()
+    expect(wrapper.get('[data-test="safe-swap-pnl"] > p').text()).toBe('1 swap')
+  })
 })

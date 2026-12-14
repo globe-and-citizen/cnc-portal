@@ -155,15 +155,18 @@ describe('uploadRoute', () => {
       expect(response.body.error).toBe('Storage not configured');
     });
 
-    it('reports an unexpected upload failure', async () => {
-      mockUploadFiles.mockRejectedValue(new Error('Unexpected error'));
+    it.each([
+      [new Error('Unexpected error'), 'Unexpected error'],
+      [null, 'Unknown error occurred'],
+    ])('reports an unexpected upload failure', async (failure, details) => {
+      mockUploadFiles.mockRejectedValue(failure);
 
       const response = await request(app).post('/').send({ hasFiles: true });
 
       expect(response.status).toBe(500);
       expect(response.body).toEqual({
         error: 'Failed to upload files',
-        details: 'Unexpected error',
+        details,
       });
     });
   });

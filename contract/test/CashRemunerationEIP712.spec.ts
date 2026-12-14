@@ -192,6 +192,28 @@ describe('CashRemuneration*** (EIP712)', () => {
         expect(paidWageClaim).to.be.equal(true)
       })
 
+      it('leaves an unfunded token wage claim available after a rejected withdrawal', async () => {
+        const token = await mockUSDC.getAddress()
+        const available = await mockUSDC.balanceOf(await cashRemunerationProxy.getAddress())
+        const amount = available + 1n
+        const claim = {
+          employeeAddress: employee.address,
+          minutesWorked: 60,
+          wages: [{ hourlyRate: amount, tokenAddress: token }],
+          date: Math.floor(Date.now() / 1000)
+        }
+        const signature = await employer.signTypedData(domain, types, claim)
+        await expect(cashRemunerationProxy.connect(employee).withdraw(claim, signature))
+          .to.be.revertedWithCustomError(
+            cashRemunerationProxy,
+            'CashRemunerationEIP712__InsufficientTokenBalance'
+          )
+          .withArgs(token, amount, available)
+        expect(await cashRemunerationProxy.getPaidWageClaim(ethers.keccak256(signature))).to.equal(
+          false
+        )
+      })
+
       it('Then I can pay a token that does not return a boolean', async () => {
         const NoReturnToken = await ethers.getContractFactory('MockNoReturnERC20')
         const noReturnToken = await NoReturnToken.deploy()

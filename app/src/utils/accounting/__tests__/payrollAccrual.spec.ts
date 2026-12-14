@@ -166,4 +166,13 @@ describe('mapPayroll accruals', () => {
     expect(entry.timestamp).toBe(Math.floor(weekEnd.getTime() / 1000))
     expect(entry.periodEnd).toBe(Math.floor(weekEnd.getTime() / 1000))
   })
+  it('uses the submission timestamp when a legacy claim has no usable week start', () => {
+    const submitted = claim({ weekStart: 'unknown', createdAt: '2025-05-01T00:00:00Z' })
+    const [entry] = mapPayroll({ weeklyClaims: [submitted] }, ctx)
+    expect(entry.timestamp).toBe(Date.parse(submitted.createdAt) / 1000)
+    expect(entry.periodEnd).toBeUndefined()
+    const [undated] = mapPayroll({ weeklyClaims: [{ ...submitted, createdAt: '' }] }, ctx)
+    expect(undated.timestamp).toBe(0)
+    expect(mapPayroll({ weeklyClaims: [claim({ minutesWorked: 0 })] }, ctx)).toEqual([])
+  })
 })

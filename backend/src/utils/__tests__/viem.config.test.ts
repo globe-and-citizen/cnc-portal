@@ -61,4 +61,14 @@ describe('viem.config', () => {
     for (const url of expectedUrls) expect(mockHttp).toHaveBeenCalledWith(url);
     expect(mockFallback).toHaveBeenCalledTimes(1);
   });
+  it('uses an explicit endpoint directly for a chain without public peers', async () => {
+    vi.stubEnv('RPC_URL', 'https://chain.invalid');
+    try {
+      await loadConfiguredClient(hardhat.id.toString());
+      expect(mockHttp).toHaveBeenCalledExactlyOnceWith('https://chain.invalid');
+      expect(mockFallback).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

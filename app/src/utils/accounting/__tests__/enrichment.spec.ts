@@ -232,4 +232,37 @@ describe('enrichEntries', () => {
     const [entry] = enrichEntries([internal], { weeklyClaims: [weeklyClaim()] })
     expect(entry).toEqual(internal)
   })
+  it('matches settlements with unavailable amounts to the nearest claim and consumes each claim once', () => {
+    const earlier = {
+      ...weeklyClaim(),
+      weekStart: '2020-01-01',
+      claims: [],
+      wage: { ...weeklyClaim().wage, ratePerHour: [] },
+      minutesWorked: 7
+    }
+    const later = { ...earlier, weekStart: '2023-11-14', minutesWorked: 13 }
+    const entry = { ...payrollEntry(), rawAmount: 'unavailable' }
+    const [nearest, remaining] = enrichEntries(
+      [entry, { ...entry, id: 'second', sourceOperationId: 'second-withdrawal', rawAmount: '0' }],
+      {
+        weeklyClaims: [earlier, later]
+      }
+    )
+    expect(nearest.minutesWorked).toBe(13)
+    expect(remaining.minutesWorked).toBe(7)
+    expect(nearest.memo).toContain('13 min')
+  })
+
+  it('ignores unrelated member records and chooses the closest eligible expense evidence', () => {
+    const unrelated = { ...expenseRecord(), userAddress: 'no-wallet' }
+    const old = { ...expenseRecord(), id: 1, createdAt: new Date('2015-01-01') }
+    const current = { ...expenseRecord(), id: 2 }
+    const draft = expenseEntry()
+    const unmapped = { ...draft, counterparty: undefined }
+    const [matched, skipped] = enrichEntries([draft, unmapped], {
+      expenses: [unrelated, old, current]
+    })
+    expect(matched.memo).toContain('#2')
+    expect(skipped).toBe(unmapped)
+  })
 })

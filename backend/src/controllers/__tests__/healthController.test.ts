@@ -87,4 +87,25 @@ describe('health routes', () => {
       expectedChainId: 31337,
     });
   });
+  it.each([
+    { value: undefined, expected: null, status: 503 },
+    { value: 'invalid', expected: null, status: 503 },
+    { value: '0x7a69', expected: 31337, status: 200 },
+  ])('reports readiness for configured chain $value', async ({ value, expected, status }) => {
+    if (value === undefined) delete process.env.CHAIN_ID;
+    else process.env.CHAIN_ID = value;
+    const response = await request(app).get('/health/readiness');
+    expect(response.status).toBe(status);
+    expect(response.body).toMatchObject({ chainId: 31337, expectedChainId: expected });
+  });
+
+  it('indicates an unavailable chain when the RPC call fails', async () => {
+    mockGetChainId.mockRejectedValueOnce(new Error('unavailable'));
+    const response = await request(app).get('/health/readiness');
+    expect(response.status).toBe(503);
+    expect(response.body).toMatchObject({
+      chainId: null,
+      checks: { database: 'ready', chain: 'unready' },
+    });
+  });
 });

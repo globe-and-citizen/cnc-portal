@@ -21,11 +21,11 @@ vi.mock('@wagmi/vue', () => ({
     isConnected: computed(() => !!walletAddress.value),
     address: walletAddress
   }),
-  useChainId: () => ref(137),
+  useChainId: () => nextChain,
   useConnect: () => ({ connectAsync: connect }),
   useSignMessage: () => ({ signMessageAsync: signMessage }),
   useDisconnect: () => ({ disconnect }),
-  useSwitchChain: () => ({ switchChainAsync: vi.fn() }),
+  useSwitchChain: () => ({ switchChainAsync: switchNetwork }),
   injected: vi.fn()
 }))
 
@@ -35,6 +35,8 @@ vi.mock('~/api/auth', () => ({
   validateToken: vi.fn()
 }))
 
+const nextChain = ref(137)
+const switchNetwork = vi.fn()
 const push = vi.fn()
 const fetchProfile = vi.fn()
 let queryClient: QueryClient
@@ -46,7 +48,7 @@ function mountDashboard(component: Parameters<typeof mount>[0]) {
       plugins: [[VueQueryPlugin, { queryClient }]],
       stubs: {
         UAlert: { template: '<div role="alert"><slot name="title" /></div>' },
-        UButton: { template: '<button><slot /></button>' },
+        UButton: { template: '<button><slot name="leading"/><slot /></button>' },
         UIcon: true,
         UDropdownMenu: {
           props: ['items'],
@@ -77,6 +79,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   localStorage.clear()
   walletAddress.value = undefined
+  nextChain.value = 137
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   vi.stubGlobal('computed', computed)
   vi.stubGlobal('toValue', toValue)
@@ -195,5 +198,81 @@ describe('Backoffice authentication', () => {
     expect(login.get('[role="alert"]').text()).toContain(message)
     expect(push).not.toHaveBeenCalled()
     expect(localStorage.getItem(tokenKey)).toBeNull()
+  })
+
+  it('keeps public routes open, clears an incomplete session, and redirects admins away from access denied', async () => {
+    await expect(checkRoute('/date-picker-demo')).resolves.toBeUndefined()
+    localStorage.setItem(tokenKey, token)
+    await expect(checkRoute('/')).resolves.toBe('/login')
+    await nextTick()
+    expect(localStorage.getItem(tokenKey)).toBeNull()
+    localStorage.setItem(tokenKey, token)
+    localStorage.setItem(addressKey, account)
+    fetchProfile.mockResolvedValue({ roles: ['ROLE_SUPER_ADMIN'] })
+    await expect(checkRoute('/access-denied')).resolves.toBe('/')
+  })
+
+  it('validates a saved token and clears it after rejection', async () => {
+    const { useSiwe } = await import('~/composables/useSiwe')
+    const { validateToken } = await import('~/api/auth')
+    const { useAuthStore } = await import('~/stores/useAuthStore')
+    let session!: ReturnType<typeof useSiwe>
+    let auth!: ReturnType<typeof useAuthStore>
+    mountDashboard(defineComponent({ setup() {
+      session = useSiwe()
+      auth = useAuthStore()
+      return () => null
+    } }))
+    await expect(session.validateToken()).resolves.toBe(false)
+    auth.setAuth(token, account)
+    expect(auth.isAuthenticated.value).toBe(true)
+    vi.mocked(validateToken).mockResolvedValueOnce(undefined)
+    await expect(session.validateToken()).resolves.toBe(true)
+    expect(validateToken).toHaveBeenCalledWith(token)
+    vi.mocked(validateToken).mockRejectedValueOnce(new Error('expired'))
+    await expect(session.validateToken()).resolves.toBe(false)
+    expect(auth.getToken()).toBeNull()
+    expect(auth.isAuthenticated.value).toBe(false)
+  })
+
+  it('reports incomplete authentication responses without starting a session', async () => {
+    const { useSiwe } = await import('~/composables/useSiwe')
+    let session!: ReturnType<typeof useSiwe>
+    mountDashboard(defineComponent({ setup() {
+      session = useSiwe()
+      return () => null
+    } }))
+    connect.mockResolvedValueOnce(undefined)
+    await expect(session.signIn()).resolves.toBe(false)
+    expect(session.error.value).toContain('No wallet account')
+    walletAddress.value = account
+    nextChain.value = 1
+    switchNetwork.mockImplementationOnce(() => {
+      nextChain.value = 137
+    })
+    getNonce.mockResolvedValueOnce({})
+    await expect(session.signIn()).resolves.toBe(false)
+    expect(switchNetwork).toHaveBeenCalledWith({ chainId: 137 })
+    expect(session.error.value).toContain('nonce')
+    exchangeSignature.mockResolvedValueOnce({})
+    await expect(session.signIn()).resolves.toBe(false)
+    expect(session.error.value).toContain('Authentication failed')
+    expect(localStorage.getItem(tokenKey)).toBeNull()
+  })
+  it('shows wallet rejection when connecting to the default chain', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { chainId: '' } }))
+    connect.mockRejectedValueOnce({ code: 4001 })
+    const login = mountDashboard(LoginPage)
+    await login.get('button').trigger('click')
+    await flushPromises()
+    expect(connect).toHaveBeenCalledWith(expect.objectContaining({ chainId: 31337 }))
+    expect(login.get('[role="alert"]').text()).toContain('Request cancelled')
+  })
+
+  it('allows the access-denied page for a regular user', async () => {
+    localStorage.setItem(tokenKey, token)
+    localStorage.setItem(addressKey, account)
+    fetchProfile.mockResolvedValue({ roles: ['ROLE_USER'] })
+    await expect(checkRoute('/access-denied')).resolves.toBeUndefined()
   })
 })

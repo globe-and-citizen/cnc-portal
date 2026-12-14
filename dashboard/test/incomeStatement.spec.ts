@@ -249,3 +249,75 @@ describe('splits and merges, whose v2 rows name only the condition', () => {
     expect(balanceOf('Open Contracts')).toBeCloseTo(0, 6)
   })
 })
+
+describe('disposals and incomplete activity histories', () => {
+  const no: PolymarketActivity = { ...buy, asset: 'token-no', outcome: 'No', outcomeIndex: 1, size: 5, usdcSize: 2, price: 0.4 }
+  const redemption: PolymarketActivity = { type: 'REDEEM', conditionId: MARKET.conditionId, timestamp: SELL_AT, usdcSize: 9 }
+
+  it('attributes the full condition redemption to the redeemable outcome and realizes the losing basis', () => {
+    const positions: PolymarketPosition[] = [{}, { ...MARKET, redeemable: false }, { ...no, redeemable: true }]
+    const statement = buildIncomeStatement({ activities: [buy, no, redemption], positions })
+    expect(statement.realizedTrades).toMatchObject([
+      { kind: 'REDEEM', asset: MARKET.asset, proceeds: 0, costBasis: 4, realizedPnl: -4 },
+      { kind: 'REDEEM', asset: 'token-no', proceeds: 9, costBasis: 2, realizedPnl: 7 }
+    ])
+    expect(statement).toMatchObject({ winCount: 1, lossCount: 1, wins: 7, losses: 4, netTradingResult: 3 })
+  })
+
+  it('allocates unidentified redemption proceeds by held shares, or entirely to the only remaining lot', () => {
+    const combined = computeRealizedTrades([no, buy, redemption], [])
+    expect(combined.map(({ asset, proceeds }) => [asset, proceeds])).toEqual([['token-no', 3], [MARKET.asset, 6]])
+    const single = computeRealizedTrades([buy, redemption, { ...redemption, timestamp: SELL_AT + 1 }], [])
+    expect(single).toMatchObject([{ asset: MARKET.asset, proceeds: 9, costBasis: 4 }])
+  })
+
+  it('uses the position index to identify a redemption and retains the acquisition details', () => {
+    const acquired = { ...buy, conditionId: undefined, outcomeIndex: undefined }
+    const [trade] = computeRealizedTrades([acquired, { ...redemption, outcomeIndex: 0, size: 10 }], [MARKET])
+    expect(trade).toMatchObject({ market: MARKET.title, outcome: 'Yes', asset: MARKET.asset, proceeds: 9, costBasis: 4 })
+  })
+
+  it('recognizes worthless resolved lots while preserving live or undated positions', () => {
+    const activities: PolymarketActivity[] = ['resolved', 'undated', 'invalid', 'valuable', 'future'].map(asset => ({ ...buy, asset, title: undefined }))
+    const closed = '2001-01-01T00:00:00Z'
+    const positions: PolymarketPosition[] = [
+      { asset: 'resolved', endDate: closed }, { asset: 'undated' }, { asset: 'invalid', endDate: 'unknown' },
+      { asset: 'valuable', endDate: closed, curPrice: 0.25 }, { asset: 'future', endDate: '2999-01-01' }
+    ]
+    const trades = computeRealizedTrades(activities, positions)
+    expect(trades).toMatchObject([{ kind: 'RESOLUTION_LOSS', asset: 'resolved', market: '—', outcome: 'Yes', timestamp: 978307200, realizedPnl: -4 }])
+  })
+
+  it('recognizes only stale, dated lots missing from the positions feed', () => {
+    const now = Math.floor(Date.now() / 1000)
+    const trades = computeRealizedTrades([
+      { ...buy, asset: 'retired', title: undefined }, { ...buy, asset: 'active', timestamp: now },
+      { ...buy, asset: 'undated', timestamp: undefined }
+    ], [])
+    expect(trades).toMatchObject([{ timestamp: BUY_AT, market: '—', asset: 'retired', realizedPnl: -4 }])
+  })
+
+  it('carries a split market title through a later merge and leaves conversions out of the realized result', () => {
+    const common = { conditionId: MARKET.conditionId, size: 4, usdcSize: 4 }
+    const trades = computeRealizedTrades([
+      { ...common, type: 'SPLIT', title: MARKET.title, timestamp: BUY_AT },
+      { ...common, type: 'CONVERSION', asset: MARKET.asset, outcomeIndex: 0, timestamp: BUY_AT + 1 },
+      { ...common, type: 'MERGE', timestamp: SELL_AT }
+    ], [])
+    expect(trades).toMatchObject([
+      { kind: 'MERGE', market: MARKET.title, asset: MARKET.asset, realizedPnl: 0, costBasis: 2 },
+      { kind: 'MERGE', market: MARKET.title, asset: `${MARKET.conditionId}:1`, realizedPnl: 0, costBasis: 2 }
+    ])
+  })
+
+  it('records an asset-specific merge with missing history, and counts undated rewards only in periods containing zero', () => {
+    const activities: PolymarketActivity[] = [
+      { type: 'MERGE', asset: 'external', size: 5, usdcSize: 5 },
+      { type: 'REWARD', usdcSize: 2 }, { type: 'REFERRAL_REWARD' }, {}
+    ]
+    const statement = buildIncomeStatement({ activities, positions: [{}] })
+    expect(statement.realizedTrades).toMatchObject([{ kind: 'MERGE', asset: 'external', market: '—', timestamp: 0, costBasis: 0, proceeds: 5 }])
+    expect(statement).toMatchObject({ polyRewards: 2, netIncome: 7, openPositionsValue: 0 })
+    expect(buildIncomeStatement({ activities, positions: [], periodStart: 1 }).netIncome).toBe(0)
+  })
+})

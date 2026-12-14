@@ -75,4 +75,25 @@ describe('contract log history pages', () => {
     await fetchContractLogPage(address, page.next!, retry)
     expect(retry.mock.calls[0]![0].toBlock).toBe(500_000n)
   })
+  it('orders confirmed events by block and index and keeps pending events after confirmed ones', async () => {
+    const item = makeLog([], '0x', 1n, 1)
+    const pending = (index: number | null): Log => ({
+      ...item, blockNumber: null, blockHash: null, transactionIndex: null, transactionHash: null, logIndex: index
+    } as Log)
+    const confirmed = (block: bigint, index: number) => makeLog([], '0x', block, index)
+    const logs = [pending(null), confirmed(2n, 1), pending(5), confirmed(1n, 1), confirmed(2n, 4)]
+    const page = await fetchContractLogPage(address, initialLogCursor(3n), async () => logs)
+    expect(page.rows.map(row => [row.blockNumber, row.logIndex])).toEqual([
+      [2n, 4], [2n, 1], [1n, 1], [null, 5], [null, null]
+    ])
+  })
+
+  it('preserves the retry cursor after the maximum number of rejected ranges', async () => {
+    const fail = vi.fn().mockRejectedValue('query returned more than the maximum number of logs')
+    const cursor = { toBlock: '10000000', window: '10000000' }
+    const page = await fetchContractLogPage(address, cursor, fail)
+    expect(fail).toHaveBeenCalledTimes(18)
+    expect(page).toMatchObject({ failed: true, scannedFrom: null, scannedTo: null, next: { toBlock: cursor.toBlock } })
+    expect(page.rows).toEqual([])
+  })
 })

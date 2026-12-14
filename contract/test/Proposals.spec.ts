@@ -80,6 +80,20 @@ describe('Proposals Contract', function () {
     expect(proposal.id).to.equal(1)
   })
 
+  it('keeps the next proposal ID when the Board has no members', async () => {
+    const { proposalsContract, mockOfficer, boardOfDirectorsMock, boardMember1 } =
+      await loadFixture(deployContracts)
+    await boardOfDirectorsMock.setBoardOfDirectors([])
+    expect(await proposalsContract.getOfficerAddress()).to.equal(await mockOfficer.getAddress())
+    const start = (await time.latest()) + 10
+    await expect(
+      proposalsContract
+        .connect(boardMember1)
+        .createProposal('Budget', 'Quarterly allocation', 'Budget', start, start + ONE_DAY_IN_SECS)
+    ).to.be.revertedWithCustomError(proposalsContract, 'Proposals__NoBoardMembers')
+    expect(await proposalsContract.getNextProposalId()).to.equal(1n)
+  })
+
   it('allows only board members to create proposals', async function () {
     const { proposalsContract, boardMember1, nonMember } = await deployContracts()
     const now = await time.latest()
