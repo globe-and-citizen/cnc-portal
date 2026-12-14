@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref, toValue } from 'vue'
+import { inspect } from 'node:util'
 import { mockWagmiCore } from '@/tests/mocks'
 import { useQueryFn } from '@/tests/mocks/composables.mock'
 
@@ -76,7 +77,9 @@ describe('FixedReturn RPC budget', () => {
         if (functionName === 'getOfferLenders') return Promise.resolve([])
         if (functionName === 'getLenderAllocation' || functionName === 'getLenderDeposits')
           return Promise.resolve(0n)
-        return Promise.reject(new Error(`Unexpected functionName in test: ${functionName} ${args}`))
+        return Promise.reject(
+          new Error(`Unexpected functionName in test: ${functionName} ${inspect(args)}`)
+        )
       }
     )
 
