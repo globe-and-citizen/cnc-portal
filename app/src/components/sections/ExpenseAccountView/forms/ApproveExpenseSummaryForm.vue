@@ -26,6 +26,12 @@
       <span class="text-gray-500">End Date</span>
       <span class="font-semibold">{{ formatDateTime(fromUnix(budgetLimit.endDate)) }}</span>
     </div>
+    <div v-if="memo" class="flex justify-between gap-4">
+      <span class="text-gray-500">Memo</span>
+      <span class="text-right font-semibold whitespace-pre-line" data-test="approval-memo">{{
+        memo
+      }}</span>
+    </div>
   </div>
 
   <USeparator class="my-4" />
@@ -60,5 +66,6 @@ defineEmits(['submit', 'close'])
 defineProps<{
   budgetLimit: BudgetLimit
   loading: boolean
+  memo?: string
 }>()
 </script>

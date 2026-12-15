@@ -349,8 +349,8 @@ test.describe(
         const exported = ledgerDataRows(sheet)
         expect(exported).toHaveLength(scoped.entries[0]!.lines.length)
         expect(exported.map((row) => String(row[3] ?? ''))).toContain(withdrawalTx)
-        expect(exported.some((row) => String(row[5]) === ASSIGNED_ACCOUNT)).toBe(true)
-        expect(Number(ledgerTotalRow(sheet)[9])).toBe(usdValue(scoped.total))
+        expect(exported.some((row) => String(row[6]) === ASSIGNED_ACCOUNT)).toBe(true)
+        expect(Number(ledgerTotalRow(sheet)[10])).toBe(usdValue(scoped.total))
 
         await openAccounting(page, teamId, 'summary')
         const report = await exportSelectedSections(page, ['income', 'trial'])

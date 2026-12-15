@@ -107,6 +107,11 @@
           >{{ row.balances?.[1] ?? '—' }}/{{ row.amount }} {{ tokenSymbol(row.tokenAddress) }}</span
         >
       </template>
+      <template #memo-cell="{ row: { original: row } }">
+        <p class="line-clamp-2 max-w-xs text-sm" :title="row.memo ?? ''" data-test="approval-memo">
+          {{ row.memo || '—' }}
+        </p>
+      </template>
       <template #empty>
         <div
           v-if="errorFetchingExpenseData"
@@ -182,40 +187,14 @@ const statusIcon = (status: string): string => {
   return 'i-lucide-clock'
 }
 const columns = [
-  {
-    accessorKey: 'member',
-    header: 'Member',
-    enableSorting: false
-  },
-  {
-    accessorKey: 'startDate',
-    header: 'Start Date',
-    enableSorting: true
-  },
-  {
-    accessorKey: 'endDate',
-    header: 'End Date',
-    enableSorting: true
-  },
-  {
-    accessorKey: 'frequencyType',
-    header: 'Frequency',
-    enableSorting: false
-  },
-  {
-    accessorKey: 'amountTransferred',
-    header: 'Max Amount',
-    enableSorting: false
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status'
-  },
-  {
-    accessorKey: 'action',
-    header: 'Action',
-    enableSorting: false
-  }
+  { accessorKey: 'member', header: 'Member', enableSorting: false },
+  { accessorKey: 'startDate', header: 'Start Date', enableSorting: true },
+  { accessorKey: 'endDate', header: 'End Date', enableSorting: true },
+  { accessorKey: 'frequencyType', header: 'Frequency', enableSorting: false },
+  { accessorKey: 'amountTransferred', header: 'Max Amount', enableSorting: false },
+  { accessorKey: 'memo', header: 'Memo', enableSorting: false },
+  { accessorKey: 'status', header: 'Status' },
+  { accessorKey: 'action', header: 'Action', enableSorting: false }
 ]
 
 //#endregion Composables

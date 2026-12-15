@@ -59,6 +59,19 @@ describe('MyApprovedExpenseSection', () => {
     expect(wrapper.find('[data-test="my-expenses-empty"]').exists()).toBe(false)
   })
 
+  it('[AC-US-EXP-001-16] shows the memo explaining each approval', () => {
+    vi.mocked(useGetExpensesQuery).mockReturnValue(
+      createMockQueryResponse([
+        expense({ signature: '0xa', memo: 'Figma seats for Q1' }),
+        expense({ signature: '0xb', memo: null })
+      ])
+    )
+
+    const memos = createWrapper().findAll('[data-test="approval-memo"]')
+
+    expect(memos.map((memo) => memo.text())).toEqual(['Figma seats for Q1', '—'])
+  })
+
   it('[AC-US-EXP-004-09] shows an empty state when the user has no approvals', () => {
     expect(createWrapper().find('[data-test="my-expenses-empty"]').exists()).toBe(true)
   })

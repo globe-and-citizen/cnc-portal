@@ -74,7 +74,7 @@
     <div class="flex flex-col gap-3">
       <span class="font-semibold">Duration</span>
       <UFormField label="Start Date" name="startDate">
-        <UPopover>
+        <UPopover v-model:open="isStartDateOpen">
           <UButton
             color="neutral"
             variant="outline"
@@ -84,7 +84,12 @@
             data-test="start-date-picker"
           />
           <template #content>
-            <UCalendar v-model="startDate" :min-value="todayDate" class="p-2" />
+            <UCalendar
+              v-model="startDate"
+              :min-value="todayDate"
+              class="p-2"
+              @update:model-value="isStartDateOpen = false"
+            />
           </template>
         </UPopover>
       </UFormField>
@@ -105,6 +110,11 @@
         </UPopover>
       </UFormField>
     </div>
+
+    <MemoField
+      v-model="state.memo"
+      help="Explains this approval to team members. Not shown in Accounting."
+    />
 
     <UAlert
       v-if="errorMessage"
@@ -142,6 +152,7 @@
 import { type CalendarDate, getLocalTimeZone, today } from '@internationalized/date'
 import { computed, reactive, shallowRef, watch } from 'vue'
 import { expenseApprovalTokens, isExpenseApprovalTokenAllowed } from '@/utils/expenses/tokenPolicy'
+import MemoField from '@/components/forms/MemoField.vue'
 import SelectMemberWithTokenInput from '@/components/ui/inputs/SelectMemberWithTokenInput.vue'
 import type { User } from '@/types'
 import { isAddress } from 'viem'
@@ -160,13 +171,16 @@ const props = defineProps<{
 // the nominal CalendarDate type (which uses #private class fields).
 const startDate = shallowRef<CalendarDate | null>(null)
 const endDate = shallowRef<CalendarDate | null>(null)
+/** Closed once a start day is picked, so the calendar never covers the End Date picker. */
+const isStartDateOpen = shallowRef(false)
 
 const state = reactive({
   input: { name: '', address: '', token: '' },
   description: '',
   amount: 0,
   frequencyType: 0,
-  customFrequencyDays: 7
+  customFrequencyDays: 7,
+  memo: ''
 })
 
 const { data: supportedTokens, error: supportedTokensError } = useExpenseAccountSupportedTokens()
@@ -260,6 +274,7 @@ const clear = () => {
   state.amount = 0
   state.frequencyType = 0
   state.customFrequencyDays = 7
+  state.memo = ''
   startDate.value = null
   endDate.value = null
   emit('closeModal')
@@ -280,6 +295,6 @@ const handleSubmit = () => {
     tokenAddress: state.input.token
   }
 
-  emit('approveUser', budgetLimit)
+  emit('approveUser', budgetLimit, state.memo.trim())
 }
 </script>

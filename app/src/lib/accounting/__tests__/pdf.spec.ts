@@ -72,9 +72,10 @@ describe('buildTables (complete report selection)', () => {
 
   it('right-aligns the amount columns', () => {
     expect(byTitle('Income Statement').align).toEqual(['left', 'right'])
-    // date · action · transaction · hash · activity · account · currency, then the
-    // right-aligned figures: quantity · rate · debit · credit.
+    // date · action · transaction · hash · activity · memo · account · currency, then
+    // the right-aligned figures: quantity · rate · debit · credit.
     expect(byTitle('General Ledger').align).toEqual([
+      'left',
       'left',
       'left',
       'left',
@@ -102,6 +103,7 @@ describe('buildTables (complete report selection)', () => {
       'Transaction',
       'Tx hash',
       'Activity',
+      'Memo',
       'Account',
       'Currency',
       'Quantity',
@@ -113,8 +115,8 @@ describe('buildTables (complete report selection)', () => {
     expect(ledger.body.length).toBe(3)
     const totalRow = ledger.body.at(-1)!
     expect(totalRow[2]).toBe('Total movements')
-    expect(totalRow[9]).toBe('$100.00') // Debit total
-    expect(totalRow[10]).toBe('$100.00') // Credit total
+    expect(totalRow[10]).toBe('$100.00') // Debit total
+    expect(totalRow[11]).toBe('$100.00') // Credit total
     expect(ledger.body[0]![3]).toBe(formatTxHash(TX_HASH))
   })
 
@@ -161,9 +163,9 @@ describe('buildTables (section selection)', () => {
     const accountId = books.journal[0]!.lines[0]!.account.id
     const [ledger] = buildTables(books, [{ key: 'ledger', journalAccounts: [accountId] }])
     expect(ledger.body).toHaveLength(3)
-    expect(ledger.body[0]![5]).toBe('Cash — Bank')
-    expect(ledger.body[1]![5]).toBe('Service Revenue')
-    expect(ledger.body.at(-1)![9]).toBe('$100.00')
+    expect(ledger.body[0]![6]).toBe('Cash — Bank')
+    expect(ledger.body[1]![6]).toBe('Service Revenue')
+    expect(ledger.body.at(-1)![10]).toBe('$100.00')
   })
 
   it('names the reporting period in the ledger heading', () => {
