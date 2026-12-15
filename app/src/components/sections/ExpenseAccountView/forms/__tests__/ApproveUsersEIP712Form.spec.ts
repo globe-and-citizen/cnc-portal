@@ -180,6 +180,20 @@ describe('ApproveUsersEIP712Form.vue', () => {
     expect(wrapper.emitted('approveUser')?.[0]?.[1]).toBe('Figma seats for Q1')
   })
 
+  it('closes the start date calendar once a day is picked', async () => {
+    const wrapper = createWrapper()
+    const startDatePopover = wrapper.findAllComponents({ name: 'UPopover' })[0]
+    const startDateCalendar = wrapper.findAllComponents({ name: 'UCalendar' })[0]
+    startDatePopover.vm.$emit('update:open', true)
+    await flushPromises()
+    expect(startDatePopover.attributes('data-open')).toBe('true')
+
+    startDateCalendar.vm.$emit('update:modelValue', makeValidDates().startDate)
+    await flushPromises()
+
+    expect(startDatePopover.attributes('data-open')).toBe('false')
+  })
+
   it('validates bod description, address, token and amount requirements', () => {
     const wrapper = createWrapper({ isBodAction: true })
     const vm = getVm(wrapper)

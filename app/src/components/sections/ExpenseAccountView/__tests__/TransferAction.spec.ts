@@ -260,6 +260,22 @@ describe('TransferAction.vue', () => {
     expect(saveTransactionMemo).toHaveBeenCalledWith(PAYMENT_TX, 'Figma seat')
   })
 
+  it('starts the next payment with an empty memo once the dialog is closed', async () => {
+    const wrapper = createComponent()
+    await wrapper.find('[data-test="transfer-button"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('textarea[data-test="memo-input"]').setValue('Figma seat')
+
+    await wrapper.findComponent({ name: 'TransferForm' }).vm.$emit('closeModal')
+    await flushPromises()
+    expect(wrapper.find('[data-test="transfer-form"]').exists()).toBe(false)
+    await wrapper.find('[data-test="transfer-button"]').trigger('click')
+    await flushPromises()
+
+    const memoInput = wrapper.get('textarea[data-test="memo-input"]')
+    expect((memoInput.element as HTMLTextAreaElement).value).toBe('')
+  })
+
   it('shows the classified error when estimateGas rejects on native transfer', async () => {
     vi.mocked(readContract).mockResolvedValueOnce(OWNER_ADDRESS)
     vi.mocked(estimateGas).mockRejectedValueOnce(new Error('insufficient funds'))

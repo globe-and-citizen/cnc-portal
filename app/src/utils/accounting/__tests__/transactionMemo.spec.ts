@@ -100,6 +100,19 @@ describe('applyTransactionMemos', () => {
     const books = journal()
     expect(applyTransactionMemos(books, undefined)).toEqual(books)
   })
+
+  it('leaves an entry without a transaction hash, such as an accrual, without a memo', () => {
+    const accrual: JournalEntry = { ...entryOf(journal(), DEPOSIT_TX), txHash: undefined }
+
+    const [annotated] = applyTransactionMemos([accrual], [memoRecord(DEPOSIT_TX, 'Invoice #142')])
+
+    expect(annotated).toBe(accrual)
+  })
+
+  it('ignores a memo that holds only spaces', () => {
+    const annotated = applyTransactionMemos(journal(), [memoRecord(DEPOSIT_TX, '   ')])
+    expect(entryOf(annotated, DEPOSIT_TX).transactionMemo).toBeUndefined()
+  })
 })
 
 describe('ledgerMemoOf', () => {

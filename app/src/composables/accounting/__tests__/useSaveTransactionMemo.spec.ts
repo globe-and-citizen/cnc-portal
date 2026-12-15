@@ -35,6 +35,15 @@ describe('useSaveTransactionMemo', () => {
     expect(mutateAsync).not.toHaveBeenCalled()
   })
 
+  it('saves nothing while no team is selected', async () => {
+    mockTeamStore.currentTeamId = null
+    const { saveTransactionMemo } = useSaveTransactionMemo()
+
+    await saveTransactionMemo(TX, 'Invoice #142')
+
+    expect(mutateAsync).not.toHaveBeenCalled()
+  })
+
   it('[AC-US-ACCT-011-09] warns without failing when the memo cannot be saved', async () => {
     mutateAsync.mockRejectedValueOnce(new Error('network'))
     const { saveTransactionMemo } = useSaveTransactionMemo()
