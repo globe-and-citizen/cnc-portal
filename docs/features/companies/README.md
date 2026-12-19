@@ -547,7 +547,7 @@ an invalid provider Safe total; a contract that is absent contributes known zero
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
+**Implementation evidence reviewed against:** `ce5ca3138c82d8af4ef68f5d3c32cfd1a08080a8`
 
 - [`TeamArchivedBanner.vue`](../../../app/src/components/sections/DashboardView/TeamArchivedBanner.vue)
 - [`useTeamWriteGuard.ts`](../../../app/src/composables/useTeamWriteGuard.ts)
