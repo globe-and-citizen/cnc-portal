@@ -110,7 +110,7 @@ Runs of at least three consecutive missing criteria use inclusive ranges with fu
 | US-BANK-002 | ✅ Integrated | ⚠️ 11/13        | `AC-US-BANK-002-01`, `AC-US-BANK-002-02`                                          |
 | US-BANK-003 | ✅ Integrated | ⚠️ 8/10 met     | `AC-US-BANK-003-08`, `AC-US-BANK-003-09`                                          |
 | US-BANK-004 | 🚧 Partial    | ⚠️ 6/8          | `AC-US-BANK-004-01`, `AC-US-BANK-004-02`                                          |
-| US-EXP-001  | ✅ Integrated | ⚠️ 13/15        | `AC-US-EXP-001-01`, `AC-US-EXP-001-02`                                            |
+| US-EXP-001  | ✅ Integrated | ⚠️ 15/17        | `AC-US-EXP-001-01`, `AC-US-EXP-001-02`                                            |
 | US-EXP-002  | 🚧 Partial    | ⚠️ 12/16        | `AC-US-EXP-002-01`, `AC-US-EXP-002-02`, `AC-US-EXP-002-07`, `AC-US-EXP-002-09`    |
 | US-EXP-003  | ✅ Integrated | ✅ 9/9          | —                                                                                 |
 | US-EXP-004  | ✅ Integrated | ⚠️ 13/14 met    | `AC-US-EXP-004-13`                                                                |
@@ -486,6 +486,8 @@ remain as recorded above.
 - [x] `AC-US-EXP-001-07` The signed Expense Account must match the company's current Expense Account. _(API)_
 - [x] `AC-US-EXP-001-14` A new approval offers the native asset and only product-recognized ERC-20 assets enabled by the current Expense
       Account contract.
+- [x] `AC-US-EXP-001-16` The owner can add an optional memo explaining an approval; company members see it with the approval, and it never
+      appears in Accounting.
 
 ##### Edge & Error Cases
 
@@ -496,6 +498,7 @@ remain as recorded above.
 - [x] `AC-US-EXP-001-12` An approval end date must be later than its start date.
 - [x] `AC-US-EXP-001-13` A custom-frequency approval requires a positive period length.
 - [x] `AC-US-EXP-001-15` An unavailable token-support read prevents an ERC-20 approval instead of relying on a fixed token list.
+- [x] `AC-US-EXP-001-17` An approval memo longer than 500 characters is rejected without creating the approval.
 
 #### Test Coverage
 
@@ -519,6 +522,9 @@ remain as recorded above.
 | `AC-US-EXP-001-13`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
 | `AC-US-EXP-001-14`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
 | `AC-US-EXP-001-15`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
+| `AC-US-EXP-001-16`   | `PS-BACKEND`        | Frontend + Backend       | ✅ Met          |
+| `AC-US-EXP-001-16`   | `PS-FRONTEND`       | Frontend + Backend       | ✅ Met          |
+| `AC-US-EXP-001-17`   | `PS-BACKEND`        | Backend                  | ✅ Met          |
 
 **Accounting:** Creating an approval moves no money and creates no journal entry. A later spend owns the accounting operation.
 

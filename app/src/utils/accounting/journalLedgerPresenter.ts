@@ -9,6 +9,7 @@
 import type { Account, JournalEntry, JournalEntryLine, UsdAmount } from './types'
 import { type ActivityCell, activityOf, entryLabel } from './describeEntry'
 import { type ActivityDestination, activityDestinationOf } from './activityDestination'
+import { type TransactionMemoTarget, ledgerMemoOf } from './transactionMemo'
 import { ZERO_USD_AMOUNT, usdRateToNumber } from './monetaryAmount'
 import { badgeClassOf, categoryLabelOf } from './ledgerCategory'
 import { creditOf, debitOf } from './journalEntry'
@@ -29,6 +30,10 @@ export interface LedgerRow {
   /** The section the Activity links to ({@link ./activityDestination}); absent on
    *  a continuation row, and on a posting with no portal surface of its own. */
   destination?: ActivityDestination | null
+  /** Member-written memo of the transaction (the "Memo" column); first row only. */
+  memo?: string
+  /** Where the memo can be written from Accounting; first row of an eligible entry only. */
+  memoTarget?: TransactionMemoTarget
   /** Account-derived Action badge text; empty on continuation rows. */
   category: string
   categoryClass: string
@@ -259,7 +264,7 @@ export function journalLedgerRows(
         label: isFirst ? entryLabel(entry) : '',
         ...(isFirst && entry.txHash ? { txHash: entry.txHash } : {}),
         activity: isFirst ? activityOfJournalEntry(entry, labels) : NO_ACTIVITY,
-        ...(isFirst ? { destination: activityDestinationOf(entry) } : {}),
+        ...(isFirst ? { destination: activityDestinationOf(entry), ...ledgerMemoOf(entry) } : {}),
         category: isFirst ? categoryLabelOf(entry) : '',
         categoryClass: isFirst ? badgeClassOf(entry) : '',
         account: line.account.family.name,

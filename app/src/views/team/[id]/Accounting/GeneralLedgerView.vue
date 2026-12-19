@@ -87,10 +87,10 @@ import { useSectionExport } from '@/composables/accounting/useSectionExport'
 
 // Show/hide table columns — persisted across sessions so the choice sticks.
 const columnItems = [...LEDGER_COLUMNS]
-// Key bumped to -v3 when Tx hash was added, so a saved preference does not hide
-// this transaction-level traceability field.
+// Key bumped whenever a column is added (-v3 Tx hash, -v4 Memo), so a saved
+// preference does not hide the new column.
 const visibleColumns = useLocalStorage<LedgerColumnKey[]>(
-  'cnc-accounting-ledger-columns-v3',
+  'cnc-accounting-ledger-columns-v4',
   columnItems.map((column) => column.value)
 )
 

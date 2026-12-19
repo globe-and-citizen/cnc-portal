@@ -43,8 +43,9 @@
           :loading-approve="loadingApprove"
           :is-bod-action="isBodAction()"
           @approve-user="
-            (data: BudgetLimit) => {
+            (data: BudgetLimit, memo: string) => {
               approveData = data
+              approveMemo = memo
               confirmationModal = true
             }
           "
@@ -67,6 +68,7 @@
             <ApproveExpenseSummaryForm
               v-if="confirmationModal"
               :budget-limit="approveData!"
+              :memo="approveMemo"
               :loading="loadingApprove"
               @submit="approveUser"
               @close="confirmationModal = false"
@@ -103,6 +105,7 @@ const foundUsers = ref<User[]>([])
 const teamMembers = ref([{ name: '', address: '', isValid: false }])
 const loadingApprove = ref(false)
 const approveData = ref<BudgetLimit>()
+const approveMemo = ref('')
 
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
@@ -183,7 +186,8 @@ const approveUser = async (data: BudgetLimit) => {
       signature: signedApproval,
       signedAgainstContractAddress: verifyingContract,
       chainId: chainId.value,
-      teamId: route.params.id
+      teamId: route.params.id,
+      ...(approveMemo.value ? { memo: approveMemo.value } : {})
     }
   }
   await addExpenseData(expenseAccountData)

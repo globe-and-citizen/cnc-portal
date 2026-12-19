@@ -115,12 +115,13 @@ mocked provider responses; live browser validation remains pending.
 
 Safe and CoinGecko HTTP requests live in their query modules and use the existing
 [external Axios client](../../../app/src/lib/external.axios.ts), including its 15-second timeout and query cancellation signal. Independent
-Transaction Service reads run directly through Axios and TanStack Query without a shared admission queue or provider-wide pause. A 429 is
-reported by the affected query; unrelated queries keep running, and explicit refresh remains available. The existing Axios client's request
-interceptor attaches `VITE_APP_SAFE_API_KEY` only to GET requests under `https://api.safe.global/tx-service/`; its error interceptor removes
-authorization headers from propagated diagnostics. Gateway and other providers receive no Safe credential. Direct production URLs avoid
-cross-origin redirects. A production key must come from `developer.safe.global`; staging keys from `developer.5afe.dev` do not establish a
-production quota. Service writes retain their explicit mutation path. Gateway keeps its own balance query cadence.
+Transaction Service movement and transaction reads share a queue that waits for the previous read to finish and spaces request starts by at
+least 500 ms; Safe information reads bypass it. Each query retries transient failures independently, without a provider-wide cooldown;
+exhausted errors remain visible and explicit refresh is available. The existing Axios client's request interceptor attaches
+`VITE_APP_SAFE_API_KEY` only to GET requests under `https://api.safe.global/tx-service/`; its error interceptor removes authorization
+headers from propagated diagnostics. Gateway and other providers receive no Safe credential. Direct production URLs avoid cross-origin
+redirects. A production key must come from `developer.safe.global`; staging keys from `developer.5afe.dev` do not establish a production
+quota. Service writes retain their explicit mutation path. Gateway keeps its own balance query cadence.
 
 CoinGecko requests use standard TanStack cache identities and independent query error states. Queries for the same identity share one
 browser request; distinct identities can reach the backend concurrently. The backend shares validated responses, miss leases, provider

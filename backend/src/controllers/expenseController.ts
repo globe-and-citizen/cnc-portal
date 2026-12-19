@@ -52,7 +52,7 @@ const buildContractBudgetLimit = (data: BudgetLimit) => ({
 
 export const addExpense = async (req: Request, res: Response) => {
   const callerAddress = req.address;
-  const { teamId, signature, data, signedAgainstContractAddress, chainId } =
+  const { teamId, signature, data, signedAgainstContractAddress, chainId, memo } =
     req.body as AddExpenseBody;
 
   const expenseAccountEip712Address = await getCurrentExpenseAccountContract(teamId);
@@ -115,6 +115,7 @@ export const addExpense = async (req: Request, res: Response) => {
         data: { ...data, signedAgainstContractAddress, chainId },
         userAddress: data.approvedAddress,
         status: 'signed',
+        memo,
       },
     });
     return res.status(201).json(expense);

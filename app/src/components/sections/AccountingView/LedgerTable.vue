@@ -79,6 +79,14 @@
       />
     </template>
 
+    <template #memo-cell="{ row: { original: row } }">
+      <LedgerMemoCell
+        v-if="row.isFirst && !row.isTotal && (row.memo || row.memoTarget)"
+        :memo="row.memo"
+        :target="row.memoTarget"
+      />
+    </template>
+
     <template #account-cell="{ row: { original: row } }">
       <div v-if="!row.isTotal" class="flex items-center gap-1.5">
         <button
@@ -172,6 +180,7 @@ import {
 } from '@/utils/accounting/ledgerColumns'
 import LedgerActivityCell from './LedgerActivityCell.vue'
 import LedgerColumnHeader from './LedgerColumnHeader.vue'
+import LedgerMemoCell from './LedgerMemoCell.vue'
 import LedgerPrecisionCell from './LedgerPrecisionCell.vue'
 import type { LedgerRow } from '@/utils/accounting/journalLedgerPresenter'
 import { NETWORK } from '@/constant'
@@ -219,6 +228,7 @@ const COLUMN_SIZES: Record<ResizableColumnKey, ColumnSize> = {
   transaction: { size: LEDGER_COLUMN_WIDTHS.transaction, minSize: 130, maxSize: 320 },
   txHash: { size: LEDGER_COLUMN_WIDTHS.txHash, minSize: 140, maxSize: 480 },
   activity: { size: LEDGER_COLUMN_WIDTHS.activity, minSize: 180, maxSize: 640 },
+  memo: { size: LEDGER_COLUMN_WIDTHS.memo, minSize: 140, maxSize: 640 },
   account: { size: LEDGER_COLUMN_WIDTHS.account, minSize: 140, maxSize: 420 },
   currency: { size: LEDGER_COLUMN_WIDTHS.currency, minSize: 80, maxSize: 180 },
   quantity: { size: LEDGER_COLUMN_WIDTHS.quantity, minSize: 90, maxSize: 240 },
@@ -319,6 +329,7 @@ const COLUMN_DEFS: Record<LedgerColumnKey, TableColumn<LedgerTableRow>> = {
   transaction: resizableColumn({ id: 'transaction', header: 'Transaction' }, 'transaction'),
   txHash: resizableColumn({ accessorKey: 'txHash', header: 'Tx hash' }, 'txHash'),
   activity: resizableColumn({ id: 'activity', header: 'Activity' }, 'activity'),
+  memo: resizableColumn({ id: 'memo', header: 'Memo' }, 'memo'),
   account: resizableColumn({ accessorKey: 'account', header: 'Account' }, 'account'),
   dr: resizableColumn({ accessorKey: 'dr', header: 'Debit' }, 'dr'),
   cr: resizableColumn({ accessorKey: 'cr', header: 'Credit' }, 'cr'),

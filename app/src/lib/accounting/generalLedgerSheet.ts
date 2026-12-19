@@ -38,6 +38,7 @@ const SHEET_CELL: Record<LedgerColumnKey, (row: LedgerRow, resolveName?: Resolve
   transaction: (row) => row.label,
   txHash: (row) => row.txHash ?? '',
   activity: (row, resolveName) => activityText(row.activity, resolveName),
+  memo: (row) => row.memo ?? '',
   account: (row) => row.accountLabel ?? row.account,
   dr: (row) => (row.debitAmount ? spreadsheetUsd(row.debitAmount) : ''),
   cr: (row) => (row.creditAmount ? spreadsheetUsd(row.creditAmount) : ''),
