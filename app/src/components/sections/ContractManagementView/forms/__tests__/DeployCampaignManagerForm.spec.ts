@@ -149,6 +149,20 @@ describe('[US-CONTRACT-003] DeployCampaignManagerForm.vue', () => {
       )
     })
 
+    it('does not accept an object that converts to a numeric amount', async () => {
+      const wrapper = mountComponent()
+      const setupState = wrapper.getCurrentComponent().setupState as Record<string, unknown>
+      const formState = setupState.formState as Record<string, unknown>
+      formState.costPerClick = { toString: () => '1' }
+      formState.costPerImpression = '1'
+
+      await wrapper.vm.$nextTick()
+      await wrapper.find('form').trigger('submit')
+      await flushPromises()
+
+      expect(mockDeployState.mutate).not.toHaveBeenCalled()
+    })
+
     it('sets submissionError and skips deploy when bankAddress is missing', async () => {
       vi.mocked(useTeamStore).mockReturnValueOnce({
         ...mockTeamStore,

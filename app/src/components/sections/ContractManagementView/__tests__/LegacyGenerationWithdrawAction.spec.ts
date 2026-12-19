@@ -195,6 +195,11 @@ describe('LegacyGenerationWithdrawAction', () => {
     expect(blockedReason(wrapper)).toContain('Only the owner')
   })
 
+  it('blocks legacy recovery when the owner read is not an address string', () => {
+    mockBankReads.owner.data.value = { toString: () => OWNER_ADDRESS } as unknown as string
+    expect(createWrapper().get(BUTTON).attributes('disabled')).toBeDefined()
+  })
+
   it('blocks a generation with no Bank to withdraw through', () => {
     const wrapper = createWrapper([{ address: LEGACY_EXPENSE, type: 'ExpenseAccountEIP712' }])
 

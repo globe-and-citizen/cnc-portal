@@ -124,8 +124,8 @@ const { isBodAction } = useBodIsBodAction(contractAddress as unknown as Address)
 const bodAddAction = useBodAddAction()
 
 const isOwner = computed(() => {
-  if (!ownerAddress.value || !userStore.address) return false
-  return String(ownerAddress.value).toLowerCase() === userStore.address.toLowerCase()
+  if (typeof ownerAddress.value !== 'string' || !userStore.address) return false
+  return ownerAddress.value.toLowerCase() === userStore.address.toLowerCase()
 })
 
 const hasTheRight = computed(() => isOwner.value || isBodAction.value)

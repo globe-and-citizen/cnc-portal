@@ -226,8 +226,8 @@ const fiatFormatted = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.total.local.formatted ?? '—'
 
 const isOwner = computed(() => {
-  if (!bankOwner.value || !userStore.address) return false
-  return String(bankOwner.value).toLowerCase() === userStore.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userStore.address) return false
+  return bankOwner.value.toLowerCase() === userStore.address.toLowerCase()
 })
 
 const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>

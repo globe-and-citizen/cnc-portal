@@ -141,7 +141,7 @@ vi.mock('@iconify/vue', () => ({
         h(
           'svg',
           {
-            class: `icon ${props.icon ?? ''} ${String((attrs && (attrs as Record<string, unknown>).class) ?? '')}`,
+            class: ['icon', props.icon, attrs.class],
             viewBox: '0 0 24 24',
             xmlns: 'http://www.w3.org/2000/svg'
           },

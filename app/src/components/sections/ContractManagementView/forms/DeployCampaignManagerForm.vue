@@ -27,7 +27,19 @@ const formState = reactive({
 })
 
 const positiveAmount = z.preprocess(
-  (value) => (value == null ? '' : String(value)),
+  (value) => {
+    if (value == null) return ''
+    if (
+      typeof value === 'string' ||
+      typeof value === 'number' ||
+      typeof value === 'bigint' ||
+      typeof value === 'boolean' ||
+      typeof value === 'symbol'
+    ) {
+      return String(value)
+    }
+    return value
+  },
   z
     .string()
     .trim()

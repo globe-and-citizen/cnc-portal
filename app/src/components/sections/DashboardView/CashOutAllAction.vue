@@ -150,8 +150,8 @@ const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.balances.some((tokenBalance) => tokenBalance.raw > 0n) ?? false
 
 const isOwner = computed(() => {
-  if (!bankOwner.value || !userStore.address) return false
-  return String(bankOwner.value).toLowerCase() === userStore.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userStore.address) return false
+  return bankOwner.value.toLowerCase() === userStore.address.toLowerCase()
 })
 
 const balancesFiat = computed(() => ({

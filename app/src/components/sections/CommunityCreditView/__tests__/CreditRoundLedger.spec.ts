@@ -1,4 +1,4 @@
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, toDisplayString } from 'vue'
 import { describe, expect, it } from 'vitest'
 import type { CreditRound } from '@/types'
 import CreditRoundLedger from '../CreditRoundLedger.vue'
@@ -73,7 +73,9 @@ const UTableStub = defineComponent({
             { 'data-test': 'u-table-row', key: rowIndex },
             props.columns.flatMap((column: { accessorKey: string }) => {
               const slot = slots[`${column.accessorKey}-cell`]
-              return slot ? slot({ row: { original } }) : String(original[column.accessorKey] ?? '')
+              return slot
+                ? slot({ row: { original } })
+                : toDisplayString(original[column.accessorKey])
             })
           )
         )

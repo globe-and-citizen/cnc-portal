@@ -144,7 +144,21 @@ export function buildEndpoint<TParams extends BaseQueryParams>(
 
   let url = endpoint
   for (const [key, value] of Object.entries(pathParams)) {
-    url = url.replace(`{${key}}`, String(value ?? ''))
+    let replacement = ''
+    if (value != null) {
+      switch (typeof value) {
+        case 'string':
+        case 'number':
+        case 'boolean':
+        case 'bigint':
+        case 'symbol':
+          replacement = String(value)
+          break
+        default:
+          throw new TypeError(`Path parameter "${key}" must be a scalar value`)
+      }
+    }
+    url = url.replace(`{${key}}`, replacement)
   }
   return url
 }

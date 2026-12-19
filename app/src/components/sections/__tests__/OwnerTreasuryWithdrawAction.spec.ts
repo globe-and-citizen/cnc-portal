@@ -104,6 +104,13 @@ describe('OwnerTreasuryWithdrawAction', () => {
     expect(createWrapper().get(BUTTON).attributes('disabled')).toBeUndefined()
   })
 
+  it('does not treat a non-string owner as an address', () => {
+    mockCashRemunerationReads.owner.data.value = {
+      toString: () => OWNER_ADDRESS
+    } as unknown as string
+    expect(createWrapper().find(BUTTON).exists()).toBe(false)
+  })
+
   it('opens and closes the modal through the UModal v-model', async () => {
     const wrapper = createWrapper()
     await openModal(wrapper)
