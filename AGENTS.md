@@ -11,7 +11,9 @@ or grant authority to make product decisions, merge, deploy or record human acce
 
 1. Read the gitignored root `todolist.md`. Keep it accurate while working; use `(in_progress)` for active work and `[x]` only when it is
    complete. Do not commit it. Do not start work marked `(blocked by: …)` until its blocker is complete.
-2. Read `reports/planning.md` when it exists and maintain it under the scratchpad rules below.
+2. When creating or entering a linked worktree, set up its `reports` link to the main worktree before reading or writing reports, following
+   the [Local Reports Workspace guide](./docs/development-guide/local-reports.md#sharing-reports-across-worktrees). Read
+   `reports/planning.md` when it exists and maintain it under the scratchpad rules below.
 3. Read the [applicable implementation standards](./CONTRIBUTION.md#implementation-standards) and the repository skill for the requested
    task. Use the [shared validation commands](./CONTRIBUTION.md#required-validation-before-pushing) for each affected subproject.
 4. For a documentation change or a behavioural change with documentation impact, follow
