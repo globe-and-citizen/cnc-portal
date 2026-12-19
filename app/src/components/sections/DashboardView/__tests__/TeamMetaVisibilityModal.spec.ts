@@ -77,7 +77,7 @@ describe('[US-COMPANIES-007] TeamMetaVisibilityModal.vue', () => {
     expect(wrapper.text()).toContain('show')
   })
 
-  it('treats missing isHidden as visible', async () => {
+  it('treats missing isHidden as visible', () => {
     const full = teamProps()
     const { isHidden: _ignored, ...withoutHidden } = full
     void _ignored

@@ -267,10 +267,7 @@ function next() {
   if (step.value === 0 && !validateBasics()) return
   // Only the off-chain details are left to save: skip Terms/Access and the deadline
   // re-check, which no longer applies to a round that already exists.
-  if (isOfferOnChain.value) {
-    publish()
-    return
-  }
+  if (isOfferOnChain.value) return publish()
   if (step.value === 1 && termsStepRef.value?.validate?.() === false) return
   if (step.value === 2 && accessStepRef.value?.validate?.() === false) return
 
@@ -284,7 +281,7 @@ function next() {
       'Subscription deadline must be a little further in the future — go back to Terms to update it.'
     return
   }
-  publish()
+  return publish()
 }
 
 async function publish() {
@@ -328,17 +325,18 @@ async function publish() {
 
     await invalidateAfterCreateLendingOffer(queryClient)
     toast.add({ title: 'Credit call published — now Open', color: 'success' })
-    goList()
   } catch (error) {
     const message = classifyError(error, { contract: 'FixedReturn' }).userMessage
     submitError.value =
       createdOfferId.value !== null
         ? `Round #${createdOfferId.value} was created on-chain, but saving its title and purpose failed (${message}). Click "Retry saving details" to try again — this will not create another on-chain round.`
         : message
+    return
   }
+  return goList()
 }
 
 function goList() {
-  router.push({ name: 'community-credit', params: { id: teamId.value } })
+  return router.push({ name: 'community-credit', params: { id: teamId.value } })
 }
 </script>

@@ -12,7 +12,7 @@ import { gradientForAddress } from '../offer'
 
 describe('communityCreditUtil on-chain mappers', () => {
   const baseOffer: LendingOfferStruct = {
-    token: '0x0000000000000000000000000000000000000abc' as Address,
+    token: '0x0000000000000000000000000000000000000abc',
     fundingTarget: 40_000_000000n,
     interestRateBps: 500n, // 5%
     maturityDate: 1_700_500_000n + BigInt(90 * 86_400), // 90 days after subscriptionDeadline
@@ -171,7 +171,7 @@ describe('communityCreditUtil on-chain mappers', () => {
 
   describe('offerLenderToCreditLender', () => {
     const lender: FixedReturnOfferLender = {
-      address: '0xABCDEF0000000000000000000000000000000001' as Address,
+      address: '0xABCDEF0000000000000000000000000000000001',
       principal: 5000,
       expected: 5250
     }

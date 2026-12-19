@@ -46,10 +46,10 @@ describe('Safe asset exchange accounting', () => {
     const result = finalizeJournalEntryDrafts(drafts(rows))
     expect(result.assetDiagnostics).toEqual([])
     const [partial, rest] = result.journal.slice(2)
-    expect(assetLine(partial!, 'OTHR')?.debit).toBe(usd('8'))
-    expect(assetLine(rest!, 'OTHR')?.debit).toBe(usd('12'))
-    expect(accountsOf(partial!)).toEqual(new Set(['Cash — Safe']))
-    expect(accountsOf(rest!)).toEqual(new Set(['Cash — Safe']))
+    expect(assetLine(partial, 'OTHR')?.debit).toBe(usd('8'))
+    expect(assetLine(rest, 'OTHR')?.debit).toBe(usd('12'))
+    expect(accountsOf(partial)).toEqual(new Set(['Cash — Safe']))
+    expect(accountsOf(rest)).toEqual(new Set(['Cash — Safe']))
     const tokenBalance = result.journal
       .flatMap((entry) => entry.lines)
       .filter((line) => line.movement?.asset?.symbol === 'AWETH')
@@ -67,14 +67,14 @@ describe('Safe asset exchange accounting', () => {
   })
   it('withholds guessed swap classification when settlement counterparties differ', () => {
     const rows = history().slice(0, 3)
-    rows[2]!.from = '0xcccccccccccccccccccccccccccccccccccccccc'
+    rows[2].from = '0xcccccccccccccccccccccccccccccccccccccccc'
     const result = finalizeJournalEntryDrafts(drafts(rows))
     expect(result.journal.some((entry) => entry.useCase === 'SAFE-SWAP')).toBe(false)
     expect(
       result.assetDiagnostics.some((issue) => issue.kind === 'unclassified-asset-movement')
     ).toBe(true)
     expect(
-      result.journal[1]!.lines.some((line) => line.account.family.name === 'Service Revenue')
+      result.journal[1].lines.some((line) => line.account.family.name === 'Service Revenue')
     ).toBe(false)
   })
   it('keeps a swap partial when acquisition history is missing instead of inventing cost basis', () => {
@@ -82,8 +82,8 @@ describe('Safe asset exchange accounting', () => {
     expect(
       result.assetDiagnostics.some((issue) => issue.kind === 'exchange-basis-unavailable')
     ).toBe(true)
-    expect(result.journal[0]!.lines.every((line) => (line.debit ?? line.credit) === 0n)).toBe(true)
-    expect(result.journal[0]!.lines.some((line) => line.movement?.asset?.symbol === 'AWETH')).toBe(
+    expect(result.journal[0].lines.every((line) => (line.debit ?? line.credit) === 0n)).toBe(true)
+    expect(result.journal[0].lines.some((line) => line.movement?.asset?.symbol === 'AWETH')).toBe(
       true
     )
   })
@@ -130,13 +130,13 @@ describe('Safe asset exchange accounting', () => {
     const row = transfer(1, 0, ADDR.client, ADDR.safe, TOKEN, '12345')
     row.tokenInfo = { ...row.tokenInfo!, decimals: 99 }
     const source = drafts([row])
-    expect(source[0]!.token.startsWith('erc20:')).toBe(true)
+    expect(source[0].token.startsWith('erc20:')).toBe(true)
     const result = finalizeJournalEntryDrafts(source)
     expect(result.assetDiagnostics).toContainEqual({
       kind: 'asset-metadata-unavailable',
       txHash: tx(1)
     })
-    expect(journalLedgerRows(result.journal)[0]!.quantity).toBe('Unavailable')
+    expect(journalLedgerRows(result.journal)[0].quantity).toBe('Unavailable')
   })
   it('ignores a token sent to the Safe that Safe does not trust', () => {
     const fake = transfer(1, 0, ADDR.client, ADDR.safe, TOKEN, '12345')
@@ -151,20 +151,20 @@ describe('Safe asset exchange accounting', () => {
     const row = transfer(1, 0, ADDR.client, ADDR.safe, TOKEN, '1234567')
     row.tokenInfo = { ...row.tokenInfo!, decimals: 6, symbol: 'USDC' }
     const result = finalizeJournalEntryDrafts(drafts([row], 0))
-    expect(journalLedgerRows(result.journal)[0]!.quantity).toBe('1.234567')
-    expect(result.journal[0]!.lines[0]!.movement!.rate).toBe(0n)
+    expect(journalLedgerRows(result.journal)[0].quantity).toBe('1.234567')
+    expect(result.journal[0].lines[0].movement!.rate).toBe(0n)
   })
   it('renders all eighteen decimals of the original AWETH receipt', () => {
     const row = transfer(1, 0, ADDR.client, ADDR.safe, TOKEN, '11371464599721321')
     const result = finalizeJournalEntryDrafts(drafts([row]))
-    expect(journalLedgerRows(result.journal)[0]!.quantity).toBe('0.011371464599721321')
+    expect(journalLedgerRows(result.journal)[0].quantity).toBe('0.011371464599721321')
   })
   it('carries the price paid on a tiny receipt without an unrepresentable unit rate', () => {
     const rows = history().slice(0, 3)
-    rows[2]!.value = '1'
+    rows[2].value = '1'
     const result = finalizeJournalEntryDrafts(drafts(rows))
     expect(result.assetDiagnostics).toEqual([])
-    expect(assetLine(result.journal[1]!, 'AWETH')?.debit).toBe(usd('20'))
+    expect(assetLine(result.journal[1], 'AWETH')?.debit).toBe(usd('20'))
     expect(journalLedgerRows(result.journal).find((row) => row.currency === 'AWETH')?.rate).toBe(
       '$2,000'
     )

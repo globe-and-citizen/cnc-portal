@@ -154,7 +154,7 @@ export function useLedgerDrilldown(
         ? (() => {
             const { debits, credits } = accountMovements(
               drilldownEntries.value,
-              balanceAccount.value!
+              balanceAccount.value
             )
             return { debit: debits, credit: credits }
           })()
@@ -163,9 +163,13 @@ export function useLedgerDrilldown(
           : { debit: lineAmount.value, credit: lineAmount.value }
     }
     if (format === 'excel') {
-      exportExcel([spec], exportFilename(spec, 'xlsx'), `${line.label} ledger exported to Excel`)
+      void exportExcel(
+        [spec],
+        exportFilename(spec, 'xlsx'),
+        `${line.label} ledger exported to Excel`
+      )
     } else {
-      exportPdf(
+      void exportPdf(
         [spec],
         { filename: exportFilename(spec, 'pdf') },
         `${line.label} ledger exported to PDF`

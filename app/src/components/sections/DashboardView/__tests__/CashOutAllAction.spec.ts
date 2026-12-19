@@ -64,6 +64,11 @@ describe('[US-BANK-004] CashOutAllAction', () => {
     expect(createWrapper().find(BUTTON).exists()).toBe(false)
   })
 
+  it('does not treat a non-string owner as an address', () => {
+    mockBankReads.owner.data.value = { toString: () => OWNER_ADDRESS } as unknown as string
+    expect(createWrapper().find(BUTTON).exists()).toBe(false)
+  })
+
   it('[AC-US-BANK-004-01] enables cash-out when an account holds funds', () => {
     const wrapper = createWrapper()
     expect(wrapper.get(BUTTON).attributes('disabled')).toBeUndefined()

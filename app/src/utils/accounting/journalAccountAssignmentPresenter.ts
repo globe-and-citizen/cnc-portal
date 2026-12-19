@@ -53,7 +53,7 @@ export function presentJournalAccountAssignments(
       : undefined
 
     return entry.lines.map(() => ({
-      ...displayedLines[index++]!,
+      ...displayedLines[index++],
       journalEntryId: entry.id,
       target,
       ...(savedDecision ? { savedDecision } : {}),

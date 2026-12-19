@@ -108,7 +108,7 @@ export function classifyError(error: unknown, options?: ClassifyOptions): Classi
     const name = isPlainError
       ? ((revert.data?.args?.[0] as string) ?? 'Error')
       : (revert.data?.errorName ?? 'ContractRevert')
-    const args = revert.data?.args as readonly unknown[] | undefined
+    const args = revert.data?.args
 
     const userMessage = isPlainError ? name : resolveRevertMessage(name, args, options?.contract)
 

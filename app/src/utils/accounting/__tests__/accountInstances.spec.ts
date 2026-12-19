@@ -54,7 +54,7 @@ function posting(
   })
 }
 
-const topicFor = (address: Address): Hex => `0x${address.slice(2).padStart(64, '0')}` as Hex
+const topicFor = (address: Address): Hex => `0x${address.slice(2).padStart(64, '0')}`
 
 describe('deployment account evidence', () => {
   const accounts = knownDeploymentAccounts(contracts)

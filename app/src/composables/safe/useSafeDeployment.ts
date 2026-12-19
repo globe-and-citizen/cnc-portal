@@ -134,7 +134,9 @@ export function useDeploySafe() {
     mutationKey: ['deploySafe'],
     mutationFn: deploySafe,
     onSuccess: ({ safeAddress }) => {
-      queryClient.invalidateQueries({ queryKey: safeKeys.info(safeAddress) })
+      queryClient
+        .invalidateQueries({ queryKey: safeKeys.info(safeAddress) })
+        .catch((error) => log.error('Failed to refresh deployed Safe information:', error))
     },
     onError: (error) => {
       log.error('Safe deployment error:', error)

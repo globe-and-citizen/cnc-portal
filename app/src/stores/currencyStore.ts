@@ -37,7 +37,7 @@ export const useCurrencyStore = defineStore('currency', () => {
     (token) => ({ id: token.id, ...useGetTokenPriceQuery(token.coingeckoId) })
   )
 
-  async function setCurrency(value: string) {
+  function setCurrency(value: string) {
     const found = LIST_CURRENCIES.find((c) => c.code === value)
     if (found) {
       currency.value = found

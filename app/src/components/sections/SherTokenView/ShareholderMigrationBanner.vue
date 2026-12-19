@@ -72,7 +72,7 @@ const migrate = useMigrateShareholders()
 
 const previousOfficerAddress = computed<Address | null>(() => {
   const prev = teamStore.currentTeamMeta.data?.currentOfficer?.previousOfficer
-  return prev?.address ? (prev.address as Address) : null
+  return prev?.address ? prev.address : null
 })
 
 const needsSnapshotRepair = computed(() => {
@@ -97,6 +97,11 @@ const showBanner = computed(() => {
   return needsSnapshotRepair.value
 })
 
+const refreshMigrationData = async () => {
+  await refetchMigrationRoot()
+  await queryClient.invalidateQueries({ queryKey: ['contracts'] })
+}
+
 const onRun = () => {
   if (!previousOfficerAddress.value || !currentInvestorAddress.value) return
   const teamId = teamStore.currentTeamId
@@ -107,12 +112,11 @@ const onRun = () => {
     {
       teamId,
       previousOfficerAddress: previousOfficerAddress.value,
-      newInvestorAddress: currentInvestorAddress.value as Address
+      newInvestorAddress: currentInvestorAddress.value
     },
     {
-      onSuccess: async () => {
-        await refetchMigrationRoot()
-        await queryClient.invalidateQueries({ queryKey: ['contracts'] })
+      onSuccess: () => {
+        void refreshMigrationData()
       }
     }
   )

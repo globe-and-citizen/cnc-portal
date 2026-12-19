@@ -171,7 +171,7 @@ const approveUser = async (data: BudgetLimit) => {
     name: 'CNCExpenseAccount',
     version: '1',
     chainId: chainId.value,
-    verifyingContract: verifyingContract as Address
+    verifyingContract: verifyingContract
   }
   const signedApproval = await signTypedDataAsync({
     types: budgetLimitTypes,
@@ -217,7 +217,7 @@ watch(errorGetOwner, (newVal) => {
   if (newVal)
     toast.add({ title: errorMessage(newVal, 'Error Getting Contract Owner'), color: 'error' })
 })
-watch(signTypedDataError, async (newVal) => {
+watch(signTypedDataError, (newVal) => {
   if (newVal) {
     approveErrorMessage.value = 'Error signing expense data'
     log.error('signTypedDataError.value', newVal)

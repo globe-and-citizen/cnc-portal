@@ -12,7 +12,7 @@ function claim(over: Partial<WeeklyClaim> = {}): WeeklyClaim {
     status: 'pending',
     weekStart: new Date(1_000_000).toISOString(),
     createdAt: new Date(1_000_000).toISOString(),
-    memberAddress: ADDR.member as `0x${string}`,
+    memberAddress: ADDR.member,
     minutesWorked: 120, // 2h
     wage: { ratePerHour: [{ type: 'usdc', amount: 25 }] },
     claims: [],

@@ -13,10 +13,12 @@ describe('block timestamp queries', () => {
 
   it('shares one immutable block read across concurrent and later callers', async () => {
     const queryClient = new QueryClient()
-    const getBlock = vi.fn(async ({ blockNumber }: { blockNumber: bigint }) => ({
-      number: blockNumber,
-      timestamp: 1_700_000_000n
-    }))
+    const getBlock = vi.fn(({ blockNumber }: { blockNumber: bigint }) =>
+      Promise.resolve({
+        number: blockNumber,
+        timestamp: 1_700_000_000n
+      })
+    )
     const client = { getBlock }
 
     const [first, concurrent] = await Promise.all([

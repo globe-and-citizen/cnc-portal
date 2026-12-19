@@ -224,12 +224,12 @@ const amountUnits = computed(() => parseUnits(String(numericAmount.value || 0), 
 
 const { data: allowance, refetch: refetchAllowance } = useErc20Allowance(
   computed(() => (token.value?.address as Address) ?? zeroAddress),
-  computed(() => (userStore.address as Address) ?? zeroAddress),
+  computed(() => userStore.address ?? zeroAddress),
   computed(() => fixedReturnAddress.value ?? zeroAddress)
 )
 const allowanceValue = computed(() => (typeof allowance.value === 'bigint' ? allowance.value : 0n))
 
-const approveResult = useERC20Approve(computed(() => token.value?.address as Address | undefined))
+const approveResult = useERC20Approve(computed(() => token.value?.address))
 const lendResult = useFixedReturnLendFunds()
 const isSubmitting = computed(() => approveResult.isPending.value || lendResult.isPending.value)
 
@@ -342,7 +342,7 @@ async function confirm() {
     submitError.value = "Couldn't verify your lending position — retry before continuing."
     return
   }
-  const tokenAddress = token.value.address as Address
+  const tokenAddress = token.value.address
 
   try {
     await refetchAllowance()
@@ -369,7 +369,7 @@ watch(
     amount.value = ''
     submitError.value = null
     errors.amount = ''
-    nextTick(() => panelRef.value?.focus())
+    return nextTick(() => panelRef.value?.focus())
   },
   { immediate: true }
 )

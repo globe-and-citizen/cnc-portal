@@ -155,7 +155,7 @@ function registerSafe(safeAddress: Address) {
         teamId: String(props.teamId),
         contractAddress: safeAddress,
         contractType: 'Safe',
-        deployer: userDataStore.address!
+        deployer: userDataStore.address
       }
     },
     {
@@ -198,7 +198,7 @@ const handleDeploySafe = () => {
 
   deploySafe(
     {
-      owners: [userDataStore.address!],
+      owners: [userDataStore.address],
       threshold: 1
     },
     {

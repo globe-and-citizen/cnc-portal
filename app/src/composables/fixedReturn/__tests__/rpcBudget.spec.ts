@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref, toValue } from 'vue'
+import { inspect } from 'node:util'
 import { mockWagmiCore } from '@/tests/mocks'
 import { useQueryFn } from '@/tests/mocks/composables.mock'
 
@@ -69,14 +70,16 @@ describe('FixedReturn RPC budget', () => {
     })
 
     mockWagmiCore.readContract.mockImplementation(
-      async (_config: unknown, params: { functionName: string; args?: readonly unknown[] }) => {
+      (_config: unknown, params: { functionName: string; args?: readonly unknown[] }) => {
         const { functionName, args } = params
-        if (functionName === 'getTotalOfferings') return BigInt(OFFER_COUNT)
-        if (functionName === 'getLendingOffer') return { token: '0x0' }
-        if (functionName === 'getOfferLenders') return []
+        if (functionName === 'getTotalOfferings') return Promise.resolve(BigInt(OFFER_COUNT))
+        if (functionName === 'getLendingOffer') return Promise.resolve({ token: '0x0' })
+        if (functionName === 'getOfferLenders') return Promise.resolve([])
         if (functionName === 'getLenderAllocation' || functionName === 'getLenderDeposits')
-          return 0n
-        throw new Error(`Unexpected functionName in test: ${functionName} ${args}`)
+          return Promise.resolve(0n)
+        return Promise.reject(
+          new Error(`Unexpected functionName in test: ${functionName} ${inspect(args)}`)
+        )
       }
     )
 
@@ -117,11 +120,12 @@ describe('FixedReturn RPC budget', () => {
       (_, i) => `0x${String(i + 1).padStart(40, '0')}`
     )
     mockWagmiCore.readContract.mockImplementation(
-      async (_config: unknown, params: { functionName: string }) => {
+      (_config: unknown, params: { functionName: string }) => {
         const { functionName } = params
-        if (functionName === 'getOfferLenders') return lenders
-        if (functionName === 'getLenderDeposits' || functionName === 'totalEntitlementOf') return 0n
-        throw new Error(`Unexpected functionName in test: ${functionName}`)
+        if (functionName === 'getOfferLenders') return Promise.resolve(lenders)
+        if (functionName === 'getLenderDeposits' || functionName === 'totalEntitlementOf')
+          return Promise.resolve(0n)
+        return Promise.reject(new Error(`Unexpected functionName in test: ${functionName}`))
       }
     )
 

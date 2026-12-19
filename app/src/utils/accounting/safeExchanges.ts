@@ -141,7 +141,7 @@ function bookExchange(
     withholdExchange([...incoming, ...outgoing])
     return []
   }
-  const primary = incoming[0]!
+  const primary = incoming[0]
   const fee = outgoing.reduce((sum, entry) => sum + feeCarryingAmount(entry), 0n)
   const overviewPnl =
     incoming.find((entry) => entry.swapPnl !== undefined)?.swapPnl ??

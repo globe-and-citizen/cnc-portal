@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router'
 // Mock composables module and provide a mutable mock function
 const mockUseBoDElections = vi.fn()
 vi.mock('@/composables/elections', () => ({
-  useBoDElections: (...args: unknown[]) => mockUseBoDElections(...(args as unknown[]))
+  useBoDElections: (...args: unknown[]) => mockUseBoDElections(...args)
 }))
 
 type ElectionMock = {

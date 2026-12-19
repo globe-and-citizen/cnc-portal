@@ -252,7 +252,7 @@ describe('ExpenseTransactions', () => {
   })
 
   it('passes an empty address to the event feed when the expense address is empty', () => {
-    wrapper = createWrapper('' as Address)
+    wrapper = createWrapper('')
     expect(mockExpenseAddr.value?.value).toBe('')
   })
 

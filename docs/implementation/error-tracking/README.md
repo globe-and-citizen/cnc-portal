@@ -116,7 +116,7 @@ classification, so it remains an expected wallet condition rather than an unexpe
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `afed113648736c861fb19c4319333717f14221c3`
+**Implementation evidence reviewed against:** `fc54a45f970644f568a6629eddbdd567b393e605`
 
 - [Backend capture helper](../../../backend/src/utils/sentry.ts), [central error response](../../../backend/src/utils/utils.ts), and
   [Sentry initialization](../../../backend/src/instrument.ts)

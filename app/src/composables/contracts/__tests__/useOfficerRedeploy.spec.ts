@@ -166,9 +166,9 @@ describe('useOfficerRedeploy', () => {
     mockWagmiCore.readContract.mockResolvedValue([
       { contractType: 'Investor', contractAddress: NEW_INVESTOR }
     ])
-    migrateMutationRefs.mutateAsync.mockImplementation(async () => {
+    migrateMutationRefs.mutateAsync.mockImplementation(() => {
       migrateMutationRefs.isSuccess.value = true
-      return { kind: 'done', migratedCount: 1, shareholders: [] }
+      return Promise.resolve({ kind: 'done', migratedCount: 1, shareholders: [] })
     })
 
     const { redeploy, migrationRecovery } = useOfficerRedeploy()

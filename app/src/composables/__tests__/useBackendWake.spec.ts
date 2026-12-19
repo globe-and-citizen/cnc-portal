@@ -66,7 +66,7 @@ describe('useBackendWake Composable', () => {
       wrapper.unmount()
     })
 
-    it('does not block component rendering', async () => {
+    it('does not block component rendering', () => {
       const TestComponent = defineComponent({
         setup() {
           useBackendWake()

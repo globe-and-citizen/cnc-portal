@@ -15,10 +15,10 @@
  */
 import { type Address, isAddress } from 'viem'
 import { type App, type Component, createApp } from 'vue'
-import WidgetApp, { type WidgetToken } from './WidgetApp.vue'
+import type { WidgetPaymentStatus, WidgetToken } from './payment'
 import { SUPPORTED_TOKENS } from '@/constant'
+import WidgetApp from './WidgetApp.vue'
 import WidgetMisconfigured from './WidgetMisconfigured.vue'
-import type { WidgetPaymentStatus } from './payment'
 import ui from '@nuxt/ui/vue-plugin'
 import { z } from 'zod'
 // `?inline` tells Vite to return the fully compiled CSS as a plain string
@@ -120,7 +120,7 @@ function readScriptConfig(): { bankAddress: Address; tokenSymbol: string } | und
     console.error(`[CNC Pay] data-bank "${bankAddress}" ${reason}`)
     return undefined
   }
-  return { bankAddress: addressResult.data as Address, tokenSymbol }
+  return { bankAddress: addressResult.data, tokenSymbol }
 }
 
 /**

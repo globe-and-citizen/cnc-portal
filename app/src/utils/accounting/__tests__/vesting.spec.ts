@@ -1,7 +1,6 @@
 import { ADDR, draftUsdValue, makeCtx, usdNumber } from './fixtures'
 import { describe, expect, it } from 'vitest'
 import type { AccountName } from '@/utils/accounting/chartOfAccounts'
-import { type Address } from 'viem'
 import type { JournalEntry } from '@/utils/accounting/types'
 import { assembleAccounting } from './assembleAccounting'
 import { buildBalanceSheet } from '@/utils/accounting/balanceSheet'
@@ -183,14 +182,14 @@ function assembleVesting(options: {
     contracts: [
       {
         type: 'Vesting',
-        address: ADDR.safe as Address,
-        deployer: ADDR.safe as Address,
+        address: ADDR.safe,
+        deployer: ADDR.safe,
         admins: []
       },
       {
         type: 'Investor',
-        address: ADDR.sherToken as Address,
-        deployer: ADDR.safe as Address,
+        address: ADDR.sherToken,
+        deployer: ADDR.safe,
         admins: []
       }
     ],

@@ -52,7 +52,7 @@ const SHER_TOKEN_CONTRACT_TYPES = new Set<string>(['Investor', 'InvestorV1'])
  */
 function collectSherTokens(
   contracts: readonly TeamContract[] | undefined,
-  sherTokenAddress: Address | string | null | undefined
+  sherTokenAddress: string | null | undefined
 ): Set<Address> {
   const candidates = [
     sherTokenAddress,
@@ -73,7 +73,7 @@ interface BuildMapperContextInput {
   /** The set of internal addresses (from `collectInternalAddresses`). */
   internalAddresses: ReadonlySet<Address>
   /** The current SHER token address; every generation's Investor contract also resolves to `sher`. */
-  sherTokenAddress?: Address | string | null
+  sherTokenAddress?: string | null
   /** FX resolver for non-pegged tokens (native, SHER) — see {@link toUsdUtil}. */
   rateOfRecord?: UsdRateOfRecord
 }

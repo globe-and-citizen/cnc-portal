@@ -4,7 +4,6 @@ import {
   makeCurrencyStoreMock,
   resetMockEventFeedState
 } from '@/tests/mocks'
-import type { Address } from 'viem'
 import { type VueWrapper } from '@vue/test-utils'
 import { log } from '@/lib/logging'
 import { nextTick } from 'vue'
@@ -163,7 +162,7 @@ describe('BankTransactions', () => {
   })
 
   it('passes an empty address to the events composable when bank address is empty', () => {
-    wrapper = createWrapper('' as Address)
+    wrapper = createWrapper('')
     // The getLogs composable receives the lower-cased address; empty stays '' and
     // the composable keeps itself disabled.
     expect(mockBankAddr.value?.value).toBe('')
@@ -177,7 +176,7 @@ describe('BankTransactions', () => {
       bankDeposits: {
         items: [
           {
-            ...buildBankQueryResult().bankDeposits.items[0]!,
+            ...buildBankQueryResult().bankDeposits.items[0],
             id: '0xnativedeposit-0',
             timestamp: 1_700_000_500
           }

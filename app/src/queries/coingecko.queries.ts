@@ -69,7 +69,7 @@ export function useGetAssetMarketsQuery(
         }
       }))
     ),
-    combine: (queries) => queries.map((query, index) => ({ ...query, ...toValue(assets)[index]! }))
+    combine: (queries) => queries.map((query, index) => ({ ...query, ...toValue(assets)[index] }))
   })
 }
 
@@ -95,6 +95,6 @@ export function useGetHistoricalTokenRatesQuery(
         }
       }))
     ),
-    combine: (queries) => queries.map((query, index) => ({ ...query, ...toValue(targets)[index]! }))
+    combine: (queries) => queries.map((query, index) => ({ ...query, ...toValue(targets)[index] }))
   })
 }

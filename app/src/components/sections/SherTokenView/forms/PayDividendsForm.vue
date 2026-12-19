@@ -56,7 +56,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Address } from 'viem'
 
 import { NETWORK } from '@/constant'
 import type { Team } from '@/types'
@@ -71,9 +70,9 @@ const amount = ref<string>('')
 const selectedTokenId = ref<TokenId>('native')
 const tokenAmountModel = computed({
   get: () => ({ amount: amount.value, tokenId: selectedTokenId.value }),
-  set: (value: { amount: string; tokenId: TokenId | string }) => {
+  set: (value: { amount: string; tokenId: TokenId }) => {
     amount.value = value.amount ?? ''
-    selectedTokenId.value = (value.tokenId as TokenId) ?? 'native'
+    selectedTokenId.value = value.tokenId ?? 'native'
   }
 })
 const teamStore = useTeamStore()
@@ -86,7 +85,7 @@ defineProps<{
 }>()
 
 const bankAddress = teamStore.getContractAddressByType('Bank')
-const { data: balance } = useContractBalance(bankAddress as Address)
+const { data: balance } = useContractBalance(bankAddress)
 
 const balances = computed(() => balance.value?.balances ?? [])
 

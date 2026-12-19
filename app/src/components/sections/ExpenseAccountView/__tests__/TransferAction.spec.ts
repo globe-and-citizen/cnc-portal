@@ -140,14 +140,14 @@ describe('TransferAction.vue', () => {
       await flushPromises()
     }
 
-    it('[AC-US-EXP-004-14] keys the balance query on the signed source contract', async () => {
+    it('[AC-US-EXP-004-14] keys the balance query on the signed source contract', () => {
       mockTeamStore.getContractAddressByType = vi.fn(() => CURRENT_EXPENSE_ACCOUNT)
       createComponent({
         ...ERC20_BUDGET,
         signedAgainstContractAddress: '0x6666666666666666666666666666666666666666'
       })
 
-      const [addressSource] = useContractBalanceSpy.mock.calls[0]!
+      const [addressSource] = useContractBalanceSpy.mock.calls[0]
       expect(toValue(addressSource)).toBe('0x6666666666666666666666666666666666666666')
     })
 

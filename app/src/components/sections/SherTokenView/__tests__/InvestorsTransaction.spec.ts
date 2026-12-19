@@ -131,7 +131,7 @@ describe('[US-SHER-003] InvestorsTransactions', () => {
   })
 
   it('expands grouped mints into allocations, opens the selected transaction and collapses the group', async () => {
-    const mint = buildInvestorResult().investorMints.items[0]!
+    const mint = buildInvestorResult().investorMints.items[0]
     eventFeedState.investorResult.value = {
       events: {
         ...buildInvestorResult(),

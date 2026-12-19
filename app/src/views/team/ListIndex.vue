@@ -236,7 +236,7 @@ watch(
   (create) => {
     if (create) {
       openModal.value = true
-      router.replace({ query: {} })
+      return router.replace({ query: {} })
     }
   },
   { immediate: true }

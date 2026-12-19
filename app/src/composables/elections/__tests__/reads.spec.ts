@@ -54,10 +54,10 @@ describe('Elections Contract Reads', () => {
       expect(result.error.value).toBeInstanceOf(Error)
     })
 
-    it('supports refetch functionality', () => {
+    it('supports refetch functionality', async () => {
       const result = useElectionsOwner()
 
-      result.refetch()
+      await result.refetch()
       expect(result.refetch).toHaveBeenCalled()
     })
   })

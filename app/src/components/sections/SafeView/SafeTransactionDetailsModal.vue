@@ -78,7 +78,16 @@ const handleClose = () => {
 
 const normalizeText = (value: unknown): string => {
   if (value === null || value === undefined || value === '') return '...'
-  return String(value)
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'bigint' ||
+    typeof value === 'boolean' ||
+    typeof value === 'symbol'
+  ) {
+    return String(value)
+  }
+  return '...'
 }
 
 const isAddressLike = (value: string): boolean => {

@@ -15,7 +15,7 @@ describe('ClaimHistoryDailyBreakdown', () => {
   const baseAddress = '0x1234567890123456789012345678901234567890'
   const selectedWeek =
     getMonthWeeks(2024, 0).find((week) => week.isoString === '2024-01-01T00:00:00.000Z') ??
-    getMonthWeeks(2024, 0)[0]!
+    getMonthWeeks(2024, 0)[0]
 
   const start = dayjs(selectedWeek.isoString).utc().startOf('isoWeek')
   const day0 = start.toISOString()

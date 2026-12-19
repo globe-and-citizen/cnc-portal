@@ -106,8 +106,8 @@ describe('mapBankEvents', () => {
       internal: true
     })
     // Each leg stays on the deployment that actually held the cash.
-    expect(entry!.debitInstance?.toLowerCase()).toBe(REPLACEMENT_BANK)
-    expect(entry!.creditInstance?.toLowerCase()).toBe(ADDR.bank)
+    expect(entry.debitInstance?.toLowerCase()).toBe(REPLACEMENT_BANK)
+    expect(entry.creditInstance?.toLowerCase()).toBe(ADDR.bank)
   })
 
   it('flags an external transfer out for an off-chain account assignment', () => {

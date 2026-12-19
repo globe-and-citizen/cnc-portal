@@ -12,6 +12,7 @@ import AdvertisingCampaignSummary from './AdvertisingCampaignSummary.vue'
 import CreateAdvertisingCampaignForm from './forms/CreateAdvertisingCampaignForm.vue'
 import WithdrawAdvertisingCampaignForm from './forms/WithdrawAdvertisingCampaignForm.vue'
 import { formatTokenUnits } from '@/utils/format'
+import { log } from '@/lib/logging'
 const props = defineProps<{ managerAddress: Address }>()
 const statusFilter = ref<'all' | 'active' | 'completed'>('all')
 const search = ref('')
@@ -64,8 +65,9 @@ function activityFor(campaign: AdvertisingCampaign) {
   return eventsQuery.data.value?.[campaign.code] ?? []
 }
 function refresh() {
-  campaignsQuery.refetch()
-  eventsQuery.refetch()
+  Promise.all([campaignsQuery.refetch(), eventsQuery.refetch()]).catch((error) =>
+    log.error('Failed to refresh advertising campaigns:', error)
+  )
 }
 </script>
 

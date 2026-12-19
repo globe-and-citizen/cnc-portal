@@ -136,7 +136,7 @@ export async function getSafeAssetTransfers(
     [...unique.values()].map(async (row) => {
       if (row.type !== 'ERC20_TRANSFER' || !row.tokenAddress || !isAddress(row.tokenAddress))
         return row
-      const tokenAddress = row.tokenAddress.toLowerCase() as Address
+      const tokenAddress = row.tokenAddress.toLowerCase()
       if (
         row.tokenInfo?.address?.toLowerCase() === tokenAddress &&
         Number.isInteger(row.tokenInfo.decimals) &&

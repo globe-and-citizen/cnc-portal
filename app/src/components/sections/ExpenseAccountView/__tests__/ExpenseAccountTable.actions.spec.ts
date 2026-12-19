@@ -267,7 +267,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
 
     it('[AC-US-EXP-004-14] identifies previous approvals and offers owner retirement', async () => {
       const oldContract = '0x6666666666666666666666666666666666666666'
-      vi.mocked(readContract).mockResolvedValueOnce(mockUserStore.address as never)
+      vi.mocked(readContract).mockResolvedValueOnce(mockUserStore.address)
       vi.mocked(useGetExpensesQuery).mockReturnValue(
         createMockQueryResponse([
           {

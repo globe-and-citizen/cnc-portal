@@ -56,7 +56,7 @@ describe('safe utils', () => {
         formatSafeTransactionValue('0', {
           method: 'pause',
           parameters: []
-        } as never)
+        })
       ).toBe('...')
       expect(formatSafeTransactionValue('0')).toBe(`0 ${NETWORK.currencySymbol}`)
     })
@@ -70,7 +70,7 @@ describe('safe utils', () => {
             { name: 'to', type: 'address', value: '0xRecipient' },
             { name: 'amount', type: 'uint256', value: '1000000' }
           ]
-        } as never,
+        },
         USDC_ADDRESS
       )
       expect(result).toBe('1 USDC')
@@ -85,7 +85,7 @@ describe('safe utils', () => {
             { name: 'to', type: 'address', value: '0xRecipient' },
             { name: 'amount', type: 'uint256', value: '1000000' }
           ]
-        } as never,
+        },
         '0xUnknownToken'
       )
       expect(unknown).toBe('Token transfer (metadata unavailable)')
@@ -114,7 +114,7 @@ describe('safe utils', () => {
         getExecutedErc20TransferTokenAddress({
           to: USDC_ADDRESS,
           value: '0',
-          dataDecoded: { method: 'transfer', parameters: [] } as never
+          dataDecoded: { method: 'transfer', parameters: [] }
         })
       ).toBe(USDC_ADDRESS)
     })
@@ -125,15 +125,15 @@ describe('safe utils', () => {
           to: '0xRecipient',
           value: String(1_000_000_000_000_000_000n),
           dataDecoded: undefined
-        } as never)
+        })
       ).toBeNull()
 
       expect(
         getExecutedErc20TransferTokenAddress({
           to: 'not-an-address',
           value: '0',
-          dataDecoded: { method: 'transfer', parameters: [] } as never
-        } as never)
+          dataDecoded: { method: 'transfer', parameters: [] }
+        })
       ).toBeNull()
     })
   })
@@ -225,7 +225,7 @@ describe('safe utils', () => {
         proposedByDelegate: true,
         proposer: null,
         executor: '0xExecutor'
-      } as never)
+      })
       expect(delegateFromExecutor.proposedByDelegate).toBe('0xExecutor')
 
       const withConfirmation = transformToSafeMultisigResponse({
@@ -239,7 +239,7 @@ describe('safe utils', () => {
             signatureType: 'EOA'
           }
         ]
-      } as never)
+      })
       expect(withConfirmation.confirmations?.[0]?.owner).toBe('0xOwner')
       expect(withConfirmation.confirmations?.[0]?.signature).toBe('0xsig')
     })
@@ -247,11 +247,11 @@ describe('safe utils', () => {
     it('applies defaults for null/empty values', () => {
       const result = transformToSafeMultisigResponse({
         ...baseTx,
-        data: null as never,
+        data: null,
         safeTxGas: null as never,
         baseGas: null as never,
         gasPrice: null as never,
-        origin: null as never,
+        origin: null,
         trusted: null as never
       })
 

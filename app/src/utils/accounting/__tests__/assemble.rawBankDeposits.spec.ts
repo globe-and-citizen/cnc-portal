@@ -1,7 +1,6 @@
 import { ADDR, usd } from './fixtures'
 import type { ContractType, TeamContract } from '@/types/teamContract'
 import { describe, expect, it } from 'vitest'
-import type { Address } from 'viem'
 import type { CncAccountingInput } from '@/utils/accounting/assemble'
 import { USDC_ADDRESS } from '@/constant'
 import { assembleAccounting } from './assembleAccounting'
@@ -21,8 +20,8 @@ const CONTRACTS: TeamContract[] = (
   ] as [ContractType, string][]
 ).map(([type, address]) => ({
   type,
-  address: address as Address,
-  deployer: ADDR.founder as Address,
+  address: address,
+  deployer: ADDR.founder,
   admins: []
 }))
 

@@ -57,7 +57,11 @@ export const formatDecodedValue = (
   value: unknown
 ): { display: string; isAddress: boolean } => {
   if (value === null || value === undefined) return { display: '-', isAddress: false }
-  if (type === 'address') return { display: String(value), isAddress: true }
+  if (type === 'address') {
+    return typeof value === 'string'
+      ? { display: value, isAddress: true }
+      : { display: '-', isAddress: false }
+  }
   if (typeof value === 'bigint')
     return { display: formatNumber(value.toString()), isAddress: false }
   if (Array.isArray(value)) {
@@ -78,5 +82,13 @@ export const formatDecodedValue = (
       return { display: '-', isAddress: false }
     }
   }
-  return { display: String(value), isAddress: false }
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    typeof value === 'symbol'
+  ) {
+    return { display: String(value), isAddress: false }
+  }
+  return { display: '-', isAddress: false }
 }

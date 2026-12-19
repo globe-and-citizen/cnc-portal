@@ -112,7 +112,7 @@ describe('CRSigne — issue #1825 sign payload + migration freeze', () => {
     mockTeamStore.currentTeamMeta = {
       isPending: false,
       data: mockTeamStore.currentTeam
-    } as typeof mockTeamStore.currentTeamMeta
+    }
 
     mockUserStore.address = MOCK_OWNER_ADDRESS
     mockUseReadContract.data.value = MOCK_OWNER_ADDRESS
@@ -162,7 +162,7 @@ describe('CRSigne — issue #1825 sign payload + migration freeze', () => {
     mockTeamStore.currentTeamMeta = {
       isPending: false,
       data: { ...mockTeamStore.currentTeam, isMigrated: false }
-    } as typeof mockTeamStore.currentTeamMeta
+    }
 
     createWrapper()
     const button = wrapper.find('[data-test="approve-button"]')
@@ -174,7 +174,7 @@ describe('CRSigne — issue #1825 sign payload + migration freeze', () => {
     mockTeamStore.currentTeamMeta = {
       isPending: false,
       data: { ...mockTeamStore.currentTeam, isMigrated: false }
-    } as typeof mockTeamStore.currentTeamMeta
+    }
 
     createWrapper({ isDropDown: true })
     const action = wrapper.find('[data-test="sign-action"]')

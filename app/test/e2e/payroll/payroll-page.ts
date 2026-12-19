@@ -27,7 +27,7 @@ const addressFrom = async (selector: Locator): Promise<Address> => {
   const [address] = text?.match(/0x[a-fA-F0-9]{40}/) ?? []
   if (!address)
     throw new Error('Expected the Cash Remuneration contract address in the Payroll view')
-  return address as Address
+  return address
 }
 
 const isEnabled = async (control: Locator): Promise<boolean> => {

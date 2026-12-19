@@ -290,7 +290,7 @@ describe('[US-PAYROLL-008] [US-PAYROLL-009] [US-PAYROLL-010] WeeklyClaimActionDr
       category: 'user_rejected',
       userMessage: 'rejected',
       raw: new Error('rejected')
-    } as ReturnType<typeof contractErrors.classifyError>)
+    })
 
     mockCashRemunerationWrites.disableClaim.mutate = vi.fn(
       (_vars: unknown, opts?: { onError?: (err: unknown) => void }) => {
@@ -312,7 +312,7 @@ describe('[US-PAYROLL-008] [US-PAYROLL-009] [US-PAYROLL-010] WeeklyClaimActionDr
       category: 'unknown',
       userMessage: 'Could not disable',
       raw: new Error('boom')
-    } as ReturnType<typeof contractErrors.classifyError>)
+    })
 
     mockCashRemunerationWrites.disableClaim.mutate = vi.fn(
       (_vars: unknown, opts?: { onError?: (err: unknown) => void }) => {

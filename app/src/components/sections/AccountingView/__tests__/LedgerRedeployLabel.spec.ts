@@ -43,7 +43,7 @@ function deposit(
     timestamp,
     useCase: 'UC-BANK-02',
     debit: 'Cash — Bank',
-    debitInstance: instance as `0x${string}`,
+    debitInstance: instance,
     credit: 'Service Revenue',
     token: 'usdc',
     rawAmount: '100000000',
@@ -86,7 +86,7 @@ describe('General ledger — redeployed pocket', () => {
     // Both deployments share the account, so the click must say which contract it is.
     const links = wrapper.findAll('[data-test="ledger-account-link-Cash — Bank"]')
     expect(links).toHaveLength(2)
-    await links[1]!.trigger('click')
+    await links[1].trigger('click')
     expect(wrapper.emitted('accountSelect')?.[0]).toEqual([
       'Cash — Bank',
       BANK_2,
@@ -111,13 +111,13 @@ describe('General ledger — redeployed pocket', () => {
 
     const hashes = wrapper.findAll('[data-test="ledger-tx-hash"]')
     expect(hashes).toHaveLength(2)
-    expect(hashes[0]!.text()).toBe('0xaaaa...aaaa')
-    expect(hashes[0]!.attributes('title')).toBe(TX_HASH)
-    expect(hashes[0]!.attributes('href')).toBe(`${EXPLORER_URL}/tx/${TX_HASH}`)
-    expect(hashes[0]!.attributes('target')).toBe('_blank')
-    expect(hashes[0]!.attributes('rel')).toBe('noopener noreferrer')
-    expect(hashes[1]!.text()).toBe('—')
-    expect(hashes[1]!.attributes('href')).toBeUndefined()
+    expect(hashes[0].text()).toBe('0xaaaa...aaaa')
+    expect(hashes[0].attributes('title')).toBe(TX_HASH)
+    expect(hashes[0].attributes('href')).toBe(`${EXPLORER_URL}/tx/${TX_HASH}`)
+    expect(hashes[0].attributes('target')).toBe('_blank')
+    expect(hashes[0].attributes('rel')).toBe('noopener noreferrer')
+    expect(hashes[1].text()).toBe('—')
+    expect(hashes[1].attributes('href')).toBeUndefined()
   })
 
   it('resizes every General Ledger column, with reset and keyboard controls', async () => {

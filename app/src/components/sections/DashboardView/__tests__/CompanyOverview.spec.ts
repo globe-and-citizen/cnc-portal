@@ -108,7 +108,7 @@ describe('CompanyOverview Safe valuation', () => {
         .get('[data-test="company-payroll-account-card"] [data-test="account-balance"]')
         .text()
     ).toBe('$3')
-    const { pathParams } = vi.mocked(useGetSafeBalancesQuery).mock.calls[0]![0]
+    const { pathParams } = vi.mocked(useGetSafeBalancesQuery).mock.calls[0][0]
     expect(toValue(pathParams.safeAddress)).toBe(SAFE)
     expect(toValue(pathParams.fiatCode)).toBe('USD')
   })
@@ -129,7 +129,7 @@ describe('CompanyOverview Safe valuation', () => {
     safeData.value = { ...holdings(), fiatTotal: '6' }
     await nextTick()
 
-    const { pathParams } = vi.mocked(useGetSafeBalancesQuery).mock.calls[0]![0]
+    const { pathParams } = vi.mocked(useGetSafeBalancesQuery).mock.calls[0][0]
     expect(toValue(pathParams.fiatCode)).toBe('EUR')
     expect(safeAmount()).toBe('€6')
     expect(totalAmount()).toBe('€18.00')
@@ -158,8 +158,8 @@ describe('CompanyOverview Safe valuation', () => {
   it('retains the provider valued total when another returned holding has no price', () => {
     const data = holdings()
     data.items.push({
-      ...data.items[0]!,
-      tokenInfo: { ...data.items[0]!.tokenInfo, symbol: 'UNKNOWN' },
+      ...data.items[0],
+      tokenInfo: { ...data.items[0].tokenInfo, symbol: 'UNKNOWN' },
       fiatConversion: null,
       fiatBalance: null
     })
@@ -189,7 +189,7 @@ describe('CompanyOverview Safe valuation', () => {
     expect(safeAmount()).toBe('$0')
     expect(totalAmount()).toBe('$15.00')
     expect(wrapper!.text()).not.toContain('unavailable')
-    const { pathParams } = vi.mocked(useGetSafeBalancesQuery).mock.calls[0]![0]
+    const { pathParams } = vi.mocked(useGetSafeBalancesQuery).mock.calls[0][0]
     expect(toValue(pathParams.safeAddress)).toBeUndefined()
   })
 

@@ -1,10 +1,10 @@
-import { type Address, decodeEventLog, encodeAbiParameters, encodeEventTopics } from 'viem'
 import { type TeamOfficerWithContracts, useGetTeamOfficersQuery } from '@/queries/contract.queries'
 import {
   bankScanTargets,
   useIncomingBankTokenTransfersViaLogs
 } from '../useIncomingBankTokenTransfersViaLogs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { decodeEventLog, encodeAbiParameters, encodeEventTopics } from 'viem'
 import type { EventsViaLogsOptions } from '@/composables/eventsViaLogs'
 import type { IncomingBankTokenTransferFeed } from '@/types/contract-events/bank'
 import { bankAbi } from '@/artifacts/abi/V2/generated'
@@ -101,7 +101,7 @@ describe('useIncomingBankTokenTransfersViaLogs', () => {
       out,
       id: '0xtransfer-0',
       timestamp: 1_700_000_000,
-      contract: SECOND_BANK as Address,
+      contract: SECOND_BANK,
       eventName: decoded.eventName,
       args: decoded.args,
       log: {

@@ -6,8 +6,8 @@ import type { TokenId } from '@/constant'
 import type { TokenOption } from '@/types'
 
 const tokens: TokenOption[] = [
-  { symbol: 'ETH', tokenId: 'native' as TokenId, balance: 100, price: 2000, code: 'USD' },
-  { symbol: 'USDC', tokenId: 'usdc' as TokenId, balance: 5000, price: 1, code: 'USD' }
+  { symbol: 'ETH', tokenId: 'native', balance: 100, price: 2000, code: 'USD' },
+  { symbol: 'USDC', tokenId: 'usdc', balance: 5000, price: 1, code: 'USD' }
 ]
 
 const defaultProps = {
@@ -231,7 +231,7 @@ describe('TokenAmountInput.vue', () => {
   describe('fallback behavior', () => {
     it('falls back to native tokenId when modelValue.tokenId is missing on amount input', async () => {
       const wrapper = createWrapper({
-        modelValue: { amount: '' } as { amount: string; tokenId: TokenId }
+        modelValue: { amount: '' }
       })
 
       await wrapper.find('input[data-test="amountInput"]').setValue('5')
@@ -241,7 +241,7 @@ describe('TokenAmountInput.vue', () => {
 
     it('falls back to empty amount when modelValue.amount is missing and token changes', async () => {
       const wrapper = createWrapper({
-        modelValue: { tokenId: 'native' } as { amount: string; tokenId: TokenId }
+        modelValue: { tokenId: 'native' }
       })
 
       await selectToken(wrapper, 'usdc')
@@ -266,7 +266,7 @@ describe('TokenAmountInput.vue', () => {
       [0, '$0']
     ] as const)('distinguishes quote %s in the estimate', (price, expected) => {
       const wrapper = createWrapper({
-        tokens: [{ ...tokens[0]!, price }],
+        tokens: [{ ...tokens[0], price }],
         modelValue: { amount: '2', tokenId: 'native' }
       })
       expect(wrapper.text()).toContain(`≈ ${expected}`)

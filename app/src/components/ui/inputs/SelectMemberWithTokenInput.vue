@@ -123,7 +123,7 @@ const filteredMembers = computed(() => {
 
 watchDebounced(
   () => [input.value.name, input.value.address, nameInputFocus.value, addressInputFocus.value],
-  async () => {
+  () => {
     if (nameInputFocus.value || addressInputFocus.value) {
       showDropdown.value = true
     } else {

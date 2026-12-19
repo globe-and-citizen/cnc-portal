@@ -83,9 +83,9 @@
               :tabindex="disableTx.isPending.value ? -1 : 0"
               :style="{ pointerEvents: disableTx.isPending.value ? 'none' : undefined }"
               @click="
-                async () => {
+                () => {
                   if (disableTx.isPending.value || isWriteDisabled) return
-                  await disableClaim()
+                  disableClaim()
                 }
               "
             >
@@ -240,27 +240,31 @@ const { mutateAsync: syncWeeklyClaim } = useSyncWeeklyClaimsMutation()
 
 const disableTx = useDisableClaim()
 
-const disableClaim = async () => {
+const onDisableSuccess = async () => {
+  toast.add({ title: 'Claim disabled', color: 'success' })
+
+  try {
+    await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId! } })
+  } catch {
+    toast.add({ title: 'Failed to update Claim status', color: 'error' })
+  }
+
+  queryClient
+    .invalidateQueries({ queryKey: weeklyClaimKeys.teams() })
+    .catch((error) => log.error('Failed to refresh weekly claims:', error))
+
+  closeDropdown()
+}
+
+const disableClaim = () => {
   if (!isCashRemunerationOwner.value) return
   if (disableTx.isPending.value) return
 
   disableTx.mutate(
     { args: [keccak256(props.weeklyClaim.signature as `0x${string}`)] },
     {
-      onSuccess: async () => {
-        toast.add({ title: 'Claim disabled', color: 'success' })
-
-        try {
-          await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId! } })
-        } catch {
-          toast.add({ title: 'Failed to update Claim status', color: 'error' })
-        }
-
-        queryClient.invalidateQueries({
-          queryKey: weeklyClaimKeys.teams()
-        })
-
-        closeDropdown()
+      onSuccess: () => {
+        void onDisableSuccess()
       },
       onError: (error) => {
         log.error('Disable error', error)

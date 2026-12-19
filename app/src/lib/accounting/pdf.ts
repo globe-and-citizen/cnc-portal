@@ -233,7 +233,7 @@ function drawWatermark(doc: import('jspdf').jsPDF): void {
   const pageH = doc.internal.pageSize.getHeight()
   doc.saveGraphicsState()
   const GState = (doc as unknown as { GState: new (o: { opacity: number }) => unknown }).GState
-  doc.setGState(new GState({ opacity: 0.08 }) as never)
+  doc.setGState(new GState({ opacity: 0.08 }))
   doc.setTextColor(120, 120, 120)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(90)

@@ -29,7 +29,7 @@ describe('DistributeMintAction.vue', () => {
       },
       props: {
         tokenSymbol: 'SHER',
-        investorsAddress: '0x1234567890123456789012345678901234567890' as Address,
+        investorsAddress: '0x1234567890123456789012345678901234567890',
         ...props
       }
     })

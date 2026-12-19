@@ -21,9 +21,7 @@ function useBankContractWrite<F extends BankFunctionNames>(
   address?: BankAddressOverride
 ) {
   const teamStore = useTeamStore()
-  const bankAddress = computed(
-    () => toValue(address) ?? (teamStore.getContractAddressByType('Bank') as Address | undefined)
-  )
+  const bankAddress = computed(() => toValue(address) ?? teamStore.getContractAddressByType('Bank'))
   return useContractWritesV3({
     contractAddress: bankAddress,
     abi: bankAbi,

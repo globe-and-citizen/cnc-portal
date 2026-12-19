@@ -31,7 +31,7 @@ type SafeDepositRouterVm = {
 const createWrapper = () => renderWithProviders(SafeDepositRouterForm)
 
 const getVm = (wrapper: ReturnType<typeof createWrapper>) =>
-  // eslint-disable-next-line no-restricted-syntax -- wrapper.vm exposes orchestration and reactive internals with no stable DOM surface: submitForm() is the async approve→deposit entrypoint; currentStep has no findable control (UStepper is auto-imported and unresolvable by name, and the deposit button label is identical for steps 0 and 2); isUpdatingFromSher/isAmountValid/selectedTokenId are internal guard flags; the amount value in the bidirectional-sync test must be read synchronously before the amount-watcher flushes (a prop read needs nextTick, which mutates isUpdatingFromSher); and bigIntAmount is a pure computed. All are inherently white-box.
+  // eslint-disable-next-line no-restricted-syntax -- wrapper.vm exposes orchestration and reactive internals with no stable DOM surface: submitForm() starts the callback-driven approve→deposit flow; currentStep has no findable control (UStepper is auto-imported and unresolvable by name, and the deposit button label is identical for steps 0 and 2); isUpdatingFromSher/isAmountValid/selectedTokenId are internal guard flags; the amount value in the bidirectional-sync test must be read synchronously before the amount-watcher flushes (a prop read needs nextTick, which mutates isUpdatingFromSher); and bigIntAmount is a pure computed. All are inherently white-box.
   wrapper.vm as unknown as SafeDepositRouterVm
 
 const setTokenAmount = async (
@@ -129,7 +129,7 @@ describe('SafeDepositRouterForm.vue', () => {
     await setTokenAmount(wrapper, '1', 'usdc', true)
     rejectOnError(mockERC20Writes.approve.mutate, new Error('approve rejected'))
 
-    await vm.submitForm()
+    vm.submitForm()
     await flushPromises()
 
     expect(vm.currentStep).toBe(0)
@@ -144,7 +144,7 @@ describe('SafeDepositRouterForm.vue', () => {
     mockERC20Reads.allowance.data.value = 1000000n // skip approval
     rejectOnError(mockSafeDepositRouterWrites.deposit.mutate, new Error('deposit failed'))
 
-    await vm.submitForm()
+    vm.submitForm()
     await flushPromises()
 
     expect(vm.currentStep).toBe(0)
@@ -159,7 +159,7 @@ describe('SafeDepositRouterForm.vue', () => {
     resolveOnSuccess(mockERC20Writes.approve.mutate)
     resolveOnSuccess(mockSafeDepositRouterWrites.deposit.mutate)
 
-    await vm.submitForm()
+    vm.submitForm()
     await flushPromises()
 
     expect(mockERC20Writes.approve.mutate).toHaveBeenCalledWith(
@@ -183,7 +183,7 @@ describe('SafeDepositRouterForm.vue', () => {
     mockERC20Reads.allowance.data.value = 1000000n
     resolveOnSuccess(mockSafeDepositRouterWrites.deposit.mutate)
 
-    await vm.submitForm()
+    vm.submitForm()
     await flushPromises()
 
     expect(mockERC20Writes.approve.mutate).not.toHaveBeenCalled()
@@ -191,26 +191,26 @@ describe('SafeDepositRouterForm.vue', () => {
     expect(wrapper.emitted('closeModal')).toBeTruthy()
   })
 
-  it('[AC-US-SHER-001-07] blocks deposit when required router inputs are unavailable', async () => {
+  it('[AC-US-SHER-001-07] blocks deposit when required router inputs are unavailable', () => {
     const wrapper = createWrapper()
     const vm = getVm(wrapper)
 
-    await vm.submitForm()
+    vm.submitForm()
     expect(mockERC20Writes.approve.mutate).not.toHaveBeenCalled()
 
     vm.isAmountValid = true
     mockSafeDepositRouterAddress.value = ''
-    await vm.submitForm()
+    vm.submitForm()
     expect(mockERC20Writes.approve.mutate).not.toHaveBeenCalled()
 
     mockSafeDepositRouterAddress.value = '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
     vm.selectedTokenId = 'missing-token'
-    await vm.submitForm()
+    vm.submitForm()
     expect(mockSafeDepositRouterWrites.deposit.mutate).not.toHaveBeenCalled()
 
     vm.selectedTokenId = 'usdc'
-    mockSafeDepositRouterReads.multiplier.data.value = undefined as never
-    await vm.submitForm()
+    mockSafeDepositRouterReads.multiplier.data.value = undefined
+    vm.submitForm()
     expect(mockSafeDepositRouterWrites.deposit.mutate).not.toHaveBeenCalled()
   })
 

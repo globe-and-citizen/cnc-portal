@@ -82,7 +82,7 @@ describe('Company Payroll history', () => {
       expect(wrapper.find('[data-test="cell-hourlyRate"]').text()).toContain('2USDC')
       expect(wrapper.find('[data-test="cell-totalAmount"]').text()).toContain('4.00USDC')
       expect(wrapper.find('[data-test="cell-status"]').text()).toBe(
-        status[0]!.toUpperCase() + status.slice(1)
+        status[0].toUpperCase() + status.slice(1)
       )
       expect(wrapper.findComponent(WeeklyClaimActionDropdown).props('status')).toBe(status)
       const trigger = wrapper.find('[data-test="weekly-claim-actions-button"]')

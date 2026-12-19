@@ -33,7 +33,7 @@ function mountStep(form: CreditCallForm) {
 function whitelistEntry(form: CreditCallForm, index = 0): CreditCallForm['whitelist'][number] {
   const entry = form.whitelist[index]
   expect(entry).toBeDefined()
-  return entry as CreditCallForm['whitelist'][number]
+  return entry
 }
 
 // mockTeamStore defaults to Member 1 (0x1234…7890), Member 2 (0x0987…4321) and Bob
@@ -159,7 +159,7 @@ describe('[US-CC-002] CreditCallAccessStep', () => {
       const wrapper = mountStep(form)
 
       await wrapper.find('[data-test="whitelist-search-name"]').setValue('Bob')
-      await vi.advanceTimersByTime(300)
+      await vi.advanceTimersByTimeAsync(300)
       await wrapper.vm.$nextTick()
 
       expect(wrapper.find('[data-test="whitelist-search-results"]').exists()).toBe(true)

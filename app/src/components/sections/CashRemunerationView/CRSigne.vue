@@ -126,8 +126,8 @@ const typedDataDomain = computed(() =>
 
 // Helper functions
 const getTokenAddress = (type: string): Address => {
-  if (type === 'native') return zeroAddress as Address
-  if (type === 'usdc') return USDC_ADDRESS as Address
+  if (type === 'native') return zeroAddress
+  if (type === 'usdc') return USDC_ADDRESS
   return teamStore.getInvestorAddress() as Address
 }
 
@@ -174,7 +174,7 @@ const approveClaim = async () => {
       return
     }
 
-    await enableClaim(signature as `0x${string}`)
+    await enableClaim(signature)
     // Send the verifying contract + the typed-data envelope so the backend
     // can authenticate the signature (recoverTypedDataAddress) and tag the
     // row with the contract it was bound to. bigint fields (`date`,

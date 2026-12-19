@@ -56,7 +56,6 @@
  * @model input - Two-way bound object: { name: string, address: string }
  */
 
-import type { Member, TeamContract } from '@/types'
 import { computed, ref, useTemplateRef } from 'vue'
 import SelectContractResults from '@/components/ui/inputs/SelectContractResults.vue'
 import SelectMemberResults from '@/components/ui/inputs/SelectMemberResults.vue'
@@ -97,12 +96,12 @@ const contracts = computed(() =>
 
 const filteredMembers = computed(() => {
   if (!members.value.length) return []
-  return filterDirectoryItems(members.value, input.value) as Member[]
+  return filterDirectoryItems(members.value, input.value)
 })
 
 const filteredContracts = computed(() => {
   if (!contracts.value.length) return []
-  return filterDirectoryItems(contracts.value, input.value) as TeamContract[]
+  return filterDirectoryItems(contracts.value, input.value)
 })
 
 const selecting = ref(false)

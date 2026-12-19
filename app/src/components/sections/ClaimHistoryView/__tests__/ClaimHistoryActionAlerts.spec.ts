@@ -304,7 +304,10 @@ describe('ClaimHistoryActionAlerts', () => {
     const ParentHarness = defineComponent({
       components: { ClaimHistoryActionAlerts },
       setup() {
-        const child = ref<InstanceType<typeof ClaimHistoryActionAlerts> | null>(null)
+        const child = ref<Pick<
+          InstanceType<typeof ClaimHistoryActionAlerts>,
+          'openSubmitClaimForDay'
+        > | null>(null)
         return { child, weeklyClaim, baseAddress }
       },
       template:

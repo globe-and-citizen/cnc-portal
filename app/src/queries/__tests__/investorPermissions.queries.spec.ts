@@ -17,18 +17,19 @@ function makeClient(options?: { rejectedEvents?: string[]; ownerReadFails?: bool
   ])
 
   return {
-    readContract: vi.fn(async ({ functionName, args }) => {
+    readContract: vi.fn(({ functionName, args }) => {
       if (functionName === 'owner') {
-        if (options?.ownerReadFails) throw new Error('owner unavailable')
-        return owner
+        if (options?.ownerReadFails) return Promise.reject(new Error('owner unavailable'))
+        return Promise.resolve(owner)
       }
       const [role, account] = args as [string, Address]
-      return roles.get(`${String(role)}:${account}`.toLowerCase()) ?? false
+      return Promise.resolve(roles.get(`${String(role)}:${account}`.toLowerCase()) ?? false)
     }),
-    getLogs: vi.fn(async ({ event }) => {
-      if (options?.rejectedEvents?.includes(event.name)) throw new Error('logs unavailable')
-      if (event.name === 'RoleGranted') return [{ args: { account: eventMinter } }]
-      return []
+    getLogs: vi.fn(({ event }) => {
+      if (options?.rejectedEvents?.includes(event.name))
+        return Promise.reject(new Error('logs unavailable'))
+      if (event.name === 'RoleGranted') return Promise.resolve([{ args: { account: eventMinter } }])
+      return Promise.resolve([])
     })
   } as unknown as ChainClient
 }

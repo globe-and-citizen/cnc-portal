@@ -174,7 +174,6 @@
 </template>
 
 <script setup lang="ts">
-import { type Address, isAddress } from 'viem'
 import { DEFAULT_ADMIN_ROLE, MINTER_ROLE } from '@/queries/investorPermissions.queries'
 import {
   type InvestorPermissionRow,
@@ -189,6 +188,7 @@ import { useTeamStore, useUserDataStore } from '@/stores'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import SelectMemberContractsInput from '@/components/ui/inputs/SelectMemberContractsInput.vue'
 import { classifyError } from '@/utils/errors/classifyContractError'
+import { isAddress } from 'viem'
 import { useGetTeamOfficersQuery } from '@/queries/contract.queries'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
@@ -207,7 +207,7 @@ const officers = computed(() =>
 )
 const permissions = useInvestorPermissions(officers)
 const currentAccount = computed(() =>
-  isAddress(userStore.address) ? (userStore.address as Address) : undefined
+  isAddress(userStore.address) ? userStore.address : undefined
 )
 const adminRole = useInvestorHasRole(DEFAULT_ADMIN_ROLE, currentAccount)
 const grantRole = useGrantInvestorRole()
@@ -290,7 +290,7 @@ async function grantMinter() {
   if (!canSubmitGrant.value) return
   actionError.value = ''
   try {
-    await grantRole.mutateAsync({ args: [MINTER_ROLE, grantTarget.value.address as Address] })
+    await grantRole.mutateAsync({ args: [MINTER_ROLE, grantTarget.value.address] })
     toast.add({ title: 'Minter role granted', color: 'success' })
     grantModalOpen.value = false
   } catch (error) {

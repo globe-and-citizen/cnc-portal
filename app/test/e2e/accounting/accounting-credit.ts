@@ -72,7 +72,7 @@ export async function fundAccountingCreditRound(
     toBlock: 'latest'
   })
   expect(creations).toHaveLength(1)
-  const creation = creations[0]!
+  const creation = creations[0]
   expect(isAddressEqual(creation.args.token!, INTEGRATED_USDC)).toBe(true)
   expect(creation.args.fundingTarget).toBe(parseUnits(CREDIT_AMOUNT, 6))
   expect(creation.args.interestRateBps).toBe(0n)
@@ -106,7 +106,7 @@ export async function fundAccountingCreditRound(
     toBlock: 'latest'
   })
   expect(funded).toHaveLength(1)
-  const txHash = funded[0]!.transactionHash
+  const txHash = funded[0].transactionHash
   const receipt = await publicClient.getTransactionReceipt({ hash: txHash })
   expect(receipt.status).toBe('success')
   const deposits = parseEventLogs({
@@ -115,9 +115,9 @@ export async function fundAccountingCreditRound(
     logs: receipt.logs
   })
   expect(deposits).toHaveLength(1)
-  expect(deposits[0]!.args.offerId).toBe(offerId)
-  expect(isAddressEqual(deposits[0]!.args.lender, E2E_OWNER)).toBe(true)
-  expect(deposits[0]!.args.amount).toBe(parseUnits(CREDIT_AMOUNT, 6))
+  expect(deposits[0].args.offerId).toBe(offerId)
+  expect(isAddressEqual(deposits[0].args.lender, E2E_OWNER)).toBe(true)
+  expect(deposits[0].args.amount).toBe(parseUnits(CREDIT_AMOUNT, 6))
 
   const offer = await publicClient.readContract({
     address: fixedReturn,
@@ -140,7 +140,7 @@ export function expectAccountingCreditEntry(
     matches,
     `Funded credit offer #${credit.offerId} must produce one journal entry`
   ).toHaveLength(1)
-  const entry = matches[0]!
+  const entry = matches[0]
   expect(entry.label).toBe('Credit funds lent')
   expect(entryAccounts(entry)).toEqual(['Cash — Bank', 'Loan Payable'])
   const totals = entryTotals(entry)

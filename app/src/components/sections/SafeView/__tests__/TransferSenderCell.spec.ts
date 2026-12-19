@@ -14,9 +14,9 @@ type UserQueryReturn = ReturnType<typeof useGetUserQuery>
 const buildUserQueryReturn = (data: Partial<User> | null, isLoading = false): UserQueryReturn =>
   createMockQueryResponse(data, isLoading) as UserQueryReturn
 
-const PRIMARY_ADDRESS = mockTeamData.members[0]!.address as Address
-const SECONDARY_ADDRESS = mockTeamData.members[1]!.address as Address
-const PRIMARY_USER = mockTeamData.members[0]! as Partial<User>
+const PRIMARY_ADDRESS = mockTeamData.members[0].address
+const SECONDARY_ADDRESS = mockTeamData.members[1].address
+const PRIMARY_USER = mockTeamData.members[0] as Partial<User>
 
 const UserIdentityStub = defineComponent({
   props: ['user'],
@@ -82,7 +82,7 @@ describe('[US-SAFE-005] TransferSenderCell', () => {
     const wrapper = createWrapper()
 
     expect(mockedUseGetUserQuery.mock.calls.length).toBeGreaterThan(0)
-    const callArgs = mockedUseGetUserQuery.mock.calls[0]![0]!
+    const callArgs = mockedUseGetUserQuery.mock.calls[0][0]
     const addressParam = callArgs.pathParams.address
 
     expect(toValue(addressParam)).toBe(PRIMARY_ADDRESS)

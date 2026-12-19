@@ -236,7 +236,7 @@ describe('presentJournalLedger', () => {
       debit: 'Operating Expense',
       rawAmount: '5000000'
     }
-    expect(categoryLabelOf(finalizeJournal([outflow, fee])[0]!)).toBe('Expense')
+    expect(categoryLabelOf(finalizeJournal([outflow, fee])[0])).toBe('Expense')
     const ledger = presentJournalLedger(finalizeJournal([fee]))
     expect(ledger.entryCount).toBe(0)
     expect(ledger.rows).toEqual([])

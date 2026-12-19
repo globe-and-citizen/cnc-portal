@@ -90,7 +90,7 @@ describe('SelectContractResults', () => {
     const rows = wrapper.findAll(SELECTORS.contractRow)
     expect(rows.length).toBeGreaterThan(0)
 
-    await rows[0]!.trigger('click')
+    await rows[0].trigger('click')
 
     expect(wrapper.emitted('select')).toBeTruthy()
     expect(wrapper.emitted('select')?.[0]).toEqual([MOCK_CONTRACTS[0]])
@@ -103,7 +103,7 @@ describe('SelectContractResults', () => {
     const rows = wrapper.findAll(SELECTORS.contractRow)
 
     for (let i = 0; i < MOCK_CONTRACTS.length; i++) {
-      await rows[i]!.trigger('click')
+      await rows[i].trigger('click')
     }
 
     expect(wrapper.emitted('select')).toBeTruthy()
@@ -115,15 +115,13 @@ describe('SelectContractResults', () => {
   })
 
   it('renders a single contract result', async () => {
-    const singleContract = [MOCK_CONTRACTS[0]!]
+    const singleContract = [MOCK_CONTRACTS[0]]
     wrapper = createWrapper({ contracts: singleContract })
     await nextTick()
 
     expect(wrapper.text()).toContain('Contracts')
     expect(wrapper.findAll(SELECTORS.contractRow).length).toBe(1)
-    expect(wrapper.find(SELECTORS.contractComponent(singleContract[0]!.address)).exists()).toBe(
-      true
-    )
+    expect(wrapper.find(SELECTORS.contractComponent(singleContract[0].address)).exists()).toBe(true)
   })
 
   it('updates when contracts prop changes', async () => {
@@ -148,7 +146,7 @@ describe('SelectContractResults', () => {
     expect(userComponents.length).toBe(3)
 
     userComponents.forEach((component, index) => {
-      const contract = MOCK_CONTRACTS[index]!
+      const contract = MOCK_CONTRACTS[index]
       expect(component.props('user')).toEqual({
         name: contract.type,
         address: contract.address,

@@ -60,7 +60,7 @@ export interface CreateExpenseBody {
     approvedAddress: string
   }
   /** Signature for the expense account data */
-  signature?: `0x${string}` | string
+  signature?: string
   /** ExpenseAccountEIP712 contract the signature was bound to */
   signedAgainstContractAddress: string
   /** Chain ID the signature was bound to */

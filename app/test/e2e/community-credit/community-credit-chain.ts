@@ -33,7 +33,7 @@ async function readFixedReturn<T>(
     address: fixedReturn,
     abi,
     functionName,
-    args: args as never
+    args: args
   }) as Promise<T>
 }
 

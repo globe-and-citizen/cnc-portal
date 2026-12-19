@@ -26,12 +26,12 @@ const mockReadContract = vi.mocked(readContract)
 describe('readManagedContracts pause capability reads', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockReadContract.mockImplementation(async (_config, parameters) => {
+    mockReadContract.mockImplementation((_config, parameters) => {
       if (parameters.functionName === 'owner') {
-        return '0x0000000000000000000000000000000000000021'
+        return Promise.resolve('0x0000000000000000000000000000000000000021')
       }
-      if (parameters.functionName === 'paused') return false
-      throw new Error('Unexpected contract read')
+      if (parameters.functionName === 'paused') return Promise.resolve(false)
+      return Promise.reject(new Error('Unexpected contract read'))
     })
   })
 
@@ -49,34 +49,34 @@ describe('readManagedContracts pause capability reads', () => {
   })
 
   it('[AC-US-CONTRACT-001-05] preserves a verified paused state', async () => {
-    mockReadContract.mockImplementation(async (_config, parameters) => {
+    mockReadContract.mockImplementation((_config, parameters) => {
       if (parameters.functionName === 'owner') {
-        return '0x0000000000000000000000000000000000000021'
+        return Promise.resolve('0x0000000000000000000000000000000000000021')
       }
-      if (parameters.functionName === 'paused') return true
-      throw new Error('Unexpected contract read')
+      if (parameters.functionName === 'paused') return Promise.resolve(true)
+      return Promise.reject(new Error('Unexpected contract read'))
     })
 
-    const result = await readManagedContracts([CONTRACTS[0]!], '2.0.1')
+    const result = await readManagedContracts([CONTRACTS[0]], '2.0.1')
 
     expect(result?.[0]?.pauseStatus).toBe('paused')
   })
 
   it('[AC-US-CONTRACT-001-10] fails closed when a supported pause read fails', async () => {
-    mockReadContract.mockImplementation(async (_config, parameters) => {
+    mockReadContract.mockImplementation((_config, parameters) => {
       if (parameters.functionName === 'owner') {
-        return '0x0000000000000000000000000000000000000021'
+        return Promise.resolve('0x0000000000000000000000000000000000000021')
       }
-      throw new Error('RPC unavailable')
+      return Promise.reject(new Error('RPC unavailable'))
     })
 
-    const result = await readManagedContracts([CONTRACTS[0]!], '2.0.1')
+    const result = await readManagedContracts([CONTRACTS[0]], '2.0.1')
 
     expect(result?.[0]?.pauseStatus).toBe('unavailable')
   })
 
   it('[AC-US-CONTRACT-001-10] does not probe pause state for an unresolved generation', async () => {
-    const result = await readManagedContracts([CONTRACTS[0]!], 'unknown')
+    const result = await readManagedContracts([CONTRACTS[0]], 'unknown')
 
     expect(result?.[0]?.pauseStatus).toBe('unavailable')
     expect(

@@ -71,7 +71,7 @@ export async function signInAndOpenTeam(
   await stubBackend(page, {
     user: currentUser(options),
     team: creditTeam(fixture, options),
-    respond: async (pathname: string, request: Request) => {
+    respond: (pathname: string, request: Request) => {
       if (pathname !== '/api/fixed-return-offering') return undefined
       if (request.method() === 'POST') {
         const body = request.postDataJSON() as {

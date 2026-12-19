@@ -231,7 +231,7 @@ const calendarValue = computed<CalendarDate | undefined>(() => {
 
   try {
     const [isoDate] = formData.value.dayWorked.split('T')
-    return isoDate ? (parseDate(isoDate) as CalendarDate) : undefined
+    return isoDate ? parseDate(isoDate) : undefined
   } catch {
     return undefined
   }

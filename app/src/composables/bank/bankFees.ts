@@ -25,7 +25,7 @@ export function feeCollectorAddressesForChain(
   const unique = new Map<string, Address>()
   for (const address of candidates) {
     if (!address || !isAddress(address)) continue
-    unique.set(address.toLowerCase(), address as Address)
+    unique.set(address.toLowerCase(), address)
   }
   return [...unique.values()]
 }

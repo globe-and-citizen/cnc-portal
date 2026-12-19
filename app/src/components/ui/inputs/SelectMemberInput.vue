@@ -140,7 +140,7 @@ const filteredUsers = computed<User[]>(() => {
   if (props.memberScope === 'team-members') {
     members = teamStore.currentTeamMeta.data?.members ?? []
   } else {
-    members = users.value ? (users.value.users as User[]) : []
+    members = users.value ? users.value.users : []
   }
 
   return members.filter(

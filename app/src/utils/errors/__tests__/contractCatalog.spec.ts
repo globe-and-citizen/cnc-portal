@@ -59,7 +59,9 @@ describe('resolveRevertMessage', () => {
     })
 
     it('handles TokenSupportAlreadyAdded with no args', () => {
-      expect(resolveRevertMessage('TokenSupportAlreadyAdded')).toBe('Token  is already supported')
+      expect(resolveRevertMessage('TokenSupportAlreadyAdded')).toBe(
+        'This token is already supported'
+      )
     })
 
     it('handles TokenSupportNotFound with token arg', () => {
@@ -134,6 +136,9 @@ describe('resolveRevertMessage', () => {
     it('formats Investor.AlreadyMigrated with and without the account arg', () => {
       expect(resolveRevertMessage('AlreadyMigrated', ['0xabc'], 'Investor')).toBe(
         '0xabc has already claimed their migrated shares'
+      )
+      expect(resolveRevertMessage('AlreadyMigrated', [{}], 'Investor')).toBe(
+        'These migrated shares have already been claimed'
       )
       expect(resolveRevertMessage('AlreadyMigrated', undefined, 'Investor')).toBe(
         'These migrated shares have already been claimed'
@@ -253,66 +258,55 @@ describe('resolveRevertMessage', () => {
     )
   })
 
-  describe('resolvers with missing arguments', () => {
-    // Exercises the `args ?? []` fallback branch in every resolver.
+  describe('resolvers with missing or malformed arguments', () => {
     const cases: Array<{ name: string; contract?: ContractKey; expected: string }> = [
-      {
-        name: 'InsufficientBalance',
-        expected:
-          'Contract has insufficient native balance — needs undefined, only undefined available'
-      },
-      {
-        name: 'TokenSupportAlreadyAdded',
-        expected: 'Token  is already supported'
-      },
-      {
-        name: 'TokenSupportNotFound',
-        expected: 'Token  is not supported'
-      },
+      { name: 'InsufficientBalance', expected: 'Contract has insufficient native balance' },
+      { name: 'TokenSupportAlreadyAdded', expected: 'This token is already supported' },
+      { name: 'TokenSupportNotFound', expected: 'This token is not supported' },
       {
         name: 'InsufficientTokenBalance',
         contract: 'CashRemuneration',
-        expected: 'Insufficient token balance — needs undefined, only undefined available'
+        expected: 'Insufficient token balance'
       },
       {
         name: 'InsufficientNativeBalance',
         contract: 'ExpenseAccount',
-        expected: 'Insufficient native balance — needs undefined, only undefined'
+        expected: 'Insufficient native balance'
       },
       {
         name: 'SlippageExceeded',
         contract: 'SafeDepositRouter',
-        expected: 'Price moved too much — expected undefined, got undefined'
+        expected: 'Price moved too much'
       },
       {
         name: 'InsufficientBalance',
         contract: 'Bank',
-        expected: 'Insufficient balance — needs undefined, only undefined available'
+        expected: 'Insufficient balance'
       },
       {
         name: 'InsufficientContractBalance',
         contract: 'AdCampaignManager',
-        expected: 'Insufficient contract balance — needs undefined, only undefined'
+        expected: 'Insufficient contract balance'
       },
       {
         name: 'InvalidNativeFunding',
         contract: 'Investor',
-        expected: 'Invalid native funding — expected undefined, got undefined'
+        expected: 'Invalid native funding'
       },
       {
         name: 'InsufficientFundedTokenBalance',
         contract: 'Investor',
-        expected: 'Insufficient funded token balance — needs undefined, only undefined'
+        expected: 'Insufficient funded token balance'
       },
       {
         name: 'InsufficientBalance',
         contract: 'FeeCollector',
-        expected: 'Insufficient balance — needs undefined, only undefined available'
+        expected: 'Insufficient balance'
       },
       {
         name: 'InsufficientTokenBalance',
         contract: 'FeeCollector',
-        expected: 'Insufficient token balance — needs undefined, only undefined available'
+        expected: 'Insufficient token balance'
       },
       {
         name: 'BeaconNotConfigured',
@@ -327,9 +321,10 @@ describe('resolveRevertMessage', () => {
     ]
 
     it.each(cases)(
-      'returns the fallback shape for $name (contract=$contract) with undefined args',
+      'returns the fallback shape for $name (contract=$contract) with missing or malformed arguments',
       ({ name, contract, expected }) => {
         expect(resolveRevertMessage(name, undefined, contract)).toBe(expected)
+        expect(resolveRevertMessage(name, [{}, false], contract)).toBe(expected)
       }
     )
   })

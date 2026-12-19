@@ -43,7 +43,7 @@ describe('groupCampaignEventsByCode', () => {
     })
 
     expect(result.C1).toHaveLength(4)
-    expect(result.C1!.map((e) => e.eventName)).toEqual([
+    expect(result.C1.map((e) => e.eventName)).toEqual([
       'AdCampaignCreated',
       'PaymentReleased',
       'BudgetWithdrawn',
@@ -73,7 +73,7 @@ describe('groupCampaignEventsByCode', () => {
       ...emptyLogs,
       adCreated: [{ args: { campaignCode: 'big', budget: huge } }]
     })
-    const event = result.big![0]
+    const event = result.big[0]
     expect(event.eventName).toBe('AdCampaignCreated')
     if (event.eventName === 'AdCampaignCreated') {
       expect(event.budget).toBe(huge)

@@ -149,7 +149,7 @@ export function useBodApprovalCount() {
  */
 export function useBodIsBodAction(contractAddress: MaybeRef<Address>) {
   const userDataStore = useUserDataStore()
-  const currentUserAddress = computed(() => userDataStore.address as Address)
+  const currentUserAddress = computed(() => userDataStore.address)
   const { data: isBodMember } = useBodIsMember(currentUserAddress)
   const { data: owner } = useBodOwner(contractAddress)
 

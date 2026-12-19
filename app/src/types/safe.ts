@@ -1,7 +1,4 @@
-import type {
-  SafeMultisigTransactionResponse as SafeSdkMultisigTransactionResponse,
-  SignatureType
-} from '@safe-global/types-kit'
+import type { SafeMultisigTransactionResponse as SafeSdkMultisigTransactionResponse } from '@safe-global/types-kit'
 
 import { type TokenId } from '@/constant'
 
@@ -153,7 +150,7 @@ export interface SafeConfirmation {
   transactionHash: string | null
   confirmationType?: string
   signature: string
-  signatureType: SignatureType | string
+  signatureType: string
 }
 
 export interface SafeChainConfig {

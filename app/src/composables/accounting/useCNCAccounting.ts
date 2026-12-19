@@ -79,7 +79,7 @@ interface UseCNCAccountingOptions {
   /** Deterministic non-pegged rate resolver override, primarily for isolated consumers/tests. */
   rateOfRecord?: accountingValuation.UsdRateOfRecord
   /** On-chain SHER token address, so SHER amounts resolve to the `sher` token. */
-  sherTokenAddress?: Address | string | null
+  sherTokenAddress?: Address | null
 }
 
 export function useCNCAccounting(
@@ -135,7 +135,7 @@ export function useCNCAccounting(
   // contract to value SHER even before the first change (spec §1 "Currency").
   // Stored fixed-point at SHER's 6 decimals; format to whole units (1e6 → 1x). ──
   const routerMultiplier = useReadContract({
-    address: computed(() => (routerAddress.value ? (routerAddress.value as Address) : undefined)),
+    address: computed(() => (routerAddress.value ? routerAddress.value : undefined)),
     abi: safeDepositRouterAbi,
     functionName: 'getMultiplier',
     query: { enabled: computed(() => Boolean(routerAddress.value)) }

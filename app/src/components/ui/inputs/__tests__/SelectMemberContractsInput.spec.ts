@@ -73,7 +73,7 @@ describe('SelectMemberContractsInput.vue', () => {
     const nameInput = wrapper.find('[data-test="member-contracts-name-input"]')
     await nameInput.setValue('John')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(true)
@@ -86,7 +86,7 @@ describe('SelectMemberContractsInput.vue', () => {
     const nameInput = wrapper.find('[data-test="member-contracts-name-input"]')
     await nameInput.setValue('Bank')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(true)
@@ -99,7 +99,7 @@ describe('SelectMemberContractsInput.vue', () => {
     const addressInput = wrapper.find('[data-test="member-contracts-address-input"]')
     await addressInput.setValue('0x')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(true)
@@ -111,13 +111,13 @@ describe('SelectMemberContractsInput.vue', () => {
     const nameInput = wrapper.find('[data-test="member-contracts-name-input"]')
     await nameInput.setValue('John')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     const memberRows = wrapper.findAll('[data-test="user-row"]')
     expect(memberRows.length).toBeGreaterThan(0)
     expect(memberRows[0]).toBeDefined()
-    await memberRows[0]!.trigger('click')
+    await memberRows[0].trigger('click')
     await wrapper.vm.$nextTick()
 
     const emitted = wrapper.emitted('selectItem')
@@ -129,13 +129,13 @@ describe('SelectMemberContractsInput.vue', () => {
     const nameInput = wrapper.find('[data-test="member-contracts-name-input"]')
     await nameInput.setValue('Bank')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     const contractRows = wrapper.findAll('[data-test="contract-row"]')
     expect(contractRows.length).toBeGreaterThan(0)
     expect(contractRows[0]).toBeDefined()
-    await contractRows[0]!.trigger('click')
+    await contractRows[0].trigger('click')
     await wrapper.vm.$nextTick()
 
     const emitted = wrapper.emitted('selectItem')
@@ -147,13 +147,13 @@ describe('SelectMemberContractsInput.vue', () => {
     const nameInput = wrapper.find('[data-test="member-contracts-name-input"]')
     await nameInput.setValue('Jane')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(true)
 
     await nameInput.setValue('')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(false)
   })
@@ -162,7 +162,7 @@ describe('SelectMemberContractsInput.vue', () => {
     const nameInput = wrapper.find('[data-test="member-contracts-name-input"]')
     await nameInput.setValue('John')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     const memberRows = wrapper.findAll('[data-test="user-row"]')
@@ -172,14 +172,14 @@ describe('SelectMemberContractsInput.vue', () => {
     const addressInput = wrapper.find('[data-test="member-contracts-address-input"]')
     await addressInput.setValue('0x')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(false)
 
     await addressInput.setValue('0x1')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(true)
@@ -189,7 +189,7 @@ describe('SelectMemberContractsInput.vue', () => {
     wrapper = mount(WrapperComponent, { props: { disabled: true } })
     wrapper.vm.model.name = 'John'
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(false)
@@ -200,13 +200,13 @@ describe('SelectMemberContractsInput.vue', () => {
     const nameInput = wrapper.find('[data-test="member-contracts-name-input"]')
     await nameInput.setValue('John')
     await wrapper.vm.$nextTick()
-    await vi.advanceTimersByTime(300)
+    await vi.advanceTimersByTimeAsync(300)
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[data-test="search-dropdown"]').exists()).toBe(false)
   })
 
-  it('marks input as loading when team meta is pending', async () => {
+  it('marks input as loading when team meta is pending', () => {
     mockTeamStore.currentTeamMeta.isPending = true
     wrapper = mount(WrapperComponent)
     expect(wrapper.find('[data-test="member-contracts-input"]').attributes('data-loading')).toBe(

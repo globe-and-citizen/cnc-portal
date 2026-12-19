@@ -61,7 +61,7 @@ describe('safe queries', () => {
     const result = await capturedQuery<SafeIncomingTransfer>().queryFn({
       signal: new AbortController().signal
     })
-    expect(result[0]!.tokenInfo).toMatchObject({
+    expect(result[0].tokenInfo).toMatchObject({
       address: SECOND_LOWERCASE_SAFE_ADDRESS,
       decimals: 6,
       symbol: 'ASSET',

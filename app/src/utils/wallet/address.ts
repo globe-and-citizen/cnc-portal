@@ -12,5 +12,5 @@ export const getConnectedSigner = (connection: WalletConnectionLike): Address =>
     throw new Error('Wallet not connected')
   }
 
-  return signer as Address
+  return signer
 }

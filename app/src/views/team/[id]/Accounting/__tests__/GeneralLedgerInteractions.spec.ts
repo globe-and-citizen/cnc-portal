@@ -80,7 +80,7 @@ describe('General Ledger account filter', () => {
     // Clear all, then pick exactly one account: only its postings remain, and each
     // is a whole entry (its debit and its credit rows both render).
     await wrapper.find('[data-test="account-filter-all"]').trigger('click') // → none
-    const one = wrapper.findAll('[data-test^="account-filter-"]')[1]!
+    const one = wrapper.findAll('[data-test^="account-filter-"]')[1]
     const accountLabel = one.text().trim()
     await one.trigger('click')
     await flushPromises()

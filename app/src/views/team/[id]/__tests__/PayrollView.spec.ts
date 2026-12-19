@@ -60,7 +60,7 @@ describe('[US-PAYROLL-008] [US-PAYROLL-013] PayrollView.vue', () => {
     mockTeamStore.currentTeamMeta = {
       isPending: false,
       data: { ...originalTeamMeta.data, isMigrated: false }
-    } as typeof mockTeamStore.currentTeamMeta
+    }
 
     const wrapper = createComponent()
     expect(wrapper.find('[data-test="cash-remuneration-migration-banner"]').exists()).toBe(true)

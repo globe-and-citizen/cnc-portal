@@ -150,7 +150,7 @@ describe('MonthSelector', () => {
   })
 
   describe('viewYear synchronization', () => {
-    it('falls back to current year when initial modelValue is undefined', async () => {
+    it('falls back to current year when initial modelValue is undefined', () => {
       const wrapper = mount(MonthSelector, {
         global: {
           components: {

@@ -188,7 +188,7 @@ watch([customStart, customEnd], ([start, end]) => {
 })
 
 const activePreset = computed<DatePickerPreset>(
-  () => presets.find((preset) => preset.id === activeId.value) ?? presets[0]!
+  () => presets.find((preset) => preset.id === activeId.value) ?? presets[0]
 )
 
 const activeAnchor = computed<Date>(() =>

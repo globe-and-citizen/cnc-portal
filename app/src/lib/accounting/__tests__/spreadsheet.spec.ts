@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import type { Address } from 'viem'
 import type { CncAccounting } from '@/utils/accounting/assemble'
 import { USDC_ADDRESS } from '@/constant'
 import { assembleAccounting } from '@/utils/accounting/__tests__/assembleAccounting'
@@ -24,7 +23,7 @@ const emptyBankEvents = {
 /** A tiny live book: one $100 client deposit into the Bank → Service Revenue 100. */
 function sampleBooks(): CncAccounting {
   return assembleAccounting({
-    contracts: [{ type: 'Bank', address: BANK as Address, deployer: BANK as Address, admins: [] }],
+    contracts: [{ type: 'Bank', address: BANK, deployer: BANK, admins: [] }],
     bankEvents: {
       ...emptyBankEvents,
       bankTokenDeposits: {
@@ -47,11 +46,11 @@ function sampleBooks(): CncAccounting {
 function booksWithExpense(): CncAccounting {
   return assembleAccounting({
     contracts: [
-      { type: 'Bank', address: BANK as Address, deployer: BANK as Address, admins: [] },
+      { type: 'Bank', address: BANK, deployer: BANK, admins: [] },
       {
         type: 'ExpenseAccountEIP712',
-        address: EXPENSE as Address,
-        deployer: BANK as Address,
+        address: EXPENSE,
+        deployer: BANK,
         admins: []
       }
     ],
@@ -165,7 +164,7 @@ describe('buildSheets (complete report selection)', () => {
     const totalRow = rows.at(-1)!
     expect(totalRow[2]).toBe('Total movements')
     expect(totalRow[10]).toBe(100) // numeric Debit total
-    expect(rows[3]![3]).toBe(TX_HASH)
+    expect(rows[3][3]).toBe(TX_HASH)
   })
 
   it('fills the Activity column via the supplied name resolver', () => {
@@ -200,11 +199,11 @@ describe('buildSheets (section selection)', () => {
 
   it('honours a concrete-account filter and retains every journal line', () => {
     const books = sampleBooks()
-    const accountId = books.journal[0]!.lines[0]!.account.id
+    const accountId = books.journal[0].lines[0].account.id
     const [ledger] = buildSheets(books, [{ key: 'ledger', journalAccounts: [accountId] }])
     expect(ledger.rows).toHaveLength(6)
-    expect(ledger.rows[3]![6]).toBe('Cash — Bank')
-    expect(ledger.rows[4]![6]).toBe('Service Revenue')
+    expect(ledger.rows[3][6]).toBe('Cash — Bank')
+    expect(ledger.rows[4][6]).toBe('Service Revenue')
     expect(ledger.rows.at(-1)![10]).toBe(100)
   })
 
@@ -216,7 +215,7 @@ describe('buildSheets (section selection)', () => {
 
   it('[AC-US-ACCT-004-03] drills a single account into its own sheet (issue #2249)', () => {
     const books = sampleBooks()
-    const accountId = books.journal[0]!.lines[0]!.account.id
+    const accountId = books.journal[0].lines[0].account.id
     const [ledger] = buildSheets(books, [
       {
         key: 'ledger',
@@ -234,7 +233,7 @@ describe('buildSheets (section selection)', () => {
     const [ledger] = buildSheets(sampleBooks(), [
       {
         key: 'ledger',
-        journalAccounts: [sampleBooks().journal[0]!.lines[1]!.account.id],
+        journalAccounts: [sampleBooks().journal[0].lines[1].account.id],
         journalAccountLabel: 'Earnings to date',
         journalAccountAmounts: { debit: 100n * 10n ** 24n, credit: 100n * 10n ** 24n }
       }
@@ -265,9 +264,7 @@ describe('buildSheets (section selection)', () => {
 describe('buildSheets (empty selection)', () => {
   it('[AC-US-ACCT-004-09] keeps the selected report structure without inventing entries', () => {
     const noActivity = assembleAccounting({
-      contracts: [
-        { type: 'Bank', address: BANK as Address, deployer: BANK as Address, admins: [] }
-      ],
+      contracts: [{ type: 'Bank', address: BANK, deployer: BANK, admins: [] }],
       bankEvents: { ...emptyBankEvents, bankTokenDeposits: { items: [] } }
     })
     const sheets = buildSheets(noActivity, [{ key: 'income' }, { key: 'trial' }, { key: 'ledger' }])

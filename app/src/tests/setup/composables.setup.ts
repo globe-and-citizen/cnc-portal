@@ -1,3 +1,4 @@
+import type { StorageLike, UseStorageOptions } from '@vueuse/core'
 import { beforeEach, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
 import {
@@ -94,35 +95,38 @@ vi.mock('vue-router', async (importOriginal) => {
  * Mock @vueuse/core
  */
 vi.mock('@vueuse/core', async (importOriginal) => {
-  const actual = (await importOriginal()) as {
-    useStorage?: (...args: unknown[]) => unknown
-    [key: string]: unknown
-  }
+  const actual = await importOriginal<typeof import('@vueuse/core')>()
 
   return {
     ...actual,
     useClipboard: vi.fn(() => mockUseClipboard),
-    useStorage: vi.fn((key: string, initialValue: unknown, ...rest: unknown[]) => {
-      if (globalThis.__mockUseStorageValue !== undefined) {
-        const configuredValue = globalThis.__mockUseStorageValue
-        if (
-          typeof configuredValue === 'object' &&
-          configuredValue !== null &&
-          'value' in configuredValue
-        ) {
-          return configuredValue
+    useStorage: vi.fn(
+      (
+        key: string,
+        initialValue: unknown,
+        ...rest: [StorageLike?, UseStorageOptions<unknown>?]
+      ) => {
+        if (globalThis.__mockUseStorageValue !== undefined) {
+          const configuredValue = globalThis.__mockUseStorageValue
+          if (
+            typeof configuredValue === 'object' &&
+            configuredValue !== null &&
+            'value' in configuredValue
+          ) {
+            return configuredValue
+          }
+
+          return ref(configuredValue)
         }
 
-        return ref(configuredValue)
-      }
+        if (typeof actual.useStorage === 'function') {
+          return actual.useStorage(key, initialValue, ...rest)
+        }
 
-      if (typeof actual.useStorage === 'function') {
-        return actual.useStorage(key, initialValue, ...rest)
+        const fallbackValue = typeof initialValue === 'string' ? initialValue : ''
+        return ref(fallbackValue)
       }
-
-      const fallbackValue = typeof initialValue === 'string' ? initialValue : ''
-      return ref(fallbackValue)
-    }),
+    ),
     useFetch: vi.fn((url: string | { value: string }) => {
       const resolvedUrl = typeof url === 'string' ? url : url.value
       mockUseFetch.get.url.value = resolvedUrl

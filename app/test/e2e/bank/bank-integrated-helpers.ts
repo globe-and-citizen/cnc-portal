@@ -8,7 +8,7 @@ export async function addressFrom(selector: Locator): Promise<Address> {
   const text = await selector.textContent()
   const [address] = text?.match(/0x[a-fA-F0-9]{40}/) ?? []
   if (!address) throw new Error('Expected a contract address in the account view')
-  return address as Address
+  return address
 }
 
 export async function depositUsdc(page: Page, amount: string): Promise<void> {
@@ -44,8 +44,8 @@ export async function bankDepositReceipt(options: {
       toBlock: 'latest'
     })
     expect(deposits).toHaveLength(1)
-    expect(deposits[0]!.args.amount).toBe(amount)
-    hash = deposits[0]!.transactionHash
+    expect(deposits[0].args.amount).toBe(amount)
+    hash = deposits[0].transactionHash
   } else {
     const deposits = await publicClient.getLogs({
       address: bank,
@@ -55,8 +55,8 @@ export async function bankDepositReceipt(options: {
       toBlock: 'latest'
     })
     expect(deposits).toHaveLength(1)
-    expect(deposits[0]!.args.amount).toBe(amount)
-    hash = deposits[0]!.transactionHash
+    expect(deposits[0].args.amount).toBe(amount)
+    hash = deposits[0].transactionHash
   }
 
   const receipt = await publicClient.getTransactionReceipt({ hash })

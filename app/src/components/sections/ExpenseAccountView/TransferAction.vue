@@ -77,11 +77,7 @@
           v-model="transferData"
           :tokens="tokens"
           :loading="transferMutation.isPending.value"
-          @transfer="
-            async (data) => {
-              await transferFromExpenseAccount(data.address.address, data.amount)
-            }
-          "
+          @transfer="(data) => transferFromExpenseAccount(data.address.address, data.amount)"
           @vue:unmounted="
             () => {
               transferData = createDefaultTransferData()
@@ -107,7 +103,6 @@
 
 <script setup lang="ts">
 import {
-  type Address,
   type Hex,
   encodeFunctionData,
   isAddress,
@@ -151,7 +146,7 @@ const chainId = useChainId()
 
 const expenseAccountEip712Address = computed(() => {
   const source = props.row.data.signedAgainstContractAddress
-  return typeof source === 'string' && isAddress(source) ? (source as Address) : undefined
+  return typeof source === 'string' && isAddress(source) ? source : undefined
 })
 const wrongNetwork = computed(
   () => typeof props.row.data.chainId === 'number' && props.row.data.chainId !== chainId.value
@@ -235,11 +230,11 @@ const verifyApprovalSignature = async (budgetLimit: BudgetLimit): Promise<Hex | 
   }
 
   try {
-    const owner = (await readContract(config, {
+    const owner = await readContract(config, {
       address: sourceContract,
       abi: expenseAccountEip712Abi,
       functionName: 'owner'
-    })) as Address
+    })
 
     const recovered = await recoverTypedDataAddress({
       domain: {
@@ -269,16 +264,20 @@ const verifyApprovalSignature = async (budgetLimit: BudgetLimit): Promise<Hex | 
 
 type ExpenseTransferArgs = WriteFunctionArgs<typeof expenseAccountEip712Abi, 'transfer'>
 
+const handleTransferSuccess = async (hash: string) => {
+  await saveTransactionMemo(hash, memo.value)
+  toast.add({ title: 'Transfer Successful', color: 'success' })
+  showModal.value = { mount: false, show: false }
+  queryClient
+    .invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+    .catch((error) => log.error('Failed to refresh expenses:', error))
+}
+
 const submitExpenseAccountTransfer = (args: ExpenseTransferArgs) => {
   transferMutation.mutate(
     { args },
     {
-      onSuccess: async ({ hash }) => {
-        await saveTransactionMemo(hash, memo.value)
-        toast.add({ title: 'Transfer Successful', color: 'success' })
-        showModal.value = { mount: false, show: false }
-        queryClient.invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
-      },
+      onSuccess: ({ hash }) => void handleTransferSuccess(hash),
       onError: (err) => {
         log.error('Expense account transfer failed:', err)
         const classified = classifyError(err, { contract: 'ExpenseAccount' })

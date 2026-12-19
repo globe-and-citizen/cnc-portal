@@ -86,9 +86,7 @@ export function useCashOutAll(options: CashOutOptions = {}) {
   const queryClient = useQueryClient()
 
   const bankAddress = computed(
-    () =>
-      toValue(options.sources?.bank) ??
-      (teamStore.getContractAddressByType('Bank') as Address | undefined)
+    () => toValue(options.sources?.bank) ?? teamStore.getContractAddressByType('Bank')
   )
   const recipient = computed(
     () => toValue(options.to) ?? (userStore.address as Address | undefined)
@@ -137,12 +135,12 @@ export function useCashOutAll(options: CashOutOptions = {}) {
       functionName: 'getSupportedTokens'
     })) as Address[]
     for (const tokenAddress of tokenAddresses) {
-      const balance = (await readContract(wagmiConfig, {
+      const balance = await readContract(wagmiConfig, {
         address: tokenAddress,
         abi: erc20Abi,
         functionName: 'balanceOf',
         args: [bank]
-      })) as bigint
+      })
       if (balance > 0n) {
         const token = SUPPORTED_TOKENS.find(
           (candidate) => candidate.address.toLowerCase() === tokenAddress.toLowerCase()

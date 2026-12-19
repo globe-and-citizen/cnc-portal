@@ -34,6 +34,9 @@ flowchart LR
   narrow error translation or rollback/resource cleanup that the lifecycle cannot own.
 - `uploadSingleFile` returns the first uploaded file URL and throws when the backend response does not contain one.
 - The `@/queries` barrel re-exports focused query modules; it does not combine their endpoint behaviour or server state.
+- For string endpoints, the query factory unwraps reactive path parameters and converts scalar values to strings; nullish values become
+  empty strings, while objects and functions remaining after unwrapping are rejected before the request. Function endpoints build their own
+  paths.
 - Query-factory reads can declare `notFound: 'expected'` only when absence is part of the owning endpoint's normal contract. The request
   carries that policy as Axios `sentryNotFound`, including when it fails inside a larger mutation. Safe reads use `initially-expected` for
   indexing absence. The shared cache applies [contextual HTTP 404 monitoring](../error-tracking/README.md#handled-http-404-responses) after
@@ -111,13 +114,14 @@ mocked provider responses; live browser validation remains pending.
 ### Browser request coordination
 
 Safe and CoinGecko HTTP requests live in their query modules and use the existing
-[external Axios client](../../../app/src/lib/external.axios.ts), including its 15-second timeout and query cancellation signal. Independent
-Transaction Service reads run directly through Axios and TanStack Query without a shared admission queue or provider-wide pause. A 429 is
-reported by the affected query; unrelated queries keep running, and explicit refresh remains available. The existing Axios client's request
-interceptor attaches `VITE_APP_SAFE_API_KEY` only to GET requests under `https://api.safe.global/tx-service/`; its error interceptor removes
-authorization headers from propagated diagnostics. Gateway and other providers receive no Safe credential. Direct production URLs avoid
-cross-origin redirects. A production key must come from `developer.safe.global`; staging keys from `developer.5afe.dev` do not establish a
-production quota. Service writes retain their explicit mutation path. Gateway keeps its own balance query cadence.
+[external Axios client](../../../app/src/lib/external.axios.ts), including its 15-second timeout and query cancellation signal. Transaction
+Service movement and transaction reads share a queue that waits for the previous read to finish and spaces request starts by at least 500
+ms; Safe information reads bypass it. Each query retries transient failures independently, without a provider-wide cooldown; exhausted
+errors remain visible and explicit refresh is available. The existing Axios client's request interceptor attaches `VITE_APP_SAFE_API_KEY`
+only to GET requests under `https://api.safe.global/tx-service/`; its error interceptor removes authorization headers from propagated
+diagnostics. Gateway and other providers receive no Safe credential. Direct production URLs avoid cross-origin redirects. A production key
+must come from `developer.safe.global`; staging keys from `developer.5afe.dev` do not establish a production quota. Service writes retain
+their explicit mutation path. Gateway keeps its own balance query cadence.
 
 CoinGecko requests use standard TanStack cache identities and independent query error states. Queries for the same identity share one
 browser request; distinct identities can reach the backend concurrently. The backend shares validated responses, miss leases, provider
@@ -188,10 +192,12 @@ per Safe between the single-Safe and every-Safe transfer queries. The asset-tran
 recovers missing contract metadata through the calling observer's TanStack client. Concurrent rows for one contract share its metadata
 query; enriched rows are copied without modifying provider objects. Failed metadata reads retain the original movement and its completeness
 diagnostic. Accounting keeps its Transaction Service movement feeds and historical market snapshots; other account surfaces keep their RPC
-balances and existing price queries. Gateway discovery does not expand CNC transfer currencies. Confirmed operations use
+balances and existing price queries. Gateway discovery does not expand CNC transfer currencies. Executed transactions and transfers use
 [one Safe invalidation helper](../../../app/src/queries/safe.mutations.ts) for the entire Safe service prefix and the affected wallet's
-balance prefix, which also reaches all Gateway fiat entries. Proposals refresh only pending transactions until execution. Direct hosted
-Gateway access is a runtime dependency; mocked query tests do not establish an availability guarantee.
+balance prefix, which also reaches all Gateway fiat entries. Transfer proposals refresh pending transactions. Signer and threshold changes
+refresh both Safe information and transactions, including when the change is proposed. After an approval or deployment, the mutation reports
+success independently of its background cache refresh. Direct hosted Gateway access is a runtime dependency; mocked query tests do not
+establish an availability guarantee.
 
 Executable evidence: [Gateway request tests](../../../app/src/queries/__tests__/safeClient.queries.spec.ts) and
 [holdings presentation tests](../../../app/src/utils/safe/__tests__/portfolio.spec.ts).
@@ -226,14 +232,15 @@ market query.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `3b466e1e364aa70a35589ece723e2448fabb7cb0`
+**Implementation evidence reviewed against:** `4b49886c8e8e3b059846ca43b18fd712947c5c47`
 
 - [`action.queries.ts`](../../../app/src/queries/action.queries.ts)
 - [`expense.queries.ts`](../../../app/src/queries/expense.queries.ts)
 - [`investorMigration.queries.ts`](../../../app/src/queries/investorMigration.queries.ts)
 - [`notification.queries.ts`](../../../app/src/queries/notification.queries.ts)
 
-- [Query barrel](../../../app/src/queries/index.ts), [query factory](../../../app/src/queries/queryFactory.ts), and
+- [Query barrel](../../../app/src/queries/index.ts), [query factory](../../../app/src/queries/queryFactory.ts),
+  [factory tests](../../../app/src/queries/__tests__/queryFactory.spec.ts), and
   [single-file upload query](../../../app/src/queries/file.queries.ts)
 - [Profile image consumer](../../../app/src/components/forms/ProfileImageUpload.vue) and
   [pure upload/query tests](../../../app/src/queries/__tests__/file.queries.spec.ts)

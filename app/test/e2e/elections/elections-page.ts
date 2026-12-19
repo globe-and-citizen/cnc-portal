@@ -73,7 +73,7 @@ export async function openBoardElections(
     user: actor === 'member' ? member : owner,
     users,
     team: electionTeam(fixture, options.archived ?? false),
-    respond: async (pathname, request) => electionResponse(api, pathname, request)
+    respond: (pathname, request) => electionResponse(api, pathname, request)
   })
   await signInAndOpenFirstTeam(page)
   await page

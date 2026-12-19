@@ -1489,7 +1489,7 @@ generic table dictionary. This is a compile-time boundary; it does not claim val
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `613c97603a20d3e0ca14ad1e20bed635097be597`
+**Implementation evidence reviewed against:** `4b49886c8e8e3b059846ca43b18fd712947c5c47`
 
 - [`AddressTooltip.vue`](../../../app/src/components/ui/AddressTooltip.vue)
 
@@ -1667,10 +1667,10 @@ answer: with code they load as above, without code one notice that no Safe exist
 is made for them. Like the other queries, that answer lives in the in-memory query cache, so a reload reads the chain again before any
 section starts. Initial reads remain loading during recovery and update without a page reload. Other client errors, cancellation, malformed
 responses and an explicit monthly-quota-exceeded response are not automatically retried. Periodic and explicit refresh remain available.
-There is no shared request queue or provider-wide cooldown. Complete history pagination and contract metadata recovery are retained. The
-Axios client sends the optional `VITE_APP_SAFE_API_KEY` only to GET requests on the direct production Transaction Service. Keys must be
-issued by `developer.safe.global`; staging keys do not establish a production quota. The approval queue identifies rate limiting instead of
-reporting a connection problem. Gateway keeps its own balance cadence. See
+Movement and transaction reads share a queue. Each request follows its own rate-limit retry delay. Complete history pagination and contract
+metadata recovery are retained. The Axios client sends the optional `VITE_APP_SAFE_API_KEY` only to GET requests on the direct production
+Transaction Service. Keys must be issued by `developer.safe.global`; staging keys do not establish a production quota. The approval queue
+identifies rate limiting instead of reporting a connection problem. Gateway keeps its own balance cadence. See
 [Client Data Access](../../implementation/client-data-access/README.md#browser-request-coordination) for recovery and session boundaries.
 
 Confirmed Safe transaction execution and directly executed transfers use one invalidation helper for all Safe service queries and the wallet

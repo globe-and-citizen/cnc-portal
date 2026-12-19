@@ -6,7 +6,7 @@ import {
   revertedReceipt,
   successReceipt
 } from './useContractWritesV3.test-utils'
-import { type Abi, type Address, BaseError } from 'viem'
+import { type Address, BaseError } from 'viem'
 import {
   ContractWriteRevertedError,
   type ContractWriteV3Config,
@@ -54,7 +54,7 @@ describe('executeContractWrite (standalone)', () => {
 
     const result = await executeContractWrite({
       address: ADDRESS,
-      abi: ABI as unknown as Abi,
+      abi: ABI,
       functionName: 'foo',
       args: [42n]
     })
@@ -81,11 +81,11 @@ describe('executeContractWrite (standalone)', () => {
 
     await executeContractWrite({
       address: ADDRESS,
-      abi: ABI as unknown as Abi,
+      abi: ABI,
       functionName: 'foo'
     })
 
-    const [, params] = vi.mocked(simulateContract).mock.calls[0]!
+    const [, params] = vi.mocked(simulateContract).mock.calls[0]
     expect(params).not.toHaveProperty('value')
   })
 
@@ -96,12 +96,12 @@ describe('executeContractWrite (standalone)', () => {
 
     await executeContractWrite({
       address: ADDRESS,
-      abi: ABI as unknown as Abi,
+      abi: ABI,
       functionName: 'foo',
       value: 1_000n
     })
 
-    const [, params] = vi.mocked(simulateContract).mock.calls[0]!
+    const [, params] = vi.mocked(simulateContract).mock.calls[0]
     expect(params).toMatchObject({ value: 1_000n })
   })
 
@@ -117,7 +117,7 @@ describe('executeContractWrite (standalone)', () => {
     try {
       await executeContractWrite({
         address: ADDRESS,
-        abi: ABI as unknown as Abi,
+        abi: ABI,
         functionName: 'foo'
       })
     } catch (e) {
@@ -131,7 +131,7 @@ describe('executeContractWrite (standalone)', () => {
     expect(err.receipt.blockNumber).toBe(100n)
 
     expect(simulateContract).toHaveBeenCalledTimes(2)
-    const [, replayParams] = vi.mocked(simulateContract).mock.calls[1]!
+    const [, replayParams] = vi.mocked(simulateContract).mock.calls[1]
     expect((replayParams as { blockNumber: bigint }).blockNumber).toBe(99n)
   })
 
@@ -148,7 +148,7 @@ describe('executeContractWrite (standalone)', () => {
     try {
       await executeContractWrite({
         address: ADDRESS,
-        abi: ABI as unknown as Abi,
+        abi: ABI,
         functionName: 'foo',
         onReplayError
       })
@@ -170,7 +170,7 @@ describe('executeContractWrite (standalone)', () => {
     await expect(
       executeContractWrite({
         address: ADDRESS,
-        abi: ABI as unknown as Abi,
+        abi: ABI,
         functionName: 'foo'
       })
     ).rejects.toBeInstanceOf(ContractWriteRevertedError)
@@ -186,7 +186,7 @@ describe('executeContractWrite (standalone)', () => {
     await expect(
       executeContractWrite({
         address: ADDRESS,
-        abi: ABI as unknown as Abi,
+        abi: ABI,
         functionName: 'foo'
       })
     ).rejects.toBe(userReject)
@@ -201,7 +201,7 @@ describe('executeContractWrite (standalone)', () => {
     await expect(
       executeContractWrite({
         address: ADDRESS,
-        abi: ABI as unknown as Abi,
+        abi: ABI,
         functionName: 'foo'
       })
     ).rejects.toBe(simErr)
@@ -213,7 +213,7 @@ describe('executeContractWrite (standalone)', () => {
 describe('useContractWritesV3 — input validation & logging', () => {
   const baseConfig = (overrides: Partial<ContractWriteV3Config> = {}): ContractWriteV3Config => ({
     contractAddress: ADDRESS,
-    abi: ABI as unknown as Abi,
+    abi: ABI,
     functionName: 'foo',
     ...overrides
   })
@@ -273,7 +273,7 @@ describe('useContractWritesV3 — input validation & logging', () => {
 describe('useContractWritesV3 — caller callbacks', () => {
   const baseConfig = (overrides: Partial<ContractWriteV3Config> = {}): ContractWriteV3Config => ({
     contractAddress: ADDRESS,
-    abi: ABI as unknown as Abi,
+    abi: ABI,
     functionName: 'foo',
     ...overrides
   })
@@ -284,8 +284,9 @@ describe('useContractWritesV3 — caller callbacks', () => {
     vi.mocked(waitForTransactionReceipt).mockResolvedValueOnce(successReceipt())
 
     const order: string[] = []
-    mockInvalidateQueries.mockImplementationOnce(async () => {
+    mockInvalidateQueries.mockImplementationOnce(() => {
       order.push('builtin-invalidate')
+      return Promise.resolve()
     })
     const onSuccess = vi.fn(async () => {
       order.push('caller-onSuccess-start')
@@ -297,16 +298,16 @@ describe('useContractWritesV3 — caller callbacks', () => {
     await m.mutateAsync({ args: [1n] })
 
     expect(onSuccess).toHaveBeenCalledTimes(1)
-    expect(onSuccess.mock.calls[0]![1]).toEqual({ args: [1n] })
+    expect(onSuccess.mock.calls[0][1]).toEqual({ args: [1n] })
     expect(order).toEqual(['builtin-invalidate', 'caller-onSuccess-start', 'caller-onSuccess-end'])
   })
 
   it('still fires onSuccess when the address went undefined and built-in invalidation was skipped', async () => {
     const address = ref<Address | undefined>(ADDRESS)
     vi.mocked(simulateContract).mockResolvedValueOnce(okSimulation)
-    vi.mocked(writeContract).mockImplementationOnce(async () => {
+    vi.mocked(writeContract).mockImplementationOnce(() => {
       address.value = undefined
-      return HASH
+      return Promise.resolve(HASH)
     })
     vi.mocked(waitForTransactionReceipt).mockResolvedValueOnce(successReceipt())
 

@@ -63,7 +63,7 @@ import { unaccountedRawTokenTransfers } from '@/utils/transactions/bank'
 
 /** A Safe the team used before its default one, booked as its own `Cash — Safe` account. */
 interface PreviousSafeFeed {
-  safeAddress: Address | string
+  safeAddress: Address
   assetTransfers: readonly SafeIncomingTransfer[]
 }
 
@@ -72,9 +72,9 @@ export interface CncAccountingInput {
   /** The team's `TeamContract` rows — resolve the internal pockets. */
   contracts?: readonly TeamContract[]
   /** The team's Gnosis Safe address — classifies each Safe transfer. */
-  safeAddress?: Address | string | null
+  safeAddress?: Address | null
   /** On-chain SHER token address, so it resolves to the `sher` token id. */
-  sherTokenAddress?: Address | string | null
+  sherTokenAddress?: Address | null
   /** Live SHER-per-token multiplier (whole units) read straight from the router,
    *  used to value SHER when there are no `MultiplierUpdated` events (the
    *  constructor's initial multiplier emits none). Defaults to 1x (1 SHER = $1). */

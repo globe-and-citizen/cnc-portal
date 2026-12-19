@@ -48,7 +48,7 @@ describe('TeamSelectMenu', () => {
     })
 
     it('marks the team as Owner when the user owns it', () => {
-      mockUserStore.address = mockTeamData.ownerAddress as string
+      mockUserStore.address = mockTeamData.ownerAddress
       expect(mountMenu().find('[data-test="team-option-1"]').text()).toContain('Owner')
     })
 

@@ -67,7 +67,7 @@ test.describe(
         timeout: 30_000
       })
       await expect.poll(async () => (await approvals())[0]?.status).toBe('disabled')
-      const approvalHash = keccak256(approval!.signature)
+      const approvalHash = keccak256(approval.signature)
       const oldBalance = (await publicClient.readContract({
         address: oldContract,
         abi: expenseAccountEip712Abi,
@@ -85,7 +85,7 @@ test.describe(
 
       const [previous] = await approvals()
       expect(previous).toMatchObject({
-        id: approval!.id,
+        id: approval.id,
         status: 'disabled',
         sourceGeneration: 'previous',
         balances: { 1: '0' }

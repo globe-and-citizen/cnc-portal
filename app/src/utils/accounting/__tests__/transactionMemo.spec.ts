@@ -121,7 +121,7 @@ describe('ledgerMemoOf', () => {
       [entryOf(journal(), PAYMENT_TX)],
       [memoRecord(PAYMENT_TX, 'Figma seat')]
     )
-    expect(ledgerMemoOf(annotated!)).toEqual({
+    expect(ledgerMemoOf(annotated)).toEqual({
       memo: 'Figma seat',
       memoTarget: { txHash: PAYMENT_TX, senderAddress: SPENDER }
     })
@@ -132,7 +132,7 @@ describe('ledgerMemoOf', () => {
       [entryOf(journal(), WITHDRAWAL_TX)],
       [memoRecord(WITHDRAWAL_TX, 'Written through the API')]
     )
-    expect(ledgerMemoOf(annotated!)).toEqual({ memo: 'Written through the API' })
+    expect(ledgerMemoOf(annotated)).toEqual({ memo: 'Written through the API' })
   })
 
   it('[AC-US-ACCT-011-03] puts the memo on the first ledger row of its entry only', () => {
@@ -140,8 +140,8 @@ describe('ledgerMemoOf', () => {
     const rows = journalLedgerRows([entryOf(annotated, DEPOSIT_TX)])
 
     expect(rows.map((row) => row.memo)).toEqual(['Invoice #142', undefined])
-    expect(rows[0]!.memoTarget?.txHash).toBe(DEPOSIT_TX)
-    expect(rows[1]!.memoTarget).toBeUndefined()
+    expect(rows[0].memoTarget?.txHash).toBe(DEPOSIT_TX)
+    expect(rows[1].memoTarget).toBeUndefined()
   })
 })
 

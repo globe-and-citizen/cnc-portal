@@ -120,7 +120,7 @@ test.describe(
       for (const event of mints) {
         expect(event.transactionHash).toBeTruthy()
         expect(
-          (await publicClient.getTransactionReceipt({ hash: event.transactionHash! })).status
+          (await publicClient.getTransactionReceipt({ hash: event.transactionHash })).status
         ).toBe('success')
       }
 
@@ -177,7 +177,7 @@ test.describe(
 
       const distributionHash = distributions[0]?.transactionHash
       expect(distributionHash).toBeTruthy()
-      expect((await publicClient.getTransactionReceipt({ hash: distributionHash! })).status).toBe(
+      expect((await publicClient.getTransactionReceipt({ hash: distributionHash })).status).toBe(
         'success'
       )
 
@@ -258,7 +258,7 @@ test.describe(
       expect(allPayments).toHaveLength(4)
       const executionHash = executedEvents[0]?.transactionHash
       expect(executionHash).toBeTruthy()
-      expect((await publicClient.getTransactionReceipt({ hash: executionHash! })).status).toBe(
+      expect((await publicClient.getTransactionReceipt({ hash: executionHash })).status).toBe(
         'success'
       )
 

@@ -26,7 +26,7 @@ export function useContractOwnershipTransfer(
     functionName: 'transferOwnership'
   })
 
-  async function transferOwnership(address: Address) {
+  function transferOwnership(address: Address) {
     errorMessage.value = ''
     const target = row.value
     if (!target) {

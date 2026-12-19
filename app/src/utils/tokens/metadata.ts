@@ -51,16 +51,16 @@ export const tokenSymbol = (tokenAddress: string) => {
 export const formatEtherUtil = (amount: bigint, tokenAddress: string) =>
   tokenAddress === zeroAddress ? formatEther(amount) : `${Number(amount) / 1e6}`
 
-export const tokenSymbolAddresses: Record<Exclude<TokenId, 'native'>, `0x${string}` | string> = {
+export const tokenSymbolAddresses = {
   usdc: USDC_ADDRESS,
   usdt: USDT_ADDRESS,
   'usdc.e': USDC_E_ADDRESS,
   sher: zeroAddress
-}
+} satisfies Record<Exclude<TokenId, 'native'>, string>
 
 export const getTokenAddress = (tokenId: TokenId): string | undefined => {
   if (tokenId === 'native') return undefined
-  return tokenSymbolAddresses[tokenId as Exclude<TokenId, 'native'>]
+  return tokenSymbolAddresses[tokenId]
 }
 
 export const getTokenDecimals = (tokenId: TokenId): number => tokenDecimals[tokenId]

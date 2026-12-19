@@ -166,7 +166,6 @@ import {
 } from '@/composables/cashOut'
 import { computed, ref } from 'vue'
 import { useCurrencyStore, useTeamStore, useUserDataStore } from '@/stores'
-import type { Address } from 'viem'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import CashOutStepList from '@/components/ui/CashOutStepList.vue'
 import LegacyExpenseApprovalWarning from './LegacyExpenseApprovalWarning.vue'
@@ -196,14 +195,12 @@ const { isWriteDisabled } = useTeamWriteGuard()
 const toast = useToast()
 
 const addresses = computed(() => legacyGenerationAddresses(props.contracts))
-const bankAddress = computed(() => addresses.value.bank as Address | undefined)
-const expenseAddress = computed(() => addresses.value.expense as Address | undefined)
-const cashRemAddress = computed(() => addresses.value.cashRemuneration as Address | undefined)
+const bankAddress = computed(() => addresses.value.bank)
+const expenseAddress = computed(() => addresses.value.expense)
+const cashRemAddress = computed(() => addresses.value.cashRemuneration)
 
 /** Where the funds land: the Bank of the generation the team runs today. */
-const destinationBankAddress = computed(
-  () => teamStore.getContractAddressByType('Bank') as Address | undefined
-)
+const destinationBankAddress = computed(() => teamStore.getContractAddressByType('Bank'))
 
 // `ownerWithdrawAllToBank` only exists from V1 on, and a generation's proxies
 // sit behind frozen beacons — so the generation, not the team, decides whether
@@ -229,8 +226,8 @@ const fiatFormatted = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.total.local.formatted ?? '—'
 
 const isOwner = computed(() => {
-  if (!bankOwner.value || !userStore.address) return false
-  return String(bankOwner.value).toLowerCase() === userStore.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userStore.address) return false
+  return bankOwner.value.toLowerCase() === userStore.address.toLowerCase()
 })
 
 const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>

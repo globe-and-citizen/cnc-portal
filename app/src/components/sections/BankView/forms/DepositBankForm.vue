@@ -144,9 +144,9 @@ const memo = ref('')
 const selectedTokenId = ref<TokenId>('native')
 const tokenAmountModel = computed({
   get: () => ({ amount: amount.value, tokenId: selectedTokenId.value }),
-  set: (value: { amount: string; tokenId: TokenId | string }) => {
+  set: (value: { amount: string; tokenId: TokenId }) => {
     amount.value = value.amount ?? ''
-    selectedTokenId.value = (value.tokenId as TokenId) ?? 'native'
+    selectedTokenId.value = value.tokenId ?? 'native'
     submitError.value = null
   }
 })
@@ -167,7 +167,7 @@ const userDataStore = useUserDataStore()
 const toast = useToast()
 
 // Reactive state for balances
-const { data: balance, isLoading } = useContractBalance(userDataStore.address as Address)
+const { data: balance, isLoading } = useContractBalance(userDataStore.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 // Native token deposit using safe transaction handler
@@ -196,7 +196,7 @@ const selectedTokenAddress = computed<Address>(
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  userDataStore.address as Address,
+  userDataStore.address,
   props.bankAddress
 )
 

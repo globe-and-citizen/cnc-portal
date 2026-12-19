@@ -6,7 +6,7 @@ import { ref } from 'vue'
 import { useQueryFn } from '@/tests/mocks/composables.mock'
 
 vi.mock('@/lib/campaign/events', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual = await importOriginal<typeof import('@/lib/campaign/events')>()
   return { ...actual, fetchCampaignLogs: vi.fn() }
 })
 
@@ -72,8 +72,8 @@ describe('useCampaignEventsByCode', () => {
 
     expect(fetchCampaignLogs).toHaveBeenCalledTimes(1)
     expect(result.X).toHaveLength(2)
-    expect(result.X![0]).toMatchObject({ eventName: 'AdCampaignCreated', budget: 42n })
-    expect(result.X![1]).toMatchObject({ eventName: 'PaymentReleased', paymentAmount: 7n })
+    expect(result.X[0]).toMatchObject({ eventName: 'AdCampaignCreated', budget: 42n })
+    expect(result.X[1]).toMatchObject({ eventName: 'PaymentReleased', paymentAmount: 7n })
   })
 })
 

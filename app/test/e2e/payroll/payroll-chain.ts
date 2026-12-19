@@ -25,7 +25,7 @@ const deploymentManifest = JSON.parse(
     'utf8'
   )
 ) as Record<string, string>
-export const payrollUsdc = deploymentManifest['MockTokens#USDC'] as Address
+export const payrollUsdc = deploymentManifest['MockTokens#USDC']
 
 export interface WageClaimState {
   disabled: boolean
@@ -96,7 +96,7 @@ export async function assertThreeAssetPayment(
     toBlock: 'latest'
   })
   expect(mint).toHaveLength(1)
-  expect(mint[0]!.args.value).toBe(parseUnits('4', sherDecimals))
+  expect(mint[0].args.value).toBe(parseUnits('4', sherDecimals))
   const withdrawals = await publicClient.getLogs({
     address: cashRemuneration,
     event: parseAbiItem('event Withdraw(address indexed withdrawer, uint256 amount)'),
@@ -105,9 +105,9 @@ export async function assertThreeAssetPayment(
     toBlock: 'latest'
   })
   expect(withdrawals).toHaveLength(1)
-  expect(withdrawals[0]!.args.amount).toBe(parseEther('0.002'))
+  expect(withdrawals[0].args.amount).toBe(parseEther('0.002'))
   const receipt = await publicClient.getTransactionReceipt({
-    hash: withdrawals[0]!.transactionHash!
+    hash: withdrawals[0].transactionHash
   })
   expect(receipt.status).toBe('success')
   const nativeAfter = await publicClient.getBalance({ address: E2E_MEMBER })

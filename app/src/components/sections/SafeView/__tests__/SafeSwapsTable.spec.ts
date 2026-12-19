@@ -159,13 +159,13 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
       ''
     ])
     const [held, closed] = rows('safe-swap-positions')
-    expect(held!.text()).toContain('0.1943')
-    expect(held!.text()).toContain('$2,722.95')
-    expect(held!.text()).toContain('$529.07')
-    expect(held!.text()).toContain('$2,248.53')
-    expect(held!.get('[data-test="safe-pnl-amount"]').text()).toBe('-$92.18')
-    expect(held!.get('[data-test="safe-pnl-amount"]').attributes('data-trend')).toBe('loss')
-    expect(closed!.get('[data-test="safe-swap-position-closed"]').text()).toBe('No longer held')
+    expect(held.text()).toContain('0.1943')
+    expect(held.text()).toContain('$2,722.95')
+    expect(held.text()).toContain('$529.07')
+    expect(held.text()).toContain('$2,248.53')
+    expect(held.get('[data-test="safe-pnl-amount"]').text()).toBe('-$92.18')
+    expect(held.get('[data-test="safe-pnl-amount"]').attributes('data-trend')).toBe('loss')
+    expect(closed.get('[data-test="safe-swap-position-closed"]').text()).toBe('No longer held')
   })
 
   it('[AC-US-SAFE-008-06] opens the history of a token with today’s valuation of what remains', async () => {
@@ -177,9 +177,9 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     const history = find('safe-swap-position-history')
     expect(history.text()).toContain('WETH history')
     const [swap, today] = history.findAll('tbody tr')
-    expect(swap!.text()).toContain('Swap · 529.07 USDC → 0.1943 WETH')
-    expect(today!.text()).toContain('Today')
-    expect(today!.text()).toContain('-$92.18')
+    expect(swap.text()).toContain('Swap · 529.07 USDC → 0.1943 WETH')
+    expect(today.text()).toContain('Today')
+    expect(today.text()).toContain('-$92.18')
     expect(find('safe-swap-position-pnl').text()).toContain('-$92.18')
   })
 
@@ -210,11 +210,11 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
       'On-chain transaction'
     ])
     const [swap] = rows('safe-swaps-table')
-    expect(swap!.get('[data-test="safe-swap-given"]').text()).toBe('529.07 USDC')
-    expect(swap!.get('[data-test="safe-swap-received"]').text()).toBe('0.1943 WETH')
-    expect(swap!.text()).toContain('$529.07')
-    expect(swap!.get('[data-test="safe-swap-row-fee"]').text()).toContain('3.87 USDC')
-    expect(swap!.text()).toContain('0xswap')
+    expect(swap.get('[data-test="safe-swap-given"]').text()).toBe('529.07 USDC')
+    expect(swap.get('[data-test="safe-swap-received"]').text()).toBe('0.1943 WETH')
+    expect(swap.text()).toContain('$529.07')
+    expect(swap.get('[data-test="safe-swap-row-fee"]').text()).toContain('3.87 USDC')
+    expect(swap.text()).toContain('0xswap')
   })
 
   it('[AC-US-SAFE-008-02] lists the swaps newest first without reordering the shared report', async () => {
@@ -226,9 +226,9 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     await openSwapsTab()
 
     const [newest, older] = rows('safe-swaps-table')
-    expect(newest!.text()).toContain('0xswap')
-    expect(older!.text()).toContain('0xolder')
-    expect(mockSwapPnl.costBasis.value!.swaps.map(({ txHash }) => txHash)).toEqual([
+    expect(newest.text()).toContain('0xswap')
+    expect(older.text()).toContain('0xolder')
+    expect(mockSwapPnl.costBasis.value.swaps.map(({ txHash }) => txHash)).toEqual([
       '0xolder',
       '0xswap'
     ])
@@ -241,7 +241,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     })
     createWrapper()
 
-    const pnl = rows('safe-swap-positions')[0]!.get('[data-test="safe-pnl-amount"]')
+    const pnl = rows('safe-swap-positions')[0].get('[data-test="safe-pnl-amount"]')
     expect(pnl.text()).toBe('—')
     expect(pnl.attributes('data-trend')).toBe('flat')
     expect(find('safe-swaps-unvalued').text()).toContain('WETH')
@@ -278,7 +278,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     createWrapper()
     await openSwapsTab()
     const [row] = rows('safe-swaps-table')
-    expect(row!.findAll('td')[3]!.text()).toBe('—')
-    expect(row!.text()).toContain('0xswap')
+    expect(row.findAll('td')[3].text()).toBe('—')
+    expect(row.text()).toContain('0xswap')
   })
 })

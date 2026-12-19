@@ -5,7 +5,6 @@ import {
   mockTeamStore,
   resetMockEventFeedState
 } from '@/tests/mocks'
-import type { Address } from 'viem'
 import { type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { useCurrencyStore } from '@/stores/currencyStore'
@@ -193,7 +192,7 @@ describe('CashRemunerationTransactions', () => {
   })
 
   it('passes an empty address to the event feed when the contract address is empty', () => {
-    wrapper = createWrapper('' as Address)
+    wrapper = createWrapper('')
 
     expect(mockCashRemAddr.value?.value).toBe('')
   })

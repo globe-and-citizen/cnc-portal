@@ -33,7 +33,7 @@
         <div class="w-60">
           <USelectMenu
             v-if="memberAddress"
-            v-model="selectedMemberAddress"
+            :model-value="memberAddress"
             :items="memberOptions"
             value-key="value"
             :search-input="{ placeholder: 'Search members…' }"
@@ -42,6 +42,7 @@
             aria-label="Select a user"
             class="w-full"
             data-test="claim-history-member-select"
+            @update:model-value="selectMember"
           />
         </div>
       </div>
@@ -86,18 +87,15 @@ const memberOptions = computed(() =>
   }))
 )
 
-const selectedMemberAddress = computed({
-  get: () => props.memberAddress,
-  set: (address: string) => {
-    if (!address || address.toLowerCase() === props.memberAddress?.toLowerCase()) return
+function selectMember(address: string) {
+  if (!address || address.toLowerCase() === props.memberAddress?.toLowerCase()) return
 
-    const teamId = teamStore.currentTeamId
-    if (!teamId) return
+  const teamId = teamStore.currentTeamId
+  if (!teamId) return
 
-    router.push({
-      name: 'payroll-history',
-      params: { id: teamId, memberAddress: address }
-    })
-  }
-})
+  return router.push({
+    name: 'payroll-history',
+    params: { id: teamId, memberAddress: address }
+  })
+}
 </script>

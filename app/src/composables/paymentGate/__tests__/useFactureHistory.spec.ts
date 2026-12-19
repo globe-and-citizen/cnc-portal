@@ -24,9 +24,9 @@ const { useQueries } =
 const actualViem = await vi.importActual<typeof import('viem')>('viem')
 const BANK = '0x1111111111111111111111111111111111111111'
 const OTHER_BANK = '0x2222222222222222222222222222222222222222'
-const FIRST = `0x${'a'.repeat(64)}` as Hex
-const SECOND = `0x${'b'.repeat(64)}` as Hex
-const THIRD = `0x${'c'.repeat(64)}` as Hex
+const FIRST: Hex = `0x${'a'.repeat(64)}`
+const SECOND: Hex = `0x${'b'.repeat(64)}`
+const THIRD: Hex = `0x${'c'.repeat(64)}`
 const token = SUPPORTED_TOKENS.find(({ symbol }) => symbol === 'USDC')!
 const getTransaction = vi.fn()
 let wrapper: VueWrapper
@@ -71,9 +71,9 @@ beforeEach(() => {
   useQueriesFn.mockImplementation(useQueries)
   vi.mocked(encodeFunctionData).mockImplementation(actualViem.encodeFunctionData)
   resetMockEventFeedState(bankQuery, feed([FIRST, SECOND]))
-  getTransaction.mockReset().mockImplementation(async ({ hash }: { hash: Hex }) => {
-    if (hash === SECOND) throw new Error('Transaction lookup unavailable')
-    return { input: calldata('invoice-1') }
+  getTransaction.mockReset().mockImplementation(({ hash }: { hash: Hex }) => {
+    if (hash === SECOND) return Promise.reject(new Error('Transaction lookup unavailable'))
+    return Promise.resolve({ input: calldata('invoice-1') })
   })
   mockWagmiCore.getPublicClient.mockReturnValue({ getTransaction })
 })
@@ -96,9 +96,11 @@ describe('Payment history with real query observers and facture decoding', () =>
   it('retries only missing calldata and clears incompleteness after recovery', async () => {
     const history = setup()
     await expectState(history, 'partial')
-    getTransaction.mockImplementation(async ({ hash }: { hash: Hex }) => ({
-      input: calldata(hash === FIRST ? 'invoice-1' : 'invoice-2')
-    }))
+    getTransaction.mockImplementation(({ hash }: { hash: Hex }) =>
+      Promise.resolve({
+        input: calldata(hash === FIRST ? 'invoice-1' : 'invoice-2')
+      })
+    )
     await history.refetch()
     await expectState(history, 'complete')
     expect(history.data.value.payments.map(({ factureId }) => factureId)).toEqual([
@@ -245,7 +247,7 @@ describe('Payment history with real query observers and facture decoding', () =>
       const history = setup()
       await vi.waitFor(() => expect(history.data.value.payments).toHaveLength(1))
       expect(history.status.value.state).toBe('partial')
-      bankQuery.refetch.mockImplementationOnce(async () => {
+      bankQuery.refetch.mockImplementationOnce(() => {
         bankQuery.data.value = { events: feed([FIRST]), gaps: [], timestampGaps: [] }
       })
       await history.refetch()
@@ -281,9 +283,11 @@ describe('Merchant payment-history recovery with the real producer', () => {
     expect(wrapper.text()).toContain('invoice-1')
     expect(wrapper.text()).toContain('0xaaaa...aaaa')
     expect(wrapper.text()).not.toContain('No payments yet.')
-    getTransaction.mockImplementation(async ({ hash }: { hash: Hex }) => ({
-      input: calldata(hash === FIRST ? 'invoice-1' : 'invoice-2')
-    }))
+    getTransaction.mockImplementation(({ hash }: { hash: Hex }) =>
+      Promise.resolve({
+        input: calldata(hash === FIRST ? 'invoice-1' : 'invoice-2')
+      })
+    )
     await wrapper.get('[data-test="payment-gate-history-warning-retry"]').trigger('click')
     await vi.waitFor(() => expect(wrapper.text()).toContain('invoice-2'))
     expect(wrapper.text()).toContain('invoice-1')

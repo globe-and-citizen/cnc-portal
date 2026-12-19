@@ -4,12 +4,13 @@ import ClaimActions from '@/components/sections/ClaimHistoryView/ClaimActions.vu
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 
-import type { Claim, SupportedTokens } from '@/types'
+import type { Claim } from '@/types'
 
 describe('[US-PAYROLL-006] [US-PAYROLL-007] ClaimActions', () => {
   const mockClaim: Claim = {
     id: 1,
     hoursWorked: 480,
+    minutesWorked: 480,
     memo: 'Test work',
     dayWorked: '2024-01-01T00:00:00.000Z',
     wageId: 1,
@@ -18,14 +19,15 @@ describe('[US-PAYROLL-006] [US-PAYROLL-007] ClaimActions', () => {
       userAddress: '0x',
       teamId: 1,
       ratePerHour: [
-        { type: 'native' as SupportedTokens, amount: 50 },
-        { type: 'usdc' as SupportedTokens, amount: 25 },
-        { type: 'sher' as SupportedTokens, amount: 25 }
+        { type: 'native', amount: 50 },
+        { type: 'usdc', amount: 25 },
+        { type: 'sher', amount: 25 }
       ],
       cashRatePerHour: 50,
       tokenRatePerHour: 25,
       usdcRatePerHour: 25,
       maximumHoursPerWeek: 40,
+      disabled: false,
       nextWageId: null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -126,7 +128,7 @@ describe('[US-PAYROLL-006] [US-PAYROLL-007] ClaimActions', () => {
       mockTeamStore.currentTeamMeta = {
         ...teamMetaBefore,
         data: { ...teamMetaBefore.data, requireWeeklyGoals: true }
-      } as typeof mockTeamStore.currentTeamMeta
+      }
     })
 
     afterEach(() => {

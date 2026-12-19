@@ -25,7 +25,7 @@ import {
   WalletConnectRejectedError,
   useSiweMutation
 } from '@/composables/useSiwe'
-import { smartUseMutation, useMutationFn } from '@/tests/mocks'
+import { mockLog, smartUseMutation, useMutationFn } from '@/tests/mocks'
 import { mockToast } from '@/tests/mocks/store.mock'
 import router from '@/router'
 
@@ -72,6 +72,7 @@ describe('useSiweMutation', () => {
     setActivePinia(createPinia())
     localStorage.removeItem('authToken')
     useMutationFn.mockImplementation(smartUseMutation)
+    mockRouterPush.mockResolvedValue(undefined)
     vi.mocked(wagmiCore.getConnection).mockReturnValue(connectedReturn)
     vi.mocked(wagmiCore.connect).mockResolvedValue(undefined as never)
     vi.mocked(wagmiCore.switchChain).mockResolvedValue(undefined as never)
@@ -109,6 +110,18 @@ describe('useSiweMutation', () => {
     })
     expect(userApi.getUser).toHaveBeenCalledWith(ADDRESS, 'jwt.token')
     expect(mockRouterPush).toHaveBeenCalledWith('/teams')
+  })
+
+  it('keeps the confirmed session when navigation fails', async () => {
+    const error = new Error('Navigation failed')
+    mockRouterPush.mockRejectedValueOnce(error)
+    const { mutateAsync } = useSiweMutation()
+
+    await mutateAsync()
+    await flushPromises()
+
+    expect(localStorage.getItem('authToken')).toBe('jwt.token')
+    expect(mockLog.error).toHaveBeenCalledWith('Failed to navigate after sign-in', error)
   })
 
   it('[AC-US-AUTH-001-04] binds the wallet address, nonce, chain, domain, URI and version', async () => {

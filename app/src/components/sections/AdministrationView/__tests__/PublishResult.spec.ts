@@ -57,7 +57,7 @@ describe('PublishResult.vue', () => {
     expect(mockLog.error).toHaveBeenCalled()
   })
 
-  it('reflects mutation isPending on the button loading state', async () => {
+  it('reflects mutation isPending on the button loading state', () => {
     publish.isPending.value = true
     const wrapper = mount(PublishResult, { props: { electionId: 1 } })
     expect(wrapper.findComponent({ name: 'UButton' }).props('loading')).toBe(true)

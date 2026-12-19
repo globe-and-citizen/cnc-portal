@@ -114,7 +114,7 @@ describe('Community Credit store (contract-backed)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.mocked(useFixedReturnAddress).mockReturnValue(
-      computed(() => '0x5234567890123456789012345678901234567890' as Address)
+      computed(() => '0x5234567890123456789012345678901234567890')
     )
     mockBlockTimestamp.value = NOW
     mockFixedReturnReads.allOffers.data.value = [OPEN_OFFER, REPAID_OFFER]
@@ -178,14 +178,14 @@ describe('Community Credit store (contract-backed)', () => {
     const usdcOffer: FixedReturnRawOffer = {
       offerId: 10,
       decimals: 6,
-      offer: offer({ token: USDC_ADDRESS as Address, totalFunded: 10_000_000000n }),
+      offer: offer({ token: USDC_ADDRESS, totalFunded: 10_000_000000n }),
       lenderAddresses: []
     }
     const usdceOffer: FixedReturnRawOffer = {
       offerId: 11,
       decimals: 6,
       offer: offer({
-        token: USDC_E_ADDRESS as Address,
+        token: USDC_E_ADDRESS,
         totalFunded: 7_000_000000n,
         totalRepaidByIssuer: 3_000_000000n
       }),

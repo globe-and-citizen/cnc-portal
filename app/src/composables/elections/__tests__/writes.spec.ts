@@ -35,7 +35,7 @@ describe('contractReadsOfAddress', () => {
   })
 
   it('matches regardless of address casing', () => {
-    const matches = contractReadsOfAddress(BOARD.toLowerCase() as Address)
+    const matches = contractReadsOfAddress(BOARD.toLowerCase())
 
     expect(matches({ queryKey: readKey(BOARD, 'getBoardOfDirectors') })).toBe(true)
   })

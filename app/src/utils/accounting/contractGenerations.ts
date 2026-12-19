@@ -1,6 +1,5 @@
 /** Resolve Officer generations and scan boundaries without reactive state. */
 import type { ContractType, TeamContract } from '@/types/teamContract'
-import type { Address } from 'viem'
 
 export interface ContractGeneration {
   deployBlockNumber: string | null
@@ -39,9 +38,9 @@ export function flattenAccountingGenerationContracts(
 ): TeamContract[] {
   return generations.flatMap(({ contracts }) =>
     contracts.map((contract) => ({
-      address: contract.address as Address,
+      address: contract.address,
       type: contract.type as ContractType,
-      deployer: (contract.deployer ?? contract.address) as Address,
+      deployer: contract.deployer ?? contract.address,
       admins: []
     }))
   )

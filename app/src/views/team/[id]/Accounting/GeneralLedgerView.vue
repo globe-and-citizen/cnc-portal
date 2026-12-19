@@ -96,19 +96,19 @@ const visibleColumns = useLocalStorage<LedgerColumnKey[]>(
 
 // Reporting period (range mode) — defaults to "All time" (whole book).
 const period = ref<Range>(defaultValueForMode('range') as Range)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-ledger-period`
+const route = useRoute()
+const periodStorageKey = `cnc-accounting-${String(route.params.id)}-ledger-period`
 
 const accounting = useAccountingContext()
 
-const route = useRoute()
 const router = useRouter()
 
 /**
  * Jump to the Trial Balance for a clicked account — it reads the `account` query
  * param and auto-opens that account's JournalEntry drill-down.
  */
-function openInTrialBalance(account: string, instance?: string, accountId?: string): void {
-  router.push({
+function openInTrialBalance(account: string, instance?: string, accountId?: string) {
+  return router.push({
     name: 'accounting-trial',
     params: { id: route.params.id },
     // `accountId` is authoritative for resolved and unresolved deployments;

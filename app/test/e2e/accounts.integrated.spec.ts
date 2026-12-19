@@ -17,7 +17,6 @@ import { addressFrom, depositUsdc } from './bank/bank-integrated-helpers'
 import { completeCashOut, transferBankToContract } from './bank/bank-page'
 import { dialogAmount, openAccountFromSidebar } from './e2e-page'
 import { expect, test } from './fixtures/integrated'
-import type { Address } from 'viem'
 import { chooseApprovalDate } from './expense/expense-page'
 import { expenseAccountEip712Abi } from '../../src/artifacts/abi/generated'
 import { fileURLToPath } from 'node:url'
@@ -32,8 +31,8 @@ const deploymentManifest = JSON.parse(
     'utf8'
   )
 ) as Record<string, string>
-const usdc = deploymentManifest['MockTokens#USDC'] as Address
-const feeCollector = deploymentManifest['FeeCollectorModule#FeeCollector'] as Address
+const usdc = deploymentManifest['MockTokens#USDC']
+const feeCollector = deploymentManifest['FeeCollectorModule#FeeCollector']
 const bankFeeBps = 50n
 
 test.describe(

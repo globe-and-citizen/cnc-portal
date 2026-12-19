@@ -26,11 +26,15 @@ export function useInvestorName() {
 export function useInvestorSymbol() {
   const investorsAddress = useInvestorAddress()
   return useReadContract({
-    address: investorsAddress,
+    get address() {
+      return investorsAddress.value
+    },
     abi: investorAbi,
     functionName: 'symbol' as const,
     query: {
-      enabled: computed(() => !!investorsAddress.value && isAddress(investorsAddress.value))
+      get enabled() {
+        return !!investorsAddress.value && isAddress(investorsAddress.value)
+      }
     }
   })
 }

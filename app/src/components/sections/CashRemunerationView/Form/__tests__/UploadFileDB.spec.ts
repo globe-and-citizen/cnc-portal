@@ -204,7 +204,7 @@ describe('UploadFileDB', () => {
       expect(wrapper.emitted('update:files')?.[0]?.[0]).toEqual([])
     })
 
-    it('disables select button when max file count is reached', async () => {
+    it('disables select button when max file count is reached', () => {
       wrapper = createWrapper({ existingFileCount: MAX_FILES })
 
       const button = wrapper.find('button')

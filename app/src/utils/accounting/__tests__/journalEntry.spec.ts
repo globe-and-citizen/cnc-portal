@@ -244,13 +244,13 @@ describe('journal integrity at construction', () => {
   it('rejects missing line and account identifiers before projecting a balance', () => {
     const entry = monetaryEntry()
     const [debit, credit] = entry.lines
-    const incomplete = structuredClone(debit!.account)
+    const incomplete = structuredClone(debit.account)
     incomplete.id = ''
     // External journal data can contain a family identifier outside the canonical type.
     Object.assign(incomplete.family, { id: '' })
     const invalid: JournalEntry = {
       ...entry,
-      lines: [{ id: '', debit: usd(10), account: incomplete }, credit!]
+      lines: [{ id: '', debit: usd(10), account: incomplete }, credit]
     }
     expect(() => createJournalEntry(invalid)).toThrow(
       /line id is required.*account id is required.*account family is required/
@@ -261,13 +261,13 @@ describe('journal integrity at construction', () => {
     const entry = monetaryEntry()
     const [debit, credit] = entry.lines
     const contradictory = {
-      ...debit!.account,
+      ...debit.account,
       resolution: 'unresolved' as const,
       contractAddress: '0x1111111111111111111111111111111111111111' as const
     }
     const invalid = {
       ...entry,
-      lines: [{ id: debit!.id, account: contradictory, debit: -1n }, credit!]
+      lines: [{ id: debit.id, account: contradictory, debit: -1n }, credit]
     }
     expect(() => createJournalEntry(invalid)).toThrow(
       /cannot be unresolved and include a contract address.*amount must be non-negative/

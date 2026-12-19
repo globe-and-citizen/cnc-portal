@@ -155,7 +155,7 @@ describe('historical Accounting valuation', () => {
   it('retains the raw movement when its historical rate is unavailable', () => {
     const [unvalued] = applyHistoricalRates([posting()], () => 0)
     expect(unvalued).toMatchObject({ rawAmount: '2000000000000000000', rate: 0 })
-    expect(finalizeJournalEntryDrafts([unvalued!]).journal).toHaveLength(1)
+    expect(finalizeJournalEntryDrafts([unvalued]).journal).toHaveLength(1)
   })
 
   it('leaves stablecoin and SHER valuation policies unchanged', () => {

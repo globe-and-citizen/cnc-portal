@@ -138,7 +138,7 @@ export const createDefaultTransferData = (): TransferData => ({
   token: {
     symbol: '',
     balance: 0,
-    tokenId: 'usdc' as TokenId,
+    tokenId: 'usdc',
     price: 0,
     code: 'USD',
     spendableBalance: 0

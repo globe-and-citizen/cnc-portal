@@ -1,6 +1,5 @@
 import { contractsInUse, defaultTeamSafe, teamSafes } from '../teamSafes'
 import { describe, expect, it } from 'vitest'
-import type { Address } from 'viem'
 import type { TeamContract } from '@/types'
 
 const contract = (
@@ -10,7 +9,7 @@ const contract = (
   removedAt: string | null = null
 ): TeamContract => ({
   type,
-  address: address as Address,
+  address: address,
   deployer: '0x0000000000000000000000000000000000000001',
   admins: [],
   activatedAt,

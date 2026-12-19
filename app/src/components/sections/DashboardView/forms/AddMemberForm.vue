@@ -68,7 +68,7 @@ const addMembersErrorMessage = computed(() =>
   getAxiosErrorMessage(addMembersError.value, 'Something went wrong. Unable to add members.')
 )
 
-const handleAddMembers = async () => {
+const handleAddMembers = () => {
   executeAddMembers(
     {
       pathParams: { teamId: props.teamId },

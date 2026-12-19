@@ -95,6 +95,6 @@ const voteNowTooltip = computed(() => {
 
 function goToElectionDetails() {
   if (isVoteNowDisabled.value) return
-  router.push(`/teams/${teamStore.currentTeamId}/administration/bod-elections-details`)
+  return router.push(`/teams/${teamStore.currentTeamId}/administration/bod-elections-details`)
 }
 </script>

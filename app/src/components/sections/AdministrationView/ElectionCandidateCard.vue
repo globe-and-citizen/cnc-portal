@@ -56,7 +56,6 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { Address } from 'viem'
 import ElectionCandidateIdentity from './ElectionCandidateIdentity.vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
 import type { User } from '@/types'
@@ -84,7 +83,7 @@ const isLoadingCastVoteLocal = ref(false)
 function onCastVote() {
   if (props.candidate.isVoteDisabled) return
   isLoadingCastVoteLocal.value = true
-  emits('castVote', props.candidate.address as Address)
+  emits('castVote', props.candidate.address)
 }
 
 watch(

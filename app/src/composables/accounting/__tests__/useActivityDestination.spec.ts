@@ -62,13 +62,13 @@ describe('useActivityDestination', () => {
     expect(routeFor(undefined)).toBeNull()
   })
 
-  it('navigates to the resolved route, and does nothing when there is none', () => {
+  it('navigates to the resolved route, and does nothing when there is none', async () => {
     const { open } = useActivityDestination()
-    open(destination({ section: 'sher-token' }))
+    await open(destination({ section: 'sher-token' }))
     expect(mockRouterPush).toHaveBeenCalledWith({ name: 'sher-token', params: { id: '42' } })
 
     mockRouterPush.mockClear()
-    open(destination({ section: 'credit-round' }))
+    await open(destination({ section: 'credit-round' }))
     expect(mockRouterPush).not.toHaveBeenCalled()
   })
 })

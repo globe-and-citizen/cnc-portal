@@ -26,7 +26,7 @@ function assignableLineIndex(entry: JournalEntry): number {
       ? [index]
       : []
   )
-  return matches.length === 1 ? matches[0]! : -1
+  return matches.length === 1 ? matches[0] : -1
 }
 
 /**

@@ -73,7 +73,7 @@ describe('ContractOwnerCard real owner-query lifecycle', () => {
 
   beforeEach(() => {
     useReadContractFn.mockImplementation(wagmi.useReadContract as never)
-    useChainIdFn.mockImplementation(wagmi.useChainId as never)
+    useChainIdFn.mockImplementation(wagmi.useChainId)
     useQueryFn.mockImplementation(query.useQuery as never)
     useQueryClientFn.mockImplementation(query.useQueryClient as never)
     useMutationFn.mockImplementation(query.useMutation as never)
@@ -291,7 +291,7 @@ describe('ContractOwnerCard real owner-query lifecycle', () => {
   })
 
   it('changes the owner cache identity on a chain change and rejects invalidation of another chain', async () => {
-    rpc.mockImplementation(async (chainId) => (chainId === 31337 ? ALICE : BOB))
+    rpc.mockImplementation((chainId) => Promise.resolve(chainId === 31337 ? ALICE : BOB))
     render(CONTRACT_A)
     await settle()
     expect(name()).toBe('Alice')

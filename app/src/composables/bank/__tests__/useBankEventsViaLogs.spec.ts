@@ -42,7 +42,7 @@ const makeClient = (over: {
   fees?: DecodedLogLike[]
 }) => ({
   getLogs: vi.fn(
-    async ({
+    ({
       address,
       event,
       args
@@ -51,13 +51,13 @@ const makeClient = (over: {
       event?: { name?: string }
       args?: { to?: string; from?: string }
     }) => {
-      if (event?.name === 'TokenSupportAdded') return over.supported ?? []
-      if (event?.name === 'FeePaid') return over.fees ?? []
+      if (event?.name === 'TokenSupportAdded') return Promise.resolve(over.supported ?? [])
+      if (event?.name === 'FeePaid') return Promise.resolve(over.fees ?? [])
       if (event?.name === 'Transfer') {
-        if (args?.to) return over.incoming?.(address.toLowerCase()) ?? []
-        if (args?.from) return over.outgoing?.(address.toLowerCase()) ?? []
+        if (args?.to) return Promise.resolve(over.incoming?.(address.toLowerCase()) ?? [])
+        if (args?.from) return Promise.resolve(over.outgoing?.(address.toLowerCase()) ?? [])
       }
-      return []
+      return Promise.resolve([])
     }
   )
 })
@@ -82,7 +82,7 @@ describe('supportedTokenAddresses', () => {
       ]
     })
 
-    const tokens = await supportedTokenAddresses(client as unknown as ChainClient, BANK, [])
+    const tokens = await supportedTokenAddresses(client, BANK, [])
 
     expect(tokens).toEqual([USDC.toLowerCase(), USDT.toLowerCase()])
   })
@@ -90,7 +90,7 @@ describe('supportedTokenAddresses', () => {
   it('scans the known stablecoins of a Bank that never logged TokenSupportAdded', async () => {
     const client = makeClient({ supported: [] })
 
-    const tokens = await supportedTokenAddresses(client as unknown as ChainClient, BANK, [USDC])
+    const tokens = await supportedTokenAddresses(client, BANK, [USDC])
 
     expect(tokens).toEqual([USDC.toLowerCase()])
   })
@@ -104,7 +104,7 @@ describe('rawTokenTransferLogs', () => {
       outgoing: (token) => [transferLog({ address: token, transactionHash: '0xout', logIndex: 1 })]
     })
 
-    const logs = await rawTokenTransferLogs(client as unknown as ChainClient, BANK)
+    const logs = await rawTokenTransferLogs(client, BANK)
 
     expect(logs.map((l) => l.transactionHash).sort()).toEqual(['0xin', '0xout'])
   })
@@ -123,10 +123,7 @@ describe('bankExtraLogs', () => {
       fees: [transferLog({ eventName: 'FeePaid', transactionHash: '0xfee', logIndex: 2 })]
     })
 
-    const logs = await bankExtraLogs(client as unknown as ChainClient, BANK, [
-      FEE_COLLECTOR_A,
-      FEE_COLLECTOR_B
-    ])
+    const logs = await bankExtraLogs(client, BANK, [FEE_COLLECTOR_A, FEE_COLLECTOR_B])
 
     expect(logs.map((l) => l.eventName).sort()).toEqual(['FeePaid', 'FeePaid', 'Transfer'])
     const feeCalls = client.getLogs.mock.calls.filter(
@@ -165,8 +162,8 @@ describe('legacy Bank fees', () => {
       args: { feeCollector: FEE_COLLECTOR_A, amount: 3n },
       log: transferLog({ eventName: 'FeePaid' }),
       ...over
-    } as EventMapContext<BankEventFeed>)
-    return out.bankFeePaids.items[0]!
+    })
+    return out.bankFeePaids.items[0]
   }
 
   it('normalizes a Bank-emitted FeePaid without losing the paying Bank', () => {
@@ -251,7 +248,7 @@ describe('mapBankExtra', () => {
       eventName: log.eventName ?? '',
       args: log.args,
       log
-    } as EventMapContext<BankEventFeed>)
+    })
     return out
   }
 

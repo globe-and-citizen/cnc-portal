@@ -26,8 +26,8 @@ const CONTRACTS: TeamContract[] = (
   ] as [ContractType, string][]
 ).map(([type, address]) => ({
   type,
-  address: address as Address,
-  deployer: ADDR.founder as Address,
+  address: address,
+  deployer: ADDR.founder,
   admins: []
 }))
 

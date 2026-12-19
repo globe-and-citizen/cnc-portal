@@ -27,7 +27,7 @@ export async function downloadWorkbook(page: Page, run: () => Promise<void>): Pr
   const workbook = read(await readFile(path), { type: 'buffer' })
   const sheets: Record<string, SheetRows> = {}
   for (const name of workbook.SheetNames) {
-    sheets[name] = utils.sheet_to_json<(string | number)[]>(workbook.Sheets[name]!, {
+    sheets[name] = utils.sheet_to_json<(string | number)[]>(workbook.Sheets[name], {
       header: 1,
       blankrows: true,
       defval: ''
@@ -70,7 +70,7 @@ export function rowIndexOf(rows: SheetRows, label: string): number {
 export function sheetRow(rows: SheetRows, label: string): (string | number)[] {
   const index = rowIndexOf(rows, label)
   expect(index, `Expected an exported row labelled "${label}"`).toBeGreaterThanOrEqual(0)
-  return rows[index]!
+  return rows[index]
 }
 
 /** The exported General Ledger data rows, between the header and the total row. */

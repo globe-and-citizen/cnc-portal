@@ -127,7 +127,7 @@ describe('PayDividendsForm.vue', () => {
     'passes the selected-currency quote %s without blocking exact dividends',
     async (localPrice) => {
       const balances = defaultBalances()
-      balances[0]!.price.local.value = localPrice
+      balances[0].price.local.value = localPrice
       mockUseContractBalance.balances.value = balances
       const wrapper = createComponent()
 

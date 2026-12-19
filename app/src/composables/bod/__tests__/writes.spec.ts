@@ -50,8 +50,8 @@ beforeEach(() => {
   useQueryClientFn.mockReturnValue(client)
   mockTeamStore.currentTeamId = '1'
   mockTeamStore.getContractAddressByType.mockReturnValue(BOD)
-  mockWagmiCore.readContract.mockImplementation(async (_config, params) =>
-    params.functionName === 'getActionCount' ? 7n : [input.userAddress]
+  mockWagmiCore.readContract.mockImplementation((_config, params) =>
+    Promise.resolve(params.functionName === 'getActionCount' ? 7n : [input.userAddress])
   )
   mockWagmiCore.simulateContract.mockResolvedValue({ request: { address: BOD } })
   mockWagmiCore.writeContract.mockResolvedValue(hash)

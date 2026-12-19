@@ -16,7 +16,6 @@
   </OverviewCard>
 </template>
 <script lang="ts" setup>
-import type { Address } from 'viem'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
 import bagIcon from '@/assets/bag.svg'
 import uptrendIcon from '@/assets/uptrend.svg'
@@ -26,7 +25,5 @@ import { useTeamStore } from '@/stores'
 const teamStore = useTeamStore()
 
 const contractAddress = teamStore.getContractAddressByType('CashRemunerationEIP712')
-const { isLoading: isLoadingBalance, data: balance } = useContractBalance(
-  contractAddress as Address
-)
+const { isLoading: isLoadingBalance, data: balance } = useContractBalance(contractAddress)
 </script>

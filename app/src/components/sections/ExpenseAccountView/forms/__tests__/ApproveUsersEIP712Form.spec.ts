@@ -220,7 +220,7 @@ describe('ApproveUsersEIP712Form.vue', () => {
     )
   })
 
-  it('[AC-US-EXP-001-14] derives the selectable assets from current contract support', async () => {
+  it('[AC-US-EXP-001-14] derives the selectable assets from current contract support', () => {
     mockExpenseAccountReads.supportedTokens.data.value = [USDC_E_ADDRESS]
     const wrapper = createWrapper()
     const selector = wrapper.findComponent({ name: 'SelectMemberWithTokenInput' })
@@ -327,7 +327,7 @@ describe('ApproveUsersEIP712Form.vue', () => {
     expect(result.success).toBe(true)
   })
 
-  it('renders the inline error alert when errorMessage prop is provided', async () => {
+  it('renders the inline error alert when errorMessage prop is provided', () => {
     const wrapper = createWrapper()
     expect(wrapper.find('[data-test="error-alert"]').exists()).toBe(false)
 

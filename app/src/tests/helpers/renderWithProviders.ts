@@ -99,9 +99,7 @@ export function renderWithProviders<C extends Component>(
       global: mergedGlobal,
       slots: { default: () => h(component, mountOptions.props ?? {}) }
     })
-    return host.findComponent(
-      component as Component
-    ) as unknown as VueWrapper<ComponentPublicInstance>
+    return host.findComponent(component)
   }
 
   return mount(component, {

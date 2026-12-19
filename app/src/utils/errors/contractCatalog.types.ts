@@ -69,6 +69,6 @@ export function resolveFromCatalog(
     if (shared !== undefined) return shared
   }
 
-  if (contract && catalog.fallbacks[contract]) return catalog.fallbacks[contract] as string
+  if (contract && catalog.fallbacks[contract]) return catalog.fallbacks[contract]
   return catalog.fallbacks.default
 }

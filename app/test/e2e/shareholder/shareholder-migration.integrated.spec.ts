@@ -106,14 +106,12 @@ test.describe(
         company.officer.address.toLowerCase()
       )
       expect(
-        (
-          await investorAddressFromOfficer(redeployment.officer.officer.address as Address)
-        ).toLowerCase()
+        (await investorAddressFromOfficer(redeployment.officer.officer.address)).toLowerCase()
       ).toBe(currentFixture.investor.toLowerCase())
 
       const snapshots = await readMigrationSnapshots(page, company.teamId)
       expect(snapshots).toHaveLength(1)
-      const snapshot = snapshots[0]!
+      const snapshot = snapshots[0]
       expect(snapshot.id).toBe(redeployment.migration.id)
       expect(snapshot.previousInvestorAddress.toLowerCase()).toBe(
         previousFixture.investor.toLowerCase()
@@ -143,7 +141,7 @@ test.describe(
       expect(rootEvents[0]?.args).toMatchObject({ root: snapshot.merkleRoot })
       expect(rootEvents[0]?.transactionHash).toBeTruthy()
       expect(
-        (await publicClient.getTransactionReceipt({ hash: rootEvents[0]!.transactionHash! })).status
+        (await publicClient.getTransactionReceipt({ hash: rootEvents[0].transactionHash })).status
       ).toBe('success')
 
       await mintInvestorShares(previousFixture, E2E_MEMBER, parseUnits('5', 6))
@@ -176,8 +174,7 @@ test.describe(
       })
       expect(claimEvents[0]?.transactionHash).toBeTruthy()
       expect(
-        (await publicClient.getTransactionReceipt({ hash: claimEvents[0]!.transactionHash! }))
-          .status
+        (await publicClient.getTransactionReceipt({ hash: claimEvents[0].transactionHash })).status
       ).toBe('success')
 
       await openRealShareholderManagement(page, company.teamId)
@@ -221,7 +218,7 @@ test.describe(
       expect(
         (
           await publicClient.getTransactionReceipt({
-            hash: completedEvents[0]!.transactionHash!
+            hash: completedEvents[0].transactionHash
           })
         ).status
       ).toBe('success')

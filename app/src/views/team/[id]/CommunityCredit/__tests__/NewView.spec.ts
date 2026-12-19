@@ -182,7 +182,7 @@ describe('NewView', () => {
       hash: '0xhash',
       receipt: { logs: [] },
       simulation: {}
-    } as never)
+    })
     mockParseEventLogs.mockReturnValueOnce([{ args: { offerId: 1n } }] as never)
     const wrapper = mount(NewView)
 
@@ -198,6 +198,32 @@ describe('NewView', () => {
     expect(mockRouterPush).toHaveBeenLastCalledWith(
       expect.objectContaining({ name: 'community-credit' })
     )
+  })
+
+  it('keeps a successful publication separate from a failed return to the list', async () => {
+    mockFixedReturnWrites.createLendingOffer.mutateAsync.mockResolvedValueOnce({
+      hash: '0xhash',
+      receipt: { logs: [] },
+      simulation: {}
+    })
+    mockParseEventLogs.mockReturnValueOnce([{ args: { offerId: 1n } }] as never)
+    mockCreateMetadata.mockResolvedValueOnce(undefined)
+    const navigationError = new Error('Failed to load the list')
+    mockRouterPush.mockRejectedValueOnce(navigationError)
+    const errorHandler = vi.fn()
+    const wrapper = mount(NewView, { global: { config: { errorHandler } } })
+
+    await wrapper.get('[data-test="cc-name"]').setValue('Q3 runway bridge')
+    await wrapper.get('[data-test="cc-next"]').trigger('click')
+    await pickFutureDeadline(wrapper)
+    await wrapper.get('[data-test="cc-next"]').trigger('click')
+    await wrapper.get('[data-test="cc-next"]').trigger('click')
+    await flushPromises()
+
+    expect(errorHandler.mock.calls[0]?.[0]).toBe(navigationError)
+    expect(wrapper.find('[data-test="cc-error"]').exists()).toBe(false)
+    expect(mockCreateMetadata).toHaveBeenCalledOnce()
+    expect(mockFixedReturnWrites.createLendingOffer.mutateAsync).toHaveBeenCalledOnce()
   })
 
   it('surfaces an error and stays on the wizard when publishing fails', async () => {
@@ -219,7 +245,7 @@ describe('NewView', () => {
       hash: '0xhash',
       receipt: { logs: [] },
       simulation: {}
-    } as never)
+    })
     mockParseEventLogs.mockReturnValueOnce([{ args: { offerId: 3n } }] as never)
     mockCreateMetadata.mockRejectedValueOnce(new Error('metadata down'))
 
@@ -253,7 +279,7 @@ describe('NewView', () => {
       hash: '0xhash',
       receipt: { logs: [] },
       simulation: {}
-    } as never)
+    })
     mockParseEventLogs.mockReturnValueOnce([{ args: { offerId: 3n } }] as never)
     mockCreateMetadata.mockRejectedValueOnce(new Error('metadata down'))
 

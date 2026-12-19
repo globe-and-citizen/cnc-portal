@@ -140,7 +140,7 @@ describe('WeeklyClaimActionEnable', () => {
       category: 'user_rejected',
       userMessage: 'User rejected',
       raw: new Error('rejected')
-    } as ReturnType<typeof contractErrors.classifyError>)
+    })
 
     setupSyncMutation()
     setEnableError(new Error('rejected'))
@@ -157,7 +157,7 @@ describe('WeeklyClaimActionEnable', () => {
       category: 'unknown',
       userMessage: 'Failure',
       raw: new Error('boom')
-    } as ReturnType<typeof contractErrors.classifyError>)
+    })
 
     setupSyncMutation()
     setEnableError(new Error('boom'))

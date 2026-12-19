@@ -1,6 +1,6 @@
-import { type Address, getAddress, isAddressEqual, zeroAddress } from 'viem'
 import { type ComputedRef, computed } from 'vue'
 import { type FolderVersion, folderForOfficerBeacon } from '@/artifacts/registry'
+import { getAddress, isAddressEqual, zeroAddress } from 'viem'
 import { config } from '@/wagmi.config'
 import { currentChainId } from '@/constant'
 import { getPublicClient } from '@wagmi/core'
@@ -30,7 +30,7 @@ export function useOfficerBeaconFolderQuery(officerAddress: ComputedRef<string |
       const officer = officerAddress.value
       const client = getPublicClient(config, { chainId: currentChainId })
       if (!officer || !client) return null
-      const raw = await client.getStorageAt({ address: officer as Address, slot: BEACON_SLOT })
+      const raw = await client.getStorageAt({ address: officer, slot: BEACON_SLOT })
       if (!raw) return null
       const beacon = getAddress(`0x${raw.slice(-40)}`)
       if (isAddressEqual(beacon, zeroAddress)) return null

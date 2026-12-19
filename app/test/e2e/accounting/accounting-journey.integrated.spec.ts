@@ -66,7 +66,7 @@ const ASSIGNMENT_MEMO = 'Loan interest settled off-platform'
 const entryLabelled = (entries: readonly LedgerEntry[], label: string): LedgerEntry => {
   const matches = entries.filter((entry) => entry.label === label)
   expect(matches, `Expected exactly one "${label}" journal entry`).toHaveLength(1)
-  return matches[0]!
+  return matches[0]
 }
 
 const lineFor = (entry: LedgerEntry, account: string) => {
@@ -205,11 +205,11 @@ test.describe(
         }
 
         // 4. An entry traces back to its transaction and to the accounts it moved.
-        const deposit = entriesForTransaction(opening.entries, depositHash)[0]!
+        const deposit = entriesForTransaction(opening.entries, depositHash)[0]
         expect(deposit.txHash).toMatch(/^0x[0-9a-fA-F]{64}$/)
         expect(entriesForTransaction(opening.entries, deposit.txHash)).toHaveLength(1)
         expect(entryAccounts(deposit)).toEqual(['Cash — Bank', 'Service Revenue'])
-        const depositLine = deposit.lines[0]!
+        const depositLine = deposit.lines[0]
         expect(depositLine.date).not.toBe('')
         expect(depositLine.activity).not.toBe('')
         expect(depositLine.currency).toBe('USDC')
@@ -231,9 +231,10 @@ test.describe(
         // 5. The three statements describe one consistent snapshot.
         await openAccounting(page, teamId, 'income')
         const income = await readAmounts(body)
-        expect(
-          usdValue(income['Total revenue']!) - usdValue(income['Total expenses']!)
-        ).toBeCloseTo(usdValue(netIncomeOf(income)), 2)
+        expect(usdValue(income['Total revenue']) - usdValue(income['Total expenses'])).toBeCloseTo(
+          usdValue(netIncomeOf(income)),
+          2
+        )
 
         await openAccounting(page, teamId, 'balance')
         const balance = await readBalanceTotals(page)
@@ -294,7 +295,7 @@ test.describe(
         await openAccounting(page, teamId, 'income')
         const afterIncome = await readAmounts(body)
         expect(beforeIncome[ASSIGNED_ACCOUNT]).toBeUndefined()
-        expect(usdValue(afterIncome[ASSIGNED_ACCOUNT]!)).toBeCloseTo(
+        expect(usdValue(afterIncome[ASSIGNED_ACCOUNT])).toBeCloseTo(
           usdValue(cashLine.cr) - usdValue(feeLine.dr),
           2
         )
@@ -341,13 +342,13 @@ test.describe(
         await expect(page.locator('[data-test="export-context"]')).toContainText('1 entry')
         const scoped = await readLedger(page)
         expect(scoped.entries).toHaveLength(1)
-        expect(scoped.entries[0]!.lines).toHaveLength(labelled.lines.length)
+        expect(scoped.entries[0].lines).toHaveLength(labelled.lines.length)
 
         const workbook = await exportCurrentReport(page)
         expect(workbook.filename).toBe('General Ledger.xlsx')
-        const sheet = workbook.sheets['General Ledger']!
+        const sheet = workbook.sheets['General Ledger']
         const exported = ledgerDataRows(sheet)
-        expect(exported).toHaveLength(scoped.entries[0]!.lines.length)
+        expect(exported).toHaveLength(scoped.entries[0].lines.length)
         expect(exported.map((row) => String(row[3] ?? ''))).toContain(withdrawalTx)
         expect(exported.some((row) => String(row[6]) === ASSIGNED_ACCOUNT)).toBe(true)
         expect(Number(ledgerTotalRow(sheet)[10])).toBe(usdValue(scoped.total))
@@ -355,10 +356,10 @@ test.describe(
         await openAccounting(page, teamId, 'summary')
         const report = await exportSelectedSections(page, ['income', 'trial'])
         expect(Object.keys(report.sheets)).toEqual(['Income Statement', 'Trial Balance'])
-        expect(Number(sheetRow(report.sheets['Income Statement']!, ASSIGNED_ACCOUNT)[1])).toBe(
-          usdValue(afterIncome[ASSIGNED_ACCOUNT]!)
+        expect(Number(sheetRow(report.sheets['Income Statement'], ASSIGNED_ACCOUNT)[1])).toBe(
+          usdValue(afterIncome[ASSIGNED_ACCOUNT])
         )
-        expect(Number(sheetRow(report.sheets['Trial Balance']!, 'Total')[2])).toBe(
+        expect(Number(sheetRow(report.sheets['Trial Balance'], 'Total')[2])).toBe(
           usdValue(afterTrial.at(-1)!.dr)
         )
 

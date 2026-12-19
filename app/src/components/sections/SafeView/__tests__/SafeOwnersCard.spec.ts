@@ -19,7 +19,7 @@ vi.mock('@iconify/vue', () => ({
 interface MockSafeInfo {
   address: Address
   threshold: number
-  owners: Address[]
+  owners: readonly Address[]
 }
 
 interface MockTeam {
@@ -42,16 +42,16 @@ const MOCK_DATA = {
     '0x3333333333333333333333333333333333333333' as Address
   ],
   safeInfo: {
-    address: '0x1234567890123456789012345678901234567890' as Address,
+    address: '0x1234567890123456789012345678901234567890',
     threshold: 2,
     owners: [
-      '0x1111111111111111111111111111111111111111' as Address,
-      '0x2222222222222222222222222222222222222222' as Address,
-      '0x3333333333333333333333333333333333333333' as Address
+      '0x1111111111111111111111111111111111111111',
+      '0x2222222222222222222222222222222222222222',
+      '0x3333333333333333333333333333333333333333'
     ]
-  } as MockSafeInfo,
+  },
   team: {
-    safeAddress: '0x1234567890123456789012345678901234567890' as Address,
+    safeAddress: '0x1234567890123456789012345678901234567890',
     id: '1',
     name: 'Test Team'
   } as MockTeam
@@ -224,7 +224,7 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
      */
     it('disables signer management when the connected wallet is not a Safe owner', async () => {
       vi.mocked(useUserDataStore).mockReturnValue({
-        address: '0x9999999999999999999999999999999999999999' as Address
+        address: '0x9999999999999999999999999999999999999999'
       } as ReturnType<typeof useUserDataStore>)
       mockSafeInfoData.value = MOCK_DATA.safeInfo
       wrapper = createWrapper()
@@ -247,9 +247,9 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
       MOCK_DATA.safeAddress
     )
     const owners = wrapper.findAll(SELECTORS.ownerItem)
-    expect(owners[0]!.text()).toContain('Alice')
-    expect(owners[0]!.text()).toContain('Connected wallet')
-    expect(owners[1]!.text()).toContain('External signer')
+    expect(owners[0].text()).toContain('Alice')
+    expect(owners[0].text()).toContain('Connected wallet')
+    expect(owners[1].text()).toContain('External signer')
     await wrapper.get(SELECTORS.addSignerBtn).trigger('click')
     const add = wrapper.getComponent(AddSignerModalStub)
     expect(add.props('modelValue')).toBe(true)

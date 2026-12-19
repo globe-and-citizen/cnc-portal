@@ -115,9 +115,9 @@ describe('buildBalanceSheet', () => {
       ['cash-bank:0x2222222222222222222222222222222222222222', 'Cash — Bank 2'],
       ['cash-bank:unresolved', 'Cash — Bank (unresolved)']
     ])
-    expect(entriesForAccount(journal, balance.assets[1]!.account).map((entry) => entry.id)).toEqual(
-      ['bank-2']
-    )
+    expect(entriesForAccount(journal, balance.assets[1].account).map((entry) => entry.id)).toEqual([
+      'bank-2'
+    ])
   })
 
   it('keeps sub-cent account balances exact and rounds only when presented', () => {

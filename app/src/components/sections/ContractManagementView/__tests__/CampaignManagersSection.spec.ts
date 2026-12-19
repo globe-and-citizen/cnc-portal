@@ -111,7 +111,7 @@ describe('CampaignManagersSection.vue', () => {
 
   it('keeps manager settings reads disabled until the settings panel opens', async () => {
     const wrapper = mountComponent()
-    const enabled = vi.mocked(useCampaignManagerSettings).mock.calls[0]![1]!.enabled as ReturnType<
+    const enabled = vi.mocked(useCampaignManagerSettings).mock.calls[0][1]!.enabled as ReturnType<
       typeof computed<boolean>
     >
     expect(enabled.value).toBe(false)

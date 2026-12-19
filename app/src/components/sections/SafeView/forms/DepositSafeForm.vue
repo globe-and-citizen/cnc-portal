@@ -140,7 +140,7 @@ const errorMessage = computed(() => {
 })
 
 // Reactive state for balances
-const { data: balance, isLoading } = useContractBalance(userDataStore.address as Address)
+const { data: balance, isLoading } = useContractBalance(userDataStore.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 // Native token deposit using safe transaction handler
@@ -173,7 +173,7 @@ const selectedTokenAddress = computed<Address>(
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  userDataStore.address as Address,
+  userDataStore.address,
   props.safeAddress
 )
 

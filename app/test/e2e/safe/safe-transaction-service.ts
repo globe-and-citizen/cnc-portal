@@ -160,7 +160,7 @@ export async function stubSafeTransactionService(
   const respond = async (request: Request): Promise<StubResponse> => {
     const { pathname } = new URL(request.url())
     const method = request.method()
-    const safeAddress = pathname.match(SAFE_PATH)?.[1] as Address | undefined
+    const safeAddress = pathname.match(SAFE_PATH)?.[1]
 
     // Confirmations are keyed by Safe transaction hash, not by Safe address.
     if (method === 'POST' && pathname.endsWith('/confirmations/')) {

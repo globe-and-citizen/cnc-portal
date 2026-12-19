@@ -90,7 +90,7 @@ const { data: bankOwner } = useReadContract({
   functionName: 'owner'
 })
 
-const { isBodAction } = useBodIsBodAction(props.bankAddress as Address)
+const { isBodAction } = useBodIsBodAction(props.bankAddress)
 
 const isBankOwner = computed(() => bankOwner.value === userStore.address)
 
@@ -174,7 +174,7 @@ const openModal = () => {
 }
 
 // Handle transfer
-const handleTransfer = async (data: {
+const handleTransfer = (data: {
   address: { address: Address }
   token: { symbol: string }
   amount: string
@@ -198,7 +198,7 @@ const handleTransfer = async (data: {
       : encodeFunctionData({
           abi: bankAbi,
           functionName: 'transferToken',
-          args: [tokenAddress as Address, data.address.address, transferAmount]
+          args: [tokenAddress, data.address.address, transferAmount]
         })
 
     const description = JSON.stringify({
@@ -222,7 +222,7 @@ const handleTransfer = async (data: {
     return
   }
 
-  const onSuccess = async () => {
+  const handleTransferSuccess = async () => {
     toast.add({ title: 'Transferred successfully', color: 'success' })
 
     // Native and ERC-20 amounts share one query per contract, so both transfer
@@ -233,6 +233,10 @@ const handleTransfer = async (data: {
     await queryClient.invalidateQueries({ queryKey: bankEventKeys.all })
 
     resetTransferValues()
+  }
+
+  const onSuccess = () => {
+    void handleTransferSuccess()
   }
 
   const onError = (error: unknown) => {

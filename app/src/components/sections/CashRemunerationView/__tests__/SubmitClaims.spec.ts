@@ -133,7 +133,7 @@ describe('SubmitClaims', () => {
     mockTeamStore.currentTeamMeta = {
       isPending: false,
       data: { ...previous.data, isMigrated: false }
-    } as typeof mockTeamStore.currentTeamMeta
+    }
 
     try {
       const wrapper = createComponent({ weeklyClaim: { status: 'pending' } })
@@ -187,7 +187,7 @@ describe('SubmitClaims', () => {
     expect(mockToast.add).toHaveBeenCalledWith({ title: 'Team not selected', color: 'error' })
   })
 
-  it('passes loading state to button when mutation is pending', async () => {
+  it('passes loading state to button when mutation is pending', () => {
     vi.mocked(useSubmitClaimMutation).mockReturnValueOnce(
       createMockMutationResponse(null, true) as ReturnType<typeof useSubmitClaimMutation>
     )
@@ -293,7 +293,7 @@ describe('SubmitClaims', () => {
       mockTeamStore.currentTeamMeta = {
         ...teamMetaBefore,
         data: { ...teamMetaBefore.data, requireWeeklyGoals }
-      } as typeof mockTeamStore.currentTeamMeta
+      }
     }
 
     beforeEach(() => setTeamRequiresWeeklyGoals(true))

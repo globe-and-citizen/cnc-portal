@@ -43,8 +43,8 @@ describe('CreateElectionForm.vue', () => {
     await wrapper.find('[data-test="endTimeInput"]').setValue('18:00')
 
     const popovers = wrapper.findAllComponents({ name: 'UPopover' })
-    await popovers[0]!.vm.$emit('update:open', true)
-    await popovers[1]!.vm.$emit('update:open', true)
+    await popovers[0].vm.$emit('update:open', true)
+    await popovers[1].vm.$emit('update:open', true)
 
     expect(vm.state.title).toBe('Election title')
     expect(vm.state.description).toBe('Election description details')
@@ -125,7 +125,7 @@ describe('CreateElectionForm.vue', () => {
     expect(popovers).toHaveLength(2)
 
     const calendarUpdate = (index: number) => {
-      const slot = popovers[index]!.vm.$slots.content as () => Array<{ props?: object }>
+      const slot = popovers[index].vm.$slots.content as () => Array<{ props?: object }>
       const props = slot()?.[0]?.props as Record<string, unknown>
       return props['onUpdate:modelValue'] as (value: CalendarDate) => void
     }

@@ -258,7 +258,7 @@ describe('InvestorPermissionsSection', () => {
     ).toBeDefined()
   })
 
-  it('[AC-US-SHER-009-05] disables role changes for a non-administrator', async () => {
+  it('[AC-US-SHER-009-05] disables role changes for a non-administrator', () => {
     mockInvestorPermissions.hasRole.data.value = false
     const wrapper = createWrapper()
 

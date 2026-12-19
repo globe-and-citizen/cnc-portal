@@ -24,7 +24,7 @@ describe('General Ledger export precision', () => {
     const options = { columns: ['quantity', 'rate'] as const }
     const columns = [...options.columns]
 
-    expect(journalLedgerRows(journal)[0]!.quantityDisplay).toBe('0.000382')
+    expect(journalLedgerRows(journal)[0].quantityDisplay).toBe('0.000382')
     expect(generalLedgerPdfTable({ journal }, undefined, { columns }).body[0]).toEqual([
       '0.000382',
       '$2,698.41899'

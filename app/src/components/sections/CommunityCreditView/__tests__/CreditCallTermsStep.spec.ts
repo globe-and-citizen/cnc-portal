@@ -74,7 +74,7 @@ describe('CreditCallTermsStep', () => {
     expect(form.period).toBe(184 * MINUTES_PER_DAY)
   })
 
-  it('shows the calendar breakdown in the preview for a months/years custom term', async () => {
+  it('shows the calendar breakdown in the preview for a months/years custom term', () => {
     const form = makeForm({
       periodMode: 'custom',
       periodVal: '6',

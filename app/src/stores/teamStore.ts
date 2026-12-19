@@ -26,7 +26,7 @@ export const useTeamStore = defineStore('team', () => {
   //   return undefined
   // })
 
-  const setCurrentTeamId = async (teamId: string) => {
+  const setCurrentTeamId = (teamId: string) => {
     log.info('Setting current team id to :', teamId)
     if (currentTeamId.value === teamId) return
     currentTeamId.value = teamId

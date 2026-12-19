@@ -84,7 +84,7 @@ const getRegularAndOvertimeHours = (
     maximumHoursPerWeek > 0
 
   const maxRegularMinutes = hasValidWeeklyLimit
-    ? Math.max(0, Math.floor((maximumHoursPerWeek as number) * 60))
+    ? Math.max(0, Math.floor(maximumHoursPerWeek * 60))
     : safeMinutes
 
   const regularMinutes = Math.min(safeMinutes, maxRegularMinutes)
@@ -216,7 +216,7 @@ export const buildWageClaimPayload = ({
 
   return {
     minutesWorked: weeklyClaim.minutesWorked,
-    employeeAddress: weeklyClaim.wage.userAddress as Address,
+    employeeAddress: weeklyClaim.wage.userAddress,
     date: BigInt(Math.floor(new Date(weeklyClaim.createdAt).getTime() / 1000)),
     wages: claimRates.map((rate) => ({
       hourlyRate: rate.hourlyRate,

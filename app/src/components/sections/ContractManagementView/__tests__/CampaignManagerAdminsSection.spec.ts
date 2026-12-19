@@ -40,7 +40,6 @@ describe('[US-CONTRACT-003] CampaignManagerAdminsSection.vue', () => {
     removeAdminMutation.error.value = null
     useReadContractFn.mockReturnValue({
       data: ref(['0x0000000000000000000000000000000000000001']),
-      refetch: vi.fn(),
       error: ref(null)
     })
   })
@@ -87,7 +86,7 @@ describe('[US-CONTRACT-003] CampaignManagerAdminsSection.vue', () => {
     expect(removeAdminMutation.mutate).toHaveBeenCalled()
   })
 
-  it('runs the addAdmin onSuccess path: resets the input and refetches admins', async () => {
+  it('clears the address input after adding an admin', async () => {
     addAdminMutation.mutate.mockImplementationOnce(
       (_v: { args: unknown[] }, opts?: { onSuccess?: () => void }) => opts?.onSuccess?.()
     )

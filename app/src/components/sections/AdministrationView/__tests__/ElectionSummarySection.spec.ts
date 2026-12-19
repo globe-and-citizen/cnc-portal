@@ -107,7 +107,7 @@ describe('[US-EL-01] ElectionSummarySection', () => {
       await form.vm.$emit('createProposal', mockElectionData)
       await new Promise((resolve) => setTimeout(resolve, 0))
 
-      const [{ args }] = mockElectionsWrites.createElection.mutateAsync.mock.calls[0]! as [
+      const [{ args }] = mockElectionsWrites.createElection.mutateAsync.mock.calls[0] as [
         { args: readonly unknown[] }
       ]
 
@@ -117,7 +117,7 @@ describe('[US-EL-01] ElectionSummarySection', () => {
       expect(addElectionNotifications).toHaveBeenCalledWith({ pathParams: { teamId: '1' } })
       expect(
         mockElectionsWrites.createElection.mutateAsync.mock.invocationCallOrder[0]
-      ).toBeLessThan(addElectionNotifications.mock.invocationCallOrder[0]!)
+      ).toBeLessThan(addElectionNotifications.mock.invocationCallOrder[0])
     })
 
     it('[AC-US-EL-01-08] stops after a rejected wallet request without requesting notifications', async () => {

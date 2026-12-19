@@ -40,15 +40,16 @@ const address = '0x1111111111111111111111111111111111111111'
 const originalApiAdapter = apiClient.defaults.adapter
 const originalExternalAdapter = externalApiClient.defaults.adapter
 
-const missingAdapter: AxiosAdapter = async (config) => {
-  throw new AxiosError('Not Found', 'ERR_BAD_REQUEST', config, undefined, {
-    status: 404,
-    statusText: 'Not Found',
-    data: {},
-    headers: {},
-    config
-  })
-}
+const missingAdapter: AxiosAdapter = (config) =>
+  Promise.reject(
+    new AxiosError('Not Found', 'ERR_BAD_REQUEST', config, undefined, {
+      status: 404,
+      statusText: 'Not Found',
+      data: {},
+      headers: {},
+      config
+    })
+  )
 
 function missingResource(expectation?: 'expected' | 'initially-expected') {
   const config = {
@@ -141,9 +142,9 @@ describe('handled HTTP 404 monitoring', () => {
 
   it('captures a required read only after retries finish and preserves its error', async () => {
     const error = missingResource()
-    const queryFn = vi.fn(async () => {
+    const queryFn = vi.fn(() => {
       expect(sentryMocks.captureException).not.toHaveBeenCalled()
-      throw error
+      return Promise.reject(error)
     })
 
     await expect(
@@ -163,9 +164,9 @@ describe('handled HTTP 404 monitoring', () => {
     let available = false
     const options = {
       queryKey: ['teams', 'list'],
-      queryFn: async () => {
-        if (!available) throw missingResource()
-        return []
+      queryFn: () => {
+        if (!available) return Promise.reject(missingResource())
+        return Promise.resolve([])
       },
       retry: false
     }
@@ -189,9 +190,7 @@ describe('handled HTTP 404 monitoring', () => {
   it('keeps an explicitly expected missing resource diagnostic even after cached success', async () => {
     const queryKey = ['teams', 'detail', { teamId: 'missing' }]
     queryClient.setQueryData(queryKey, { id: 'missing' })
-    const queryFn = async () => {
-      throw missingResource('expected')
-    }
+    const queryFn = () => Promise.reject(missingResource('expected'))
     await expect(
       queryClient.fetchQuery({ queryKey, queryFn, retry: false })
     ).rejects.toBeInstanceOf(AxiosError)
@@ -211,9 +210,7 @@ describe('handled HTTP 404 monitoring', () => {
     vi.setSystemTime(new Date('2026-11-01T12:00:00Z'))
     const options = {
       queryKey: ['balance', 'safe'],
-      queryFn: async () => {
-        throw missingResource('initially-expected')
-      },
+      queryFn: () => Promise.reject(missingResource('initially-expected')),
       retry: false
     }
     await expect(queryClient.fetchQuery(options)).rejects.toBeInstanceOf(AxiosError)
@@ -237,9 +234,7 @@ describe('handled HTTP 404 monitoring', () => {
     await expect(
       queryClient.fetchQuery({
         queryKey,
-        queryFn: async () => {
-          throw error
-        },
+        queryFn: () => Promise.reject(error),
         retry: false
       })
     ).rejects.toBe(error)
@@ -253,9 +248,7 @@ describe('handled HTTP 404 monitoring', () => {
     async (expectation) => {
       const error = missingResource(expectation)
       const mutation = queryClient.getMutationCache().build(queryClient, {
-        mutationFn: async () => {
-          throw error
-        }
+        mutationFn: () => Promise.reject(error)
       })
       await expect(mutation.execute()).rejects.toBe(error)
       expect(sentryMocks.captureException).toHaveBeenCalledTimes(expectation ? 0 : 1)
@@ -269,9 +262,7 @@ describe('handled HTTP 404 monitoring', () => {
       await expect(
         queryClient.fetchQuery({
           queryKey: ['cancelled'],
-          queryFn: async () => {
-            throw error
-          },
+          queryFn: () => Promise.reject(error),
           retry: false
         })
       ).rejects.toBe(error)

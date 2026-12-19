@@ -41,7 +41,7 @@ describe('deployContract', () => {
     mockWagmiCore.getWalletClient.mockResolvedValue(mockWalletClient)
     mockWagmiCore.waitForTransactionReceipt.mockResolvedValue({
       contractAddress: '0xDEADBEEF'
-    } as never)
+    })
   })
 
   it('deploys with the correct args and returns the new contract address', async () => {
@@ -86,7 +86,7 @@ describe('deployContract', () => {
     mockDeployContract.mockResolvedValue('0xHASH')
     mockWagmiCore.waitForTransactionReceipt.mockResolvedValueOnce({
       contractAddress: null
-    } as never)
+    })
 
     await expect(
       deployContract(mockAbi, mockBytecode, {
@@ -107,7 +107,7 @@ describe('useDeployContract', () => {
     mockWagmiCore.getWalletClient.mockResolvedValue(mockWalletClient)
     mockWagmiCore.waitForTransactionReceipt.mockResolvedValue({
       contractAddress: '0xDEADBEEF'
-    } as never)
+    })
     mockDeployContract.mockResolvedValue('0xHASH')
   })
 

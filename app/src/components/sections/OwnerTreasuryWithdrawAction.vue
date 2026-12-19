@@ -105,9 +105,7 @@ const outstandingObligationWarning = computed(() =>
     : 'This return does not cancel spending approvals. Approved expenses may lack funds until the Expense Account is funded again. Native currency and currently supported tokens are returned; other token balances may remain.'
 )
 
-const contractAddress = computed(
-  () => teamStore.getContractAddressByType(props.contractType) as Address | undefined
-)
+const contractAddress = computed(() => teamStore.getContractAddressByType(props.contractType))
 
 const abi = computed(() => (isCash.value ? cashRemunerationEip712Abi : expenseAccountEip712Abi))
 
@@ -126,8 +124,8 @@ const { isBodAction } = useBodIsBodAction(contractAddress as unknown as Address)
 const bodAddAction = useBodAddAction()
 
 const isOwner = computed(() => {
-  if (!ownerAddress.value || !userStore.address) return false
-  return String(ownerAddress.value).toLowerCase() === userStore.address.toLowerCase()
+  if (typeof ownerAddress.value !== 'string' || !userStore.address) return false
+  return ownerAddress.value.toLowerCase() === userStore.address.toLowerCase()
 })
 
 const hasTheRight = computed(() => isOwner.value || isBodAction.value)

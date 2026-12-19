@@ -133,11 +133,11 @@
 </template>
 
 <script setup lang="ts">
-import { type Address, isAddress, keccak256 } from 'viem'
 import { computed, ref, watch } from 'vue'
 import { expenseKeys, useGetExpensesQuery } from '@/queries'
 import { formatDateTime, fromUnix } from '@/utils/format'
 import { getCustomFrequency, getFrequencyType } from '@/utils/expenses/model'
+import { isAddress, keccak256 } from 'viem'
 import {
   useExpenseAccountActivateApproval,
   useExpenseAccountDeactivateApproval
@@ -160,6 +160,11 @@ const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 const toast = useToast()
 const userDataStore = useUserDataStore()
 const queryClient = useQueryClient()
+function refreshExpenses() {
+  queryClient
+    .invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+    .catch((error) => log.error('Failed to refresh expenses:', error))
+}
 const statuses = ['all', 'disabled', 'enabled', 'expired', 'limit-reached', 'unavailable']
 const selectedRadio = ref('all')
 const signatureToUpdate = ref('')
@@ -207,10 +212,8 @@ const { data: contractOwnerAddress, error: errorGetOwner } = useReadContract({
 const actionSourceAddress = computed(() => {
   const row = formattedExpenseData.value?.find((item) => item.signature === signatureToUpdate.value)
   const address = row?.data?.signedAgainstContractAddress ?? row?.signedAgainstContractAddress
-  if (typeof address === 'string' && isAddress(address)) return address as Address
-  return row?.sourceGeneration === 'previous'
-    ? undefined
-    : (expenseAccountEip712Address.value as Address | undefined)
+  if (typeof address === 'string' && isAddress(address)) return address
+  return row?.sourceGeneration === 'previous' ? undefined : expenseAccountEip712Address.value
 })
 const { mutate: executeDeactivateApproval } =
   useExpenseAccountDeactivateApproval(actionSourceAddress)
@@ -245,7 +248,7 @@ const deactivateApproval = async (row: NonNullable<typeof formattedExpenseData.v
       onSuccess: () => {
         signatureToUpdate.value = ''
         isLoadingSetStatus.value = false
-        queryClient.invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+        refreshExpenses()
         toast.add({ title: 'Approval deactivated', color: 'success' })
       },
       onError: (err) => {
@@ -271,7 +274,7 @@ const activateApproval = async (row: NonNullable<typeof formattedExpenseData.val
       onSuccess: () => {
         signatureToUpdate.value = ''
         isLoadingSetStatus.value = false
-        queryClient.invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+        refreshExpenses()
         toast.add({ title: 'Approval activated', color: 'success' })
       },
       onError: (err) => {

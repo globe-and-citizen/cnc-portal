@@ -1,7 +1,6 @@
 import { SwitchChainError, UserRejectedRequestError } from 'viem'
 import { connect, getConnection, signMessage, switchChain } from '@wagmi/core'
 import { getUser, getUserNonce } from '@/api/user.api'
-import type { Address } from 'viem'
 import { AxiosError } from 'axios'
 import { NETWORK } from '@/constant'
 import { SiweMessage } from 'siwe'
@@ -151,11 +150,13 @@ export function useSiweMutation() {
 
       userDataStore.setUserData(
         user.name || '',
-        (user.address || '') as Address,
+        user.address || '',
         user.nonce || '',
         user.imageUrl || ''
       )
-      if (userDataStore.confirmSession(accessToken)) router.push('/teams')
+      if (userDataStore.confirmSession(accessToken)) {
+        router.push('/teams').catch((error) => log.error('Failed to navigate after sign-in', error))
+      }
     },
     onError: (err) => {
       log.error('siwe error', err)
@@ -193,7 +194,7 @@ export function useSiweMutation() {
       if (err instanceof SwitchChainError) {
         return toast.add({ title: 'Something went wrong: Failed switch network', color: 'error' })
       }
-      if ((err as Error)?.name === 'ProviderNotFoundError') {
+      if (err?.name === 'ProviderNotFoundError') {
         return toast.add({
           title:
             'No wallet detected: You need to install a wallet like metamask to use the CNC Portal',

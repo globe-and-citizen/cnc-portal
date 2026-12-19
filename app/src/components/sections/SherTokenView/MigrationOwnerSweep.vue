@@ -89,7 +89,7 @@ const shareholdersWithProofs = computed(() => {
 const snapshotClaimCount = computed(() => shareholdersWithProofs.value.length)
 const shareholderCount = computed(() => props.migrationData?.shareholders?.length ?? 0)
 
-const onDispatch = async () => {
+const onDispatch = () => {
   if (snapshotClaimCount.value === 0) {
     toast.add({
       title: 'Migration proofs unavailable',
@@ -102,7 +102,7 @@ const onDispatch = async () => {
   sweep.mutate(
     {
       investorAddress: props.investorAddress,
-      holders: shareholdersWithProofs.value.map((sh) => sh.shareholder as Address),
+      holders: shareholdersWithProofs.value.map((sh) => sh.shareholder),
       amounts: shareholdersWithProofs.value.map((sh) => BigInt(sh.amount)),
       proofs: shareholdersWithProofs.value.map(
         (sh) => props.migrationData?.proofs[sh.shareholder.toLowerCase()] ?? []

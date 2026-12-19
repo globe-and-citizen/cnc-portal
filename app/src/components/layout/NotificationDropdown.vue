@@ -99,23 +99,19 @@ const paginatedNotifications = computed(() => {
 })
 
 const redirect = (notification: Notification) => {
-  if (notification.resource) {
-    const resourceArr = notification.resource.split('/')
-    switch (resourceArr[0]) {
-      case 'teams':
-        router.push(`/${notification.resource}`)
-        break
-      case 'elections':
-        router.push(`/teams/${resourceArr[1]}/administration/bod-elections`)
-        break
-    }
-  }
+  if (!notification.resource) return
 
-  return false
+  const [resource, teamId] = notification.resource.split('/')
+  switch (resource) {
+    case 'teams':
+      return router.push(`/${notification.resource}`)
+    case 'elections':
+      return router.push(`/teams/${teamId}/administration/bod-elections`)
+  }
 }
 
 const handleNotification = async (notification: Notification) => {
   await updateNotification({ pathParams: { id: notification.id } })
-  redirect(notification)
+  return redirect(notification)
 }
 </script>

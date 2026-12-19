@@ -67,7 +67,7 @@ describe('Safe swap transaction fees', () => {
 
   it('books the entire fee once when the sold amount is split across several transfers', () => {
     const rows = history().slice(0, 3)
-    const sold = rows[1]!
+    const sold = rows[1]
     sold.value = '3000000'
     rows.splice(2, 0, { ...sold, transferId: `${tx(2)}-2`, value: '17000000' })
 

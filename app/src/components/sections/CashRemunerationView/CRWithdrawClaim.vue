@@ -82,8 +82,8 @@ const chainId = useChainId()
 const { mutateAsync: syncWeeklyClaim, error: syncWeeklyClaimError } = useSyncWeeklyClaimsMutation()
 
 const getTokenAddress = (type: string): Address => {
-  if (type === 'native') return zeroAddress as Address
-  if (type === 'usdc') return USDC_ADDRESS as Address
+  if (type === 'native') return zeroAddress
+  if (type === 'usdc') return USDC_ADDRESS
   return teamStore.getInvestorAddress() as Address
 }
 
@@ -91,8 +91,7 @@ const withdrawClaim = async () => {
   if (withdrawTx.isPending.value || isTeamArchived.value) return
   if (props.weeklyClaim.status !== 'signed' || !props.weeklyClaim.signature) return
 
-  const currentContract = teamStore.getContractAddressByType('CashRemunerationEIP712') as
-    Address | undefined
+  const currentContract = teamStore.getContractAddressByType('CashRemunerationEIP712')
 
   if (!currentContract) {
     toast.add({ title: 'Cash Remuneration EIP712 contract address not found', color: 'error' })
@@ -153,7 +152,7 @@ const withdrawClaim = async () => {
         address: currentContract,
         abi: cashRemunerationEip712Abi,
         functionName: 'owner'
-      }) as Promise<Address>
+      })
     ])
 
     if (recovered.toLowerCase() !== contractOwner.toLowerCase()) {
@@ -179,22 +178,28 @@ const withdrawClaim = async () => {
     return
   }
 
+  const handleWithdrawSuccess = async () => {
+    toast.add({ title: 'Claim withdrawn', color: 'success' })
+
+    if (teamStore.currentTeamId) {
+      await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId } })
+
+      if (syncWeeklyClaimError.value) {
+        toast.add({ title: 'Failed to update Claim status', color: 'error' })
+      }
+    }
+
+    emit('claim-withdrawn')
+  }
+
   // withdraw
   withdrawTx.mutate(
     { args: [claimData, signature] },
     {
-      onSuccess: async () => {
-        toast.add({ title: 'Claim withdrawn', color: 'success' })
-
-        if (teamStore.currentTeamId) {
-          await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId } })
-
-          if (syncWeeklyClaimError.value) {
-            toast.add({ title: 'Failed to update Claim status', color: 'error' })
-          }
-        }
-
-        emit('claim-withdrawn')
+      onSuccess: () => {
+        void handleWithdrawSuccess().catch((error: unknown) => {
+          log.error('Failed to update Claim status', error)
+        })
       },
       onError: (error) => {
         log.error('Withdraw error', error)

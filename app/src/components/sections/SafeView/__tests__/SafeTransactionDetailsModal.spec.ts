@@ -126,6 +126,17 @@ describe('Safe transaction details', () => {
     expect(wrapper.text()).toContain('2 -> 3')
   })
 
+  it('does not render an object as decoded transaction text', () => {
+    const wrapper = details({
+      dataDecoded: {
+        method: 'addOwnerWithThreshold',
+        parameters: [parameter('_owner', { invalid: true } as unknown as string)]
+      }
+    })
+    expect(wrapper.text()).toContain('...')
+    expect(wrapper.text()).not.toContain('[object Object]')
+  })
+
   it.each([
     'addOwnerWithThreshold',
     'removeOwner',

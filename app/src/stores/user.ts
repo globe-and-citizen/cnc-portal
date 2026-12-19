@@ -54,7 +54,7 @@ export const useUserDataStore = defineStore('user', () => {
 
   function clearUserData() {
     setSessionToken(null)
-    setUserData('', '' as Address, '', '')
+    setUserData('', '', '', '')
   }
 
   function confirmSession(checkedToken: string) {

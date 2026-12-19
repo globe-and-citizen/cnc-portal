@@ -1,4 +1,3 @@
-import { type Address, encodeFunctionData, erc20Abi, zeroAddress } from 'viem'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   buildOwnerManagementTransactions,
@@ -8,6 +7,7 @@ import {
   proposeSafeTransaction,
   waitForTransaction
 } from '@/lib/safe/transactions'
+import { encodeFunctionData, erc20Abi, zeroAddress } from 'viem'
 import type { SafeSdkInstance } from '@/types/safe.mutation'
 import externalApiClient from '@/lib/external.axios'
 
@@ -41,7 +41,7 @@ describe('proposeSafeTransaction', () => {
       transactionData: [{ to: zeroAddress, value: '0', data: '0x', operation: 0 }],
       chainId: 137,
       safeAddress: LOWERCASE_SAFE_ADDRESS,
-      signer: '0x1111111111111111111111111111111111111111' as Address
+      signer: '0x1111111111111111111111111111111111111111'
     })
 
     expect(post).toHaveBeenCalledWith(

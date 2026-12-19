@@ -94,7 +94,7 @@ const reflectClamp = (
   parsed: number
 ) => {
   if (String(raw) === String(parsed)) return
-  nextTick(() => {
+  return nextTick(() => {
     if (input?.inputRef) input.inputRef.value = String(parsed)
   })
 }
@@ -102,12 +102,12 @@ const reflectClamp = (
 const handlePercentageUpdate = (value: string | number) => {
   const parsed = parseInput(value)
   emit('update:percentage', parsed)
-  reflectClamp(percentageInput.value, value, parsed)
+  return reflectClamp(percentageInput.value, value, parsed)
 }
 
 const handleAmountUpdate = (value: string | number) => {
   const parsed = parseInput(value)
   emit('update:amount', parsed)
-  reflectClamp(amountInput.value, value, parsed)
+  return reflectClamp(amountInput.value, value, parsed)
 }
 </script>

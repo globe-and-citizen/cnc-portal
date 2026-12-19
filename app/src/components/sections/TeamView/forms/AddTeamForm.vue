@@ -219,7 +219,7 @@ const stepperItems = computed(() => [
 // Navigation Functions
 const navigateToTeam = () => {
   if (createdTeamData.value?.id) {
-    router.push(`/teams/${createdTeamData.value.id}`)
+    return router.push(`/teams/${createdTeamData.value.id}`)
   }
 }
 
