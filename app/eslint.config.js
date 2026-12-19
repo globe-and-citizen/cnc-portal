@@ -260,6 +260,8 @@ const appConfig = await withVueTs([
   {
     name: 'app/files-to-ignore',
     ignores: [
+      'auto-imports.d.ts',
+      'components.d.ts',
       '**/dist/**',
       '**/dist-ssr/**',
       '**/dist-widget/**',
@@ -269,7 +271,7 @@ const appConfig = await withVueTs([
     ]
   },
   ...pluginVue.configs['flat/recommended-error'],
-  vueTsConfigs.recommended,
+  vueTsConfigs.recommendedTypeCheckedOnly,
   {
     name: 'app/vitest-tests',
     files: testFiles,
