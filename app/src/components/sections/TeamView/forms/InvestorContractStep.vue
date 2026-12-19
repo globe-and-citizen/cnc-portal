@@ -141,6 +141,16 @@ const investorContractInput = ref({
 const canDeploy = computed(
   () => !!investorContractInput.value.name && !!investorContractInput.value.symbol
 )
+
+const onRegistrationSuccess = async () => {
+  await invalidateQueries()
+  toast.add({
+    title: 'Officer contracts deployed and synced successfully',
+    color: 'success'
+  })
+  emits('contractDeployed')
+}
+
 const onSubmit = () => {
   const teamId = props.team.id
 
@@ -158,13 +168,8 @@ const onSubmit = () => {
             }
           },
           {
-            onSuccess: async () => {
-              await invalidateQueries()
-              toast.add({
-                title: 'Officer contracts deployed and synced successfully',
-                color: 'success'
-              })
-              emits('contractDeployed')
+            onSuccess: () => {
+              void onRegistrationSuccess()
             }
           }
         )

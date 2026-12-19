@@ -200,6 +200,12 @@ const onStakePayloadUpdate = (payload: StakePayload) => {
   stakeContext.totalSupply = payload.totalSupply
 }
 
+const onMintSuccess = async () => {
+  toast.add({ title: 'Tokens issued successfully', color: 'success' })
+  await queryClient.invalidateQueries({ queryKey: ['readContract'] })
+  emit('close-modal')
+}
+
 const onSubmit = () => {
   if (issuedAmount.value === null || issuedAmount.value <= 0 || !isAddress(state.address)) return
 
@@ -207,10 +213,8 @@ const onSubmit = () => {
   mint(
     { args: [state.address, parseUnits(String(issuedAmount.value), TOKEN_DECIMALS)] },
     {
-      onSuccess: async () => {
-        toast.add({ title: 'Tokens issued successfully', color: 'success' })
-        await queryClient.invalidateQueries({ queryKey: ['readContract'] })
-        emit('close-modal')
+      onSuccess: () => {
+        void onMintSuccess()
       },
       onError: (error) => {
         log.error('Failed to mint', error)

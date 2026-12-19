@@ -167,6 +167,17 @@ describe('CRWithdrawClaim', () => {
     expect(wrapper.emitted('claim-withdrawn')).toBeTruthy()
   })
 
+  it('does not emit a synchronized claim when the synchronization rejects', async () => {
+    const error = new Error('Sync failed')
+    mockSyncWeeklyClaimsMutation.mutateAsync.mockRejectedValueOnce(error)
+
+    createWrapper()
+    await clickWithdrawButton()
+
+    expect(mockLog.error).toHaveBeenCalledWith('Failed to update Claim status', error)
+    expect(wrapper.emitted('claim-withdrawn')).toBeUndefined()
+  })
+
   it('withdraws and emits from dropdown when owner', async () => {
     createWrapper({ isDropDown: true, isClaimOwner: true })
 

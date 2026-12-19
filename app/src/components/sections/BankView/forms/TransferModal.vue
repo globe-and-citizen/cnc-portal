@@ -222,7 +222,7 @@ const handleTransfer = (data: {
     return
   }
 
-  const onSuccess = async () => {
+  const handleTransferSuccess = async () => {
     toast.add({ title: 'Transferred successfully', color: 'success' })
 
     // Native and ERC-20 amounts share one query per contract, so both transfer
@@ -233,6 +233,10 @@ const handleTransfer = (data: {
     await queryClient.invalidateQueries({ queryKey: bankEventKeys.all })
 
     resetTransferValues()
+  }
+
+  const onSuccess = () => {
+    void handleTransferSuccess()
   }
 
   const onError = (error: unknown) => {

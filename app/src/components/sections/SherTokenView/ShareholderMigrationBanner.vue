@@ -97,6 +97,11 @@ const showBanner = computed(() => {
   return needsSnapshotRepair.value
 })
 
+const refreshMigrationData = async () => {
+  await refetchMigrationRoot()
+  await queryClient.invalidateQueries({ queryKey: ['contracts'] })
+}
+
 const onRun = () => {
   if (!previousOfficerAddress.value || !currentInvestorAddress.value) return
   const teamId = teamStore.currentTeamId
@@ -110,9 +115,8 @@ const onRun = () => {
       newInvestorAddress: currentInvestorAddress.value
     },
     {
-      onSuccess: async () => {
-        await refetchMigrationRoot()
-        await queryClient.invalidateQueries({ queryKey: ['contracts'] })
+      onSuccess: () => {
+        void refreshMigrationData()
       }
     }
   )

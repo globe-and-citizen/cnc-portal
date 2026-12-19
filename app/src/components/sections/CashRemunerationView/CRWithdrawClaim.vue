@@ -178,22 +178,28 @@ const withdrawClaim = async () => {
     return
   }
 
+  const handleWithdrawSuccess = async () => {
+    toast.add({ title: 'Claim withdrawn', color: 'success' })
+
+    if (teamStore.currentTeamId) {
+      await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId } })
+
+      if (syncWeeklyClaimError.value) {
+        toast.add({ title: 'Failed to update Claim status', color: 'error' })
+      }
+    }
+
+    emit('claim-withdrawn')
+  }
+
   // withdraw
   withdrawTx.mutate(
     { args: [claimData, signature] },
     {
-      onSuccess: async () => {
-        toast.add({ title: 'Claim withdrawn', color: 'success' })
-
-        if (teamStore.currentTeamId) {
-          await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId } })
-
-          if (syncWeeklyClaimError.value) {
-            toast.add({ title: 'Failed to update Claim status', color: 'error' })
-          }
-        }
-
-        emit('claim-withdrawn')
+      onSuccess: () => {
+        void handleWithdrawSuccess().catch((error: unknown) => {
+          log.error('Failed to update Claim status', error)
+        })
       },
       onError: (error) => {
         log.error('Withdraw error', error)

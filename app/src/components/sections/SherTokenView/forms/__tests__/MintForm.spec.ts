@@ -5,6 +5,7 @@ import {
   mockInvestorWrites,
   mockTeamStore,
   mockToast,
+  useQueryClientFn,
   useReadContractFn
 } from '@/tests/mocks'
 import MintForm from '../MintForm.vue'
@@ -335,15 +336,23 @@ describe('MintForm.vue', () => {
     expect(wrapper.text()).toContain('Transaction failed')
   })
 
-  it('closes modal after mint mutation resolves', async () => {
+  it('waits for invalidation before closing the modal', async () => {
     const wrapper = mountForm()
+    const queryClient = useQueryClientFn.mock.results.at(-1)?.value
+    let resolveInvalidation!: () => void
+    const invalidation = new Promise<void>((resolve) => (resolveInvalidation = resolve))
+    queryClient.invalidateQueries.mockReturnValueOnce(invalidation)
+
     await wrapper.find('[data-test="emit-member-input"]').trigger('click')
     await wrapper.find('[data-test="add-mode-button"]').trigger('click')
     await wrapper.find('[data-test="amount-input"]').setValue('10')
     await settle()
     await wrapper.find('form').trigger('submit')
     await flushPromises()
+    expect(wrapper.emitted('close-modal')).toBeFalsy()
 
+    resolveInvalidation()
+    await flushPromises()
     expect(wrapper.emitted('close-modal')).toBeTruthy()
   })
 })
