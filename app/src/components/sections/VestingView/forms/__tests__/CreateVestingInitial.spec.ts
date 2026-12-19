@@ -1,8 +1,8 @@
+import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { createTestingPinia } from '@pinia/testing'
 import CreateVesting from '@/components/sections/VestingView/forms/CreateVesting.vue'
 import SelectMemberInput from '@/components/ui/inputs/SelectMemberInput.vue'
+import { createTestingPinia } from '@pinia/testing'
 import { resetContractMocks } from '@/tests/mocks'
 
 describe('CreateVesting.vue — configuration', () => {
@@ -70,5 +70,18 @@ describe('CreateVesting.vue — configuration', () => {
     await flushPromises()
 
     expect(wrapper.text()).not.toContain('Choose a valid team member')
+  })
+  it('returns to custom calendar dates after selecting a duration preset', async () => {
+    const preset = wrapper.get('[data-test="duration-12"]')
+    const custom = wrapper.get('[data-test="duration-custom"]')
+    await preset.trigger('click')
+    expect(preset.attributes('aria-checked')).toBe('true')
+    await wrapper.get('[data-test="cliff-12"]').trigger('click')
+    expect(wrapper.get('[data-test="claim-preview"]').text()).toContain(
+      'Accrued shares become claimable when the cliff ends.'
+    )
+    await custom.trigger('click')
+    expect(custom.attributes('aria-checked')).toBe('true')
+    expect(preset.attributes('aria-checked')).toBe('false')
   })
 })

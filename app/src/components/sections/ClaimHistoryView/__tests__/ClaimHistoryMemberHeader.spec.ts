@@ -1,6 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import ClaimHistoryMemberHeader from '@/components/sections/ClaimHistoryView/ClaimHistoryMemberHeader.vue'
-import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import {
   mockRouterPush,
   mockTeamData,
@@ -8,6 +6,8 @@ import {
   mockUseClipboard,
   renderWithProviders
 } from '@/tests/mocks'
+import AddressTooltip from '@/components/ui/AddressTooltip.vue'
+import ClaimHistoryMemberHeader from '@/components/sections/ClaimHistoryView/ClaimHistoryMemberHeader.vue'
 
 describe('ClaimHistoryMemberHeader', () => {
   const baseMembers = [...mockTeamData.members]
@@ -142,7 +142,7 @@ describe('ClaimHistoryMemberHeader', () => {
   it('uses an abbreviated address as the selector label for a member without a name', () => {
     const member = baseMembers[0]
     if (!member) throw new Error('Mock member data is required')
-    mockTeamStore.currentTeamMeta.data!.members = [{ ...member, name: '' }]
+    mockTeamStore.currentTeamMeta.data.members = [{ ...member, name: '' }]
 
     const wrapper = createWrapper(member.address)
     const selector = wrapper.findComponent({ name: 'USelectMenu' })

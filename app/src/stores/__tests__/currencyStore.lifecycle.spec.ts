@@ -1,16 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createPinia } from 'pinia'
-import { computed, defineComponent, h, nextTick } from 'vue'
-import { mount, type VueWrapper } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { type VueWrapper, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { computed, defineComponent, h, nextTick } from 'vue'
 import { SUPPORTED_TOKENS } from '@/constant'
+import TokenPriceStatusAlert from '@/components/ui/TokenPriceStatusAlert.vue'
+import { createPinia } from 'pinia'
 import externalApiClient from '@/lib/external.axios'
+import { formatCurrencyShort } from '@/utils/currency/display'
+import { mockTeamStore } from '@/tests/mocks'
 import { useCurrencyStore as useMockedCurrencyStore } from '@/stores'
 import { useQueryFn } from '@/tests/mocks/composables.mock'
-import { mockTeamStore } from '@/tests/mocks'
 import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
-import { formatCurrencyShort } from '@/utils/currency/display'
-import TokenPriceStatusAlert from '@/components/ui/TokenPriceStatusAlert.vue'
 
 const { useCurrencyStore } =
   await vi.importActual<typeof import('../currencyStore')>('../currencyStore')
@@ -66,9 +66,10 @@ afterEach(() => {
 describe('real currency queries, store, presentation and recovery UI', () => {
   it('[AC-US-BANK-003-10] keeps a failed quote unavailable and retries only failed observers through Try again', async () => {
     let fail = true
-    const get = vi.spyOn(externalApiClient, 'get').mockImplementation(async (url) => {
-      if (url.endsWith('/' + native.coingeckoId) && fail) throw new Error('Price unavailable')
-      return { data: quote() }
+    const get = vi.spyOn(externalApiClient, 'get').mockImplementation((url) => {
+      if (url.endsWith('/' + native.coingeckoId) && fail)
+        return Promise.reject(new Error('Price unavailable'))
+      return Promise.resolve({ data: quote() })
     })
     setup()
     await vi.waitFor(() =>
@@ -110,7 +111,7 @@ describe('real currency queries, store, presentation and recovery UI', () => {
     setup()
     await vi.waitFor(() => expect(store.getTokenPrice('native')).toBe(2))
     const requests = get.mock.calls.length
-    await store.setCurrency('EUR')
+    store.setCurrency('EUR')
     await nextTick()
     expect(store.getTokenPrice('native')).toBe(3)
     expect(store.getTokenInfo('native')?.prices.find(({ id }) => id === 'local')?.price).toBe(3)
@@ -137,7 +138,7 @@ describe('real currency queries, store, presentation and recovery UI', () => {
     const body = quote()
     delete (body.market_data.current_price as Partial<typeof body.market_data.current_price>).eur
     client.setQueryData(['price', native.coingeckoId], body)
-    await store.setCurrency('EUR')
+    store.setCurrency('EUR')
     await vi.waitFor(() => expect(store.getTokenPrice('native')).toBeNull())
     expect(store.getTokenInfo('native')?.prices.find(({ id }) => id === 'local')?.price).toBeNull()
     expect(wrapper.get('[data-test="fiat-value"]').text()).toBe('—')

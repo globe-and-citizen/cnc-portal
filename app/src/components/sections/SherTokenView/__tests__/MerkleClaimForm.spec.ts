@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
 import { type Address, type Hex } from 'viem'
-import MerkleClaimForm from '../MerkleClaimForm.vue'
-import { useClaimMigrationMutation } from '@/composables/investor/useClaimMigration'
-import type { InvestorMigration } from '@/queries/investorMigration.queries'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockToast, renderWithProviders } from '@/tests/mocks'
+import type { InvestorMigration } from '@/queries/investorMigration.queries'
+import MerkleClaimForm from '../MerkleClaimForm.vue'
+import { ref } from 'vue'
+import { useClaimMigrationMutation } from '@/composables/investor/useClaimMigration'
 
 vi.mock('@/composables/investor/useClaimMigration', () => ({
   useClaimMigrationMutation: vi.fn()
@@ -13,7 +13,7 @@ vi.mock('@/composables/investor/useClaimMigration', () => ({
 const INVESTOR_ADDRESS = '0x4234567890123456789012345678901234567890' as Address
 const SHAREHOLDER = '0x1111111111111111111111111111111111111111' as Address
 const OUTSIDER = '0x2222222222222222222222222222222222222222' as Address
-const PROOF = [`0x${'2'.repeat(64)}` as Hex]
+const PROOF: Hex[] = [`0x${'2'.repeat(64)}`]
 
 const migrationData: InvestorMigration = {
   id: 1,

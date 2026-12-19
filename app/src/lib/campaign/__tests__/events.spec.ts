@@ -1,15 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockGetLogs } from '@/tests/mocks/viem.actions.mock'
 import {
-  fetchCampaignLogs,
-  groupCampaignEventsByCode,
   AD_CAMPAIGN_CREATED_EVENT,
-  PAYMENT_RELEASED_EVENT,
   BUDGET_WITHDRAWN_EVENT,
+  type CampaignEventLogs,
+  PAYMENT_RELEASED_EVENT,
   PAYMENT_RELEASED_ON_WITHDRAW_APPROVAL_EVENT,
-  type CampaignEventLogs
+  fetchCampaignLogs,
+  groupCampaignEventsByCode
 } from '@/lib/campaign/events'
 import type { Address, PublicClient } from 'viem'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockGetLogs } from '@/tests/mocks/viem.actions.mock'
 
 const emptyLogs: CampaignEventLogs = {
   adCreated: [],
@@ -43,7 +43,7 @@ describe('groupCampaignEventsByCode', () => {
     })
 
     expect(result.C1).toHaveLength(4)
-    expect(result.C1!.map((e) => e.eventName)).toEqual([
+    expect(result.C1.map((e) => e.eventName)).toEqual([
       'AdCampaignCreated',
       'PaymentReleased',
       'BudgetWithdrawn',
@@ -73,7 +73,7 @@ describe('groupCampaignEventsByCode', () => {
       ...emptyLogs,
       adCreated: [{ args: { campaignCode: 'big', budget: huge } }]
     })
-    const event = result.big![0]
+    const event = result.big[0]
     expect(event.eventName).toBe('AdCampaignCreated')
     if (event.eventName === 'AdCampaignCreated') {
       expect(event.budget).toBe(huge)

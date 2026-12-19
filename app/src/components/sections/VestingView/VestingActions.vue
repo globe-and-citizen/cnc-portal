@@ -26,7 +26,7 @@
       :ui="{ content: 'sm:max-w-5xl' }"
     >
       <template #body>
-        <CreateVesting v-if="teamStore.currentTeamId" @closeAddVestingModal="handleClose" />
+        <CreateVesting v-if="teamStore.currentTeamId" @close-add-vesting-modal="handleClose" />
       </template>
     </UModal>
   </div>
@@ -34,9 +34,9 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useTeamStore, useUserDataStore } from '@/stores'
 import CreateVesting from '@/components/sections/VestingView/forms/CreateVesting.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 
 const addVestingModal = ref({ mount: false, show: false })
 const userStore = useUserDataStore()

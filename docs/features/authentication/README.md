@@ -265,7 +265,7 @@ reserved.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `48c3250a1bb32813ef410f1d21d559329560603b`
+**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
 
 - [Network lock screen](../../../app/src/components/layout/NetworkLockScreen.vue),
   [network-lock tests](../../../app/src/components/layout/__tests__/NetworkLockScreen.spec.ts),

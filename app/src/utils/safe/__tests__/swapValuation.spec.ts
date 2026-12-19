@@ -1,17 +1,17 @@
-import { describe, expect, it } from 'vitest'
-import { parseUnits, zeroAddress } from 'viem'
 import { SUPPORTED_TOKENS, USDC_ADDRESS } from '@/constant'
-import type { CowOrder } from '@/types/cow'
 import type { SafeClientBalance, SafeIncomingTransfer } from '@/types/safe'
-import type { SafeCostBasis } from '../costBasis'
-import { SAFE_NATIVE_ASSET } from '../swapTransfers'
 import {
+  type SafeSwapValuationSources,
   buildSafeCostBasis,
   safeCostBasisRateRequests,
   safeSwapCoinIds,
-  safeSwapTransfers,
-  type SafeSwapValuationSources
+  safeSwapTransfers
 } from '../swapValuation'
+import { describe, expect, it } from 'vitest'
+import { parseUnits, zeroAddress } from 'viem'
+import type { CowOrder } from '@/types/cow'
+import { SAFE_NATIVE_ASSET } from '../swapTransfers'
+import type { SafeCostBasis } from '../costBasis'
 
 const SAFE = '0x5AFE00000000000000000000000000000000cafe'
 const USDC = USDC_ADDRESS.toLowerCase()
@@ -42,17 +42,17 @@ const swap = ({
     type: asset === SAFE_NATIVE_ASSET ? 'ETHER_TRANSFER' : 'ERC20_TRANSFER',
     executionDate: '2026-06-01T12:00:00Z',
     blockNumber: 1,
-    transactionHash: txHash!,
+    transactionHash: txHash,
     from: index === 0 ? SAFE : '0xsettlement',
     to: index === 0 ? '0xsettlement' : SAFE,
-    value: parseUnits(amount!, asset === USDC ? 6 : 18).toString(),
+    value: parseUnits(amount, asset === USDC ? 6 : 18).toString(),
     tokenAddress: asset === SAFE_NATIVE_ASSET ? null : asset,
     tokenInfo:
       asset === SAFE_NATIVE_ASSET
         ? undefined
         : {
             type: 'ERC20',
-            address: asset!,
+            address: asset,
             name: asset === USDC ? 'USDC' : 'WETH',
             symbol: asset === USDC ? 'USDC' : 'WETH',
             decimals: asset === USDC ? 6 : 18
@@ -112,7 +112,7 @@ describe('[US-SAFE-007] Safe swap valuation', () => {
     const first = swap({ txHash: '0xfirst' })
     const second = swap({ txHash: '0xsecond', sell: WETH, buy: USDC })
     const roundTrip = swap({ txHash: '0xround', buy: USDC })
-    const rows = [first[0]!, second[0]!, roundTrip[0]!, second[1]!, first[1]!, roundTrip[1]!]
+    const rows = [first[0], second[0], roundTrip[0], second[1], first[1], roundTrip[1]]
     const selected = safeSwapTransfers(rows, SAFE)
 
     expect(selected).toEqual([first[0], second[0], second[1], first[1]])
@@ -165,7 +165,7 @@ describe('[US-SAFE-007] Safe swap valuation', () => {
 
   it('adds fees from several fulfilled orders after netting a sold-token refund', () => {
     const rows = swap()
-    const refund = { ...rows[0]!, from: rows[0]!.to, to: SAFE, value: '10000000' }
+    const refund = { ...rows[0], from: rows[0].to, to: SAFE, value: '10000000' }
     const basis = buildSafeCostBasis(
       funded([...rows, refund]),
       sources({ orders: [{ txHash: '0xswap', data: [order(), order({ executedFee: '500000' })] }] })
@@ -188,14 +188,14 @@ describe('[US-SAFE-007] Safe swap valuation', () => {
 describe('[US-SAFE-007] Safe cost basis valuation', () => {
   const [sold, bought] = swap()
   const deposit = {
-    ...sold!,
+    ...sold,
     from: '0xfunder',
     to: SAFE,
     transactionHash: '0xdeposit',
     blockNumber: 0
   }
   const payment = {
-    ...bought!,
+    ...bought,
     from: SAFE,
     to: '0xvendor',
     transactionHash: '0xpayment',
@@ -203,7 +203,7 @@ describe('[US-SAFE-007] Safe cost basis valuation', () => {
     blockNumber: 2,
     value: parseUnits('0.1', 18).toString()
   }
-  const movements = [payment, sold!, bought!, deposit]
+  const movements = [payment, sold, bought, deposit]
 
   it('[AC-US-SAFE-007-03] requests once each quote the cost basis reads', () => {
     expect(safeCostBasisRateRequests(movements, sources())).toEqual([

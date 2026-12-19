@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises } from '@vue/test-utils'
-import type { Ref } from 'vue'
-import { renderWithProviders } from '@/tests/mocks'
-import { mockRoute } from '@/tests/mocks/router.mock'
-import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
-import { makeJournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
-import { presentSummary } from '@/utils/accounting/presenter'
 import type { JournalEntry } from '@/utils/accounting/types'
+import type { Ref } from 'vue'
 import SummaryView from '../SummaryView.vue'
+import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
+import { flushPromises } from '@vue/test-utils'
+import { makeJournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import { mockRoute } from '@/tests/mocks/router.mock'
+import { presentSummary } from '@/utils/accounting/presenter'
+import { renderWithProviders } from '@/tests/mocks'
 
 const state = vi.hoisted(() => ({
   journal: null as Ref<JournalEntry[]> | null,
@@ -163,7 +163,7 @@ describe('US-ACCT-004 Summary export period', () => {
 
     await view.get('[data-test="generate-pdf"]').trigger('click')
 
-    const [specs, options] = state.exportPdf.mock.calls[0]!
+    const [specs, options] = state.exportPdf.mock.calls[0]
     expect(specs).toHaveLength(6)
     for (const spec of specs) {
       expect(spec.from.getTime()).toBe(PERIOD_START.getTime())
@@ -182,7 +182,7 @@ describe('US-ACCT-004 Summary export period', () => {
 
     await view.get('[data-test="generate-excel"]').trigger('click')
 
-    const [specs, filename] = state.exportExcel.mock.calls[0]!
+    const [specs, filename] = state.exportExcel.mock.calls[0]
     expect(specs[0].from.getTime()).toBe(PERIOD_START.getTime())
     expect(filename).toMatch(/^Accounting Report - Jan 1, 2026 – Jan 31, 2026\.xlsx$/)
   })
@@ -202,7 +202,7 @@ describe('US-ACCT-004 Summary export period', () => {
 
     await view.get('[data-test="generate-pdf"]').trigger('click')
 
-    const [specs, options] = state.exportPdf.mock.calls[0]!
+    const [specs, options] = state.exportPdf.mock.calls[0]
     expect(specs[0]).toEqual({ key: 'summary', from: null, to: null, asOf: null })
     expect(options.filename).toBe('Accounting Report.pdf')
     expect(options).not.toHaveProperty('coverage')
@@ -260,7 +260,7 @@ describe('Summary export sections', () => {
 
     expect(view.get(toggleAll).text()).toBe('Deselect all')
     await view.get('[data-test="generate-pdf"]').trigger('click')
-    expect(state.exportPdf.mock.calls[0]![0]).toHaveLength(6)
+    expect(state.exportPdf.mock.calls[0][0]).toHaveLength(6)
   })
 
   it('offers Account Assignments and exports it with the other sections', async () => {
@@ -269,7 +269,7 @@ describe('Summary export sections', () => {
 
     await view.get('[data-test="generate-pdf"]').trigger('click')
 
-    const specs = state.exportPdf.mock.calls[0]![0] as { key: string }[]
+    const specs = state.exportPdf.mock.calls[0][0] as { key: string }[]
     expect(specs.map((spec) => spec.key)).toContain('assignments')
   })
 })

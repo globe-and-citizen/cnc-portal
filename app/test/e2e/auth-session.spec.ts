@@ -1,6 +1,6 @@
-import type { Page } from '@playwright/test'
-import { json, stubBackend } from './e2e-page'
 import { expect, test } from './fixtures/mocked'
+import { json, stubBackend } from './e2e-page'
+import type { Page } from '@playwright/test'
 
 const user = {
   address: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266' as const,
@@ -51,7 +51,7 @@ test.describe(
       await stubBackend(page, {
         user,
         team: {},
-        respond: async (path) => {
+        respond: (path) => {
           if (path === '/api/teams') return json([])
           if (path !== '/api/auth/token') return
           requests++
@@ -106,7 +106,7 @@ test.describe(
         await stubBackend(page, {
           user,
           team: {},
-          respond: async (path) => {
+          respond: (path) => {
             if (path === '/api/teams') return json([])
             if (!failing) return
             if (step === 'nonce' && path.startsWith('/api/user/nonce/')) {

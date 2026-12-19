@@ -1,17 +1,17 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
-import { nextTick, ref, defineComponent } from 'vue'
-import { useStorage } from '@vueuse/core'
-import type { Address } from 'viem'
-import SafeBalanceSection from '../SafeBalanceSection.vue'
+import { type VueWrapper, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, nextTick, ref } from 'vue'
 import {
-  mockUseContractBalance,
-  mockUseAccount,
   makeTokenBalance,
+  mockUseAccount,
+  mockUseContractBalance,
   useQueryClientFn
 } from '@/tests/mocks'
-import { mockUserStore } from '@/tests/mocks/store.mock'
+import type { Address } from 'viem'
+import SafeBalanceSection from '../SafeBalanceSection.vue'
 import { mockUseSafeBalances } from '@/tests/mocks/safeBalances.mock'
+import { mockUserStore } from '@/tests/mocks/store.mock'
+import { useStorage } from '@vueuse/core'
 
 // Mock @iconify/vue
 vi.mock('@iconify/vue', () => ({
@@ -163,10 +163,8 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
 
     // Configure global contract balance mock
     mockUseContractBalance.isLoading.value = false
-    mockUseContractBalance.balances.value =
-      MOCK_DATA.balances as typeof mockUseContractBalance.balances.value
-    mockUseContractBalance.total.value =
-      MOCK_DATA.total as typeof mockUseContractBalance.total.value
+    mockUseContractBalance.balances.value = MOCK_DATA.balances
+    mockUseContractBalance.total.value = MOCK_DATA.total
 
     mockuseGetSafeInfoQuery.mockReturnValue({
       data: mockSafeInfo,
@@ -189,9 +187,9 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
 
     mockUserStore.address = MOCK_DATA.safeInfo.owners[0]!
 
-    vi.mocked(useStorage).mockReturnValue(mockCurrency as never)
+    vi.mocked(useStorage).mockReturnValue(mockCurrency)
     useQueryClientFn.mockReturnValue({
-      invalidateQueries: vi.fn(async () => undefined),
+      invalidateQueries: vi.fn(() => Promise.resolve(undefined)),
       getQueryData: vi.fn(() => undefined),
       setQueryData: vi.fn(() => undefined),
       removeQueries: vi.fn(() => undefined)
@@ -279,7 +277,7 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
   describe('Tokens Computation', () => {
     it('lists an unpriced token with an unavailable fiat estimate', async () => {
       // An unpriced token remains selectable by its known quantity.
-      const sourceBalance = mockUseContractBalance.balances.value[0]!
+      const sourceBalance = mockUseContractBalance.balances.value[0]
       const unpriced = makeTokenBalance({
         token: sourceBalance.token,
         amount: sourceBalance.amount

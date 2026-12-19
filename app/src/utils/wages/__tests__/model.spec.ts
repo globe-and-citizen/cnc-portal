@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest'
-import type { Address } from 'viem'
 import type { RatePerHour, WeeklyClaim } from '@/types'
 import {
   buildClaimRatesWithOvertime,
   buildWageClaimPayload,
   computeClaimTokenAmounts
 } from '../model'
+import { describe, expect, it } from 'vitest'
+import type { Address } from 'viem'
 
 const MINUTES_26H30 = 26 * 60 + 30
 const MINUTES_20H = 20 * 60
@@ -122,7 +122,7 @@ describe('buildWageClaimPayload', () => {
 
     const payload = buildWageClaimPayload({
       weeklyClaim,
-      getTokenAddress: (type) => `0x${type}` as Address
+      getTokenAddress: (type) => `0x${type}`
     })
 
     expect(payload.minutesWorked).toBe(MINUTES_26H30)

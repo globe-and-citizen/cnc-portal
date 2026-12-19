@@ -1,12 +1,12 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
-import { nextTick, ref, defineComponent } from 'vue'
-import { useStorage } from '@vueuse/core'
+import * as tokenMetadata from '@/utils/tokens/metadata'
+import { type VueWrapper, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, nextTick, ref } from 'vue'
+import { makeTokenBalance, mockUseContractBalance, useQueryClientFn } from '@/tests/mocks'
 import type { Address } from 'viem'
 import SafeBalanceSection from '../SafeBalanceSection.vue'
-import { mockUseContractBalance, makeTokenBalance, useQueryClientFn } from '@/tests/mocks'
 import { mockUserStore } from '@/tests/mocks/store.mock'
-import * as tokenMetadata from '@/utils/tokens/metadata'
+import { useStorage } from '@vueuse/core'
 
 const {
   mockGetSafeHomeUrl,
@@ -101,8 +101,8 @@ const MOCK_DATA = {
 // Component stubs
 const AddressTooltipStub = defineComponent({ template: '<div></div>' })
 const TransferFormStub = defineComponent({
-  emits: ['transfer', 'closeModal', 'update:modelValue'],
   props: ['modelValue', 'loading', 'tokens'],
+  emits: ['transfer', 'closeModal', 'update:modelValue'],
   template:
     "<div><button data-test=\"emit-transfer\" @click=\"$emit('transfer', { address: { name: 'Recipient', address: '0x3333333333333333333333333333333333333333' }, token: modelValue.token, amount: '1' })\">Transfer</button><button data-test=\"emit-invalid-transfer\" @click=\"$emit('transfer', { address: { name: '', address: '' }, token: modelValue.token, amount: '0' })\">Invalid</button></div>"
 })
@@ -132,10 +132,8 @@ describe('[US-SAFE-003] SafeBalanceSection transfers', () => {
 
     // Configure global contract balance mock
     mockUseContractBalance.isLoading.value = false
-    mockUseContractBalance.balances.value =
-      MOCK_DATA.balances as typeof mockUseContractBalance.balances.value
-    mockUseContractBalance.total.value =
-      MOCK_DATA.total as typeof mockUseContractBalance.total.value
+    mockUseContractBalance.balances.value = MOCK_DATA.balances
+    mockUseContractBalance.total.value = MOCK_DATA.total
 
     mockuseGetSafeInfoQuery.mockReturnValue({
       data: mockSafeInfo,
@@ -157,9 +155,9 @@ describe('[US-SAFE-003] SafeBalanceSection transfers', () => {
     mockTransferMutate.mockReset()
     mockTransferReset.mockReset()
 
-    vi.mocked(useStorage).mockReturnValue(mockCurrency as never)
+    vi.mocked(useStorage).mockReturnValue(mockCurrency)
     useQueryClientFn.mockReturnValue({
-      invalidateQueries: vi.fn(async () => undefined),
+      invalidateQueries: vi.fn(() => Promise.resolve(undefined)),
       getQueryData: vi.fn(() => undefined),
       setQueryData: vi.fn(() => undefined),
       removeQueries: vi.fn(() => undefined)

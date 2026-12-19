@@ -1,15 +1,15 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockElectionsReads, resetContractMocks } from '@/tests/mocks'
 import {
   useElectionsAddress,
-  useElectionsOwner,
-  useElectionsGetElection,
-  useElectionsGetVoteCount,
   useElectionsGetCandidates,
+  useElectionsGetElection,
   useElectionsGetEligibleVoters,
+  useElectionsGetVoteCount,
   useElectionsGetWinners,
-  useElectionsHasVoted
+  useElectionsHasVoted,
+  useElectionsOwner
 } from '../reads'
-import { mockElectionsReads, resetContractMocks } from '@/tests/mocks'
 import type { Address } from 'viem'
 
 // Test constants
@@ -54,10 +54,10 @@ describe('Elections Contract Reads', () => {
       expect(result.error.value).toBeInstanceOf(Error)
     })
 
-    it('supports refetch functionality', () => {
+    it('supports refetch functionality', async () => {
       const result = useElectionsOwner()
 
-      result.refetch()
+      await result.refetch()
       expect(result.refetch).toHaveBeenCalled()
     })
   })

@@ -23,9 +23,7 @@ describe('queryClient Web3 mutation capture', () => {
     const error = new BaseError('RPC unavailable')
     const mutation = queryClient.getMutationCache().build(queryClient, {
       meta: { [SENTRY_WEB3_BOUNDARY_META_KEY]: true },
-      mutationFn: async () => {
-        throw error
-      },
+      mutationFn: () => Promise.reject(error),
       onError: (boundaryError) => {
         sentryMocks.captureWeb3Error(boundaryError, { operation: 'contract-write', force: true })
       }
@@ -43,9 +41,7 @@ describe('queryClient Web3 mutation capture', () => {
   it('captures an unclassified Web3 mutation through the shared fallback', async () => {
     const error = new BaseError('RPC unavailable')
     const mutation = queryClient.getMutationCache().build(queryClient, {
-      mutationFn: async () => {
-        throw error
-      }
+      mutationFn: () => Promise.reject(error)
     })
 
     await expect(mutation.execute()).rejects.toBe(error)

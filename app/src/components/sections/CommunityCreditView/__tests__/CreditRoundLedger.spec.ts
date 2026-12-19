@@ -1,9 +1,9 @@
+import { defineComponent, h, toDisplayString } from 'vue'
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { defineComponent, h } from 'vue'
 import type { CreditRound } from '@/types'
-import { MINUTES_PER_DAY } from '@/utils/communityCredit/model'
 import CreditRoundLedger from '../CreditRoundLedger.vue'
+import { MINUTES_PER_DAY } from '@/utils/communityCredit/model'
+import { mount } from '@vue/test-utils'
 
 function makeRound(overrides: Partial<CreditRound> = {}): CreditRound {
   return {
@@ -73,7 +73,9 @@ const UTableStub = defineComponent({
             { 'data-test': 'u-table-row', key: rowIndex },
             props.columns.flatMap((column: { accessorKey: string }) => {
               const slot = slots[`${column.accessorKey}-cell`]
-              return slot ? slot({ row: { original } }) : String(original[column.accessorKey] ?? '')
+              return slot
+                ? slot({ row: { original } })
+                : toDisplayString(original[column.accessorKey])
             })
           )
         )

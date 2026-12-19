@@ -11,16 +11,16 @@
  *   - Options:   pass `silent: true` when composing inside an orchestrator
  *                that emits its own flow-level outcome toast.
  */
-import { useMutation } from '@tanstack/vue-query'
-import { readContract } from '@wagmi/core'
-import { zeroHash, type Address, type Hex } from 'viem'
-import { config } from '@/wagmi.config'
+import { type Address, type Hex, zeroHash } from 'viem'
 import { investorAbi, officerAbi } from '@/artifacts/abi/generated'
-import { executeContractWrite } from '@/composables/contracts/useContractWritesV3'
 import {
   useCreateInvestorMigrationMutation,
   useGenerateMerkleSnapshotMutation
 } from '@/queries/investorMigration.queries'
+import { config } from '@/wagmi.config'
+import { executeContractWrite } from '@/composables/contracts/useContractWritesV3'
+import { readContract } from '@wagmi/core'
+import { useMutation } from '@tanstack/vue-query'
 import { useToast } from '@nuxt/ui/composables'
 
 export interface Shareholder {
@@ -88,11 +88,11 @@ export async function checkMigrationEligibility(
     return { eligible: false, reason: 'noop-empty' }
   }
 
-  const existingRoot = (await readContract(config, {
+  const existingRoot = await readContract(config, {
     address: args.newInvestorAddress,
     abi: investorAbi,
     functionName: 'getMigrationRoot'
-  })) as Hex
+  })
 
   if (existingRoot !== zeroHash) {
     return { eligible: false, reason: 'noop-already-migrated' }
@@ -150,11 +150,11 @@ export function useMigrateShareholders(options: UseMigrateShareholdersOptions = 
           throw new Error('Failed to regenerate Merkle snapshot')
         }
 
-        const existingRoot = (await readContract(config, {
+        const existingRoot = await readContract(config, {
           address: args.newInvestorAddress,
           abi: investorAbi,
           functionName: 'getMigrationRoot'
-        })) as Hex
+        })
 
         if (existingRoot.toLowerCase() !== snapshot.root.toLowerCase()) {
           throw new Error(
@@ -170,7 +170,7 @@ export function useMigrateShareholders(options: UseMigrateShareholdersOptions = 
             merkleRoot: snapshot.root,
             blockNumber: snapshot.blockNumber,
             shareholders: snapshot.shareholders.map((s) => ({
-              shareholder: s.address as Address,
+              shareholder: s.address,
               amount: s.amount
             }))
           }
@@ -183,7 +183,7 @@ export function useMigrateShareholders(options: UseMigrateShareholdersOptions = 
           merkleRoot: snapshot.root as Hex,
           blockNumber: BigInt(snapshot.blockNumber),
           shareholders: snapshot.shareholders.map((s) => ({
-            shareholder: s.address as Address,
+            shareholder: s.address,
             amount: BigInt(s.amount)
           }))
         }
@@ -214,7 +214,7 @@ export function useMigrateShareholders(options: UseMigrateShareholdersOptions = 
           merkleRoot: snapshot.root,
           blockNumber: snapshot.blockNumber,
           shareholders: snapshot.shareholders.map((s) => ({
-            shareholder: s.address as Address,
+            shareholder: s.address,
             amount: s.amount
           }))
         }
@@ -227,7 +227,7 @@ export function useMigrateShareholders(options: UseMigrateShareholdersOptions = 
         merkleRoot: snapshot.root as Hex,
         blockNumber: BigInt(snapshot.blockNumber),
         shareholders: snapshot.shareholders.map((s) => ({
-          shareholder: s.address as Address,
+          shareholder: s.address,
           amount: BigInt(s.amount)
         }))
       }

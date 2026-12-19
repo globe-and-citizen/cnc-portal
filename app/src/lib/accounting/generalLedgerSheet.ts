@@ -1,21 +1,21 @@
 /** General Ledger row projection for the spreadsheet exporter. */
-import { accountLedgerTitle } from '@/utils/accounting/accountLedger'
-import { activityText } from '@/utils/accounting/describeEntry'
 import {
-  presentJournalLedger,
-  journalLedgerExportTitle,
-  type LedgerRow
-} from '@/utils/accounting/journalLedgerPresenter'
-import {
-  ledgerTotalRow,
-  resolveLedgerColumns,
   type LedgerColumnKey,
-  type LedgerMovements
+  type LedgerMovements,
+  ledgerTotalRow,
+  resolveLedgerColumns
 } from '@/utils/accounting/ledgerColumns'
+import {
+  type LedgerRow,
+  journalLedgerExportTitle,
+  presentJournalLedger
+} from '@/utils/accounting/journalLedgerPresenter'
+import { spreadsheetNumber, spreadsheetUsd } from './spreadsheetNumber'
 import type { AccountingExportSnapshot } from '@/utils/accounting/exportSpec'
 import type { ResolveName } from './spreadsheet'
 import type { UsdAmount } from '@/utils/accounting/types'
-import { spreadsheetNumber, spreadsheetUsd } from './spreadsheetNumber'
+import { accountLedgerTitle } from '@/utils/accounting/accountLedger'
+import { activityText } from '@/utils/accounting/describeEntry'
 
 type Cell = string | number
 type SheetRows = Cell[][]
@@ -38,6 +38,7 @@ const SHEET_CELL: Record<LedgerColumnKey, (row: LedgerRow, resolveName?: Resolve
   transaction: (row) => row.label,
   txHash: (row) => row.txHash ?? '',
   activity: (row, resolveName) => activityText(row.activity, resolveName),
+  memo: (row) => row.memo ?? '',
   account: (row) => row.accountLabel ?? row.account,
   dr: (row) => (row.debitAmount ? spreadsheetUsd(row.debitAmount) : ''),
   cr: (row) => (row.creditAmount ? spreadsheetUsd(row.creditAmount) : ''),

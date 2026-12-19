@@ -1,6 +1,6 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
-import { nextTick, ref, defineComponent } from 'vue'
+import { type VueWrapper, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, nextTick, ref } from 'vue'
 import type { Address } from 'viem'
 import SafeIncomingTransactions from '../SafeIncomingTransactions.vue'
 import type { SafeIncomingTransfer } from '@/types'
@@ -204,5 +204,33 @@ describe('[US-SAFE-005] SafeIncomingTransactions', () => {
       wrapper = createWrapper()
       expect(() => wrapper.unmount()).not.toThrow()
     })
+  })
+  it('distinguishes initial loading, an empty history and retryable errors before showing NFTs', async () => {
+    const loading = ref(true)
+    const error = ref<Error | null>(null)
+    const data = ref<Record<string, unknown>[]>([])
+    const retry = vi.fn()
+    mockUseGetSafeIncomingTransfersQuery.mockReturnValue({
+      data,
+      isLoading: loading,
+      error,
+      refetch: retry
+    })
+    wrapper = createWrapper()
+    const input = mockUseGetSafeIncomingTransfersQuery.mock.lastCall![0]
+    expect(input.pathParams.safeAddress.value).toBe(MOCK_DATA.safeAddress)
+    expect(input.queryParams.limit).toBe(50)
+    expect(wrapper.get('[data-test="safe-deposits-loading"]').text()).toContain('Loading deposits')
+    loading.value = false
+    await nextTick()
+    expect(wrapper.get('[data-test="safe-deposits-empty"]').text()).toContain('No deposits yet')
+    error.value = new Error('Unavailable')
+    await nextTick()
+    await wrapper.get('[data-test="retry-safe-deposits-button"]').trigger('click')
+    expect(retry).toHaveBeenCalledOnce()
+    error.value = null
+    data.value = [{ ...MOCK_DATA.mockTransfers[0], type: 'ERC721_TRANSFER' }]
+    await nextTick()
+    expect(wrapper.get('[data-transfer-type="ERC721_TRANSFER"]').text()).toContain('NFT')
   })
 })

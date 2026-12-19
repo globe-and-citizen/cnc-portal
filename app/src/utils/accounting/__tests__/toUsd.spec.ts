@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest'
 import {
+  type UsdRateOfRecord,
   applyHistoricalRates,
   historicalRateTargets,
   isUsdPegged,
@@ -7,11 +7,11 @@ import {
   toUsd,
   tokenUsdRate,
   utcRateDate,
-  wholeTokenAmount,
-  type UsdRateOfRecord
+  wholeTokenAmount
 } from '../toUsd'
-import type { TokenId } from '@/constant'
+import { describe, expect, it, vi } from 'vitest'
 import type { JournalEntryDraft } from '../journalEntryDraft'
+import type { TokenId } from '@/constant'
 import { finalizeJournalEntryDrafts } from '../journalEntry'
 
 const AT = new Date('2026-03-13T00:00:00Z')
@@ -155,7 +155,7 @@ describe('historical Accounting valuation', () => {
   it('retains the raw movement when its historical rate is unavailable', () => {
     const [unvalued] = applyHistoricalRates([posting()], () => 0)
     expect(unvalued).toMatchObject({ rawAmount: '2000000000000000000', rate: 0 })
-    expect(finalizeJournalEntryDrafts([unvalued!]).journal).toHaveLength(1)
+    expect(finalizeJournalEntryDrafts([unvalued]).journal).toHaveLength(1)
   })
 
   it('leaves stablecoin and SHER valuation policies unchanged', () => {

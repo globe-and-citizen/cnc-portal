@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { splitUnbackedIssuance } from '@/utils/accounting/unbackedIssuance'
-import { makeJournalEntryDraft, type JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import { type JournalEntryDraft, makeJournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import { describe, expect, it } from 'vitest'
 import { ADDR } from './fixtures'
+import { splitUnbackedIssuance } from '@/utils/accounting/unbackedIssuance'
 
 /** Whole SHER → base units (6 decimals). */
 function raw(sher: number): string {
@@ -123,7 +123,7 @@ describe('splitUnbackedIssuance', () => {
     const entries = splitUnbackedIssuance([accrual(6), directMint(9)])
     const [owedLeg, unbackedLeg] = entries.filter((entry) => entry.useCase === 'DEFAULT-D')
 
-    expect(unbackedLeg!.sourceOperationId).toBe(`0x${'d'.repeat(64)}`)
-    expect(unbackedLeg!.id).not.toBe(owedLeg!.id)
+    expect(unbackedLeg.sourceOperationId).toBe(`0x${'d'.repeat(64)}`)
+    expect(unbackedLeg.id).not.toBe(owedLeg.id)
   })
 })

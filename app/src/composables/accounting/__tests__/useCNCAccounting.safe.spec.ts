@@ -1,13 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
-import { zeroAddress } from 'viem'
-import { useGetTeamQuery } from '@/queries/team.queries'
-import * as safeQueries from '@/queries/safe.queries'
 import * as cowQueries from '@/queries/cow.queries'
-import { USDC_ADDRESS } from '@/constant'
+import * as safeQueries from '@/queries/safe.queries'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SafeIncomingTransfer } from '@/types/safe'
+import { USDC_ADDRESS } from '@/constant'
 import { mockTeamData } from '@/tests/mocks'
+import { ref } from 'vue'
 import { useCNCAccounting } from '../useCNCAccounting'
+import { useGetTeamQuery } from '@/queries/team.queries'
+import { zeroAddress } from 'viem'
 
 /** The Safe overview reports a $5 P&L on the purchase: the AWETH bought is now worth $24, not $19. */
 vi.mock('@/composables/safe/useSafeSwapPnl', () => ({
@@ -62,7 +62,7 @@ describe('Safe exchanges in the Accounting data layer', () => {
       movement(2, router, safe, token, '10000000000000000')
     ])
     // Deposit gets its own operation; each pair shares one mined swap hash.
-    data.value[0]!.transactionHash = `0x${'9'.repeat(64)}`
+    data.value[0].transactionHash = `0x${'9'.repeat(64)}`
     const refetch = vi.fn().mockResolvedValue(undefined)
     const feed = vi.spyOn(safeQueries, 'useGetSafeTransfersQuery').mockReturnValue({
       data,
@@ -80,7 +80,7 @@ describe('Safe exchanges in the Accounting data layer', () => {
       executedFeeToken: USDC_ADDRESS
     }
     const swapOrders = ref<{ txHash: string; isLoading: boolean; data?: (typeof cowFee)[] }[]>([
-      { txHash: data.value[1]!.transactionHash, isLoading: true }
+      { txHash: data.value[1].transactionHash, isLoading: true }
     ])
     const orders = vi
       .spyOn(cowQueries, 'useGetCowTransactionOrdersQuery')
@@ -104,14 +104,14 @@ describe('Safe exchanges in the Accounting data layer', () => {
       })
       expect(accounting.status.state.value).toBe('loading')
       swapOrders.value = [
-        { txHash: data.value[1]!.transactionHash, isLoading: false, data: [cowFee] }
+        { txHash: data.value[1].transactionHash, isLoading: false, data: [cowFee] }
       ]
       expect(accounting.status.state.value).toBe('ready')
       expect(
         accounting.journal.value.filter((entry) => entry.useCase === 'SAFE-SWAP')
       ).toHaveLength(1)
       const purchase = accounting.journal.value.find(
-        (entry) => entry.txHash === data.value[1]!.transactionHash
+        (entry) => entry.txHash === data.value[1].transactionHash
       )!
       const lineOf = (account: string) =>
         purchase.lines.find((line) => line.account.family.name === account)

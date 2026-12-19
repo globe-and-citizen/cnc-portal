@@ -1,16 +1,16 @@
+import { ADDR, usd } from './fixtures'
+import type { ContractType, TeamContract } from '@/types/teamContract'
 import { describe, expect, it } from 'vitest'
 import type { Address } from 'viem'
-import { USDC_ADDRESS } from '@/constant'
-import type { JournalAccountAssignmentRecord } from '@/types/journal-account-assignment'
-import type { ContractType, TeamContract } from '@/types/teamContract'
-import { buildAccountingSummary } from '@/utils/accounting/accountingSummary'
 import type { CncAccountingInput } from '@/utils/accounting/assemble'
+import type { JournalAccountAssignmentRecord } from '@/types/journal-account-assignment'
+import { USDC_ADDRESS } from '@/constant'
+import type { UsdRateOfRecord } from '@/utils/accounting/toUsd'
+import { assembleAccounting } from './assembleAccounting'
+import { buildAccountingSummary } from '@/utils/accounting/accountingSummary'
 import { buildBalanceSheet } from '@/utils/accounting/balanceSheet'
 import { buildGeneralLedger } from '@/utils/accounting/generalLedger'
 import { buildIncomeStatement } from '@/utils/accounting/incomeStatement'
-import type { UsdRateOfRecord } from '@/utils/accounting/toUsd'
-import { ADDR, usd } from './fixtures'
-import { assembleAccounting } from './assembleAccounting'
 
 const TX = `0x${'f'.repeat(64)}`
 const DEPLOYER = ADDR.founder as Address
@@ -21,7 +21,7 @@ const CONTRACTS: TeamContract[] = (
     ['ExpenseAccountEIP712', ADDR.expense],
     ['Safe', ADDR.safe]
   ] as [ContractType, string][]
-).map(([type, address]) => ({ type, address: address as Address, deployer: DEPLOYER, admins: [] }))
+).map(([type, address]) => ({ type, address: address, deployer: DEPLOYER, admins: [] }))
 const RATE: UsdRateOfRecord = (tokenId) => (tokenId === 'native' ? 2 : tokenId === 'sher' ? 0.5 : 1)
 const BASE: CncAccountingInput = {
   contracts: CONTRACTS,
@@ -95,14 +95,14 @@ describe('accounting assembly — JournalEntry account assignments', () => {
         memo: 'Pay loan interest'
       }
     })
-    expect(saved.journal[0]!.lines[0]).toMatchObject({
+    expect(saved.journal[0].lines[0]).toMatchObject({
       account: { id: 'interest-expense', family: { name: 'Interest Expense' } },
       debit: usd(100)
     })
 
     const reverted = assembleAccounting({ ...input, accountAssignments: [] })
-    expect(reverted.journal[0]!.accountAssignment).toEqual({ editable: true })
-    expect(reverted.journal[0]!.lines[0]).toMatchObject({
+    expect(reverted.journal[0].accountAssignment).toEqual({ editable: true })
+    expect(reverted.journal[0].lines[0]).toMatchObject({
       account: { id: 'operating-expense', family: { name: 'Operating Expense' } },
       debit: usd(100)
     })
@@ -115,12 +115,12 @@ describe('accounting assembly — JournalEntry account assignments', () => {
       bankEvents: bankOutflow(true),
       accountAssignments: [assignment('owner-capital')]
     })
-    expect(books.journal[0]!.lines.map((line) => line.account.id)).toEqual([
+    expect(books.journal[0].lines.map((line) => line.account.id)).toEqual([
       'owner-capital',
       'transaction-fee-expense',
       `cash-bank:${ADDR.bank}`
     ])
-    expect(books.journal[0]!.lines.at(-1)?.credit).toBe(usd(101))
+    expect(books.journal[0].lines.at(-1)?.credit).toBe(usd(101))
     expect(buildGeneralLedger(books.journal).balanced).toBe(true)
   })
 
@@ -130,8 +130,8 @@ describe('accounting assembly — JournalEntry account assignments', () => {
       bankEvents: bankOutflow(),
       accountAssignments: [assignment('cash-bank')]
     })
-    expect(books.journal[0]!.lines[0]!.account.id).toBe('operating-expense')
-    expect(books.journal[0]!.accountAssignment).toEqual({ editable: true })
+    expect(books.journal[0].lines[0].account.id).toBe('operating-expense')
+    expect(books.journal[0].accountAssignment).toEqual({ editable: true })
   })
 
   it('does not expose assignments for direct deposits or internal movements', () => {
@@ -155,7 +155,7 @@ describe('accounting assembly — JournalEntry account assignments', () => {
       },
       accountAssignments: [assignment('owner-capital')]
     })
-    expect(deposit.journal[0]!.accountAssignment).toBeUndefined()
+    expect(deposit.journal[0].accountAssignment).toBeUndefined()
     expect(buildAccountingSummary(deposit.journal).income).toBe(usd(100))
     expect(buildIncomeStatement(deposit.journal).revenue).toContainEqual({
       account: 'Service Revenue',
@@ -182,13 +182,13 @@ describe('accounting assembly — JournalEntry account assignments', () => {
       },
       accountAssignments: [assignment('interest-expense')]
     })
-    expect(internal.journal[0]!.internal).toBe(true)
-    expect(internal.journal[0]!.accountAssignment).toBeUndefined()
+    expect(internal.journal[0].internal).toBe(true)
+    expect(internal.journal[0].accountAssignment).toBeUndefined()
   })
 
   it('keeps compound external withdrawals read-only and ignores a stored assignment', () => {
     const events = bankOutflow()!
-    events.bankTokenTransfers!.items.push({
+    events.bankTokenTransfers.items.push({
       id: `${TX}-6`,
       contractAddress: ADDR.bank,
       to: ADDR.member,
@@ -201,7 +201,7 @@ describe('accounting assembly — JournalEntry account assignments', () => {
       bankEvents: events,
       accountAssignments: [assignment('payroll-expense')]
     })
-    expect(books.journal[0]!.accountAssignment).toEqual({ editable: false })
-    expect(books.journal[0]!.lines[0]!.account.id).toBe('operating-expense')
+    expect(books.journal[0].accountAssignment).toEqual({ editable: false })
+    expect(books.journal[0].lines[0].account.id).toBe('operating-expense')
   })
 })

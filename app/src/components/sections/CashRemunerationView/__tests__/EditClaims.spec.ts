@@ -1,14 +1,13 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent } from 'vue'
-import { createTestingPinia } from '@pinia/testing'
-import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
-import EditClaims from '@/components/sections/CashRemunerationView/EditClaims.vue'
-import { useEditClaimWithFilesMutation } from '@/queries/weeklyClaim.queries'
+import { flushPromises, mount } from '@vue/test-utils'
 import type { Claim } from '@/types'
-import type { Address } from 'viem'
-import { mockTeamStore } from '@/tests/mocks'
+import EditClaims from '@/components/sections/CashRemunerationView/EditClaims.vue'
 import { createMockMutationResponse } from '@/tests/mocks/query.mock'
+import { createTestingPinia } from '@pinia/testing'
+import { defineComponent } from 'vue'
+import { mockTeamStore } from '@/tests/mocks'
+import { useEditClaimWithFilesMutation } from '@/queries/weeklyClaim.queries'
 
 const SUBMIT_PAYLOAD = {
   minutesWorked: 360,
@@ -20,6 +19,7 @@ const SUBMIT_PAYLOAD = {
 const defaultClaim: Claim = {
   id: 1,
   hoursWorked: 240,
+  minutesWorked: 240,
   dayWorked: '2024-01-01T00:00:00.000Z',
   memo: 'Initial memo',
   wageId: 2,
@@ -27,12 +27,13 @@ const defaultClaim: Claim = {
   wage: {
     id: 5,
     teamId: 10,
-    userAddress: '0x1234567890123456789012345678901234567890' as Address,
+    userAddress: '0x1234567890123456789012345678901234567890',
     ratePerHour: [{ type: 'native', amount: 1 }],
     cashRatePerHour: 0,
     tokenRatePerHour: 0,
     usdcRatePerHour: 0,
     maximumHoursPerWeek: 40,
+    disabled: false,
     nextWageId: null,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z'

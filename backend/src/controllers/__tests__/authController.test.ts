@@ -120,6 +120,17 @@ describe('authController', () => {
   });
 
   describe('POST: /siwe', () => {
+    it('returns 400 before reading the user when the SIWE envelope cannot be parsed', async () => {
+      const response = await request(app)
+        .post('/siwe')
+        .send({
+          message: createSiweMessage().replace('Version: 1', 'Version: invalid'),
+          signature: VALID_SIGNATURE,
+        });
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe('Invalid SIWE message');
+      expect(mockPrisma.user.findUnique).not.toHaveBeenCalled();
+    });
     // Parameterized tests for invalid scenarios
     invalidSiweScenarios.forEach(({ body, description, expectedStatus, expectedMessage }) => {
       it(`returns ${expectedStatus} if ${description}`, async () => {

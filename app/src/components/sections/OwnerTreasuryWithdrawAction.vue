@@ -63,23 +63,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { encodeFunctionData, type Address } from 'viem'
-import { useContractBalance, contractBalanceKeys } from '@/composables'
-import { useCashRemunerationOwner } from '@/composables/cashRemuneration/reads'
-import { useOwnerWithdrawAllToBank as useCashOwnerWithdrawAll } from '@/composables/cashRemuneration/writes'
-import { useExpenseAccountOwner } from '@/composables/expenseAccount/reads'
-import { useOwnerWithdrawAllToBank as useExpenseOwnerWithdrawAll } from '@/composables/expenseAccount/writes'
+import { type Address, encodeFunctionData } from 'viem'
 import { cashRemunerationEip712Abi, expenseAccountEip712Abi } from '@/artifacts/abi/generated'
+import { computed, ref, watch } from 'vue'
+import { contractBalanceKeys, useContractBalance } from '@/composables'
 import { useTeamStore, useUserDataStore } from '@/stores'
-import type { ContractType } from '@/types'
 import type { ContractKey } from '@/utils/errors/contractCatalog.types'
+import type { ContractType } from '@/types'
+import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { useBodAddAction } from '@/composables/bod/writes'
 import { useBodIsBodAction } from '@/composables/bod/reads'
-import { useQueryClient } from '@tanstack/vue-query'
+import { useOwnerWithdrawAllToBank as useCashOwnerWithdrawAll } from '@/composables/cashRemuneration/writes'
+import { useCashRemunerationOwner } from '@/composables/cashRemuneration/reads'
 import { useChainId } from '@wagmi/vue'
-import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { useExpenseAccountOwner } from '@/composables/expenseAccount/reads'
+import { useOwnerWithdrawAllToBank as useExpenseOwnerWithdrawAll } from '@/composables/expenseAccount/writes'
+import { useQueryClient } from '@tanstack/vue-query'
 
 type WithdrawContractType = Extract<ContractType, 'CashRemunerationEIP712' | 'ExpenseAccountEIP712'>
 
@@ -105,9 +105,7 @@ const outstandingObligationWarning = computed(() =>
     : 'This return does not cancel spending approvals. Approved expenses may lack funds until the Expense Account is funded again. Native currency and currently supported tokens are returned; other token balances may remain.'
 )
 
-const contractAddress = computed(
-  () => teamStore.getContractAddressByType(props.contractType) as Address | undefined
-)
+const contractAddress = computed(() => teamStore.getContractAddressByType(props.contractType))
 
 const abi = computed(() => (isCash.value ? cashRemunerationEip712Abi : expenseAccountEip712Abi))
 
@@ -126,8 +124,8 @@ const { isBodAction } = useBodIsBodAction(contractAddress as unknown as Address)
 const bodAddAction = useBodAddAction()
 
 const isOwner = computed(() => {
-  if (!ownerAddress.value || !userStore.address) return false
-  return String(ownerAddress.value).toLowerCase() === userStore.address.toLowerCase()
+  if (typeof ownerAddress.value !== 'string' || !userStore.address) return false
+  return ownerAddress.value.toLowerCase() === userStore.address.toLowerCase()
 })
 
 const hasTheRight = computed(() => isOwner.value || isBodAction.value)

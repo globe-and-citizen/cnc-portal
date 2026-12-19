@@ -1,6 +1,6 @@
 <template>
   <div>
-    <UForm :schema="schema" :state="state" @submit="submitForm" class="mt-2 flex flex-col gap-4">
+    <UForm :schema="schema" :state="state" class="mt-2 flex flex-col gap-4" @submit="submitForm">
       <UFormField name="title" label="Title">
         <UInput v-model="state.title" placeholder="Title" class="w-full" data-test="titleInput" />
       </UFormField>
@@ -22,8 +22,8 @@
           help="An odd number — 3, 5, 7 … -- so a vote can never end in a tie."
         >
           <UInput
-            type="number"
             v-model="state.winnerCount"
+            type="number"
             placeholder="Number of Directors"
             class="w-full"
             data-test="winnerCountInput"
@@ -60,8 +60,8 @@
               </template>
             </UPopover>
             <UInput
-              type="time"
               v-model="state.startTime"
+              type="time"
               :disabled="!state.startDay"
               class="w-36"
               data-test="startTimeInput"
@@ -98,7 +98,7 @@
                 />
               </template>
             </UPopover>
-            <UInput type="time" v-model="state.endTime" class="w-36" data-test="endTimeInput" />
+            <UInput v-model="state.endTime" type="time" class="w-36" data-test="endTimeInput" />
           </div>
         </UFormField>
 
@@ -140,14 +140,14 @@
 </template>
 
 <script setup lang="ts">
-import type { OldProposal, User } from '@/types'
-import { computed, reactive, ref, onMounted, onUnmounted } from 'vue'
-import { z } from 'zod'
-import MultiSelectMemberInput from '@/components/ui/inputs/MultiSelectMemberInput.vue'
 import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date'
+import type { OldProposal, User } from '@/types'
 import { combineDayAndTime, dateToCalendarDate } from '@/utils/dates/calendar'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { formatDate, formatDuration, formatTimeOfDay } from '@/utils/format'
+import MultiSelectMemberInput from '@/components/ui/inputs/MultiSelectMemberInput.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { z } from 'zod'
 
 /**
  * How far ahead a ballot opens when the owner does not pick a day, and the

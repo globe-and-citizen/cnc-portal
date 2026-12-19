@@ -15,13 +15,13 @@
     class="flex flex-col gap-4"
     @submit="submitForm"
   >
-    <SelectMemberContractsInput v-model="model.address" @selectItem="handleSelectItem" />
+    <SelectMemberContractsInput v-model="model.address" @select-item="handleSelectItem" />
 
     <UFormField class="w-full" name="amount">
       <TokenAmountInput
-        :tokens="tokens"
         v-model="tokenAmountModel"
-        :isLoading="props.loading"
+        :tokens="tokens"
+        :is-loading="props.loading"
         :fee-bps="props.feeBps"
       >
         <template #label>
@@ -73,6 +73,8 @@
       </div>
     </div>
 
+    <slot name="fields" />
+
     <UAlert
       v-if="errorMessage"
       color="error"
@@ -110,13 +112,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
-import { z } from 'zod'
 import SelectMemberContractsInput from '../ui/inputs/SelectMemberContractsInput.vue'
 import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
+import type { TokenId } from '@/constant'
+import type { TokenOption } from '@/types'
 import { formatAmountWithPrecision } from '@/utils/currency/display'
 import { isValidPositiveTokenAmount } from '@/utils/tokens/metadata'
-import type { TokenOption } from '@/types'
-import type { TokenId } from '@/constant'
+import { z } from 'zod'
 
 export interface TransferModel {
   address: {
@@ -147,7 +149,7 @@ const model = defineModel<TransferModel>({
   required: true,
   default: () => ({
     address: { name: '', address: '' },
-    token: { symbol: '', balance: 0, tokenId: 'usdc' as TokenId, price: 0, code: 'USD' },
+    token: { symbol: '', balance: 0, tokenId: 'usdc', price: 0, code: 'USD' },
     amount: '0'
   })
 })
@@ -158,7 +160,7 @@ const emit = defineEmits<{
 }>()
 
 const selectedTokenId = computed<TokenId>({
-  get: () => (model.value.token?.tokenId ?? 'usdc') as TokenId,
+  get: () => model.value.token?.tokenId ?? 'usdc',
   set: (id) => {
     const token = props.tokens.find((t) => t.tokenId === id)
     if (token) model.value.token = token

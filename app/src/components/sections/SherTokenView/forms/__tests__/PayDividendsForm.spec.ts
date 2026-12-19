@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { makeTokenBalance, mockUseContractBalance } from '@/tests/mocks'
 import PayDividendsForm from '../PayDividendsForm.vue'
-import { createTestingPinia } from '@pinia/testing'
 import type { Team } from '@/types'
-import { mockUseContractBalance, makeTokenBalance } from '@/tests/mocks'
+import { createTestingPinia } from '@pinia/testing'
+import { mount } from '@vue/test-utils'
 
 const makeBalance = makeTokenBalance
 
@@ -127,7 +127,7 @@ describe('PayDividendsForm.vue', () => {
     'passes the selected-currency quote %s without blocking exact dividends',
     async (localPrice) => {
       const balances = defaultBalances()
-      balances[0]!.price.local.value = localPrice
+      balances[0].price.local.value = localPrice
       mockUseContractBalance.balances.value = balances
       const wrapper = createComponent()
 

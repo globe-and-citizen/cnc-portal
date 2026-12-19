@@ -21,12 +21,12 @@
         class="flex-1"
         data-test="percentage-input"
         :color="inputColor"
-        :modelValue="
+        :model-value="
           (hasTotalSupply && totalSupplyBigInt === 0n) || props.disablePercentage ? 100 : percentage
         "
         placeholder="0"
         :disabled="(hasTotalSupply && totalSupplyBigInt === 0n) || props.disablePercentage"
-        @update:modelValue="handlePercentageUpdate"
+        @update:model-value="handlePercentageUpdate"
       >
         <template #trailing>
           <span class="text-xs text-gray-500">%</span>
@@ -40,9 +40,9 @@
         class="flex-1"
         data-test="amount-input"
         :color="inputColor"
-        :modelValue="amount"
+        :model-value="amount"
         placeholder="0"
-        @update:modelValue="handleAmountUpdate"
+        @update:model-value="handleAmountUpdate"
       >
         <template #trailing>
           <span class="text-xs text-gray-500">{{ tokenSymbol }}</span>
@@ -94,7 +94,7 @@ const reflectClamp = (
   parsed: number
 ) => {
   if (String(raw) === String(parsed)) return
-  nextTick(() => {
+  return nextTick(() => {
     if (input?.inputRef) input.inputRef.value = String(parsed)
   })
 }
@@ -102,12 +102,12 @@ const reflectClamp = (
 const handlePercentageUpdate = (value: string | number) => {
   const parsed = parseInput(value)
   emit('update:percentage', parsed)
-  reflectClamp(percentageInput.value, value, parsed)
+  return reflectClamp(percentageInput.value, value, parsed)
 }
 
 const handleAmountUpdate = (value: string | number) => {
   const parsed = parseInput(value)
   emit('update:amount', parsed)
-  reflectClamp(amountInput.value, value, parsed)
+  return reflectClamp(amountInput.value, value, parsed)
 }
 </script>

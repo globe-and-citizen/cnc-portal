@@ -157,25 +157,24 @@
 </template>
 
 <script setup lang="ts">
-import { sumFiatValues } from '@/utils/currency/valuation'
-import { computed, ref } from 'vue'
-import type { Address } from 'viem'
-import { useToast } from '@nuxt/ui/composables'
-import AddressTooltip from '@/components/ui/AddressTooltip.vue'
-import CashOutStepList from '@/components/ui/CashOutStepList.vue'
-import { useContractBalance } from '@/composables/useContractBalance'
-import { useBankOwner } from '@/composables/bank/reads'
+import { TEAM_ARCHIVED_TOOLTIP, useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 import {
   buildLegacyWithdrawPlan,
   legacyGenerationAddresses,
   supportsOwnerWithdrawAll,
   useCashOutAll
 } from '@/composables/cashOut'
-import { useOfficerBeaconFolderQuery } from '@/composables/contracts/useOfficerBeaconFolder'
-import { TEAM_ARCHIVED_TOOLTIP, useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { computed, ref } from 'vue'
 import { useCurrencyStore, useTeamStore, useUserDataStore } from '@/stores'
+import AddressTooltip from '@/components/ui/AddressTooltip.vue'
+import CashOutStepList from '@/components/ui/CashOutStepList.vue'
 import LegacyExpenseApprovalWarning from './LegacyExpenseApprovalWarning.vue'
 import { formatCurrencyShort } from '@/utils/currency/display'
+import { sumFiatValues } from '@/utils/currency/valuation'
+import { useBankOwner } from '@/composables/bank/reads'
+import { useContractBalance } from '@/composables/useContractBalance'
+import { useOfficerBeaconFolderQuery } from '@/composables/contracts/useOfficerBeaconFolder'
+import { useToast } from '@nuxt/ui/composables'
 
 /**
  * Drains the contracts of ONE archived Officer generation back into the team's
@@ -196,14 +195,12 @@ const { isWriteDisabled } = useTeamWriteGuard()
 const toast = useToast()
 
 const addresses = computed(() => legacyGenerationAddresses(props.contracts))
-const bankAddress = computed(() => addresses.value.bank as Address | undefined)
-const expenseAddress = computed(() => addresses.value.expense as Address | undefined)
-const cashRemAddress = computed(() => addresses.value.cashRemuneration as Address | undefined)
+const bankAddress = computed(() => addresses.value.bank)
+const expenseAddress = computed(() => addresses.value.expense)
+const cashRemAddress = computed(() => addresses.value.cashRemuneration)
 
 /** Where the funds land: the Bank of the generation the team runs today. */
-const destinationBankAddress = computed(
-  () => teamStore.getContractAddressByType('Bank') as Address | undefined
-)
+const destinationBankAddress = computed(() => teamStore.getContractAddressByType('Bank'))
 
 // `ownerWithdrawAllToBank` only exists from V1 on, and a generation's proxies
 // sit behind frozen beacons — so the generation, not the team, decides whether
@@ -229,8 +226,8 @@ const fiatFormatted = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.total.local.formatted ?? '—'
 
 const isOwner = computed(() => {
-  if (!bankOwner.value || !userStore.address) return false
-  return String(bankOwner.value).toLowerCase() === userStore.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userStore.address) return false
+  return bankOwner.value.toLowerCase() === userStore.address.toLowerCase()
 })
 
 const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>

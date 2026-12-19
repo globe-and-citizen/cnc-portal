@@ -3,21 +3,21 @@
     <UButton
       color="primary"
       size="md"
-      @click="handlePublishResults(electionId)"
       :loading="isPending"
       :disabled="isPublishDisabled"
       data-test="publish-results-button"
       label="Publish Results"
+      @click="handlePublishResults(electionId)"
     />
   </UTooltip>
 </template>
 <script lang="ts" setup>
 import { classifyError } from '@/utils/errors/classifyContractError'
+import { computed } from 'vue'
 import { log } from '@/lib/logging'
 import { useElectionsPublishResults } from '@/composables/elections'
-import { useToast } from '@nuxt/ui/composables'
-import { computed } from 'vue'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useToast } from '@nuxt/ui/composables'
 
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 
@@ -26,7 +26,7 @@ const { mutateAsync: publishResults, isPending } = useElectionsPublishResults()
 const {
   electionId,
   disabled = false,
-  disabledReason
+  disabledReason = undefined
 } = defineProps<{
   electionId: number
   // Set by the caller when this viewer may not publish — the reason is shown

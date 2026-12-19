@@ -1,10 +1,10 @@
-import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+import { type MaybeRefOrGetter, computed, toValue } from 'vue'
+import {
+  type WriteFunctionName,
+  useContractWritesV3
+} from '@/composables/contracts/useContractWritesV3'
 import type { Address } from 'viem'
 import { cashRemunerationEip712Abi } from '@/artifacts/abi/generated'
-import {
-  useContractWritesV3,
-  type WriteFunctionName
-} from '@/composables/contracts/useContractWritesV3'
 import { useTeamStore } from '@/stores/teamStore'
 
 type CashRemunerationFunctionNames = WriteFunctionName<typeof cashRemunerationEip712Abi>
@@ -22,9 +22,7 @@ function useCashRemunerationContractWrite<F extends CashRemunerationFunctionName
 ) {
   const teamStore = useTeamStore()
   const contractAddress = computed(
-    () =>
-      toValue(address) ??
-      (teamStore.getContractAddressByType('CashRemunerationEIP712') as Address | undefined)
+    () => toValue(address) ?? teamStore.getContractAddressByType('CashRemunerationEIP712')
   )
   return useContractWritesV3({
     contractAddress,

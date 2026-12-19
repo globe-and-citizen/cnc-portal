@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { ADDR, draftUsdValue, makeCtx } from './fixtures'
+import { describe, expect, it } from 'vitest'
 import { mapSafeDepositRouterEvents } from '@/utils/accounting/mappers/safeDepositRouter'
-import { makeCtx, ADDR, draftUsdValue } from './fixtures'
 
 const ctx = makeCtx()
 
@@ -54,5 +54,8 @@ describe('mapSafeDepositRouterEvents', () => {
     )
     expect(entry).toMatchObject({ token: 'native', shares: 2 })
     expect(draftUsdValue(entry)).toBe(2)
+  })
+  it('produces no equity journal entries while the deposit feed is absent', () => {
+    expect(mapSafeDepositRouterEvents({}, ctx)).toEqual([])
   })
 })

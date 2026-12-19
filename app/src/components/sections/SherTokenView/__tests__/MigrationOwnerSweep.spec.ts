@@ -1,13 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
 import { type Address, type Hex } from 'viem'
-import MigrationOwnerSweep from '../MigrationOwnerSweep.vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockToast, renderWithProviders } from '@/tests/mocks'
 import {
   useCompleteMigrationMutation,
   useSweepMigrationMutation
 } from '@/composables/investor/useSweepMigration'
 import type { InvestorMigration } from '@/queries/investorMigration.queries'
-import { mockToast, renderWithProviders } from '@/tests/mocks'
+import MigrationOwnerSweep from '../MigrationOwnerSweep.vue'
+import { ref } from 'vue'
 
 vi.mock('@/composables/investor/useSweepMigration', () => ({
   useSweepMigrationMutation: vi.fn(),
@@ -17,8 +17,8 @@ vi.mock('@/composables/investor/useSweepMigration', () => ({
 const INVESTOR_ADDRESS = '0x4234567890123456789012345678901234567890' as Address
 const FIRST_HOLDER = '0x1111111111111111111111111111111111111111' as Address
 const SECOND_HOLDER = '0x2222222222222222222222222222222222222222' as Address
-const FIRST_PROOF = [`0x${'3'.repeat(64)}` as Hex]
-const SECOND_PROOF = [`0x${'4'.repeat(64)}` as Hex]
+const FIRST_PROOF: Hex[] = [`0x${'3'.repeat(64)}`]
+const SECOND_PROOF: Hex[] = [`0x${'4'.repeat(64)}`]
 
 const migrationData: InvestorMigration = {
   id: 1,

@@ -10,18 +10,18 @@
  * This connector is registered only when `VITE_E2E === 'true'`
  * (see `wagmi.config.ts`); it is never used in dev or production builds.
  */
-import { createConnector } from '@wagmi/vue'
 import {
-  createWalletClient,
-  http,
   type Address,
   type Hex,
   SwitchChainError,
   UserRejectedRequestError,
+  createWalletClient,
+  http,
   numberToHex
 } from 'viem'
-import { privateKeyToAccount } from 'viem/accounts'
+import { createConnector } from '@wagmi/vue'
 import { hardhat } from 'viem/chains'
+import { privateKeyToAccount } from 'viem/accounts'
 
 /** Hardhat's well-known account #0 — a public test key, safe to commit. */
 const E2E_PRIVATE_KEY: Hex = '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80'
@@ -174,30 +174,33 @@ export function e2eMockConnector() {
       id: 'e2e-mock',
       name: 'E2E Mock Wallet',
       type: 'mock',
-      async connect({ chainId }: { chainId?: number } = {}) {
+      connect({ chainId }: { chainId?: number } = {}) {
         connected = true
         if (chainId) setChainId(chainId)
         // `as never` matches wagmi's own mock connector: the connector type
         // expects a `withCapabilities`-conditional account shape we don't use.
-        return { accounts: [account.address] as never, chainId: currentChainId }
+        return Promise.resolve({ accounts: [account.address] as never, chainId: currentChainId })
       },
-      async disconnect() {
+      disconnect() {
         connected = false
+        return Promise.resolve()
       },
-      async getAccounts() {
-        return [account.address] as const
+      getAccounts() {
+        return Promise.resolve([account.address] as const)
       },
-      async getChainId() {
-        return currentChainId
+      getChainId() {
+        return Promise.resolve(currentChainId)
       },
-      async getProvider() {
-        return provider
+      getProvider() {
+        return Promise.resolve(provider)
       },
-      async isAuthorized() {
-        return connected
+      isAuthorized() {
+        return Promise.resolve(connected)
       },
-      async switchChain({ chainId }: { chainId: number }) {
-        return switchNetwork(chainId)
+      switchChain({ chainId }: { chainId: number }) {
+        return new Promise<(typeof config.chains)[number]>((resolve) => {
+          resolve(switchNetwork(chainId))
+        })
       },
       onAccountsChanged() {},
       onChainChanged(chainId: string) {

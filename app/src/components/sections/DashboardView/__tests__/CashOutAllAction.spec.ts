@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { ref } from 'vue'
-import { mount, flushPromises } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import type { CashOutRunStep } from '@/composables/cashOut'
+import { flushPromises, mount } from '@vue/test-utils'
 import { mockBankReads, mockUseContractBalance, mockUserStore } from '@/tests/mocks'
+import type { CashOutRunStep } from '@/composables/cashOut'
+import { ref } from 'vue'
 import { useCurrencyStore } from '@/stores'
 
 const OWNER_ADDRESS = '0x742d35cc6bf8c55c6c2e013e5492d2b6637e0886'
@@ -61,6 +61,11 @@ describe('[US-BANK-004] CashOutAllAction', () => {
 
   it('[AC-US-BANK-004-03] hides the button when the connected user is not the Bank owner', () => {
     mockUserStore.address = NON_OWNER
+    expect(createWrapper().find(BUTTON).exists()).toBe(false)
+  })
+
+  it('does not treat a non-string owner as an address', () => {
+    mockBankReads.owner.data.value = { toString: () => OWNER_ADDRESS } as unknown as string
     expect(createWrapper().find(BUTTON).exists()).toBe(false)
   })
 

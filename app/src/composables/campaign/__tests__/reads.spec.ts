@@ -1,12 +1,12 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockReadContractAction, mockWagmiCore } from '@/tests/mocks'
+import type { Address } from 'viem'
+import { fetchCampaignLogs } from '@/lib/campaign/events'
 import { ref } from 'vue'
 import { useQueryFn } from '@/tests/mocks/composables.mock'
-import { mockReadContractAction, mockWagmiCore } from '@/tests/mocks'
-import { fetchCampaignLogs } from '@/lib/campaign/events'
-import type { Address } from 'viem'
 
 vi.mock('@/lib/campaign/events', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual = await importOriginal<typeof import('@/lib/campaign/events')>()
   return { ...actual, fetchCampaignLogs: vi.fn() }
 })
 
@@ -72,8 +72,8 @@ describe('useCampaignEventsByCode', () => {
 
     expect(fetchCampaignLogs).toHaveBeenCalledTimes(1)
     expect(result.X).toHaveLength(2)
-    expect(result.X![0]).toMatchObject({ eventName: 'AdCampaignCreated', budget: 42n })
-    expect(result.X![1]).toMatchObject({ eventName: 'PaymentReleased', paymentAmount: 7n })
+    expect(result.X[0]).toMatchObject({ eventName: 'AdCampaignCreated', budget: 42n })
+    expect(result.X[1]).toMatchObject({ eventName: 'PaymentReleased', paymentAmount: 7n })
   })
 })
 

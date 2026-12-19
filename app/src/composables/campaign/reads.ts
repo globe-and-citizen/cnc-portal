@@ -1,17 +1,17 @@
-import { computed, unref, type MaybeRef } from 'vue'
+import type { Address, PublicClient } from 'viem'
+import {
+  type EventsByCampaignCode,
+  fetchCampaignLogs,
+  groupCampaignEventsByCode
+} from '@/lib/campaign/events'
+import { type MaybeRef, computed, unref } from 'vue'
+import { adCampaignManagerAbi } from '@/artifacts/abi/generated'
+import { config } from '@/wagmi.config'
+import { formatUnits } from 'viem'
+import { getPublicClient } from '@wagmi/core'
+import { readContract } from 'viem/actions'
 import { useChainId } from '@wagmi/vue'
 import { useQuery } from '@tanstack/vue-query'
-import { getPublicClient } from '@wagmi/core'
-import type { Address, PublicClient } from 'viem'
-import { readContract } from 'viem/actions'
-import { formatUnits } from 'viem'
-import { config } from '@/wagmi.config'
-import { adCampaignManagerAbi } from '@/artifacts/abi/generated'
-import {
-  fetchCampaignLogs,
-  groupCampaignEventsByCode,
-  type EventsByCampaignCode
-} from '@/lib/campaign/events'
 
 type ConfiguredChainId = (typeof config)['chains'][number]['id']
 
@@ -25,14 +25,6 @@ export interface AdvertisingCampaign {
   remainingBudget: bigint
   advertiser: Address
   status: AdvertisingCampaignStatus
-}
-
-interface CampaignContractRecord {
-  budget: bigint
-  amountSpent: bigint
-  status: number
-  campaignCode: string
-  advertiser: Address
 }
 
 export interface CampaignManagerSettings {
@@ -114,18 +106,15 @@ export async function fetchAdvertisingCampaigns(
     )
   )
 
-  return campaigns.map((campaign, index) => {
-    const record = campaign as CampaignContractRecord
-    return {
-      id: index + 1,
-      code: record.campaignCode,
-      budget: record.budget,
-      amountSpent: record.amountSpent,
-      remainingBudget: record.budget > record.amountSpent ? record.budget - record.amountSpent : 0n,
-      advertiser: record.advertiser,
-      status: record.status === 0 ? 'active' : 'completed'
-    }
-  })
+  return campaigns.map((record, index) => ({
+    id: index + 1,
+    code: record.campaignCode,
+    budget: record.budget,
+    amountSpent: record.amountSpent,
+    remainingBudget: record.budget > record.amountSpent ? record.budget - record.amountSpent : 0n,
+    advertiser: record.advertiser,
+    status: record.status === 0 ? 'active' : 'completed'
+  }))
 }
 
 export function useAdvertisingCampaigns(

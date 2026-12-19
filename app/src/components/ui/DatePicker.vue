@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { useLocalStorage } from '@vueuse/core'
-import { CalendarDate, getLocalTimeZone } from '@internationalized/date'
-import { computed, reactive, ref, watch } from 'vue'
-import { z } from 'zod'
 import {
+  type AnchorUnit,
+  type DatePickerMode,
+  type DatePickerPreset,
+  type DatePickerPresetId,
+  type DatePickerValue,
+  type Range,
   defaultPresetId,
   formatAnchorLabel,
   formatAsOfLabel,
@@ -14,14 +16,12 @@ import {
   resolveRange,
   startOfMonth,
   startOfToday,
-  stepAnchor,
-  type AnchorUnit,
-  type DatePickerMode,
-  type DatePickerPreset,
-  type DatePickerPresetId,
-  type DatePickerValue,
-  type Range
+  stepAnchor
 } from '@/utils/dates/picker'
+import { CalendarDate, getLocalTimeZone } from '@internationalized/date'
+import { computed, reactive, ref, watch } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import { z } from 'zod'
 
 /**
  * Dual-mode date picker shared by accounting reports and transaction histories.
@@ -39,7 +39,7 @@ const props = withDefaults(
     /** Persist the selection to localStorage under this key (survives tab switch / reload). */
     storageKey?: string
   }>(),
-  { mode: 'date' }
+  { mode: 'date', storageKey: undefined }
 )
 
 const model = defineModel<DatePickerValue>()
@@ -188,7 +188,7 @@ watch([customStart, customEnd], ([start, end]) => {
 })
 
 const activePreset = computed<DatePickerPreset>(
-  () => presets.find((preset) => preset.id === activeId.value) ?? presets[0]!
+  () => presets.find((preset) => preset.id === activeId.value) ?? presets[0]
 )
 
 const activeAnchor = computed<Date>(() =>

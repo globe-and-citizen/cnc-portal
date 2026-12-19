@@ -85,17 +85,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { z } from 'zod'
+import { computed, ref } from 'vue'
+import {
+  formatDeployError,
+  useDeployOfficer,
+  useInvalidateOfficerQueries
+} from '@/composables/contracts'
 import type { AxiosError } from 'axios'
 import type { Team } from '@/types'
-import {
-  useDeployOfficer,
-  useInvalidateOfficerQueries,
-  formatDeployError
-} from '@/composables/contracts'
-import { useCreateOfficerMutation } from '@/queries/contract.queries'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { useCreateOfficerMutation } from '@/queries/contract.queries'
+import { z } from 'zod'
 
 const props = withDefaults(
   defineProps<{
@@ -141,6 +141,16 @@ const investorContractInput = ref({
 const canDeploy = computed(
   () => !!investorContractInput.value.name && !!investorContractInput.value.symbol
 )
+
+const onRegistrationSuccess = async () => {
+  await invalidateQueries()
+  toast.add({
+    title: 'Officer contracts deployed and synced successfully',
+    color: 'success'
+  })
+  emits('contractDeployed')
+}
+
 const onSubmit = () => {
   const teamId = props.team.id
 
@@ -158,13 +168,8 @@ const onSubmit = () => {
             }
           },
           {
-            onSuccess: async () => {
-              await invalidateQueries()
-              toast.add({
-                title: 'Officer contracts deployed and synced successfully',
-                color: 'success'
-              })
-              emits('contractDeployed')
+            onSuccess: () => {
+              void onRegistrationSuccess()
             }
           }
         )

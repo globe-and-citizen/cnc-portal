@@ -212,6 +212,7 @@ describe('Bank', () => {
           owner.sendTransaction({ to: await bankProxy.getAddress(), value: depositAmount })
         ).to.changeEtherBalance(ethers, bankProxy, depositAmount)
 
+        expect(await bank.getBalance()).to.equal(depositAmount)
         const tx = bank.transfer(contractor.address, transferAmount)
         await expect(tx).to.changeEtherBalances(
           ethers,

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
 import type { Component } from 'vue'
-import ManagedContractsDesktopTable from '../ManagedContractsDesktopTable.vue'
-import ManagedContractMobileCard from '../ManagedContractMobileCard.vue'
 import type { ContractPauseStatus } from '@/utils/contracts/pauseCapabilities'
 import type { ContractTableRow } from '../ManagedContractsTable.types'
+import ManagedContractMobileCard from '../ManagedContractMobileCard.vue'
+import ManagedContractsDesktopTable from '../ManagedContractsDesktopTable.vue'
+import { mount } from '@vue/test-utils'
 
 const STATUSES: ContractPauseStatus[] = ['active', 'paused', 'not-supported', 'unavailable']
 
@@ -59,7 +59,7 @@ describe('Contract Management pause status presentation', () => {
 
   it('[AC-US-CONTRACT-001-05] labels an unsupported pause capability on mobile', () => {
     const wrapper = mount(ManagedContractMobileCard, {
-      props: { row: rows[2]! },
+      props: { row: rows[2] },
       global: { stubs: globalStubs }
     })
 

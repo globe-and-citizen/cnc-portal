@@ -4,8 +4,8 @@
       <UButton
         color="success"
         :disabled="row.status !== 'enabled' || archivedDisabled || wrongNetwork"
-        @click="showModal = { mount: true, show: true }"
         data-test="transfer-button"
+        @click="showModal = { mount: true, show: true }"
       >
         Spend
       </UButton>
@@ -77,23 +77,23 @@
           v-model="transferData"
           :tokens="tokens"
           :loading="transferMutation.isPending.value"
-          @transfer="
-            async (data) => {
-              await transferFromExpenseAccount(data.address.address, data.amount)
-            }
-          "
+          @transfer="(data) => transferFromExpenseAccount(data.address.address, data.amount)"
           @vue:unmounted="
             () => {
               transferData = createDefaultTransferData()
+              memo = ''
             }
           "
-          @closeModal="showModal = { mount: false, show: false }"
+          @close-modal="showModal = { mount: false, show: false }"
         >
           <template #label>
             <span class="text-sm font-medium">Transfer From</span>
             <span class="text-xs text-gray-500"
               >Limit: {{ row.data.amount }} {{ transferData.token.symbol }}
             </span>
+          </template>
+          <template #fields>
+            <MemoField v-model="memo" />
           </template>
         </TransferForm>
       </template>
@@ -102,38 +102,42 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import TransferForm from '@/components/forms/TransferForm.vue'
-import { type TokenId } from '@/constant'
-import type { BudgetLimit } from '@/types'
-import { useContractBalance } from '@/composables'
-import { useTeamStore } from '@/stores'
-import { budgetLimitTypes, buildContractBudgetLimit, getTokens } from '@/utils/expenses/model'
-import { productExpenseToken } from '@/utils/expenses/tokenPolicy'
-import { classifyError } from '@/utils/errors/classifyContractError'
-import { log } from '@/lib/logging'
 import {
+  type Hex,
   encodeFunctionData,
+  isAddress,
+  isHex,
   parseEther,
   parseUnits,
   recoverTypedDataAddress,
-  isAddress,
-  isHex,
-  zeroAddress,
-  type Address,
-  type Hex
+  zeroAddress
 } from 'viem'
-import { expenseAccountEip712Abi } from '@/artifacts/abi/generated'
+import {
+  budgetLimitTypes,
+  buildContractBudgetLimit,
+  createDefaultTransferData,
+  getTokens
+} from '@/utils/expenses/model'
+import { computed, ref } from 'vue'
 import { estimateGas, readContract } from '@wagmi/core'
-import { useChainId } from '@wagmi/vue'
-import { config } from '@/wagmi.config'
-import { useExpenseAccountTransfer } from '@/composables/expenseAccount/writes'
-import type { WriteFunctionArgs } from '@/composables/contracts/useContractWritesV3'
-import { expenseKeys } from '@/queries'
-import { useQueryClient } from '@tanstack/vue-query'
+import type { BudgetLimit } from '@/types'
 import type { ExpenseApproval } from '@/types/expense-account'
-import type { TransferData } from '@/types'
+import MemoField from '@/components/forms/MemoField.vue'
+import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import TransferForm from '@/components/forms/TransferForm.vue'
+import type { WriteFunctionArgs } from '@/composables/contracts/useContractWritesV3'
+import { classifyError } from '@/utils/errors/classifyContractError'
+import { config } from '@/wagmi.config'
+import { expenseAccountEip712Abi } from '@/artifacts/abi/generated'
+import { expenseKeys } from '@/queries'
+import { log } from '@/lib/logging'
+import { productExpenseToken } from '@/utils/expenses/tokenPolicy'
+import { useChainId } from '@wagmi/vue'
+import { useContractBalance } from '@/composables'
+import { useExpenseAccountTransfer } from '@/composables/expenseAccount/writes'
+import { useQueryClient } from '@tanstack/vue-query'
+import { useSaveTransactionMemo } from '@/composables/accounting/useSaveTransactionMemo'
+import { useTeamStore } from '@/stores'
 const props = defineProps<{ row: ExpenseApproval }>()
 
 const teamStore = useTeamStore()
@@ -142,7 +146,7 @@ const chainId = useChainId()
 
 const expenseAccountEip712Address = computed(() => {
   const source = props.row.data.signedAgainstContractAddress
-  return typeof source === 'string' && isAddress(source) ? (source as Address) : undefined
+  return typeof source === 'string' && isAddress(source) ? source : undefined
 })
 const wrongNetwork = computed(
   () => typeof props.row.data.chainId === 'number' && props.row.data.chainId !== chainId.value
@@ -159,20 +163,9 @@ const queryClient = useQueryClient()
 const showModal = ref({ mount: false, show: false })
 const errorMessage = ref('')
 
-const createDefaultTransferData = (): TransferData => ({
-  address: { name: '', address: '' },
-  token: {
-    symbol: '',
-    balance: 0,
-    tokenId: 'usdc' as TokenId,
-    price: 0,
-    code: 'USD',
-    spendableBalance: 0
-  },
-  amount: '0'
-})
-
 const transferData = ref(createDefaultTransferData())
+const memo = ref('')
+const { saveTransactionMemo } = useSaveTransactionMemo()
 
 const tokens = computed(() => getTokens([props.row], props.row.signature, balances.value))
 const spendableToken = computed(() => tokens.value[0])
@@ -237,11 +230,11 @@ const verifyApprovalSignature = async (budgetLimit: BudgetLimit): Promise<Hex | 
   }
 
   try {
-    const owner = (await readContract(config, {
+    const owner = await readContract(config, {
       address: sourceContract,
       abi: expenseAccountEip712Abi,
       functionName: 'owner'
-    })) as Address
+    })
 
     const recovered = await recoverTypedDataAddress({
       domain: {
@@ -271,15 +264,20 @@ const verifyApprovalSignature = async (budgetLimit: BudgetLimit): Promise<Hex | 
 
 type ExpenseTransferArgs = WriteFunctionArgs<typeof expenseAccountEip712Abi, 'transfer'>
 
+const handleTransferSuccess = async (hash: string) => {
+  await saveTransactionMemo(hash, memo.value)
+  toast.add({ title: 'Transfer Successful', color: 'success' })
+  showModal.value = { mount: false, show: false }
+  queryClient
+    .invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+    .catch((error) => log.error('Failed to refresh expenses:', error))
+}
+
 const submitExpenseAccountTransfer = (args: ExpenseTransferArgs) => {
   transferMutation.mutate(
     { args },
     {
-      onSuccess: () => {
-        toast.add({ title: 'Transfer Successful', color: 'success' })
-        showModal.value = { mount: false, show: false }
-        queryClient.invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
-      },
+      onSuccess: ({ hash }) => void handleTransferSuccess(hash),
       onError: (err) => {
         log.error('Expense account transfer failed:', err)
         const classified = classifyError(err, { contract: 'ExpenseAccount' })

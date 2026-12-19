@@ -1,8 +1,8 @@
+import { type SafeAssetAmount, safeMovements, safeSwapHashes } from '../swapTransfers'
+import { type SafeCostBasis, computeSafeCostBasis } from '../costBasis'
 import { describe, expect, it } from 'vitest'
 import { parseUnits, zeroAddress } from 'viem'
 import type { SafeIncomingTransfer } from '@/types/safe'
-import { computeSafeCostBasis, type SafeCostBasis } from '../costBasis'
-import { safeMovements, safeSwapHashes, type SafeAssetAmount } from '../swapTransfers'
 
 const SAFE = '0x5AFE00000000000000000000000000000000cafe'
 const SETTLEMENT = '0x9008d19f58aabd9ed0d60971565aa8510560ab41'
@@ -61,7 +61,7 @@ const compute = (
     swapHashes: safeSwapHashes(safeMovements(movements, SAFE), SAFE),
     isStable: (asset) => asset === USDC,
     prices: { on: (asset, day) => on[asset]?.[day], now: (asset) => now[asset] },
-    feeOf: (rows) => fees[rows[0]!.transactionHash]
+    feeOf: (rows) => fees[rows[0].transactionHash]
   })
 const position = (basis: SafeCostBasis, symbol: string) =>
   basis.positions.find((token) => token.symbol === symbol)!
@@ -100,7 +100,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
   it('[AC-US-SAFE-007-04] keeps the result of a payment whatever the price today', () => {
     const later = compute(wethExample, { ...wethMarket, now: { [WETH]: 3000 } })
 
-    expect(position(later, 'WETH').history[2]!.pnlUsd).toBe(100)
+    expect(position(later, 'WETH').history[2].pnlUsd).toBe(100)
     expect(position(later, 'WETH').pnlUsd).toBe(400)
   })
 
@@ -125,7 +125,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
 
     expect(basis.swaps.map(({ valueUsd }) => valueUsd)).toEqual([500, 700])
     expect(position(basis, 'POL').pnlUsd).toBe(100)
-    expect(position(basis, 'WETH').history[1]!.pnlUsd).toBe(450)
+    expect(position(basis, 'WETH').history[1].pnlUsd).toBe(450)
   })
 
   it('[AC-US-SAFE-007-10] keeps a reported fee out of the exchange value and the P&L', () => {
@@ -161,7 +161,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     const basis = compute(wethExample, { now: { [WETH]: 2400 } })
 
     expect(position(basis, 'WETH').pnlUsd).toBeNull()
-    expect(position(basis, 'WETH').history[2]!.pnlUsd).toBeNull()
+    expect(position(basis, 'WETH').history[2].pnlUsd).toBeNull()
     expect(basis.unvaluedTokens).toEqual(['WETH'])
     expect(basis.pnlUsd).toBe(0)
   })
@@ -232,8 +232,8 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
       ['received', 0.001],
       ['swap', 0.501]
     ])
-    expect(token.history[2]!.pnlUsd).toBeCloseTo(297.5, 6)
-    expect(basis.swaps[1]!.given).toEqual([{ asset: WETH, symbol: 'WETH', quantity: 0.501 }])
+    expect(token.history[2].pnlUsd).toBeCloseTo(297.5, 6)
+    expect(basis.swaps[1].given).toEqual([{ asset: WETH, symbol: 'WETH', quantity: 0.501 }])
   })
 
   it('gives each swap its share of the P&L, and the shares add up to the P&L', () => {
@@ -280,7 +280,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
       { now: { [WETH]: 2400 } }
     )
 
-    expect(basis.swaps[0]!.pnlContributionUsd).toBeNull()
+    expect(basis.swaps[0].pnlContributionUsd).toBeNull()
   })
 
   it('lists the swaps in chain order and the tokens still held first', () => {
@@ -294,5 +294,15 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     expect(basis.count).toBe(1)
     expect(basis.swaps.map(({ txHash }) => txHash)).toEqual(['0xbuy'])
     expect(basis.positions.map(({ symbol }) => symbol)).toEqual(['WETH', 'USDC'])
+  })
+  it('leaves assets that only appeared in a deposit out of the swap positions', () => {
+    const transactions = history(
+      deposit('0xunrelated', '2026-04-01', [pol, '50']),
+      deposit('0xfunding', '2026-05-01', [usdc, '500']),
+      swap('0xbuy', '2026-06-01', [[usdc, '500']], [[weth, '0.25']])
+    )
+    const result = compute(transactions, { now: { [WETH]: 2400 } })
+    expect(result.positions.map(({ symbol }) => symbol).sort()).toEqual(['USDC', 'WETH'])
+    expect(result.pnlUsd).toBe(100)
   })
 })

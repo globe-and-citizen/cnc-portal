@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { ref } from 'vue'
-import type { Address } from 'viem'
-import SafeImportCard from '../SafeImportCard.vue'
 import { mockTeamData, mockTeamStore, mockToast, mockUserStore } from '@/tests/mocks'
+import SafeImportCard from '../SafeImportCard.vue'
+import { ref } from 'vue'
 
 const SAFE_ADDRESS = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 const mockInspection = {
@@ -148,7 +147,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
     const DEFAULT_SAFE = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
     const REMOVED_SAFE = '0xcccccccccccccccccccccccccccccccccccccccc'
     const safe = (address: string, removedAt: string | null = null) => ({
-      address: address as Address,
+      address: address,
       type: 'Safe' as const,
       deployer: mockTeamData.ownerAddress,
       admins: [],
@@ -200,7 +199,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
     })
   })
 
-  it('[AC-US-SAFE-001-13] shows the backend reason when the import is refused', async () => {
+  it('[AC-US-SAFE-001-13] shows the backend reason when the import is refused', () => {
     mockCreateContract.error.value = Object.assign(
       new Error('Request failed with status code 409'),
       {

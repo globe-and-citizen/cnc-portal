@@ -1,22 +1,19 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { tokenHoldingRows } from '@/utils/tokens/holdings'
-import { nextTick } from 'vue'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { makeTokenBalance, mockUseContractBalance } from '@/tests/mocks/composables.mock'
-import { shallowMount } from '@vue/test-utils'
-import type { VueWrapper } from '@vue/test-utils'
-import type { ComponentPublicInstance } from 'vue'
-
-import { mockTeamStore } from '@/tests/mocks/store.mock'
-
 import BankView from '../Accounts/BankView.vue'
+import type { VueWrapper } from '@vue/test-utils'
+import { mockTeamStore } from '@/tests/mocks/store.mock'
+import { nextTick } from 'vue'
+
+import { shallowMount } from '@vue/test-utils'
+
+import { tokenHoldingRows } from '@/utils/tokens/holdings'
 
 describe('[US-BANK-003] BankView', () => {
-  let wrapper: VueWrapper<ComponentPublicInstance & typeof BankView>
+  let wrapper: VueWrapper
 
   beforeEach(() => {
-    wrapper = shallowMount(BankView) as unknown as VueWrapper<
-      ComponentPublicInstance & typeof BankView
-    >
+    wrapper = shallowMount(BankView)
   })
 
   afterEach(() => wrapper.unmount())
@@ -49,8 +46,8 @@ describe('[US-BANK-003] BankView', () => {
   })
 
   describe('Computed Properties', () => {
-    it('computes bankAddress correctly from teamStore', () => {
-      expect(wrapper.vm.bankAddress).toBe(mockTeamStore.getContractAddressByType('Bank'))
+    it('requests the Bank contract address from the team store', () => {
+      expect(mockTeamStore.getContractAddressByType).toHaveBeenCalledWith('Bank')
     })
   })
 

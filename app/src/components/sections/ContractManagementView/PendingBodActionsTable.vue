@@ -17,15 +17,15 @@
     </template>
 
     <template #actions-cell="{ row: { original: row } }">
-      <UButton @click="emits('view-details', row)" color="success" size="sm" label="Approve" />
+      <UButton color="success" size="sm" label="Approve" @click="emits('view-details', row)" />
     </template>
   </UTable>
 </template>
 <script setup lang="ts">
 import type { FormattedBodActions } from '@/utils/contracts/bodActions'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
-import { useBodIsActionExecuted } from '@/composables/bod/reads'
 import { computed } from 'vue'
+import { useBodIsActionExecuted } from '@/composables/bod/reads'
 
 const emits = defineEmits(['view-details'])
 

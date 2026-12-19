@@ -1,5 +1,3 @@
-import type { ContractKey } from './contractCatalog.types'
-import { resolveRevertMessage } from './contractCatalog'
 import {
   BaseError,
   ChainDisconnectedError,
@@ -13,6 +11,8 @@ import {
   UserRejectedRequestError,
   WaitForTransactionReceiptTimeoutError
 } from 'viem'
+import type { ContractKey } from './contractCatalog.types'
+import { resolveRevertMessage } from './contractCatalog'
 
 /**
  * Semantic buckets for every error we expect from a wagmi/viem contract write.
@@ -108,7 +108,7 @@ export function classifyError(error: unknown, options?: ClassifyOptions): Classi
     const name = isPlainError
       ? ((revert.data?.args?.[0] as string) ?? 'Error')
       : (revert.data?.errorName ?? 'ContractRevert')
-    const args = revert.data?.args as readonly unknown[] | undefined
+    const args = revert.data?.args
 
     const userMessage = isPlainError ? name : resolveRevertMessage(name, args, options?.contract)
 

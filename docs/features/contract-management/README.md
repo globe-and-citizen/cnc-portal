@@ -449,7 +449,11 @@ callbacks, not real wallet transactions or product acceptance.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `ce6ae5493392f46869705f37900480ed34d0723c`
+**Implementation evidence reviewed against:** `fc54a45f970644f568a6629eddbdd567b393e605`
+
+- [`BodApprovalContent.vue`](../../../app/src/components/sections/ContractManagementView/BodApprovalContent.vue)
+- [`CreateAdvertisingCampaignForm.vue`](../../../app/src/components/sections/ContractManagementView/forms/CreateAdvertisingCampaignForm.vue)
+- [`WithdrawAdvertisingCampaignForm.vue`](../../../app/src/components/sections/ContractManagementView/forms/WithdrawAdvertisingCampaignForm.vue)
 
 - [Real Board mutation lifecycle tests](../../../app/src/composables/bod/__tests__/writes.spec.ts)
 - [Board reads](../../../app/src/composables/bod/reads.ts), [Board writes](../../../app/src/composables/bod/writes.ts),
@@ -485,6 +489,7 @@ callbacks, not real wallet transactions or product acceptance.
   [Campaign Manager deployment mutation](../../../app/src/composables/useContractFunctions.ts)
 - [Deployment history section](../../../app/src/components/sections/ContractManagementView/OfficerDeploymentHistorySection.vue)
 - [Officer redeploy entry point](../../../app/src/components/sections/ContractManagementView/CurrentOfficerContractsSection.vue)
+- [Company dashboard warning and owner shortcut for legacy contracts](../../../app/src/components/sections/DashboardView/LegacyContractBanner.vue)
 - [Officer redeploy form and recovery actions](../../../app/src/components/sections/ContractManagementView/RedeployOfficerModal.vue)
 - [Officer redeploy workflow](../../../app/src/composables/contracts/useOfficerRedeploy.ts)
 - [Integrated shareholder migration lifecycle](../../../app/test/e2e/shareholder/shareholder-migration.integrated.spec.ts), which reuses the

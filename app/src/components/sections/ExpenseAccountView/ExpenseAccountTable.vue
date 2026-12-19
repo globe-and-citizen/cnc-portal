@@ -21,6 +21,7 @@
               (row.sourceGeneration !== 'previous' &&
                 !(contractOwnerAddress === userDataStore.address))
             "
+            label="Disable"
             @click="
               () => {
                 isLoadingSetStatus = true
@@ -28,7 +29,6 @@
                 deactivateApproval(row)
               }
             "
-            label="Disable"
           />
         </UTooltip>
         <UTooltip :text="archivedTooltip">
@@ -43,6 +43,7 @@
               (row.sourceGeneration !== 'previous' &&
                 !(contractOwnerAddress === userDataStore.address))
             "
+            label="Enable"
             @click="
               () => {
                 isLoadingSetStatus = true
@@ -50,7 +51,6 @@
                 activateApproval(row)
               }
             "
-            label="Enable"
           />
         </UTooltip>
       </template>
@@ -107,6 +107,11 @@
           >{{ row.balances?.[1] ?? '—' }}/{{ row.amount }} {{ tokenSymbol(row.tokenAddress) }}</span
         >
       </template>
+      <template #memo-cell="{ row: { original: row } }">
+        <p class="line-clamp-2 max-w-xs text-sm" :title="row.memo ?? ''" data-test="approval-memo">
+          {{ row.memo || '—' }}
+        </p>
+      </template>
       <template #empty>
         <div
           v-if="errorFetchingExpenseData"
@@ -129,25 +134,25 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { log } from '@/lib/logging'
-import { tokenSymbol } from '@/utils/tokens/metadata'
-import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
-import { useUserDataStore, useTeamStore } from '@/stores'
-import { isAddress, keccak256, type Address } from 'viem'
-import { useReadContract } from '@wagmi/vue'
-import { isExpenseApprovalOwner } from '@/composables/expenseAccount/approvalOwner'
-import { expenseAccountEip712Abi } from '@/artifacts/abi/generated'
+import { expenseKeys, useGetExpensesQuery } from '@/queries'
+import { formatDateTime, fromUnix } from '@/utils/format'
+import { getCustomFrequency, getFrequencyType } from '@/utils/expenses/model'
+import { isAddress, keccak256 } from 'viem'
 import {
   useExpenseAccountActivateApproval,
   useExpenseAccountDeactivateApproval
 } from '@/composables/expenseAccount/writes'
-import UserIdentity from '@/components/ui/UserIdentity.vue'
-import { useQueryClient } from '@tanstack/vue-query'
-import { useGetExpensesQuery, expenseKeys } from '@/queries'
-import { getFrequencyType, getCustomFrequency } from '@/utils/expenses/model'
-import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
-import { formatDateTime, fromUnix } from '@/utils/format'
+import { useTeamStore, useUserDataStore } from '@/stores'
 import PreviousApprovalNotice from './PreviousApprovalNotice.vue'
+import UserIdentity from '@/components/ui/UserIdentity.vue'
+import { expenseAccountEip712Abi } from '@/artifacts/abi/generated'
+import { isExpenseApprovalOwner } from '@/composables/expenseAccount/approvalOwner'
+import { log } from '@/lib/logging'
+import { tokenSymbol } from '@/utils/tokens/metadata'
+import { useQueryClient } from '@tanstack/vue-query'
+import { useReadContract } from '@wagmi/vue'
+import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
 
 const teamStore = useTeamStore()
 const { resolveUser } = useTransactionPresentation()
@@ -155,6 +160,11 @@ const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 const toast = useToast()
 const userDataStore = useUserDataStore()
 const queryClient = useQueryClient()
+function refreshExpenses() {
+  queryClient
+    .invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+    .catch((error) => log.error('Failed to refresh expenses:', error))
+}
 const statuses = ['all', 'disabled', 'enabled', 'expired', 'limit-reached', 'unavailable']
 const selectedRadio = ref('all')
 const signatureToUpdate = ref('')
@@ -182,40 +192,14 @@ const statusIcon = (status: string): string => {
   return 'i-lucide-clock'
 }
 const columns = [
-  {
-    accessorKey: 'member',
-    header: 'Member',
-    enableSorting: false
-  },
-  {
-    accessorKey: 'startDate',
-    header: 'Start Date',
-    enableSorting: true
-  },
-  {
-    accessorKey: 'endDate',
-    header: 'End Date',
-    enableSorting: true
-  },
-  {
-    accessorKey: 'frequencyType',
-    header: 'Frequency',
-    enableSorting: false
-  },
-  {
-    accessorKey: 'amountTransferred',
-    header: 'Max Amount',
-    enableSorting: false
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status'
-  },
-  {
-    accessorKey: 'action',
-    header: 'Action',
-    enableSorting: false
-  }
+  { accessorKey: 'member', header: 'Member', enableSorting: false },
+  { accessorKey: 'startDate', header: 'Start Date', enableSorting: true },
+  { accessorKey: 'endDate', header: 'End Date', enableSorting: true },
+  { accessorKey: 'frequencyType', header: 'Frequency', enableSorting: false },
+  { accessorKey: 'amountTransferred', header: 'Max Amount', enableSorting: false },
+  { accessorKey: 'memo', header: 'Memo', enableSorting: false },
+  { accessorKey: 'status', header: 'Status' },
+  { accessorKey: 'action', header: 'Action', enableSorting: false }
 ]
 
 //#endregion Composables
@@ -228,10 +212,8 @@ const { data: contractOwnerAddress, error: errorGetOwner } = useReadContract({
 const actionSourceAddress = computed(() => {
   const row = formattedExpenseData.value?.find((item) => item.signature === signatureToUpdate.value)
   const address = row?.data?.signedAgainstContractAddress ?? row?.signedAgainstContractAddress
-  if (typeof address === 'string' && isAddress(address)) return address as Address
-  return row?.sourceGeneration === 'previous'
-    ? undefined
-    : (expenseAccountEip712Address.value as Address | undefined)
+  if (typeof address === 'string' && isAddress(address)) return address
+  return row?.sourceGeneration === 'previous' ? undefined : expenseAccountEip712Address.value
 })
 const { mutate: executeDeactivateApproval } =
   useExpenseAccountDeactivateApproval(actionSourceAddress)
@@ -266,7 +248,7 @@ const deactivateApproval = async (row: NonNullable<typeof formattedExpenseData.v
       onSuccess: () => {
         signatureToUpdate.value = ''
         isLoadingSetStatus.value = false
-        queryClient.invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+        refreshExpenses()
         toast.add({ title: 'Approval deactivated', color: 'success' })
       },
       onError: (err) => {
@@ -292,7 +274,7 @@ const activateApproval = async (row: NonNullable<typeof formattedExpenseData.val
       onSuccess: () => {
         signatureToUpdate.value = ''
         isLoadingSetStatus.value = false
-        queryClient.invalidateQueries({ queryKey: expenseKeys.list(teamStore.currentTeamId) })
+        refreshExpenses()
         toast.add({ title: 'Approval activated', color: 'success' })
       },
       onError: (err) => {

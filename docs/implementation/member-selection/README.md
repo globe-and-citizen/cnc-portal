@@ -44,7 +44,7 @@ flowchart LR
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `fdfcf810829fdcca8d0bfe429878b439e4fd4dfe`
+**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
 
 - [Shared user identity](../../../app/src/components/ui/UserIdentity.vue),
   [contract member selector](../../../app/src/components/ui/inputs/SelectMemberContractsInput.vue), and

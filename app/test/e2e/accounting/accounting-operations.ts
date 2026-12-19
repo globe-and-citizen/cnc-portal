@@ -1,28 +1,28 @@
 // The source operations the Accounting journey books. Each one is produced
 // through the product exactly as a company would, never seeded, so the books are
 // verified against behaviour the portal actually performed.
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { expect, type Page } from '@playwright/test'
-import { parseAbiItem, parseUnits, type Address, type Hex } from 'viem'
-import { E2E_MEMBER, publicClient } from '../e2e-chain'
-import { dialogAmount, openAccountFromSidebar, selectToken } from '../e2e-page'
-import { chooseApprovalDate } from '../expense/expense-page'
+import { type Address, type Hex, parseAbiItem, parseUnits } from 'viem'
 import {
-  requiredAddress,
-  type DeploymentAddressManifest
+  type DeploymentAddressManifest,
+  requiredAddress
 } from '../factories/operational-team-deployment'
-import { issueShares, openRealShareholderManagement } from '../shareholder/shareholder-page'
+import { E2E_MEMBER, publicClient } from '../e2e-chain'
+import { type Page, expect } from '@playwright/test'
 import {
   completedWeekStart,
   fundCashRemuneration,
   openMemberPayrollHistory,
   openWeeklyClaimActions,
-  selectHistoryWeek,
   saveWeeklyGoals,
+  selectHistoryWeek,
   setMemberUsdcWage,
   submitDailyClaim
 } from '../payroll/payroll-page'
+import { dialogAmount, openAccountFromSidebar, selectToken } from '../e2e-page'
+import { issueShares, openRealShareholderManagement } from '../shareholder/shareholder-page'
+import { chooseApprovalDate } from '../expense/expense-page'
+import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
 
 /**
  * The USDC the integrated stack actually deployed. `E2E_USDC_ADDRESS` names the
@@ -58,7 +58,7 @@ async function currentBankAddress(page: Page): Promise<Address> {
   const text = await page.locator('[data-test="bank-contract-address"]').textContent()
   const address = text?.match(/0x[a-fA-F0-9]{40}/)?.[0]
   if (!address) throw new Error('Expected the current Bank address')
-  return address as Address
+  return address
 }
 
 /** The same settling wait for the Expense Account's own contract-backed forms. */
@@ -140,7 +140,7 @@ export async function fundContractFromBank(
     event: parseAbiItem(
       'event TokenTransfer(address indexed sender, address indexed to, address indexed token, uint256 amount)'
     ),
-    args: { to: address as Address, token: INTEGRATED_USDC },
+    args: { to: address, token: INTEGRATED_USDC },
     fromBlock: fromBlock + 1n,
     toBlock: 'latest'
   })
@@ -148,7 +148,7 @@ export async function fundContractFromBank(
   if (operationLogs.length !== 1 || !operationLogs[0]?.transactionHash) {
     throw new Error(`Expected one USDC treasury funding event for ${amount} to ${address}`)
   }
-  return { address: address as Address, txHash: operationLogs[0].transactionHash }
+  return { address: address, txHash: operationLogs[0].transactionHash }
 }
 
 /**

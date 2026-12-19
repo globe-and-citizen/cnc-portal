@@ -1,17 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { createTestingPinia } from '@pinia/testing'
-import { nextTick } from 'vue'
-import dayjs from 'dayjs'
-import utc from 'dayjs/plugin/utc'
-import isoWeek from 'dayjs/plugin/isoWeek'
-import type { Address } from 'viem'
-import type { WeeklyClaim } from '@/types'
 import ClaimHistoryWeekNavigator from '@/components/sections/ClaimHistoryView/ClaimHistoryWeekNavigator.vue'
-import { getMonthWeeks } from '@/utils/dates/calendar'
+import type { WeeklyClaim } from '@/types'
+import { createTestingPinia } from '@pinia/testing'
+import dayjs from 'dayjs'
 import { getClaimStatusColor } from '@/utils/claims/weekNavigation'
+import { getMonthWeeks } from '@/utils/dates/calendar'
+import isoWeek from 'dayjs/plugin/isoWeek'
 import { mockWeeklyClaimData } from '@/tests/mocks'
+import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { useGetTeamWeeklyClaimsQuery } from '@/queries'
+import utc from 'dayjs/plugin/utc'
 
 dayjs.extend(utc)
 dayjs.extend(isoWeek)
@@ -51,7 +50,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
   const createWrapper = () =>
     mount(ClaimHistoryWeekNavigator, {
       props: {
-        memberAddress: baseWeeklyClaim.memberAddress as Address,
+        memberAddress: baseWeeklyClaim.memberAddress,
         modelValue: selectedWeek
       },
       global: {
@@ -111,7 +110,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
       isoString: thirdWeek.isoString
     })
 
-    await wrapper.setProps({ modelValue: secondWeek as typeof selectedWeek })
+    await wrapper.setProps({ modelValue: secondWeek })
     expect(wrapper.find('.text-emerald-900').exists()).toBe(true)
   })
 
@@ -122,7 +121,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
       ...currentClaim,
       weekStart: selectedWeek.isoString,
       claims: []
-    } as WeeklyClaim
+    }
 
     const wrapper = createWrapper()
     const chartOption = getChartOption(wrapper)
@@ -141,7 +140,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
     mockWeeklyClaimData[0] = {
       ...currentClaim,
       weekStart: '2030-01-07T00:00:00.000Z'
-    } as WeeklyClaim
+    }
 
     const wrapper = createWrapper()
     const chartOption = getChartOption(wrapper)
@@ -186,7 +185,7 @@ describe('[US-PAYROLL-012] ClaimHistoryWeekNavigator', () => {
           wage: currentClaim.wage
         }
       ]
-    } as WeeklyClaim
+    }
 
     const wrapper = createWrapper()
     const chartOption = getChartOption(wrapper)

@@ -26,8 +26,8 @@
         >
           <a
             class="block cursor-pointer px-3 py-2"
-            @click="handleNotification(notification)"
             :data-test="`notification-${notification.id}`"
+            @click="handleNotification(notification)"
           >
             <div class="notification__body">
               <span :class="{ 'font-bold': !notification.isRead }">
@@ -38,24 +38,24 @@
         </li>
         <!-- Pagination Controls -->
         <div
+          v-if="paginatedNotifications.length > 0"
           class="flex items-center justify-between gap-1 p-2"
           data-test="pagination-controls"
-          v-if="paginatedNotifications.length > 0"
         >
           <UButton
             color="primary"
             size="xs"
             :disabled="currentPage === 1"
-            @click="currentPage > 1 ? currentPage-- : currentPage"
             icon="heroicons:chevron-left"
+            @click="currentPage > 1 ? currentPage-- : currentPage"
           />
           <span class="text-primary px-2 text-sm"> {{ currentPage }} / {{ totalPages }} </span>
           <UButton
             color="primary"
             size="xs"
             :disabled="currentPage === totalPages"
-            @click="currentPage < totalPages ? currentPage++ : currentPage"
             icon="heroicons:chevron-right"
+            @click="currentPage < totalPages ? currentPage++ : currentPage"
           />
         </div>
       </ul>
@@ -63,14 +63,14 @@
   </UPopover>
 </template>
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { type Notification } from '@/types'
-import { Icon as IconifyIcon } from '@iconify/vue'
-import { useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
 import {
   useGetNotificationsQuery,
   useUpdateNotificationMutation
 } from '@/queries/notification.queries'
+import { Icon as IconifyIcon } from '@iconify/vue'
+import { type Notification } from '@/types'
+import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const currentPage = ref(1)
@@ -99,23 +99,19 @@ const paginatedNotifications = computed(() => {
 })
 
 const redirect = (notification: Notification) => {
-  if (notification.resource) {
-    const resourceArr = notification.resource.split('/')
-    switch (resourceArr[0]) {
-      case 'teams':
-        router.push(`/${notification.resource}`)
-        break
-      case 'elections':
-        router.push(`/teams/${resourceArr[1]}/administration/bod-elections`)
-        break
-    }
-  }
+  if (!notification.resource) return
 
-  return false
+  const [resource, teamId] = notification.resource.split('/')
+  switch (resource) {
+    case 'teams':
+      return router.push(`/${notification.resource}`)
+    case 'elections':
+      return router.push(`/teams/${teamId}/administration/bod-elections`)
+  }
 }
 
 const handleNotification = async (notification: Notification) => {
   await updateNotification({ pathParams: { id: notification.id } })
-  redirect(notification)
+  return redirect(notification)
 }
 </script>

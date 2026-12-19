@@ -1,17 +1,18 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { readContract } from '@wagmi/core'
-import { zeroHash } from 'viem'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { checkMigrationEligibility, useMigrateShareholders } from '../useShareholderMigration'
-import { executeContractWrite } from '@/composables/contracts/useContractWritesV3'
+import { smartUseMutation, useMutationFn } from '@/tests/mocks/composables.mock'
 import {
   useCreateInvestorMigrationMutation,
   useGenerateMerkleSnapshotMutation
 } from '@/queries/investorMigration.queries'
-import { useMutationFn, smartUseMutation } from '@/tests/mocks/composables.mock'
 import type { Address } from 'viem'
+import { executeContractWrite } from '@/composables/contracts/useContractWritesV3'
+import { readContract } from '@wagmi/core'
+import { zeroHash } from 'viem'
 
 vi.mock('@/composables/contracts/useContractWritesV3', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual =
+    await importOriginal<typeof import('@/composables/contracts/useContractWritesV3')>()
   return {
     ...actual,
     executeContractWrite: vi.fn()
@@ -54,16 +55,19 @@ function stubReads(opts: {
   shareholders?: readonly { shareholder: Address; amount: bigint }[]
   existingRoot?: `0x${string}`
 }) {
-  vi.mocked(readContract).mockImplementation(async (_config, params) => {
+  vi.mocked(readContract).mockImplementation((_config, params) => {
     const p = params as { functionName: string }
     if (p.functionName === 'getTeam') {
-      return opts.oldInvestor === null
-        ? []
-        : [{ contractType: 'InvestorV1', contractAddress: opts.oldInvestor ?? OLD_INVESTOR }]
+      return Promise.resolve(
+        opts.oldInvestor === null
+          ? []
+          : [{ contractType: 'InvestorV1', contractAddress: opts.oldInvestor ?? OLD_INVESTOR }]
+      )
     }
-    if (p.functionName === 'getShareholders') return opts.shareholders ?? shareholders
-    if (p.functionName === 'getMigrationRoot') return opts.existingRoot ?? zeroHash
-    throw new Error(`Unexpected readContract call: ${p.functionName}`)
+    if (p.functionName === 'getShareholders')
+      return Promise.resolve(opts.shareholders ?? shareholders)
+    if (p.functionName === 'getMigrationRoot') return Promise.resolve(opts.existingRoot ?? zeroHash)
+    return Promise.reject(new Error(`Unexpected readContract call: ${p.functionName}`))
   })
 }
 

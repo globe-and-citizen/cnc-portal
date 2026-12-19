@@ -1,5 +1,5 @@
 <template>
-  <div v-if="status !== 'withdrawn'" class="inline-flex items-center" ref="dropdownRef">
+  <div v-if="status !== 'withdrawn'" ref="dropdownRef" class="inline-flex items-center">
     <Teleport to="body">
       <ul
         v-if="isOpen"
@@ -83,9 +83,9 @@
               :tabindex="disableTx.isPending.value ? -1 : 0"
               :style="{ pointerEvents: disableTx.isPending.value ? 'none' : undefined }"
               @click="
-                async () => {
+                () => {
                   if (disableTx.isPending.value || isWriteDisabled) return
-                  await disableClaim()
+                  disableClaim()
                 }
               "
             >
@@ -127,8 +127,8 @@
             <CRSigne
               :weekly-claim="weeklyClaim"
               :is-drop-down="true"
-              @close="closeDropdown"
               :is-resign="true"
+              @close="closeDropdown"
             />
           </li>
         </template>
@@ -153,24 +153,24 @@
 </template>
 
 <script setup lang="ts">
-import { Icon as IconifyIcon } from '@iconify/vue'
-import { ref, computed } from 'vue'
-import { useWeeklyClaimDropdownMenu } from './useWeeklyClaimDropdown'
-import { useUserDataStore, useTeamStore } from '@/stores'
-import { useReadContract } from '@wagmi/vue'
-import { cashRemunerationEip712Abi } from '@/artifacts/abi/generated'
-import type { WeeklyClaim } from '@/types'
+import { computed, ref } from 'vue'
+import { useSyncWeeklyClaimsMutation, weeklyClaimKeys } from '@/queries/weeklyClaim.queries'
+import { useTeamStore, useUserDataStore } from '@/stores'
 import CRSigne from '../CashRemunerationView/CRSigne.vue'
 import CRWithdrawClaim from '../CashRemunerationView/CRWithdrawClaim.vue'
-import { useSyncWeeklyClaimsMutation, weeklyClaimKeys } from '@/queries/weeklyClaim.queries'
-import { keccak256 } from 'viem'
-import { classifyError } from '@/utils/errors/classifyContractError'
-import { log } from '@/lib/logging'
-import { useQueryClient } from '@tanstack/vue-query'
-import { useDisableClaim } from '@/composables/cashRemuneration/writes'
+import { Icon as IconifyIcon } from '@iconify/vue'
+import type { WeeklyClaim } from '@/types'
 import WeeklyClaimActionEnable from './WeeklyClaimActionEnable.vue'
-import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { cashRemunerationEip712Abi } from '@/artifacts/abi/generated'
+import { classifyError } from '@/utils/errors/classifyContractError'
 import dayjs from 'dayjs'
+import { keccak256 } from 'viem'
+import { log } from '@/lib/logging'
+import { useDisableClaim } from '@/composables/cashRemuneration/writes'
+import { useQueryClient } from '@tanstack/vue-query'
+import { useReadContract } from '@wagmi/vue'
+import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useWeeklyClaimDropdownMenu } from './useWeeklyClaimDropdown'
 import utc from 'dayjs/plugin/utc'
 
 dayjs.extend(utc)
@@ -182,7 +182,7 @@ export type Action = 'sign' | 'withdraw' | 'disable' | 'enable' | 'resign'
 // Props
 interface Props {
   weeklyClaim: WeeklyClaim
-  status: Status
+  status?: Status
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -240,27 +240,31 @@ const { mutateAsync: syncWeeklyClaim } = useSyncWeeklyClaimsMutation()
 
 const disableTx = useDisableClaim()
 
-const disableClaim = async () => {
+const onDisableSuccess = async () => {
+  toast.add({ title: 'Claim disabled', color: 'success' })
+
+  try {
+    await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId! } })
+  } catch {
+    toast.add({ title: 'Failed to update Claim status', color: 'error' })
+  }
+
+  queryClient
+    .invalidateQueries({ queryKey: weeklyClaimKeys.teams() })
+    .catch((error) => log.error('Failed to refresh weekly claims:', error))
+
+  closeDropdown()
+}
+
+const disableClaim = () => {
   if (!isCashRemunerationOwner.value) return
   if (disableTx.isPending.value) return
 
   disableTx.mutate(
     { args: [keccak256(props.weeklyClaim.signature as `0x${string}`)] },
     {
-      onSuccess: async () => {
-        toast.add({ title: 'Claim disabled', color: 'success' })
-
-        try {
-          await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId! } })
-        } catch {
-          toast.add({ title: 'Failed to update Claim status', color: 'error' })
-        }
-
-        queryClient.invalidateQueries({
-          queryKey: weeklyClaimKeys.teams()
-        })
-
-        closeDropdown()
+      onSuccess: () => {
+        void onDisableSuccess()
       },
       onError: (error) => {
         log.error('Disable error', error)

@@ -59,12 +59,11 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useToast } from '@nuxt/ui/composables'
-import type { Address } from 'viem'
-import type { VestingSchedule } from '@/types/vesting'
 import { useVestingReleaseWrite, useVestingStopVestingWrite } from '@/composables/vesting/writes'
+import type { VestingSchedule } from '@/types/vesting'
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { formatVestingAmount } from '@/utils/vesting/presentation'
+import { useToast } from '@nuxt/ui/composables'
 
 const props = defineProps<{
   open: boolean
@@ -141,7 +140,7 @@ async function confirm() {
       toast.add({ title: 'Claimable shares released', color: 'success' })
     } else {
       await stopWrite.mutateAsync({
-        args: [props.schedule.member as Address, props.schedule.index]
+        args: [props.schedule.member, props.schedule.index]
       })
       toast.add({ title: 'Vesting schedule stopped', color: 'success' })
     }

@@ -9,12 +9,12 @@
             :disabled="
               isWriteDisabled || !(userDataStore.address === contractOwnerAddress || isBodAction())
             "
+            data-test="approve-users-button"
             @click="
               () => {
                 approveUsersModal = { mount: true, show: true }
               }
             "
-            data-test="approve-users-button"
           >
             Approve Member
           </UButton>
@@ -43,8 +43,9 @@
           :loading-approve="loadingApprove"
           :is-bod-action="isBodAction()"
           @approve-user="
-            (data: BudgetLimit) => {
+            (data: BudgetLimit, memo: string) => {
               approveData = data
+              approveMemo = memo
               confirmationModal = true
             }
           "
@@ -67,6 +68,7 @@
             <ApproveExpenseSummaryForm
               v-if="confirmationModal"
               :budget-limit="approveData!"
+              :memo="approveMemo"
               :loading="loadingApprove"
               @submit="approveUser"
               @close="confirmationModal = false"
@@ -78,23 +80,23 @@
   </UCard>
 </template>
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import ExpenseAccountTable from '@/components/sections/ExpenseAccountView/ExpenseAccountTable.vue'
-import ApproveUsersEIP712Form from '@/components/sections/ExpenseAccountView/forms/ApproveUsersEIP712Form.vue'
-import { useUserDataStore, useTeamStore } from '@/stores'
-import { useRoute } from 'vue-router'
-import { useReadContract, useChainId, useSignTypedData } from '@wagmi/vue'
-import { zeroAddress, type Address } from 'viem'
-import { expenseAccountEip712Abi } from '@/artifacts/abi/generated'
-import type { User, BudgetLimit } from '@/types'
-import { getAxiosErrorMessage } from '@/utils/errors/http'
-import { log } from '@/lib/logging'
-import ApproveExpenseSummaryForm from '@/components/sections/ExpenseAccountView/forms/ApproveExpenseSummaryForm.vue'
-import { useCreateExpenseMutation } from '@/queries/expense.queries'
-import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { type Address, zeroAddress } from 'viem'
+import type { BudgetLimit, User } from '@/types'
 import { budgetLimitTypes, buildContractBudgetLimit } from '@/utils/expenses/model'
-import { useExpenseAccountSupportedTokens } from '@/composables/expenseAccount/reads'
+import { computed, ref, watch } from 'vue'
+import { useChainId, useReadContract, useSignTypedData } from '@wagmi/vue'
+import { useTeamStore, useUserDataStore } from '@/stores'
+import ApproveExpenseSummaryForm from '@/components/sections/ExpenseAccountView/forms/ApproveExpenseSummaryForm.vue'
+import ApproveUsersEIP712Form from '@/components/sections/ExpenseAccountView/forms/ApproveUsersEIP712Form.vue'
+import ExpenseAccountTable from '@/components/sections/ExpenseAccountView/ExpenseAccountTable.vue'
+import { expenseAccountEip712Abi } from '@/artifacts/abi/generated'
+import { getAxiosErrorMessage } from '@/utils/errors/http'
 import { isExpenseApprovalTokenAllowed } from '@/utils/expenses/tokenPolicy'
+import { log } from '@/lib/logging'
+import { useCreateExpenseMutation } from '@/queries/expense.queries'
+import { useExpenseAccountSupportedTokens } from '@/composables/expenseAccount/reads'
+import { useRoute } from 'vue-router'
+import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 const confirmationModal = ref(false)
 const approveErrorMessage = ref('')
@@ -103,6 +105,7 @@ const foundUsers = ref<User[]>([])
 const teamMembers = ref([{ name: '', address: '', isValid: false }])
 const loadingApprove = ref(false)
 const approveData = ref<BudgetLimit>()
+const approveMemo = ref('')
 
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
@@ -168,7 +171,7 @@ const approveUser = async (data: BudgetLimit) => {
     name: 'CNCExpenseAccount',
     version: '1',
     chainId: chainId.value,
-    verifyingContract: verifyingContract as Address
+    verifyingContract: verifyingContract
   }
   const signedApproval = await signTypedDataAsync({
     types: budgetLimitTypes,
@@ -183,7 +186,8 @@ const approveUser = async (data: BudgetLimit) => {
       signature: signedApproval,
       signedAgainstContractAddress: verifyingContract,
       chainId: chainId.value,
-      teamId: route.params.id
+      teamId: route.params.id,
+      ...(approveMemo.value ? { memo: approveMemo.value } : {})
     }
   }
   await addExpenseData(expenseAccountData)
@@ -213,7 +217,7 @@ watch(errorGetOwner, (newVal) => {
   if (newVal)
     toast.add({ title: errorMessage(newVal, 'Error Getting Contract Owner'), color: 'error' })
 })
-watch(signTypedDataError, async (newVal) => {
+watch(signTypedDataError, (newVal) => {
   if (newVal) {
     approveErrorMessage.value = 'Error signing expense data'
     log.error('signTypedDataError.value', newVal)

@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { useActivityDestination } from '../useActivityDestination'
-import { mockRouterPush, setMockRoute, mockTeamStore } from '@/tests/mocks'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockRouterPush, mockTeamStore, setMockRoute } from '@/tests/mocks'
 import type { ActivityDestination } from '@/utils/accounting/activityDestination'
+import { useActivityDestination } from '../useActivityDestination'
 
 const MEMBER = '0x1111111111111111111111111111111111111111'
 
@@ -62,13 +62,13 @@ describe('useActivityDestination', () => {
     expect(routeFor(undefined)).toBeNull()
   })
 
-  it('navigates to the resolved route, and does nothing when there is none', () => {
+  it('navigates to the resolved route, and does nothing when there is none', async () => {
     const { open } = useActivityDestination()
-    open(destination({ section: 'sher-token' }))
+    await open(destination({ section: 'sher-token' }))
     expect(mockRouterPush).toHaveBeenCalledWith({ name: 'sher-token', params: { id: '42' } })
 
     mockRouterPush.mockClear()
-    open(destination({ section: 'credit-round' }))
+    await open(destination({ section: 'credit-round' }))
     expect(mockRouterPush).not.toHaveBeenCalled()
   })
 })

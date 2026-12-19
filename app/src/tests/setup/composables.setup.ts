@@ -1,32 +1,33 @@
+import type { StorageLike, UseStorageOptions } from '@vueuse/core'
 import { beforeEach, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
-import { queryMocks, resetNotificationsMock } from '@/tests/mocks/query.mock'
 import {
-  mockUseBackendWake,
-  mockUseContractBalance,
-  mockUseSafeSendTransaction,
-  mockUseClipboard,
-  useQueryClientFn,
-  useQueryFn,
-  useQueriesFn,
-  useMutationFn,
-  mockUseFetch,
-  mockUseSubmitRestriction,
-  mockUseDeployContract,
-  mockUseUploadFileMutation,
   mockBlockTimestamp,
+  mockUseBackendWake,
+  mockUseClipboard,
+  mockUseContractBalance,
+  mockUseDeployContract,
+  mockUseFetch,
+  mockUseSafeSendTransaction,
+  mockUseSubmitRestriction,
+  mockUseUploadFileMutation,
   resetComposableMocks,
   resetDeployState,
-  resetUploadFileState
+  resetUploadFileState,
+  useMutationFn,
+  useQueriesFn,
+  useQueryClientFn,
+  useQueryFn
 } from '@/tests/mocks/composables.mock'
-import { mockUseSafeBalances, resetSafeBalancesMock } from '@/tests/mocks/safeBalances.mock'
-import { mockGetFileUrlApi, mockUploadFileApi } from '@/tests/mocks/api.mock'
 import {
   mockGetBalance,
   mockGetLogs,
   mockReadContractAction
 } from '@/tests/mocks/viem.actions.mock'
-import { mockRouter, mockRoute, resetMockRoute } from '@/tests/mocks/router.mock'
+import { mockGetFileUrlApi, mockUploadFileApi } from '@/tests/mocks/api.mock'
+import { mockRoute, mockRouter, resetMockRoute } from '@/tests/mocks/router.mock'
+import { mockUseSafeBalances, resetSafeBalancesMock } from '@/tests/mocks/safeBalances.mock'
+import { queryMocks, resetNotificationsMock } from '@/tests/mocks/query.mock'
 
 // Restore all shared composable mocks to their defaults before every test so
 // that in-place mutations (refs, spies) never leak across tests. Setup-file
@@ -94,35 +95,38 @@ vi.mock('vue-router', async (importOriginal) => {
  * Mock @vueuse/core
  */
 vi.mock('@vueuse/core', async (importOriginal) => {
-  const actual = (await importOriginal()) as {
-    useStorage?: (...args: unknown[]) => unknown
-    [key: string]: unknown
-  }
+  const actual = await importOriginal<typeof import('@vueuse/core')>()
 
   return {
     ...actual,
     useClipboard: vi.fn(() => mockUseClipboard),
-    useStorage: vi.fn((key: string, initialValue: unknown, ...rest: unknown[]) => {
-      if (globalThis.__mockUseStorageValue !== undefined) {
-        const configuredValue = globalThis.__mockUseStorageValue
-        if (
-          typeof configuredValue === 'object' &&
-          configuredValue !== null &&
-          'value' in configuredValue
-        ) {
-          return configuredValue
+    useStorage: vi.fn(
+      (
+        key: string,
+        initialValue: unknown,
+        ...rest: [StorageLike?, UseStorageOptions<unknown>?]
+      ) => {
+        if (globalThis.__mockUseStorageValue !== undefined) {
+          const configuredValue = globalThis.__mockUseStorageValue
+          if (
+            typeof configuredValue === 'object' &&
+            configuredValue !== null &&
+            'value' in configuredValue
+          ) {
+            return configuredValue
+          }
+
+          return ref(configuredValue)
         }
 
-        return ref(configuredValue)
-      }
+        if (typeof actual.useStorage === 'function') {
+          return actual.useStorage(key, initialValue, ...rest)
+        }
 
-      if (typeof actual.useStorage === 'function') {
-        return actual.useStorage(key, initialValue, ...rest)
+        const fallbackValue = typeof initialValue === 'string' ? initialValue : ''
+        return ref(fallbackValue)
       }
-
-      const fallbackValue = typeof initialValue === 'string' ? initialValue : ''
-      return ref(fallbackValue)
-    }),
+    ),
     useFetch: vi.fn((url: string | { value: string }) => {
       const resolvedUrl = typeof url === 'string' ? url : url.value
       mockUseFetch.get.url.value = resolvedUrl

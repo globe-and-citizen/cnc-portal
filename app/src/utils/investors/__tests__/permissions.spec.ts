@@ -1,12 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import type { Address } from 'viem'
-import type { Team } from '@/types/team'
 import {
   buildInvestorPermissionOfficers,
   buildInvestorPermissionRows,
   getGrantableInvestorAddresses,
   getKnownInvestorPermissionAddresses
 } from '@/utils/investors/permissions'
+import { describe, expect, it } from 'vitest'
+import type { Address } from 'viem'
+import type { Team } from '@/types/team'
 
 const member = '0x1000000000000000000000000000000000000000' as Address
 const router = '0x2000000000000000000000000000000000000000' as Address
@@ -82,5 +82,47 @@ describe('Investor permission identities', () => {
     expect(getGrantableInvestorAddresses(directory)).toEqual(
       new Set([member.toLowerCase(), router.toLowerCase()])
     )
+  })
+})
+
+describe('Investor permission directory fallbacks', () => {
+  it('preserves permission flags and uses external labels when metadata is unavailable', () => {
+    const account = { address: external, isOwner: true, isAdmin: null, isMinter: null }
+    expect(buildInvestorPermissionRows([account])).toEqual([
+      {
+        address: external,
+        label: 'External account',
+        kind: 'external',
+        isOwner: true,
+        isAdmin: false,
+        isMinter: false,
+        isProtectedTechnical: false
+      }
+    ])
+    expect(buildInvestorPermissionOfficers()).toEqual([])
+    expect(getKnownInvestorPermissionAddresses()).toEqual([])
+    expect(getGrantableInvestorAddresses()).toEqual(new Set())
+  })
+  it('identifies a team member and a protected technical contract and skips invalid addresses', () => {
+    const account = { isOwner: false, isAdmin: true, isMinter: false }
+    const rows = buildInvestorPermissionRows(
+      [
+        { ...account, address: member },
+        { ...account, address: router }
+      ],
+      directory
+    )
+    expect(rows[0]).toMatchObject({ label: 'Member', kind: 'member', isProtectedTechnical: false })
+    expect(rows[1]).toMatchObject({
+      label: 'SafeDepositRouter',
+      kind: 'contract',
+      isProtectedTechnical: true
+    })
+    expect(
+      getKnownInvestorPermissionAddresses(directory, [
+        { address: member, isCurrent: false },
+        { address: '0xbad', isCurrent: false }
+      ])
+    ).toEqual([member, router])
   })
 })

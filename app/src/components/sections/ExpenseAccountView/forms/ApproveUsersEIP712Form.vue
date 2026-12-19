@@ -37,10 +37,10 @@
           class="grow"
           data-test="amount-input"
           :model-value="state.amount"
-          @update:model-value="(v: unknown) => (state.amount = Number(v))"
           placeholder="0.00"
           step="0.01"
           min="0"
+          @update:model-value="(v: unknown) => (state.amount = Number(v))"
         />
         <USelect
           v-model="state.frequencyType"
@@ -63,10 +63,10 @@
         class="w-full"
         data-test="custom-frequency-input"
         :model-value="state.customFrequencyDays"
-        @update:model-value="(v: unknown) => (state.customFrequencyDays = Number(v))"
         placeholder="7"
         min="1"
         step="1"
+        @update:model-value="(v: unknown) => (state.customFrequencyDays = Number(v))"
       />
     </UFormField>
 
@@ -74,7 +74,7 @@
     <div class="flex flex-col gap-3">
       <span class="font-semibold">Duration</span>
       <UFormField label="Start Date" name="startDate">
-        <UPopover>
+        <UPopover v-model:open="isStartDateOpen">
           <UButton
             color="neutral"
             variant="outline"
@@ -84,7 +84,12 @@
             data-test="start-date-picker"
           />
           <template #content>
-            <UCalendar v-model="startDate" :min-value="todayDate" class="p-2" />
+            <UCalendar
+              v-model="startDate"
+              :min-value="todayDate"
+              class="p-2"
+              @update:model-value="isStartDateOpen = false"
+            />
           </template>
         </UPopover>
       </UFormField>
@@ -106,6 +111,11 @@
       </UFormField>
     </div>
 
+    <MemoField
+      v-model="state.memo"
+      help="Explains this approval to team members. Not shown in Accounting."
+    />
+
     <UAlert
       v-if="errorMessage"
       color="error"
@@ -123,8 +133,8 @@
         variant="outline"
         type="button"
         data-test="cancel-button"
-        @click="clear"
         label="Cancel"
+        @click="clear"
       />
       <UButton
         type="submit"
@@ -139,14 +149,15 @@
 </template>
 
 <script setup lang="ts">
+import { type CalendarDate, getLocalTimeZone, today } from '@internationalized/date'
 import { computed, reactive, shallowRef, watch } from 'vue'
-import { isAddress } from 'viem'
-import { z } from 'zod'
-import type { User } from '@/types'
-import { today, getLocalTimeZone, type CalendarDate } from '@internationalized/date'
-import SelectMemberWithTokenInput from '@/components/ui/inputs/SelectMemberWithTokenInput.vue'
-import { useExpenseAccountSupportedTokens } from '@/composables/expenseAccount/reads'
 import { expenseApprovalTokens, isExpenseApprovalTokenAllowed } from '@/utils/expenses/tokenPolicy'
+import MemoField from '@/components/forms/MemoField.vue'
+import SelectMemberWithTokenInput from '@/components/ui/inputs/SelectMemberWithTokenInput.vue'
+import type { User } from '@/types'
+import { isAddress } from 'viem'
+import { useExpenseAccountSupportedTokens } from '@/composables/expenseAccount/reads'
+import { z } from 'zod'
 
 const props = defineProps<{
   loadingApprove: boolean
@@ -160,13 +171,16 @@ const props = defineProps<{
 // the nominal CalendarDate type (which uses #private class fields).
 const startDate = shallowRef<CalendarDate | null>(null)
 const endDate = shallowRef<CalendarDate | null>(null)
+/** Closed once a start day is picked, so the calendar never covers the End Date picker. */
+const isStartDateOpen = shallowRef(false)
 
 const state = reactive({
   input: { name: '', address: '', token: '' },
   description: '',
   amount: 0,
   frequencyType: 0,
-  customFrequencyDays: 7
+  customFrequencyDays: 7,
+  memo: ''
 })
 
 const { data: supportedTokens, error: supportedTokensError } = useExpenseAccountSupportedTokens()
@@ -260,6 +274,7 @@ const clear = () => {
   state.amount = 0
   state.frequencyType = 0
   state.customFrequencyDays = 7
+  state.memo = ''
   startDate.value = null
   endDate.value = null
   emit('closeModal')
@@ -280,6 +295,6 @@ const handleSubmit = () => {
     tokenAddress: state.input.token
   }
 
-  emit('approveUser', budgetLimit)
+  emit('approveUser', budgetLimit, state.memo.trim())
 }
 </script>

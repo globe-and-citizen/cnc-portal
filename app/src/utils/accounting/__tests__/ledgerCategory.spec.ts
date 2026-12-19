@@ -1,8 +1,8 @@
+import type { JournalEntryDraft, UseCase } from '@/utils/accounting/journalEntryDraft'
+import { badgeClassOf, categoryLabelOf } from '@/utils/accounting/ledgerCategory'
 import { describe, expect, it } from 'vitest'
 import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
-import { badgeClassOf, categoryLabelOf } from '@/utils/accounting/ledgerCategory'
 import { journalLedgerRows } from '@/utils/accounting/journalLedgerPresenter'
-import type { JournalEntryDraft, UseCase } from '@/utils/accounting/journalEntryDraft'
 
 const base = {
   id: 'e1',
@@ -23,7 +23,7 @@ const source = (useCase: UseCase, over: Partial<JournalEntryDraft> = {}): Journa
   ...over
 })
 const entry = (useCase: UseCase, over: Partial<JournalEntryDraft> = {}) =>
-  finalizeJournal([source(useCase, over)])[0]!
+  finalizeJournal([source(useCase, over)])[0]
 
 describe('categoryLabelOf', () => {
   it('gathers the borrowing lifecycle from its liability and interest accounts', () => {
@@ -72,7 +72,7 @@ describe('categoryLabelOf', () => {
         credit: 'Cash — Bank',
         rawAmount: '1000000'
       })
-    ])[0]!
+    ])[0]
     expect(journal.internal).toBe(true)
     expect(categoryLabelOf(journal)).toBe('Transfer')
   })

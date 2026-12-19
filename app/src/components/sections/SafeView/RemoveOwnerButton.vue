@@ -5,23 +5,23 @@
     variant="outline"
     :disabled="isDisabled"
     :loading="isUpdating"
-    @click="handleRemove"
     data-test="remove-owner-button"
     class="flex items-center gap-1"
+    @click="handleRemove"
   >
     <IconifyIcon icon="heroicons:trash" class="h-4 w-4" />
   </UButton>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useChainId } from '@wagmi/vue'
-import { Icon as IconifyIcon } from '@iconify/vue'
 import { type Address } from 'viem'
+import { Icon as IconifyIcon } from '@iconify/vue'
+import { computed } from 'vue'
+import { log } from '@/lib/logging'
 
+import { useChainId } from '@wagmi/vue'
 import { useUpdateSafeOwnersMutation } from '@/queries/safe.mutations'
 import { useUserDataStore } from '@/stores'
-import { log } from '@/lib/logging'
 
 interface Props {
   ownerAddress: string
@@ -53,7 +53,7 @@ const isDisabled = computed(() => {
 })
 
 // Methods
-const handleRemove = async () => {
+const handleRemove = () => {
   if (props.totalOwners <= 1) {
     return
   }

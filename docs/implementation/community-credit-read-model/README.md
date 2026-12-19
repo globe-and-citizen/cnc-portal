@@ -46,7 +46,7 @@ flowchart LR
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `79315400c2ea74759a5505d6c66382ad3279b045`
+**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
 
 - [FixedReturn read and write gateways](../../../app/src/composables/fixedReturn/),
   [their focused tests](../../../app/src/composables/fixedReturn/__tests__/), and

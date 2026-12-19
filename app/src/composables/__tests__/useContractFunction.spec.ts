@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { deployContract, getContractData } from '../useContractFunctions'
-import { parseUnits, formatUnits } from 'viem/utils'
 import type { Abi, Address } from 'viem'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { deployContract, getContractData } from '../useContractFunctions'
+import { formatUnits, parseUnits } from 'viem/utils'
+import { smartUseMutation, useMutationFn } from '@/tests/mocks/composables.mock'
 import { mockWagmiCore } from '@/tests/mocks'
-import { useMutationFn, smartUseMutation } from '@/tests/mocks/composables.mock'
 
 //  Declare only the composable-specific mock (wallet client) with vi.hoisted
 const { mockDeployContract, mockWalletClient } = vi.hoisted(() => {
@@ -41,7 +41,7 @@ describe('deployContract', () => {
     mockWagmiCore.getWalletClient.mockResolvedValue(mockWalletClient)
     mockWagmiCore.waitForTransactionReceipt.mockResolvedValue({
       contractAddress: '0xDEADBEEF'
-    } as never)
+    })
   })
 
   it('deploys with the correct args and returns the new contract address', async () => {
@@ -86,7 +86,7 @@ describe('deployContract', () => {
     mockDeployContract.mockResolvedValue('0xHASH')
     mockWagmiCore.waitForTransactionReceipt.mockResolvedValueOnce({
       contractAddress: null
-    } as never)
+    })
 
     await expect(
       deployContract(mockAbi, mockBytecode, {
@@ -107,7 +107,7 @@ describe('useDeployContract', () => {
     mockWagmiCore.getWalletClient.mockResolvedValue(mockWalletClient)
     mockWagmiCore.waitForTransactionReceipt.mockResolvedValue({
       contractAddress: '0xDEADBEEF'
-    } as never)
+    })
     mockDeployContract.mockResolvedValue('0xHASH')
   })
 

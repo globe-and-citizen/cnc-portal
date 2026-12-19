@@ -25,6 +25,8 @@ assessment and recording results and evidence in the PR. Agent instructions do n
 ### Scope and documentation
 
 - Keep the change scoped to the agreed outcome. Report adjacent correctness, security or behaviour gaps separately unless they block it.
+- Follow [Documentation Maintenance](./docs/platform/documentation-maintenance.md) to find the canonical owner, keep entry points concise,
+  retire stale copies, and distinguish verified behaviour from decisions that require a human owner.
 - Treat documentation as part of a behavioural change. Before editing a product, contract or shared-runtime source, identify every canonical
   owner under the [Documentation Freshness Policy](./docs/platform/documentation-freshness-policy.md) and update it in the same PR. CI
   rejects a behavioural change with missing or stale ownership evidence.
@@ -44,6 +46,8 @@ applicable specialised guides before implementation:
 - [Vue component standards](./.github/copilot-instructions/vue-component-standards.md): components describe UI, utilities own pure shaping,
   composables own reactive logic, and server state stays in its query cache.
 - [Contract-write guide](./app/src/composables/contracts/README.md): all feature on-chain writes use `useContractWritesV3`.
+- [Backend route standard](./docs/platform/development-standards.md#backend-route-standard): Express responsibility order, Zod validation,
+  database-backed authorization and persistence boundaries.
 - [Testing overview](./.github/copilot-instructions/testing-overview.md): reuse the global frontend mocks rather than re-declaring them in
   individual specs.
 - [Formatting standards](./.github/copilot-instructions/formatting-standards.md): use canonical display-formatting modules.
@@ -182,6 +186,7 @@ When changing agent instructions, skills or their linked guides, run these check
 ```bash
 npm run lint:md
 npm run format:md:check
+npm run test:documentation-governance
 npm run test:acceptance-traceability
 npm run lint:acceptance-traceability
 npm run test:docs-freshness

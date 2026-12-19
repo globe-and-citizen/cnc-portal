@@ -19,8 +19,8 @@
           <UTooltip text="Click to see address in block explorer">
             <span
               class="hover:text-primary cursor-pointer transition-colors"
-              @click="openExplorer(userStore.address)"
               data-test="user-address"
+              @click="openExplorer(userStore.address)"
             >
               {{ userStore.address }}
             </span>
@@ -67,9 +67,9 @@
         v-if="LIST_CURRENCIES && LIST_CURRENCIES.length"
         v-model="selectedCurrency"
         :items="currencyOptions"
-        @change="handleCurrencyChange"
         data-test="currency-select"
         class="w-full"
+        @change="handleCurrencyChange"
       />
     </UFormField>
 
@@ -107,15 +107,15 @@
 </template>
 
 <script setup lang="ts">
-import { z } from 'zod'
-import type { FormSubmitEvent } from '@nuxt/ui'
+import { computed, reactive, ref } from 'vue'
 import { useCurrencyStore, useUserDataStore } from '@/stores'
+import type { FormSubmitEvent } from '@nuxt/ui'
 import { LIST_CURRENCIES } from '@/constant'
-import { useClipboard } from '@vueuse/core'
 import { NETWORK } from '@/constant'
-import { ref, computed, reactive } from 'vue'
 import ProfileImageUpload from '@/components/forms/ProfileImageUpload.vue'
+import { useClipboard } from '@vueuse/core'
 import { useUpdateUserMutation } from '@/queries/user.queries'
+import { z } from 'zod'
 
 // Stores
 const currencyStore = useCurrencyStore()
@@ -162,7 +162,7 @@ const {
 const submitForm = async (event: FormSubmitEvent<UserSchema>) => {
   try {
     const updatedUser = await updateUser({
-      pathParams: { address: userStore.address! },
+      pathParams: { address: userStore.address },
       body: {
         name: event.data.name,
         imageUrl: event.data.imageUrl
@@ -173,7 +173,7 @@ const submitForm = async (event: FormSubmitEvent<UserSchema>) => {
       toast.add({ title: 'User updated', color: 'success' })
       userStore.setUserData(
         updatedUser.name ?? '',
-        (updatedUser.address ?? '') as `0x${string}`,
+        updatedUser.address ?? '',
         String(updatedUser.nonce ?? ''),
         updatedUser.imageUrl ?? ''
       )

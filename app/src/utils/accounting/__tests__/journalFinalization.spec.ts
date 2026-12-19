@@ -1,7 +1,7 @@
+import { type JournalEntryDraft, makeJournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
 import { describe, expect, it } from 'vitest'
 import { buildAccountingSummary } from '@/utils/accounting/accountingSummary'
 import { finalizeJournalEntryDrafts } from '@/utils/accounting/journalEntry'
-import { makeJournalEntryDraft, type JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
 import { usd } from './fixtures'
 
 const BANK = '0x1111111111111111111111111111111111111111'
@@ -70,8 +70,8 @@ describe('JournalEntry draft finalization', () => {
     ])
 
     expect(result.journal).toHaveLength(1)
-    expect(result.journal[0]!.activityAmount).toBe(usd(20))
-    expect(result.journal[0]!.lines).toMatchObject([
+    expect(result.journal[0].activityAmount).toBe(usd(20))
+    expect(result.journal[0].lines).toMatchObject([
       { account: { family: { name: 'Cash — Payroll' } }, debit: usd(20) },
       { account: { family: { name: 'Cash — Bank' } }, credit: usd(20) }
     ])
@@ -96,8 +96,8 @@ describe('JournalEntry draft finalization', () => {
 
     expect(result.unmatchedFeeOperationIds).toEqual([TX_B])
     expect(result.journal).toHaveLength(1)
-    expect(result.journal[0]!.activityAmount).toBe(usd(10))
-    expect(result.journal[0]!.lines).toMatchObject([
+    expect(result.journal[0].activityAmount).toBe(usd(10))
+    expect(result.journal[0].lines).toMatchObject([
       { account: { family: { name: 'Cash — Payroll' } }, debit: usd(10) },
       { account: { family: { name: 'Transaction Fee Expense' } }, debit: usd(0.05) },
       { account: { family: { name: 'Cash — Bank' } }, credit: usd(10.05) }
@@ -121,7 +121,7 @@ describe('JournalEntry draft finalization', () => {
     const { journal } = finalizeJournalEntryDrafts([draft])
 
     expect(journal).toHaveLength(1)
-    expect(journal[0]!.lines).toHaveLength(2)
-    expect(journal[0]!.lines.every((line) => (line.debit ?? line.credit) === 0n)).toBe(true)
+    expect(journal[0].lines).toHaveLength(2)
+    expect(journal[0].lines.every((line) => (line.debit ?? line.credit) === 0n)).toBe(true)
   })
 })

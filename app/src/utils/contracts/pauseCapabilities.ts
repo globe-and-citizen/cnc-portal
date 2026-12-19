@@ -1,6 +1,6 @@
-import registryJson from '@/artifacts/version-registry.json'
-import type { FolderVersion } from '@/artifacts/registry'
 import type { ContractType } from '@/types'
+import type { FolderVersion } from '@/artifacts/registry'
+import registryJson from '@/artifacts/version-registry.json'
 
 export type ContractPauseSupport = 'none' | 'operations' | 'full-writes'
 export type ContractPauseStatus = 'active' | 'paused' | 'not-supported' | 'unavailable'
@@ -91,7 +91,7 @@ function parseSemver(value?: string | null): Semver | null {
 
 function compareSemver(left: Semver, right: Semver): number {
   for (let index = 0; index < left.length; index += 1) {
-    const difference = left[index]! - right[index]!
+    const difference = left[index] - right[index]
     if (difference !== 0) return difference
   }
   return 0

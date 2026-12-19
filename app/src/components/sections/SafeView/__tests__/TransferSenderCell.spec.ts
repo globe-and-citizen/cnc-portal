@@ -1,22 +1,22 @@
+import { type VueWrapper, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, nextTick, toValue } from 'vue'
 import type { Address } from 'viem'
 import type { User } from '@/types/user'
 
 import '@/tests/setup/composables.setup'
+import { createMockQueryResponse, mockTeamData } from '@/tests/mocks/query.mock'
 import TransferSenderCell from '../TransferSenderCell.vue'
 import { useGetUserQuery } from '@/queries/user.queries'
-import { createMockQueryResponse, mockTeamData } from '@/tests/mocks/query.mock'
 
 const mockedUseGetUserQuery = vi.mocked(useGetUserQuery)
 type UserQueryReturn = ReturnType<typeof useGetUserQuery>
 const buildUserQueryReturn = (data: Partial<User> | null, isLoading = false): UserQueryReturn =>
   createMockQueryResponse(data, isLoading) as UserQueryReturn
 
-const PRIMARY_ADDRESS = mockTeamData.members[0]!.address as Address
-const SECONDARY_ADDRESS = mockTeamData.members[1]!.address as Address
-const PRIMARY_USER = mockTeamData.members[0]! as Partial<User>
+const PRIMARY_ADDRESS = mockTeamData.members[0].address
+const SECONDARY_ADDRESS = mockTeamData.members[1].address
+const PRIMARY_USER = mockTeamData.members[0] as Partial<User>
 
 const UserIdentityStub = defineComponent({
   props: ['user'],
@@ -82,7 +82,7 @@ describe('[US-SAFE-005] TransferSenderCell', () => {
     const wrapper = createWrapper()
 
     expect(mockedUseGetUserQuery.mock.calls.length).toBeGreaterThan(0)
-    const callArgs = mockedUseGetUserQuery.mock.calls[0]![0]!
+    const callArgs = mockedUseGetUserQuery.mock.calls[0][0]
     const addressParam = callArgs.pathParams.address
 
     expect(toValue(addressParam)).toBe(PRIMARY_ADDRESS)

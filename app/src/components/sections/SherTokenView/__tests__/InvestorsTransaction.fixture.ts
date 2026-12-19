@@ -1,6 +1,7 @@
-import { mount, type VueWrapper } from '@vue/test-utils'
-import { defineComponent } from 'vue'
+import { type VueWrapper, mount } from '@vue/test-utils'
 import InvestorsTransactions from '../InvestorsTransactions.vue'
+import TransactionHistoryTable from '@/tests/stubs/TransactionHistoryTable.vue'
+import { defineComponent } from 'vue'
 
 export const USDC_ADDRESS = '0xa3492d046095affe351cfac15de9b86425e235db'
 export const INVESTOR_ADDRESS = '0x1111111111111111111111111111111111111111'
@@ -9,17 +10,7 @@ export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000'
 
 const UCardStub = defineComponent({
   name: 'UCard',
-  template: '<div><slot name="header" /><slot /></div>'
-})
-
-const UTableStub = defineComponent({
-  name: 'UTable',
-  props: {
-    data: { type: Array, required: false },
-    columns: { type: Array, required: false },
-    loading: { type: Boolean, required: false }
-  },
-  template: '<div data-test="investor-table"></div>'
+  template: '<div><slot name="header" /><slot /><slot name="footer" /></div>'
 })
 
 const USelectStub = defineComponent({
@@ -106,12 +97,16 @@ export const createWrapper = (): VueWrapper =>
       stubs: {
         UCard: UCardStub,
         'u-card': UCardStub,
-        UTable: UTableStub,
-        'u-table': UTableStub,
+        TablePagination: true,
+        TransactionDetailSlideover: true,
+        UTable: TransactionHistoryTable,
+        Table: TransactionHistoryTable,
+        'u-table': TransactionHistoryTable,
         USelect: USelectStub,
         'u-select': USelectStub,
         UBadge: UBadgeStub,
         'u-badge': UBadgeStub,
+        UserIdentity: true,
         AddressTooltip: AddressTooltipStub,
         'address-tool-tip': AddressTooltipStub,
         DatePicker: DatePickerStub,

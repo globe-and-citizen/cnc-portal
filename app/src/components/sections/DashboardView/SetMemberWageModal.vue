@@ -20,21 +20,21 @@
           color="success"
           data-test="set-wage-button"
           :disabled="isWriteDisabled || wage?.disabled"
-          @click="showModal = true"
           label="Set Wage"
+          @click="showModal = true"
         />
       </UTooltip>
 
       <template #body>
         <div class="mt-1 space-y-4">
-          <UStepper :items="items" v-model="currentStep" />
+          <UStepper v-model="currentStep" :items="items" />
 
           <SetMemberWageStandardStep
             v-if="currentStep === 0"
-            v-model:wageData="wageData"
-            :isPending="isPending"
+            v-model:wage-data="wageData"
+            :is-pending="isPending"
             :wage="props.wage"
-            :errorMessage="errorMessage"
+            :error-message="errorMessage"
             @validated="onStandardSubmit"
             @cancel="handleCancel"
             @reset="wageData = initialWage()"
@@ -42,9 +42,9 @@
 
           <SetMemberWageOvertimeStep
             v-else
-            v-model:wageData="wageData"
-            :isPending="isPending"
-            :errorMessage="errorMessage"
+            v-model:wage-data="wageData"
+            :is-pending="isPending"
+            :error-message="errorMessage"
             @validated="submitWage"
             @back="currentStep = 0"
           />
@@ -55,20 +55,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import SetMemberWageStandardStep from './SetMemberWageStandardStep.vue'
-import SetMemberWageOvertimeStep from './SetMemberWageOvertimeStep.vue'
-import { useSetMemberWageMutation } from '@/queries/wage.queries'
-import type { Member, Wage, WageWithForm } from '@/types'
-import type { AxiosError } from 'axios'
 import {
-  normalizeRatePerHour,
+  DEFAULT_MAXIMUM_HOURS_PER_DAY,
   buildRatePayload,
-  DEFAULT_MAXIMUM_HOURS_PER_DAY
+  normalizeRatePerHour
 } from '@/utils/wages/model'
-import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
-import { getAxiosErrorMessage } from '@/utils/errors/http'
+import type { Member, Wage, WageWithForm } from '@/types'
+import { computed, ref, watch } from 'vue'
+import type { AxiosError } from 'axios'
+import SetMemberWageOvertimeStep from './SetMemberWageOvertimeStep.vue'
+import SetMemberWageStandardStep from './SetMemberWageStandardStep.vue'
 import type { StepperItem } from '@nuxt/ui'
+import { getAxiosErrorMessage } from '@/utils/errors/http'
+import { useSetMemberWageMutation } from '@/queries/wage.queries'
+import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 const currentStep = ref(0)
 

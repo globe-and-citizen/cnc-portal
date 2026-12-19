@@ -11,10 +11,10 @@
           data-test="error-message-shareholder"
         >
           <UInput
+            v-model="shareholder.shareholder"
             type="text"
             class="w-full"
             data-test="address-input"
-            v-model="shareholder.shareholder"
             @keyup.stop="
               () => {
                 searchUsers(shareholder.shareholder ?? '')
@@ -24,10 +24,10 @@
           />
         </UFormField>
 
-        <div class="relative" :key="index" v-if="showDropdown[index]">
+        <div v-if="showDropdown[index]" :key="index" class="relative">
           <ul
-            class="bg-default z-1 mt-1 flex w-96 flex-col gap-1 rounded-lg p-2 shadow-sm"
             v-if="!!usersData?.users && usersData?.users.length > 0"
+            class="bg-default z-1 mt-1 flex w-96 flex-col gap-1 rounded-lg p-2 shadow-sm"
           >
             <li
               v-for="user in usersData?.users"
@@ -77,25 +77,25 @@
     <div class="flex justify-end pt-3">
       <div
         class="h-6 w-6 cursor-pointer"
+        data-test="plus-icon"
         @click="
           () => {
             shareholderWithAmounts.push({ shareholder: '', amount: 0 })
             showDropdown.push(false)
           }
         "
-        data-test="plus-icon"
       >
         <IconifyIcon icon="heroicons-outline:plus-circle" class="size-6 text-green-700" />
       </div>
       <div
         class="h-6 w-6 cursor-pointer"
+        data-test="minus-icon"
         @click="
           () => {
             shareholderWithAmounts.length > 1 && shareholderWithAmounts.pop()
             showDropdown = showDropdown.slice(0, showDropdown.length - 1)
           }
         "
-        data-test="minus-icon"
       >
         <IconifyIcon icon="heroicons-outline:minus-circle" class="size-6 text-red-700" />
       </div>
@@ -107,21 +107,21 @@
         :disabled="loading"
         color="primary"
         class="w-44 text-center"
-        @click="onSubmit()"
         data-test="submit-button"
         label="Distribute Mint"
+        @click="onSubmit()"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useGetSearchUsersQuery } from '@/queries/user.queries'
-import { log } from '@/lib/logging'
+import { isAddress, parseUnits } from 'viem'
+import { reactive, ref, watch } from 'vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
+import { log } from '@/lib/logging'
+import { useGetSearchUsersQuery } from '@/queries/user.queries'
 import { z } from 'zod'
-import { parseUnits, isAddress } from 'viem'
-import { ref, watch, reactive } from 'vue'
 
 const toast = useToast()
 const emits = defineEmits(['submit'])
@@ -182,7 +182,7 @@ watch(errorSearchUser, (value) => {
   }
 })
 
-const searchUsers = async (input: string) => {
+const searchUsers = (input: string) => {
   if (input !== search.value && input.length > 0) {
     search.value = input
   }

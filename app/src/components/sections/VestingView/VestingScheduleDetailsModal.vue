@@ -38,15 +38,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import AddressTooltip from '@/components/ui/AddressTooltip.vue'
-import type { VestingSchedule } from '@/types/vesting'
 import { formatDateUtc, fromUnix } from '@/utils/format'
 import {
   formatVestingAmount,
   formatVestingProgress,
   getVestingStateMeta
 } from '@/utils/vesting/presentation'
+import AddressTooltip from '@/components/ui/AddressTooltip.vue'
+import type { VestingSchedule } from '@/types/vesting'
+import { computed } from 'vue'
 import { formatVestingBoundary } from '@/utils/vesting/schedule'
 
 const props = defineProps<{
@@ -76,12 +76,12 @@ const scheduleDetails = computed(() => {
 const boundaries = computed(() => {
   if (!props.schedule) return []
   return [
-    boundary('Starts', props.schedule.start),
-    boundary('Cliff ends', props.schedule.cliffEnd),
-    boundary('Fully vested', props.schedule.end)
+    formatBoundary('Starts', props.schedule.start),
+    formatBoundary('Cliff ends', props.schedule.cliffEnd),
+    formatBoundary('Fully vested', props.schedule.end)
   ]
 })
-const boundary = (label: string, timestamp: number) => {
+const formatBoundary = (label: string, timestamp: number) => {
   const value = fromUnix(timestamp).toDate()
   return { label, local: `${formatVestingBoundary(value)} local`, utc: formatDateUtc(value) }
 }

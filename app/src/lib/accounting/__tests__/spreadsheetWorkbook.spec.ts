@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildSheets, exportSheetsExcel } from '../spreadsheet'
 
 describe('exportSheetsExcel', () => {
@@ -36,7 +36,7 @@ describe('exportSheetsExcel', () => {
     expect([bytes[0], bytes[1]]).toEqual([0x50, 0x4b])
     const XLSX = await import('xlsx-js-style')
     const workbook = XLSX.read(bytes, { type: 'array' })
-    const income = workbook.Sheets['Income Statement']!
+    const income = workbook.Sheets['Income Statement']
     const row = XLSX.utils
       .sheet_to_json<(string | number)[]>(income, { header: 1 })
       .find((r) => r[0] === 'Total revenue')!

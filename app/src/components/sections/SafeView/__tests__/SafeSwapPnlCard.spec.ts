@@ -1,8 +1,8 @@
+import { type VueWrapper, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
-import { ref } from 'vue'
-import SafeSwapPnlCard from '../SafeSwapPnlCard.vue'
 import type { SafeCostBasis } from '@/utils/safe/costBasis'
+import SafeSwapPnlCard from '../SafeSwapPnlCard.vue'
+import { ref } from 'vue'
 
 const { mockSwapPnl } = vi.hoisted(() => ({
   mockSwapPnl: {
@@ -88,5 +88,10 @@ describe('[US-SAFE-007] SafeSwapPnlCard', () => {
     mockSwapPnl.costBasis.value = undefined
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[data-test="safe-swap-pnl"]').exists()).toBe(false)
+  })
+  it('shows a singular count for the first recorded swap', () => {
+    mockSwapPnl.costBasis.value = basis({ count: 1 })
+    createWrapper()
+    expect(wrapper.get('[data-test="safe-swap-pnl"] > p').text()).toBe('1 swap')
   })
 })

@@ -1,16 +1,16 @@
 <template>
   <span class="text-2xl font-bold">Invest in Safe &amp; Earn {{ tokenSymbol || 'SHER' }}</span>
 
-  <UStepper :items="stepperItems" v-model="currentStep" disabled class="my-4 w-full" />
+  <UStepper v-model="currentStep" :items="stepperItems" disabled class="my-4 w-full" />
 
   <UForm :schema="formSchema" :state="{ amount }" @submit="submitForm">
     <UFormField name="amount" class="w-full">
       <TokenAmountInput
-        :tokens="tokenList"
         v-model="tokenAmountModel"
-        :isLoading="isLoading"
-        @validation="isAmountValid = $event"
+        :tokens="tokenList"
+        :is-loading="isLoading"
         data-test="token-amount"
+        @validation="isAmountValid = $event"
       >
         <template #label>
           <div class="flex w-full items-center justify-between text-sm font-medium">
@@ -27,11 +27,11 @@
     </UFormField>
 
     <CompensationAmountInput
-      v-model:modelValue="sherAmount"
+      v-model:model-value="sherAmount"
       :deposit-token-symbol="selectedToken?.token.symbol || 'USDC'"
       :rate="formattedMultiplier"
       :disabled="isLoading || !multiplier"
-      @update:modelValue="handleSherAmountChange"
+      @update:model-value="handleSherAmountChange"
     />
 
     <UAlert
@@ -69,29 +69,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { parseUnits, zeroAddress, type Address } from 'viem'
-
-import { useContractBalance } from '@/composables/useContractBalance'
-import { useERC20Approve } from '@/composables/erc20/writes'
-import { useErc20Allowance } from '@/composables/erc20/reads'
+import { type Address, parseUnits, zeroAddress } from 'viem'
 import { SUPPORTED_TOKENS, type TokenId } from '@/constant'
-import { useCurrencyStore, useUserDataStore } from '@/stores'
-import { classifyError } from '@/utils/errors/classifyContractError'
+
 import {
-  formatSafeDepositRouterMultiplier,
-  calculateSherCompensation,
+  buildDepositAmountSchema,
   calculateDepositFromSher,
-  buildDepositAmountSchema
+  calculateSherCompensation,
+  formatSafeDepositRouterMultiplier
 } from '@/utils/safeDepositRouter/model'
-import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
-import CompensationAmountInput from './CompensationAmountInput.vue'
+import { computed, ref, watch } from 'vue'
+import { useCurrencyStore, useUserDataStore } from '@/stores'
 import {
   useSafeDepositRouterAddress,
   useSafeDepositRouterMultiplier
 } from '@/composables/safeDepositRouter/reads'
-import { useDeposit } from '@/composables/safeDepositRouter/writes'
+import CompensationAmountInput from './CompensationAmountInput.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
+import { classifyError } from '@/utils/errors/classifyContractError'
+import { useContractBalance } from '@/composables/useContractBalance'
+import { useDeposit } from '@/composables/safeDepositRouter/writes'
+import { useERC20Approve } from '@/composables/erc20/writes'
+import { useErc20Allowance } from '@/composables/erc20/reads'
 import { useInvestorSymbol } from '@/composables/investor/reads'
 
 const emits = defineEmits<{
@@ -103,9 +103,9 @@ const sherAmount = ref<string>('0')
 const selectedTokenId = ref<TokenId>('usdc')
 const tokenAmountModel = computed({
   get: () => ({ amount: amount.value, tokenId: selectedTokenId.value }),
-  set: (value: { amount: string; tokenId: TokenId | string }) => {
+  set: (value: { amount: string; tokenId: TokenId }) => {
     amount.value = value.amount ?? ''
-    selectedTokenId.value = (value.tokenId as TokenId) ?? 'usdc'
+    selectedTokenId.value = value.tokenId ?? 'usdc'
     guardError.value = null
   }
 })
@@ -136,15 +136,13 @@ const formattedMultiplier = computed(() =>
 
 const multiplierNumber = computed(() => parseFloat(formattedMultiplier.value) || 0)
 
-const { data: balance, isLoading: isBalanceLoading } = useContractBalance(
-  userDataStore.address as Address
-)
+const { data: balance, isLoading: isBalanceLoading } = useContractBalance(userDataStore.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 const ROUTER_SUPPORTED_TOKENS: TokenId[] = ['usdc']
 
 const tokenList = computed(() =>
-  SUPPORTED_TOKENS.filter((t) => ROUTER_SUPPORTED_TOKENS.includes(t.id as TokenId)).map((t) => ({
+  SUPPORTED_TOKENS.filter((t) => ROUTER_SUPPORTED_TOKENS.includes(t.id)).map((t) => ({
     symbol: t.symbol,
     tokenId: t.id,
     name: t.name,
@@ -210,7 +208,7 @@ watch(multiplierNumber, (newMultiplier) => {
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  userDataStore.address as Address,
+  userDataStore.address,
   safeDepositRouterAddress as unknown as Address
 )
 
@@ -235,7 +233,7 @@ const isLoading = computed(
 // effects sit next to the action that triggered them.
 const errorMessage = computed(() => {
   if (guardError.value) return guardError.value
-  const err = (approveWrite.error.value || depositWrite.error.value) as Error | null
+  const err = approveWrite.error.value || depositWrite.error.value
   return err ? classifyError(err, { contract: 'SafeDepositRouter' }).userMessage : null
 })
 

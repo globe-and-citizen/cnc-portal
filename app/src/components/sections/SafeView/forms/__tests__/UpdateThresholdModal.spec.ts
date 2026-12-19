@@ -1,16 +1,16 @@
 /* eslint-disable no-restricted-syntax */
-import UpdateThresholdModal from '@/components/sections/SafeView/forms/UpdateThresholdModal.vue'
+import { type ComponentPublicInstance, defineComponent, nextTick } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick, type ComponentPublicInstance } from 'vue'
-import { mount } from '@vue/test-utils'
+import UpdateThresholdModal from '@/components/sections/SafeView/forms/UpdateThresholdModal.vue'
 import { mockUseChainId } from '@/tests/mocks'
+import { mount } from '@vue/test-utils'
 
 interface UpdateThresholdModalVm extends ComponentPublicInstance {
   formState: {
     threshold: number
   }
   errorMessage: string
-  handleUpdateThreshold: () => Promise<void>
+  handleUpdateThreshold: () => void
 }
 
 const { mockUpdateOwnersMutate, mockUpdateOwnersPending } = vi.hoisted(() => ({
@@ -106,7 +106,7 @@ describe('UpdateThresholdModal', () => {
     ;(wrapper.vm as unknown as UpdateThresholdModalVm).formState.threshold = 2
     await nextTick()
 
-    await (wrapper.vm as unknown as UpdateThresholdModalVm).handleUpdateThreshold()
+    ;(wrapper.vm as unknown as UpdateThresholdModalVm).handleUpdateThreshold()
     await nextTick()
 
     expect(mockUpdateOwnersMutate).toHaveBeenCalledWith(
@@ -134,7 +134,7 @@ describe('UpdateThresholdModal', () => {
     ;(wrapper.vm as unknown as UpdateThresholdModalVm).formState.threshold = 3
     await nextTick()
 
-    await (wrapper.vm as unknown as UpdateThresholdModalVm).handleUpdateThreshold()
+    ;(wrapper.vm as unknown as UpdateThresholdModalVm).handleUpdateThreshold()
     await nextTick()
 
     const callbacks = mockUpdateOwnersMutate.mock.calls[0]?.[1]
@@ -150,7 +150,7 @@ describe('UpdateThresholdModal', () => {
     ;(wrapper.vm as unknown as UpdateThresholdModalVm).formState.threshold = 2
     await nextTick()
 
-    await (wrapper.vm as unknown as UpdateThresholdModalVm).handleUpdateThreshold()
+    ;(wrapper.vm as unknown as UpdateThresholdModalVm).handleUpdateThreshold()
     await nextTick()
 
     const callbacks = mockUpdateOwnersMutate.mock.calls[0]?.[1]
@@ -165,7 +165,7 @@ describe('UpdateThresholdModal', () => {
     ;(wrapper.vm as unknown as UpdateThresholdModalVm).formState.threshold = 2
     await nextTick()
 
-    await (wrapper.vm as unknown as UpdateThresholdModalVm).handleUpdateThreshold()
+    ;(wrapper.vm as unknown as UpdateThresholdModalVm).handleUpdateThreshold()
     await nextTick()
 
     const callbacks = mockUpdateOwnersMutate.mock.calls[0]?.[1]

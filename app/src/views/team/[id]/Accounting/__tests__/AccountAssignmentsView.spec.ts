@@ -1,14 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises } from '@vue/test-utils'
-import type { Ref } from 'vue'
-import { NETWORK } from '@/constant'
-import type { JournalAccountAssignmentRecord } from '@/types/journal-account-assignment'
 import { mockTeamData, mockToast, mockUserStore, renderWithProviders } from '@/tests/mocks'
-import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
-import { applyJournalAccountAssignments } from '@/utils/accounting/journalAccountAssignment'
-import { makeJournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
-import type { JournalEntry } from '@/utils/accounting/types'
 import AccountAssignmentsView from '../AccountAssignmentsView.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
+import type { JournalAccountAssignmentRecord } from '@/types/journal-account-assignment'
+import type { JournalEntry } from '@/utils/accounting/types'
+import { NETWORK } from '@/constant'
+import type { Ref } from 'vue'
+import { applyJournalAccountAssignments } from '@/utils/accounting/journalAccountAssignment'
+import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
+import { flushPromises } from '@vue/test-utils'
+import { makeJournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
 
 const state = vi.hoisted(() => ({
   journal: null as Ref<JournalEntry[]> | null,
@@ -74,7 +75,7 @@ const assignment = (): JournalAccountAssignmentRecord => ({
   journalEntryId: TX,
   accountId: 'interest-expense',
   memo: 'Pay loan interest',
-  assignedByAddress: mockTeamData.ownerAddress!,
+  assignedByAddress: mockTeamData.ownerAddress,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z'
 })
@@ -143,7 +144,7 @@ describe('Journal account assignment owner workflow', () => {
       },
       expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) })
     )
-    state.upsert.mock.calls[0]![1].onSuccess()
+    state.upsert.mock.calls[0][1].onSuccess()
     await flushPromises()
     expect(mockToast.add).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Journal account assigned' })
@@ -157,7 +158,7 @@ describe('Journal account assignment owner workflow', () => {
       { queryParams: { teamId: '1', journalEntryId: TX } },
       expect.any(Object)
     )
-    state.remove.mock.calls[0]![1].onSuccess()
+    state.remove.mock.calls[0][1].onSuccess()
     await flushPromises()
     expect(mockToast.add).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Reverted to the inferred account' })
@@ -169,12 +170,12 @@ describe('Journal account assignment owner workflow', () => {
     await view.get('[data-test="ledger-account-assignment-trigger"]').trigger('click')
     await view.get('[data-test="ledger-account-assignment-memo"]').setValue('Draft note')
     await view.get('[data-test="ledger-account-assignment-save"]').trigger('click')
-    state.upsert.mock.calls[0]![1].onError(new Error('Request failed'))
+    state.upsert.mock.calls[0][1].onError(new Error('Request failed'))
     await flushPromises()
     expect(view.get('[data-test="ledger-account-assignment-trigger"]').text()).toBe(
       'Interest Expense'
     )
-    expect(state.journal!.value[0]!.accountAssignment?.memo).toBe('Pay loan interest')
+    expect(state.journal!.value[0].accountAssignment?.memo).toBe('Pay loan interest')
     expect(mockToast.add).toHaveBeenCalledWith({
       title: 'Could not save the account assignment',
       color: 'error'
@@ -228,5 +229,30 @@ describe('Journal account assignment owner workflow', () => {
     state.loading!.value = false
     await flushPromises()
     expect(view.find('[data-test="assignment-empty"]').exists()).toBe(true)
+  })
+})
+
+describe('Journal account assignment period filter', () => {
+  /** The fixture withdrawal is booked at Unix second 100 (1 January 1970). */
+  const windowWithWithdrawal = { start: new Date(0), end: new Date('1970-01-02T00:00:00Z') }
+  const emptyWindow = { start: new Date('2020-01-01'), end: new Date('2020-12-31') }
+
+  it('[AC-US-ACCT-006-13] keeps the withdrawals booked inside the selected period', async () => {
+    const view = render()
+    await view.findComponent(DatePicker).vm.$emit('update:modelValue', windowWithWithdrawal)
+    await flushPromises()
+    expect(view.get('[data-test="assignment-count"]').text()).toContain('1 journal')
+    expect(view.find('[data-test="account-assignment-table"]').exists()).toBe(true)
+  })
+
+  it('[AC-US-ACCT-006-13] hides the withdrawals outside the selected period', async () => {
+    const view = render()
+    await view.findComponent(DatePicker).vm.$emit('update:modelValue', emptyWindow)
+    await flushPromises()
+    expect(view.get('[data-test="assignment-count"]').text()).toContain('0 journal entries')
+    expect(view.find('[data-test="account-assignment-table"]').exists()).toBe(false)
+    expect(view.get('[data-test="assignment-empty"]').text()).toBe(
+      'No eligible external Bank or Safe withdrawals in this period.'
+    )
   })
 })

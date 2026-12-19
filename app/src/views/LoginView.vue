@@ -31,9 +31,9 @@
               color="primary"
               size="xl"
               class="w-full justify-center"
-              @click="mutate()"
               :disabled="isPending"
               :label="isPending ? 'Processing...' : 'Sign In With Ethereum'"
+              @click="mutate()"
             />
           </div>
         </div>

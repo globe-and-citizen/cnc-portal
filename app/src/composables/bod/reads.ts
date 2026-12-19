@@ -1,8 +1,8 @@
-import { computed, unref, type MaybeRef } from 'vue'
-import { useReadContract } from '@wagmi/vue'
-import { isAddress, isAddressEqual, type Address } from 'viem'
-import { useTeamStore, useUserDataStore } from '@/stores'
+import { type Address, isAddress, isAddressEqual } from 'viem'
+import { type MaybeRef, computed, unref } from 'vue'
 import { bankAbi, boardOfDirectorsAbi } from '@/artifacts/abi/generated'
+import { useTeamStore, useUserDataStore } from '@/stores'
+import { useReadContract } from '@wagmi/vue'
 /**
  * BOD contract types and constants
  */
@@ -149,7 +149,7 @@ export function useBodApprovalCount() {
  */
 export function useBodIsBodAction(contractAddress: MaybeRef<Address>) {
   const userDataStore = useUserDataStore()
-  const currentUserAddress = computed(() => userDataStore.address as Address)
+  const currentUserAddress = computed(() => userDataStore.address)
   const { data: isBodMember } = useBodIsMember(currentUserAddress)
   const { data: owner } = useBodOwner(contractAddress)
 

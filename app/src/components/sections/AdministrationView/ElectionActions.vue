@@ -7,9 +7,9 @@
           !formattedElection?.resultsPublished &&
           !router.currentRoute.value.fullPath.includes('bod-elections-details')
         "
-        @click="goToElectionDetails"
         :color="electionStatus?.text === 'Active' ? 'primary' : undefined"
         :disabled="isVoteNowDisabled"
+        @click="goToElectionDetails"
       >
         {{
           electionStatus?.text === 'Active'
@@ -32,19 +32,19 @@
       <UButton
         v-if="!electionStatus || formattedElection?.resultsPublished || awaitingPublication"
         color="success"
-        @click="emits('showCreateElectionModal')"
         :disabled="isCreateElectionDisabled"
         label="Create Election"
+        @click="emits('showCreateElectionModal')"
       />
     </UTooltip>
   </div>
 </template>
 <script setup lang="ts">
-import { computed } from 'vue'
-import PublishResult from '@/components/sections/AdministrationView/PublishResult.vue'
-import { useRouter } from 'vue-router'
 import { useTeamStore, useUserDataStore } from '@/stores'
+import PublishResult from '@/components/sections/AdministrationView/PublishResult.vue'
+import { computed } from 'vue'
 import { useBoDElections } from '@/composables/elections'
+import { useRouter } from 'vue-router'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 const PUBLISH_OWNER_ONLY_TOOLTIP = 'Only the owner can publish the results'
@@ -95,6 +95,6 @@ const voteNowTooltip = computed(() => {
 
 function goToElectionDetails() {
   if (isVoteNowDisabled.value) return
-  router.push(`/teams/${teamStore.currentTeamId}/administration/bod-elections-details`)
+  return router.push(`/teams/${teamStore.currentTeamId}/administration/bod-elections-details`)
 }
 </script>

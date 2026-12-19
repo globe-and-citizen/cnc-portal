@@ -1,18 +1,18 @@
 import type { Address, Hex } from 'viem'
-import { keccak256 } from 'viem'
-import type { Team } from '../../../src/types/team'
-import { expenseAccountEip712Abi } from '../../../src/artifacts/abi/generated'
-import { expect, test } from '../fixtures/integrated'
 import { E2E_MEMBER_PRIVATE_KEY, ownerAccount, publicClient } from '../e2e-chain'
-import { changeWalletNetwork, openAccountFromSidebar } from '../e2e-page'
 import {
   approveExpenseSpending,
   depositUsdcToBank,
   fundContractFromBank,
-  spendFromExpenseAccount,
-  redeployContractsThroughUi
+  redeployContractsThroughUi,
+  spendFromExpenseAccount
 } from '../accounting/accounting-operations'
 import { authenticateIntegratedAccount, requestIntegratedApi } from '../integrated-api'
+import { changeWalletNetwork, openAccountFromSidebar } from '../e2e-page'
+import { expect, test } from '../fixtures/integrated'
+import type { Team } from '../../../src/types/team'
+import { expenseAccountEip712Abi } from '../../../src/artifacts/abi/generated'
+import { keccak256 } from 'viem'
 
 interface ExpenseApprovalRecord {
   id: number
@@ -67,7 +67,7 @@ test.describe(
         timeout: 30_000
       })
       await expect.poll(async () => (await approvals())[0]?.status).toBe('disabled')
-      const approvalHash = keccak256(approval!.signature)
+      const approvalHash = keccak256(approval.signature)
       const oldBalance = (await publicClient.readContract({
         address: oldContract,
         abi: expenseAccountEip712Abi,
@@ -85,7 +85,7 @@ test.describe(
 
       const [previous] = await approvals()
       expect(previous).toMatchObject({
-        id: approval!.id,
+        id: approval.id,
         status: 'disabled',
         sourceGeneration: 'previous',
         balances: { 1: '0' }

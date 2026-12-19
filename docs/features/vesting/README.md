@@ -403,7 +403,11 @@ Accounting-owned acceptance contract and has no independent validation status.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `272d6bd8d455cf09e681192f3b9c6c284b63b4fa`
+**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
+
+- [`VestingScheduleDetailsModal.vue`](../../../app/src/components/sections/VestingView/VestingScheduleDetailsModal.vue)
+- [`VestingScheduleList.vue`](../../../app/src/components/sections/VestingView/VestingScheduleList.vue)
+- [`useBlockTimestamp.ts`](../../../app/src/composables/useBlockTimestamp.ts)
 
 - [Vesting actions](../../../app/src/components/sections/VestingView/VestingActions.vue) and
   [schedule totals](../../../app/src/components/sections/VestingView/VestingStats.vue)

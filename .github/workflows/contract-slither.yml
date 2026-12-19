@@ -8,6 +8,7 @@ on:
     branches: "**"
     paths:
       - "contract/**"
+      - ".github/workflows/contract-slither.yml"
   workflow_dispatch:
 
 jobs:
@@ -17,19 +18,31 @@ jobs:
       - name: 🛫 Checkout code
         uses: actions/checkout@v6
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: contract/package-lock.json
+
+      - name: Build contracts for Slither
+        working-directory: contract
+        run: |
+          npm ci
+          npx hardhat build --no-tests
+
       - name: 🐍 Run Slither
         id: slither
         uses: crytic/slither-action@v0.4.2
         with:
-          # crytic-compile sets up Node and installs the Hardhat project deps
-          # in `target` itself, so no separate `npm ci` step is needed.
           target: "contract/"
-          node-version: 24
+          # Read the build above. crytic-compile cannot resolve Hardhat's
+          # project/test source names in the separate Solidity test build.
+          ignore-compile: true
           # Slither 0.11.5 pins crytic-compile <0.4.0, which cannot parse
           # Hardhat 3's hh3-sol-build-info format. Use the Hardhat 3-compatible
           # Slither source until that support is released on PyPI.
           slither-version: "ff1bf3ff4a5ebdfa63e4b83cb4885f682624daad"
-          solc-version: "0.8.24"
           slither-config: "contract/slither.config.json"
           # Report-only while existing contracts carry a high/medium findings
           # baseline. Blocking now would stall every contract PR. All findings

@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { getAddress, parseEventLogs, type Address } from 'viem'
+import { type Address, getAddress, parseEventLogs } from 'viem'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getConnections } from '@wagmi/core'
 
 // Both `@wagmi/core` (incl. getConnections) and `parseEventLogs` are globally
@@ -9,13 +9,13 @@ import { getConnections } from '@wagmi/core'
 const mockGetConnections = vi.mocked(getConnections)
 const mockParseEventLogs = vi.mocked(parseEventLogs)
 import { deploySafe, useDeploySafe } from '../useSafeDeployment'
-import { executeContractWrite } from '@/composables/contracts/useContractWritesV3'
 import {
-  useMutationFn,
+  mockInvalidateQueries,
   smartUseMutation,
-  useQueryClientFn,
-  mockInvalidateQueries
+  useMutationFn,
+  useQueryClientFn
 } from '@/tests/mocks/composables.mock'
+import { executeContractWrite } from '@/composables/contracts/useContractWritesV3'
 
 const OWNER = '0x1111111111111111111111111111111111111111' as Address
 const SAFE_ADDRESS = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' as Address
@@ -27,7 +27,8 @@ const TX_HASH = '0xdeadbeef00000000000000000000000000000000000000000000000000000
 // Stub out the V3 executor dependency — we're testing the deployment helper,
 // not its simulate/write/wait plumbing.
 vi.mock('@/composables/contracts/useContractWritesV3', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual =
+    await importOriginal<typeof import('@/composables/contracts/useContractWritesV3')>()
   return {
     ...actual,
     executeContractWrite: vi.fn()
@@ -36,7 +37,7 @@ vi.mock('@/composables/contracts/useContractWritesV3', async (importOriginal) =>
 
 // Fix the Safe infra addresses so tests don't depend on chain/network config.
 vi.mock('@/constant', async (importOriginal) => {
-  const actual = (await importOriginal()) as object
+  const actual = await importOriginal<typeof import('@/constant')>()
   return {
     ...actual,
     getSafeInfraAddresses: vi.fn(() => ({
@@ -52,7 +53,7 @@ const setConnectedUser = (address: Address | null) => {
 }
 
 describe('[US-SAFE-001] deploySafe', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
     setConnectedUser(OWNER)
     vi.mocked(executeContractWrite).mockResolvedValue({
@@ -83,9 +84,9 @@ describe('[US-SAFE-001] deploySafe', () => {
   })
 
   it('throws when an owner address is invalid', async () => {
-    await expect(
-      deploySafe({ owners: ['not-an-address' as Address], threshold: 1 })
-    ).rejects.toThrow(/Invalid owner address/)
+    await expect(deploySafe({ owners: ['not-an-address'], threshold: 1 })).rejects.toThrow(
+      /Invalid owner address/
+    )
   })
 
   it('calls createProxyWithNonce on the resolved proxy factory with the singleton and encoded initializer', async () => {
@@ -128,7 +129,7 @@ describe('[US-SAFE-001] deploySafe', () => {
 })
 
 describe('useDeploySafe (TanStack wrapper)', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
     setConnectedUser(OWNER)
     vi.mocked(executeContractWrite).mockResolvedValue({
@@ -149,9 +150,13 @@ describe('useDeploySafe (TanStack wrapper)', () => {
     })
   })
 
-  it('invalidates safeKeys.info(safeAddress) on success', async () => {
+  it('keeps the confirmed result when refreshing Safe information fails', async () => {
+    mockInvalidateQueries.mockRejectedValueOnce(new Error('Refresh unavailable'))
     const m = useDeploySafe()
-    await m.mutateAsync({ owners: [OWNER], threshold: 1 })
+    await expect(m.mutateAsync({ owners: [OWNER], threshold: 1 })).resolves.toMatchObject({
+      hash: TX_HASH,
+      safeAddress: getAddress(SAFE_ADDRESS)
+    })
 
     const keys = mockInvalidateQueries.mock.calls.map((c) => c[0]?.queryKey)
     expect(keys).toContainEqual(['safe', 'info', { safeAddress: getAddress(SAFE_ADDRESS) }])

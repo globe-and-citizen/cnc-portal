@@ -25,7 +25,7 @@
           <DepositModal v-if="bankAddress" :bank-address="bankAddress" />
           <TransferModal v-if="bankAddress" :bank-address="bankAddress" />
         </div>
-        <div class="flex items-center gap-2" v-if="bankAddress" data-test="bank-contract-address">
+        <div v-if="bankAddress" class="flex items-center gap-2" data-test="bank-contract-address">
           <div class="text-sm text-gray-600">Contract Address:</div>
           <AddressTooltip :address="bankAddress" />
         </div>
@@ -35,14 +35,14 @@
 </template>
 
 <script setup lang="ts">
-import AddressTooltip from '@/components/ui/AddressTooltip.vue'
-import { useStorage } from '@vueuse/core'
-import { computed } from 'vue'
-import { type Address } from 'viem'
-import { useContractBalance } from '@/composables/useContractBalance'
-import TransferModal from '@/components/sections/BankView/forms/TransferModal.vue'
-import DepositModal from '@/components/sections/BankView/forms/DepositModal.vue'
 import { formatCurrency, formatUsd } from '@/utils/format'
+import { type Address } from 'viem'
+import AddressTooltip from '@/components/ui/AddressTooltip.vue'
+import DepositModal from '@/components/sections/BankView/forms/DepositModal.vue'
+import TransferModal from '@/components/sections/BankView/forms/TransferModal.vue'
+import { computed } from 'vue'
+import { useContractBalance } from '@/composables/useContractBalance'
+import { useStorage } from '@vueuse/core'
 
 const props = defineProps<{
   bankAddress: Address

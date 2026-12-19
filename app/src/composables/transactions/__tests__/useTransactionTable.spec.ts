@@ -121,7 +121,7 @@ describe('useTransactionTable', () => {
 
   it('does not apply an upper cutoff to the all-time range', async () => {
     const futureTransaction = {
-      ...buildTransactions(1)[0]!,
+      ...buildTransactions(1)[0],
       date: new Date(Date.UTC(2030, 0, 1)).toISOString()
     }
     const table = useTransactionTable(computed(() => [futureTransaction]))

@@ -13,6 +13,7 @@ export * from './schemas/claim';
 export * from './schemas/contract';
 export * from './schemas/expense';
 export * from './schemas/journalAccountAssignment';
+export * from './schemas/transactionMemo';
 export * from './schemas/fixedReturnOffering';
 export * from './schemas/investorMigration';
 export * from './schemas/wage';

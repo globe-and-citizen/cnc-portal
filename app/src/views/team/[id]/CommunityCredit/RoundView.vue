@@ -16,11 +16,12 @@
       :is-error="store.isError || lenderDataError"
     />
     <CreditRoundDetailSection
-      v-model="activeVariant"
+      :model-value="activeVariant"
       :round="round"
       :repayment="repayment"
       :is-owner="store.isOwner"
       :fixed-return-address="fixedReturnAddress"
+      @update:model-value="selectVariant"
       @repay="repayRound"
       @cancel="goRound"
     >
@@ -34,7 +35,7 @@
           :is-refund-pending="refundLendersResult.isPending.value"
           :is-partial-funding-pending="acceptPartialFundingResult.isPending.value"
           @lend="lendRound = $event"
-          @repay="activeVariant = 'repay'"
+          @repay="selectVariant('repay')"
           @refund="refundLenders"
           @accept-partial-funding="acceptPartialFunding"
           @retry-lend-position="retryLendPosition"
@@ -53,51 +54,51 @@
 </template>
 
 <script setup lang="ts">
+import {
+  type CreditRound,
+  type LendingOfferStruct,
+  type RoundDetailVariant,
+  validateRepaymentAmount
+} from '@/types'
+import {
+  ROUND_VARIANT_TAB_ITEMS,
+  formatAmount,
+  offerLenderToCreditLender,
+  offerOutstandingObligation
+} from '@/utils/communityCredit/model'
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useToast } from '@nuxt/ui/composables'
-import { useQueryClient } from '@tanstack/vue-query'
 import { formatUnits, isAddress, isAddressEqual, zeroAddress } from 'viem'
-import { useCommunityCreditStore, useUserDataStore } from '@/stores'
+import {
+  invalidateAfterAcceptPartialFunding,
+  invalidateAfterRefund,
+  invalidateAfterRepay
+} from '@/composables/fixedReturn/invalidation'
 import { useBankAddress, useBankOwner, useBankPaused } from '@/composables/bank/reads'
-import { useFundFixedReturnRepayment } from '@/composables/bank/writes'
-import { useErc20BalanceOf } from '@/composables/erc20/reads'
+import { useCommunityCreditStore, useUserDataStore } from '@/stores'
+import {
+  useFixedReturnAcceptPartialFunding,
+  useFixedReturnRefundLenders
+} from '@/composables/fixedReturn/writes'
 import {
   useFixedReturnAddress,
   useFixedReturnGetLendingOffer,
-  useFixedReturnOfferLenders,
-  useFixedReturnMyLenderPosition
+  useFixedReturnMyLenderPosition,
+  useFixedReturnOfferLenders
 } from '@/composables/fixedReturn/reads'
-import {
-  useFixedReturnRefundLenders,
-  useFixedReturnAcceptPartialFunding
-} from '@/composables/fixedReturn/writes'
-import {
-  invalidateAfterRefund,
-  invalidateAfterAcceptPartialFunding,
-  invalidateAfterRepay
-} from '@/composables/fixedReturn/invalidation'
-import { classifyError } from '@/utils/errors/classifyContractError'
-import { decimalsForFixedReturnToken } from '@/utils/communityCredit/offer'
-import {
-  formatAmount,
-  offerOutstandingObligation,
-  offerLenderToCreditLender,
-  ROUND_VARIANT_TAB_ITEMS
-} from '@/utils/communityCredit/model'
-import { isRepayableRoundStatus } from '@/utils/communityCredit/roundStatus'
-import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
-import {
-  validateRepaymentAmount,
-  type CreditRound,
-  type LendingOfferStruct,
-  type RoundDetailVariant
-} from '@/types'
+import { useRoute, useRouter } from 'vue-router'
 import CreditLendModal from '@/components/sections/CommunityCreditView/CreditLendModal.vue'
 import CreditRoundActions from '@/components/sections/CommunityCreditView/CreditRoundActions.vue'
-import CreditRoundReadState from '@/components/sections/CommunityCreditView/CreditRoundReadState.vue'
 import CreditRoundDetailSection from '@/components/sections/CommunityCreditView/CreditRoundDetailSection.vue'
+import CreditRoundReadState from '@/components/sections/CommunityCreditView/CreditRoundReadState.vue'
 import type { RepaymentPanelState } from '@/components/sections/CommunityCreditView/CreditRepayPanel.vue'
+import { classifyError } from '@/utils/errors/classifyContractError'
+import { decimalsForFixedReturnToken } from '@/utils/communityCredit/offer'
+import { isRepayableRoundStatus } from '@/utils/communityCredit/roundStatus'
+import { useErc20BalanceOf } from '@/composables/erc20/reads'
+import { useFundFixedReturnRepayment } from '@/composables/bank/writes'
+import { useQueryClient } from '@tanstack/vue-query'
+import { useToast } from '@nuxt/ui/composables'
+import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
 
 const route = useRoute()
 const router = useRouter()
@@ -111,25 +112,24 @@ const roundId = computed(() => String(route.params.roundId))
 const offerId = computed(() => BigInt(roundId.value || '0'))
 const DEFAULT_VARIANT: RoundDetailVariant = 'ledger'
 
-const activeVariant = computed<RoundDetailVariant>({
-  get: () => {
-    const raw = route.params.view
-    const value = Array.isArray(raw) ? raw[0] : raw
-    return ROUND_VARIANT_TAB_ITEMS.some((item) => item.value === value)
-      ? (value as RoundDetailVariant)
-      : DEFAULT_VARIANT
-  },
-  set: (value: RoundDetailVariant) => {
-    router.replace({
-      name: 'community-credit-round',
-      params: {
-        id: teamId.value,
-        roundId: roundId.value,
-        view: value === DEFAULT_VARIANT ? undefined : value
-      }
-    })
-  }
+const activeVariant = computed<RoundDetailVariant>(() => {
+  const raw = route.params.view
+  const value = Array.isArray(raw) ? raw[0] : raw
+  return ROUND_VARIANT_TAB_ITEMS.some((item) => item.value === value)
+    ? (value as RoundDetailVariant)
+    : DEFAULT_VARIANT
 })
+
+function selectVariant(value: RoundDetailVariant) {
+  return router.replace({
+    name: 'community-credit-round',
+    params: {
+      id: teamId.value,
+      roundId: roundId.value,
+      view: value === DEFAULT_VARIANT ? undefined : value
+    }
+  })
+}
 const fixedReturnAddress = useFixedReturnAddress()
 const baseRound = computed(() => store.getRound(roundId.value))
 const { data: rawOffer, refetch: refetchOffer } = useFixedReturnGetLendingOffer(offerId)
@@ -211,12 +211,12 @@ const isLendPositionUnavailable = computed(
   () => !!round.value?.restricted && myAllocation.isError.value
 )
 function retryLendPosition() {
-  myAllocation.refetch()
+  return myAllocation.refetch()
 }
 const goList = () => router.push({ name: 'community-credit', params: { id: teamId.value } })
 
 function goRound() {
-  router.push({
+  return router.push({
     name: 'community-credit-round',
     params: { id: teamId.value, roundId: roundId.value }
   })
@@ -288,7 +288,7 @@ async function repayRound(amount: string) {
       : `Repaid ${formatAmount(Number(formatUnits(validation.amountUnits, decimals.value)), round.value.token)} towards the outstanding balance`,
     color: 'success'
   })
-  if (validation.isFullRepayment) goRound()
+  if (validation.isFullRepayment) return goRound()
 }
 function onLent() {
   lendRound.value = null

@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
 import { BaseError, UserRejectedRequestError } from 'viem'
-import OwnerTreasuryWithdrawAction from '../OwnerTreasuryWithdrawAction.vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { flushPromises, mount } from '@vue/test-utils'
 import {
+  makeTokenBalance,
   mockBodAddAction,
   mockBodIsBodAction,
   mockCashRemunerationReads,
@@ -14,9 +14,9 @@ import {
   mockUseChainId,
   mockUseContractBalance,
   mockUserStore,
-  useQueryClientFn,
-  makeTokenBalance
+  useQueryClientFn
 } from '@/tests/mocks'
+import OwnerTreasuryWithdrawAction from '../OwnerTreasuryWithdrawAction.vue'
 
 const OWNER_ADDRESS = '0x00000000000000000000000000000000000000aa'
 const NON_OWNER_ADDRESS = '0x00000000000000000000000000000000000000bb'
@@ -104,6 +104,13 @@ describe('OwnerTreasuryWithdrawAction', () => {
     expect(createWrapper().get(BUTTON).attributes('disabled')).toBeUndefined()
   })
 
+  it('does not treat a non-string owner as an address', () => {
+    mockCashRemunerationReads.owner.data.value = {
+      toString: () => OWNER_ADDRESS
+    } as unknown as string
+    expect(createWrapper().find(BUTTON).exists()).toBe(false)
+  })
+
   it('opens and closes the modal through the UModal v-model', async () => {
     const wrapper = createWrapper()
     await openModal(wrapper)
@@ -137,9 +144,7 @@ describe('OwnerTreasuryWithdrawAction', () => {
   })
 
   it('does not submit without a resolved contract address', async () => {
-    mockTeamStore.getContractAddressByType = vi.fn(
-      () => undefined as unknown as string
-    ) as unknown as typeof mockTeamStore.getContractAddressByType
+    mockTeamStore.getContractAddressByType = vi.fn(() => undefined as unknown as string)
     await submit()
     expect(mockCashRemunerationWrites.ownerWithdrawAllToBank.mutateAsync).not.toHaveBeenCalled()
   })

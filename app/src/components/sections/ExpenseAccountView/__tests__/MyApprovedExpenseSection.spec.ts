@@ -1,9 +1,9 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { zeroAddress } from 'viem'
-import { createMockQueryResponse } from '@/tests/mocks'
-import { useGetExpensesQuery } from '@/queries/expense.queries'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import MyApprovedExpenseSection from '../MyApprovedExpenseSection.vue'
+import { createMockQueryResponse } from '@/tests/mocks'
+import { mount } from '@vue/test-utils'
+import { useGetExpensesQuery } from '@/queries/expense.queries'
+import { zeroAddress } from 'viem'
 
 // mockUserStore.address — the address treated as the current user.
 const CURRENT_USER = '0x0000000000000000000000000000000000000001'
@@ -57,6 +57,19 @@ describe('MyApprovedExpenseSection', () => {
     const wrapper = createWrapper()
     expect(wrapper.findAll('[data-test="transfer-action"]')).toHaveLength(2)
     expect(wrapper.find('[data-test="my-expenses-empty"]').exists()).toBe(false)
+  })
+
+  it('[AC-US-EXP-001-16] shows the memo explaining each approval', () => {
+    vi.mocked(useGetExpensesQuery).mockReturnValue(
+      createMockQueryResponse([
+        expense({ signature: '0xa', memo: 'Figma seats for Q1' }),
+        expense({ signature: '0xb', memo: null })
+      ])
+    )
+
+    const memos = createWrapper().findAll('[data-test="approval-memo"]')
+
+    expect(memos.map((memo) => memo.text())).toEqual(['Figma seats for Q1', '—'])
   })
 
   it('[AC-US-EXP-004-09] shows an empty state when the user has no approvals', () => {

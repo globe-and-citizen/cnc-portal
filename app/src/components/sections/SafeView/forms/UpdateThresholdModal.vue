@@ -86,8 +86,8 @@
             color="neutral"
             variant="outline"
             :disabled="isLoading"
-            @click="handleClose"
             data-test="cancel-button"
+            @click="handleClose"
           >
             Cancel
           </UButton>
@@ -110,13 +110,13 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { z } from 'zod'
 import { type Address } from 'viem'
-import { useChainId } from '@wagmi/vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
-
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { useChainId } from '@wagmi/vue'
+
 import { useUpdateSafeOwnersMutation } from '@/queries/safe.mutations'
+import { z } from 'zod'
 
 const props = defineProps<{
   open: boolean
@@ -180,7 +180,7 @@ const isOpen = computed({
 const hasChanges = computed(() => formState.threshold !== props.currentThreshold)
 
 // Methods
-const handleUpdateThreshold = async () => {
+const handleUpdateThreshold = () => {
   if (!hasChanges.value) {
     errorMessage.value = 'No changes to apply'
     return

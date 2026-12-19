@@ -131,6 +131,50 @@ describe('ExpenseAccountEIP712V2', function () {
     })
   })
 
+  describe('transfer funding', () => {
+    for (const asset of ['native', 'token'] as const) {
+      it(`preserves the allowance when ${asset} funds are insufficient`, async () => {
+        const { expenseAccount, owner, approvedAddress, recipient, usdc } = await loadFixture(
+          deployExpenseAccountFixture
+        )
+        const account = await expenseAccount.getAddress()
+        const tokenAddress = asset === 'token' ? await usdc.getAddress() : ethers.ZeroAddress
+        const available =
+          asset === 'token'
+            ? await usdc.balanceOf(account)
+            : await ethers.provider.getBalance(account)
+        const amount = available + 1n
+        const limit = createBudgetLimit({
+          amount,
+          tokenAddress,
+          approvedAddress: approvedAddress.address
+        })
+        const signature = await createSignature(owner, limit, expenseAccount)
+        const hash = ethers.keccak256(signature)
+        expect(await expenseAccount.validateTransfer(limit, amount, hash)).to.equal(true)
+        const transfer = expenseAccount
+          .connect(approvedAddress)
+          .transfer(recipient.address, amount, limit, signature)
+        if (asset === 'token') {
+          await expect(transfer)
+            .to.be.revertedWithCustomError(
+              expenseAccount,
+              'ExpenseAccountEIP712__InsufficientTokenBalance'
+            )
+            .withArgs(tokenAddress, amount, available)
+        } else {
+          await expect(transfer)
+            .to.be.revertedWithCustomError(
+              expenseAccount,
+              'ExpenseAccountEIP712__InsufficientNativeBalance'
+            )
+            .withArgs(amount, available)
+        }
+        expect((await expenseAccount.getExpenseBalance(hash)).totalWithdrawn).to.equal(0n)
+      })
+    }
+  })
+
   describe('Native Token Transfers', function () {
     it('transfers native tokens with valid signature', async function () {
       const { expenseAccount, owner, approvedAddress, recipient } = await loadFixture(

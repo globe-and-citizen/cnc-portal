@@ -1,15 +1,15 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { createTestingPinia } from '@pinia/testing'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref, toValue } from 'vue'
-import { useChainId } from '@wagmi/vue'
-import { useContractWritesV3 } from '@/composables/contracts/useContractWritesV3'
-import { createContractWriteV3Mock } from '@/tests/mocks/erc20.mock'
-import { USelectStub } from '@/tests/stubs/nuxt-ui.stubs'
 import type { CampaignManagerSettings } from '@/composables/campaign/reads'
 import CampaignManagersSection from '@/components/sections/ContractManagementView/CampaignManagersSection.vue'
-import { useCampaignManagerSettings } from '@/composables/campaign/reads'
+import { USelectStub } from '@/tests/stubs/nuxt-ui.stubs'
+import { createContractWriteV3Mock } from '@/tests/mocks/erc20.mock'
+import { createTestingPinia } from '@pinia/testing'
 import { mockTeamStore } from '@/tests/mocks'
+import { mount } from '@vue/test-utils'
+import { useCampaignManagerSettings } from '@/composables/campaign/reads'
+import { useChainId } from '@wagmi/vue'
+import { useContractWritesV3 } from '@/composables/contracts/useContractWritesV3'
 import { useTeamStore } from '@/stores'
 
 vi.mock('@/composables/campaign/reads', () => ({
@@ -111,7 +111,7 @@ describe('CampaignManagersSection.vue', () => {
 
   it('keeps manager settings reads disabled until the settings panel opens', async () => {
     const wrapper = mountComponent()
-    const enabled = vi.mocked(useCampaignManagerSettings).mock.calls[0]![1]!.enabled as ReturnType<
+    const enabled = vi.mocked(useCampaignManagerSettings).mock.calls[0][1]!.enabled as ReturnType<
       typeof computed<boolean>
     >
     expect(enabled.value).toBe(false)

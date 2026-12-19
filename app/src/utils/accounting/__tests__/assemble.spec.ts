@@ -1,15 +1,15 @@
-import { describe, it, expect } from 'vitest'
+import { ADDR, usd } from './fixtures'
+import type { ContractType, TeamContract } from '@/types/teamContract'
+import { describe, expect, it } from 'vitest'
 import type { Address } from 'viem'
-import type { TeamContract, ContractType } from '@/types/teamContract'
 import type { CncAccountingInput } from '@/utils/accounting/assemble'
+import { USDC_ADDRESS } from '@/constant'
+import type { UsdRateOfRecord } from '@/utils/accounting/toUsd'
+import { assembleAccounting } from './assembleAccounting'
 import { buildAccountingSummary } from '@/utils/accounting/accountingSummary'
 import { buildBalanceSheet } from '@/utils/accounting/balanceSheet'
 import { buildGeneralLedger } from '@/utils/accounting/generalLedger'
 import { buildIncomeStatement } from '@/utils/accounting/incomeStatement'
-import type { UsdRateOfRecord } from '@/utils/accounting/toUsd'
-import { USDC_ADDRESS } from '@/constant'
-import { ADDR, usd } from './fixtures'
-import { assembleAccounting } from './assembleAccounting'
 
 const ROUTER = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 const INVESTOR = '0xcccccccccccccccccccccccccccccccccccccccc'
@@ -26,7 +26,7 @@ const CONTRACTS: TeamContract[] = (
     ['SafeDepositRouter', ROUTER],
     ['InvestorV1', INVESTOR]
   ] as [ContractType, string][]
-).map(([type, address]) => ({ type, address: address as Address, deployer: DEPLOYER, admins: [] }))
+).map(([type, address]) => ({ type, address: address, deployer: DEPLOYER, admins: [] }))
 
 /** Stub rate of record: native $2, SHER $0.50 (USDC is pegged $1 by toUsd). */
 const RATE: UsdRateOfRecord = (tokenId) => (tokenId === 'native' ? 2 : tokenId === 'sher' ? 0.5 : 1)

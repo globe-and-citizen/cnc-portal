@@ -33,7 +33,7 @@
         show-on-focus
         member-scope="team-members"
         data-test="member"
-        @selectMember="selectMember"
+        @select-member="selectMember"
       />
     </UFormField>
 
@@ -62,8 +62,8 @@
 
 <script setup lang="ts">
 import SelectMemberInput from '@/components/ui/inputs/SelectMemberInput.vue'
-import UserIdentity from '@/components/ui/UserIdentity.vue'
 import type { User } from '@/types'
+import UserIdentity from '@/components/ui/UserIdentity.vue'
 
 interface VestingMember {
   name: string

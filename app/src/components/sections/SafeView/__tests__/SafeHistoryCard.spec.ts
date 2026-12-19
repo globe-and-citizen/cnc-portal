@@ -1,9 +1,8 @@
+import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import type { Address } from 'viem'
-import SafeHistoryCard from '../SafeHistoryCard.vue'
 import { createMockMutationResponse, mockTeamData, mockTeamStore } from '@/tests/mocks'
 import { makeTokenBalance, mockUseContractBalance } from '@/tests/mocks/composables.mock'
+import SafeHistoryCard from '../SafeHistoryCard.vue'
 import { useUpdateTeamSafeMutation } from '@/queries/contract.queries'
 
 const DEFAULT_SAFE = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
@@ -22,7 +21,7 @@ function mountCard(canManage = true) {
 }
 
 const safe = (address: string, activatedAt: string, removedAt: string | null = null) => ({
-  address: address as Address,
+  address: address,
   type: 'Safe' as const,
   deployer: mockTeamData.ownerAddress,
   admins: [],
@@ -79,7 +78,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
   it('[AC-US-SAFE-001-16] makes a previous Safe the default after confirmation', async () => {
     const card = mountCard()
 
-    await card.findAll('[data-test="safe-default-button"]')[0]!.trigger('click')
+    await card.findAll('[data-test="safe-default-button"]')[0].trigger('click')
     await flushPromises()
     await card.find('[data-test="safe-action-confirm"]').trigger('click')
 
@@ -98,7 +97,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
   it('[AC-US-SAFE-001-17] disables the default Safe after confirmation', async () => {
     const card = mountCard()
 
-    await card.findAll('[data-test="safe-disable-button"]')[0]!.trigger('click')
+    await card.findAll('[data-test="safe-disable-button"]')[0].trigger('click')
     await flushPromises()
     await card.find('[data-test="safe-action-confirm"]').trigger('click')
 
@@ -140,7 +139,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
     ]
     const card = mountCard()
 
-    await card.findAll('[data-test="safe-default-button"]')[0]!.trigger('click')
+    await card.findAll('[data-test="safe-default-button"]')[0].trigger('click')
     await flushPromises()
 
     const warning = card.find('[data-test="safe-held-tokens-warning"]')
@@ -158,7 +157,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
     ]
     const card = mountCard()
 
-    await card.findAll(`[data-test="${button}"]`)[index]!.trigger('click')
+    await card.findAll(`[data-test="${button}"]`)[index].trigger('click')
     await flushPromises()
 
     expect(card.find('[data-test="safe-held-tokens-warning"]').exists()).toBe(false)

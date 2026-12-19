@@ -27,8 +27,8 @@
             <template #body>
               <AddMemberForm
                 v-if="teamStore.currentTeamId"
-                :teamId="teamStore.currentTeamId"
-                @memberAdded="closeAddMemberModal"
+                :team-id="teamStore.currentTeamId"
+                @member-added="closeAddMemberModal"
               />
             </template>
           </UModal>
@@ -107,7 +107,7 @@
         >
           <DeleteMemberModal
             :member="{ name: row.original.name, address: row.original.address }"
-            :teamId="teamId"
+            :team-id="teamId"
           />
           <UTooltip :text="pauseWageTooltip(row.original.currentWage)" :delay-duration="0">
             <UButton
@@ -123,7 +123,7 @@
           </UTooltip>
           <SetMemberWageModal
             :member="{ name: row.original.name, address: row.original.address }"
-            :teamId="teamId"
+            :team-id="teamId"
             :wage="row.original.currentWage"
           />
         </div>
@@ -133,22 +133,23 @@
 </template>
 
 <script setup lang="ts">
+import type { Member, Wage } from '@/types'
 import { computed, ref } from 'vue'
-import type { TableColumn } from '@nuxt/ui'
 import AddMemberForm from '@/components/sections/DashboardView/forms/AddMemberForm.vue'
-import { useUserDataStore } from '@/stores/user'
-import { useTeamStore } from '@/stores'
+import DeleteMemberModal from '@/components/sections/DashboardView/DeleteMemberModal.vue'
+import { NETWORK } from '@/constant'
+import RateDotList from '@/components/ui/RateDotList.vue'
+import SetMemberWageModal from './SetMemberWageModal.vue'
+import type { TableColumn } from '@nuxt/ui'
+import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
-import { useToggleWageStatusMutation } from '@/queries/wage.queries'
+import { log } from '@/lib/logging'
 import { teamKeys } from '@/queries/team.queries'
 import { useQueryClient } from '@tanstack/vue-query'
-import { NETWORK } from '@/constant'
-import DeleteMemberModal from '@/components/sections/DashboardView/DeleteMemberModal.vue'
-import type { Member, Wage } from '@/types'
-import SetMemberWageModal from './SetMemberWageModal.vue'
-import RateDotList from '@/components/ui/RateDotList.vue'
-import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useToggleWageStatusMutation } from '@/queries/wage.queries'
+import { useUserDataStore } from '@/stores/user'
 
 type MemberRow = Member & {
   index: number
@@ -188,7 +189,9 @@ const toggleWageStatus = (wage: Wage) => {
     {
       onSuccess: () => {
         toast.add({ title: `Wage ${actionLabel} successfully`, color: 'success' })
-        queryClient.invalidateQueries({ queryKey: teamKeys.detail(String(teamId.value)) })
+        queryClient
+          .invalidateQueries({ queryKey: teamKeys.detail(String(teamId.value)) })
+          .catch((error) => log.error('Failed to refresh team members:', error))
       },
       onError: () => toast.add({ title: `Failed to ${action} wage`, color: 'error' })
     }

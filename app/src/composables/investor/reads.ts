@@ -1,8 +1,8 @@
-import { computed, unref, type MaybeRef } from 'vue'
-import { useReadContract } from '@wagmi/vue'
-import { isAddress, type Address } from 'viem'
-import { useTeamStore } from '@/stores'
+import { type Address, isAddress } from 'viem'
+import { type MaybeRef, computed, unref } from 'vue'
 import { investorAbi } from '@/artifacts/abi/generated'
+import { useReadContract } from '@wagmi/vue'
+import { useTeamStore } from '@/stores'
 /**
  * Investor contract address helper
  */
@@ -26,11 +26,15 @@ export function useInvestorName() {
 export function useInvestorSymbol() {
   const investorsAddress = useInvestorAddress()
   return useReadContract({
-    address: investorsAddress,
+    get address() {
+      return investorsAddress.value
+    },
     abi: investorAbi,
     functionName: 'symbol' as const,
     query: {
-      enabled: computed(() => !!investorsAddress.value && isAddress(investorsAddress.value))
+      get enabled() {
+        return !!investorsAddress.value && isAddress(investorsAddress.value)
+      }
     }
   })
 }

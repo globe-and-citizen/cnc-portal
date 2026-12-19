@@ -1,19 +1,19 @@
-import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
+import type { CashOutPlanStep, CashOutStepKey } from './plan'
+import { type MaybeRefOrGetter, computed, ref, toValue } from 'vue'
 import { getBalance, readContract } from '@wagmi/core'
+import { useTeamStore, useUserDataStore } from '@/stores'
+import { useTransfer, useTransferToken } from '@/composables/bank/writes'
 import type { Address } from 'viem'
-import { useQueryClient } from '@tanstack/vue-query'
-import { config as wagmiConfig } from '@/wagmi.config'
-import { erc20Abi } from 'viem'
+import type { ContractKey } from '@/utils/errors/contractCatalog.types'
 import { SUPPORTED_TOKENS } from '@/constant'
 import { bankAbi } from '@/artifacts/abi/generated'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { contractBalanceKeys } from '@/composables/useContractBalance'
-import type { ContractKey } from '@/utils/errors/contractCatalog.types'
+import { erc20Abi } from 'viem'
 import { useOwnerWithdrawAllToBank as useCashOwnerWithdrawAll } from '@/composables/cashRemuneration/writes'
 import { useOwnerWithdrawAllToBank as useExpenseOwnerWithdrawAll } from '@/composables/expenseAccount/writes'
-import { useTransfer, useTransferToken } from '@/composables/bank/writes'
-import type { CashOutPlanStep, CashOutStepKey } from './plan'
+import { useQueryClient } from '@tanstack/vue-query'
+import { config as wagmiConfig } from '@/wagmi.config'
 
 export type CashOutStepStatus = 'pending' | 'active' | 'success' | 'failed'
 
@@ -86,9 +86,7 @@ export function useCashOutAll(options: CashOutOptions = {}) {
   const queryClient = useQueryClient()
 
   const bankAddress = computed(
-    () =>
-      toValue(options.sources?.bank) ??
-      (teamStore.getContractAddressByType('Bank') as Address | undefined)
+    () => toValue(options.sources?.bank) ?? teamStore.getContractAddressByType('Bank')
   )
   const recipient = computed(
     () => toValue(options.to) ?? (userStore.address as Address | undefined)
@@ -137,12 +135,12 @@ export function useCashOutAll(options: CashOutOptions = {}) {
       functionName: 'getSupportedTokens'
     })) as Address[]
     for (const tokenAddress of tokenAddresses) {
-      const balance = (await readContract(wagmiConfig, {
+      const balance = await readContract(wagmiConfig, {
         address: tokenAddress,
         abi: erc20Abi,
         functionName: 'balanceOf',
         args: [bank]
-      })) as bigint
+      })
       if (balance > 0n) {
         const token = SUPPORTED_TOKENS.find(
           (candidate) => candidate.address.toLowerCase() === tokenAddress.toLowerCase()

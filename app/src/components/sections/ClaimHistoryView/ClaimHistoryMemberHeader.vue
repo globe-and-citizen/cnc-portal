@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full pb-6" v-if="displayedMember" data-test="member-header">
+  <div v-if="displayedMember" class="w-full pb-6" data-test="member-header">
     <UCard :ui="{ root: 'overflow-visible' }">
       <div class="flex justify-between">
         <div class="flex items-start gap-4">
@@ -33,7 +33,7 @@
         <div class="w-60">
           <USelectMenu
             v-if="memberAddress"
-            v-model="selectedMemberAddress"
+            :model-value="memberAddress"
             :items="memberOptions"
             value-key="value"
             :search-input="{ placeholder: 'Search members…' }"
@@ -42,6 +42,7 @@
             aria-label="Select a user"
             class="w-full"
             data-test="claim-history-member-select"
+            @update:model-value="selectMember"
           />
         </div>
       </div>
@@ -50,12 +51,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { Address } from 'viem'
+import AddressTooltip from '@/components/ui/AddressTooltip.vue'
+import { computed } from 'vue'
+import { formatAddress } from '@/utils/format'
 import { useRouter } from 'vue-router'
 import { useTeamStore } from '@/stores'
-import AddressTooltip from '@/components/ui/AddressTooltip.vue'
-import { formatAddress } from '@/utils/format'
 
 interface Props {
   memberAddress: Address
@@ -86,18 +87,15 @@ const memberOptions = computed(() =>
   }))
 )
 
-const selectedMemberAddress = computed({
-  get: () => props.memberAddress,
-  set: (address: string) => {
-    if (!address || address.toLowerCase() === props.memberAddress?.toLowerCase()) return
+function selectMember(address: string) {
+  if (!address || address.toLowerCase() === props.memberAddress?.toLowerCase()) return
 
-    const teamId = teamStore.currentTeamId
-    if (!teamId) return
+  const teamId = teamStore.currentTeamId
+  if (!teamId) return
 
-    router.push({
-      name: 'payroll-history',
-      params: { id: teamId, memberAddress: address }
-    })
-  }
-})
+  return router.push({
+    name: 'payroll-history',
+    params: { id: teamId, memberAddress: address }
+  })
+}
 </script>
