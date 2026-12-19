@@ -9,6 +9,21 @@ feature/implementation owner or ADR; GitHub owns published work and delivery coo
 Start with the local `reports/README.md` index and `reports/planning.md`. The index helps find artifacts; it does not establish their
 current accuracy, approval, implementation or acceptance. A report records the state it actually inspected, even when newer code exists.
 
+## Sharing Reports Across Worktrees
+
+Agents keep the single `reports/` workspace in the main worktree. When creating or entering a linked worktree, set up its root `reports` as
+a symbolic link to the main worktree's `reports/` before reading or writing reports. Identify the main worktree from the first entry in
+`git worktree list --porcelain`; confirm that it exists and is not bare. Create its `reports/` directory if absent, then create and verify
+the link from the linked worktree. If the main worktree or target is inaccessible, report the blocker instead of silently writing elsewhere.
+
+If the linked worktree already has a `reports` path, verify that it resolves to the main workspace. Never replace or delete a different
+directory or link: preserve its contents and resolve any migration or conflicting filenames before establishing the link. This procedure
+also applies to an existing linked worktree when an agent enters it; it does not automatically modify other worktrees.
+
+Planning, indexes and generated outputs are shared across branches and sessions. Coordinate edits and fixed-path generation to avoid
+overwriting concurrent work, and record the revision actually inspected so a report from another checkout is not mistaken for current
+evidence. Keep new reports and their link ignored by Git.
+
 ## Layout
 
 Keep the root for navigation and active cross-task planning. Group other artifacts by their actual purpose, using a short domain or topic

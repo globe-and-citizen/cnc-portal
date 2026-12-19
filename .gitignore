@@ -57,7 +57,7 @@ app/.env.production
 
 # Local report artifacts: coverage reports, agent planning scratchpad, audit
 # reports, issue and PR drafts (never committed)
-/reports/
+/reports
 
 # Keep .claude local (settings, worktrees, …) but share committed agent skills
 .claude/*
