@@ -126,7 +126,7 @@ three consecutive missing criteria use inclusive ranges with full AC IDs at both
 | US-ACCT-008 | ⬜ Planned    | ❌ 0/10 met     | `AC-US-ACCT-008-01`–`AC-US-ACCT-008-10`                                           |
 | US-ACCT-009 | ⬜ Planned    | ❌ 0/9 met      | `AC-US-ACCT-009-01`–`AC-US-ACCT-009-09`                                           |
 | US-ACCT-010 | ⬜ Planned    | ❌ 0/19 met     | `AC-US-ACCT-010-01`–`AC-US-ACCT-010-19`                                           |
-| US-ACCT-011 | ⬜ Planned    | ⚠️ 9/10 met     | `AC-US-ACCT-011-01`                                                               |
+| US-ACCT-011 | ⬜ Planned    | ⚠️ 8/10 met     | `AC-US-ACCT-011-01`, `AC-US-ACCT-011-10`                                          |
 
 ### Accounting Use-Case Test Evidence
 
@@ -1062,7 +1062,7 @@ participating stories.
 
 - [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member to
       add the memo from Accounting.
-- [x] `AC-US-ACCT-011-10` An empty or too long memo, a malformed hash, or a transaction unknown to the chain is rejected without changing
+- [ ] `AC-US-ACCT-011-10` An empty or too long memo, a malformed hash, or a transaction unknown to the chain is rejected without changing
       the saved memo.
 
 #### Test Coverage
@@ -1081,7 +1081,7 @@ participating stories.
 | `AC-US-ACCT-011-08`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
 | `AC-US-ACCT-011-08`  | `PS-FRONTEND`              | Frontend + Backend | ✅ Met          |
 | `AC-US-ACCT-011-09`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-10`  | `PS-BACKEND`               | Backend            | ✅ Met          |
+| `AC-US-ACCT-011-10`  | `PS-BACKEND`               | None linked        | ❌ Missing      |
 
 Representative tests: [memo API](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts),
 [journal and export projection](../../../app/src/utils/accounting/__tests__/transactionMemo.spec.ts),
@@ -1089,6 +1089,11 @@ Representative tests: [memo API](../../../backend/src/controllers/__tests__/tran
 [memo save after a transaction](../../../app/src/composables/accounting/__tests__/useSaveTransactionMemo.spec.ts),
 [Bank deposit form](../../../app/src/components/sections/BankView/forms/__tests__/DepositBankForm.spec.ts) and
 [Expense Account spend](../../../app/src/components/sections/ExpenseAccountView/__tests__/TransferAction.spec.ts).
+
+**Known evidence gap:** For an authorized owner of an active company, a syntactically valid transaction hash is not checked against the
+chain before a memo write. The rejection of an unknown transaction under `AC-US-ACCT-011-10` therefore does not hold for that owner path;
+that case requires correction and validation. The [sender-or-owner guard](../../../backend/src/middleware/transactionSenderMiddleware.ts)
+and [memo API tests](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts) show this boundary.
 
 **Dependencies:** US-ACCT-002, [US-BANK-001](../accounts/README.md#us-bank-001-fund-the-bank) and
 [US-EXP-002](../accounts/README.md#us-exp-002-spend-from-the-expense-account).
@@ -1124,7 +1129,7 @@ valuation gap. The existing completeness rules apply to every booked movement. S
 [Safe pagination and metadata unit tests](../../../app/src/queries/__tests__/safe.queries.spec.ts) and
 [Safe source-mapping tests](../../../app/src/utils/accounting/__tests__/safe.spec.ts). Live product review remains pending.
 
-**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
+**Implementation evidence reviewed against:** `b44804de3a55f0c15a3a0306878f69f34544166f`
 
 - [Accounting page](../../../app/src/components/sections/AccountingView/AccountingPage.vue),
   [team routes](../../../app/src/router/index.ts), and [Accounting data layer](../../../app/src/composables/accounting/useCNCAccounting.ts)
