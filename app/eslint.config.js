@@ -271,6 +271,7 @@ const appConfig = await withVueTs([
     ]
   },
   ...pluginVue.configs['flat/recommended-error'],
+  vueTsConfigs.recommended,
   vueTsConfigs.recommendedTypeCheckedOnly,
   {
     name: 'app/vitest-tests',
