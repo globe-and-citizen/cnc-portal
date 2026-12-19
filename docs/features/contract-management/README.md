@@ -449,7 +449,7 @@ callbacks, not real wallet transactions or product acceptance.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
+**Implementation evidence reviewed against:** `fc54a45f970644f568a6629eddbdd567b393e605`
 
 - [`BodApprovalContent.vue`](../../../app/src/components/sections/ContractManagementView/BodApprovalContent.vue)
 - [`CreateAdvertisingCampaignForm.vue`](../../../app/src/components/sections/ContractManagementView/forms/CreateAdvertisingCampaignForm.vue)

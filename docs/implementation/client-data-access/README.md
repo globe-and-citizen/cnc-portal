@@ -34,6 +34,9 @@ flowchart LR
   narrow error translation or rollback/resource cleanup that the lifecycle cannot own.
 - `uploadSingleFile` returns the first uploaded file URL and throws when the backend response does not contain one.
 - The `@/queries` barrel re-exports focused query modules; it does not combine their endpoint behaviour or server state.
+- For string endpoints, the query factory unwraps reactive path parameters and converts scalar values to strings; nullish values become
+  empty strings, while objects and functions remaining after unwrapping are rejected before the request. Function endpoints build their own
+  paths.
 - Query-factory reads can declare `notFound: 'expected'` only when absence is part of the owning endpoint's normal contract. The request
   carries that policy as Axios `sentryNotFound`, including when it fails inside a larger mutation. Safe reads use `initially-expected` for
   indexing absence. The shared cache applies [contextual HTTP 404 monitoring](../error-tracking/README.md#handled-http-404-responses) after
@@ -228,14 +231,15 @@ market query.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `00d699610bb0caa1dab2251174158af2b94b3fe3`
+**Implementation evidence reviewed against:** `fc54a45f970644f568a6629eddbdd567b393e605`
 
 - [`action.queries.ts`](../../../app/src/queries/action.queries.ts)
 - [`expense.queries.ts`](../../../app/src/queries/expense.queries.ts)
 - [`investorMigration.queries.ts`](../../../app/src/queries/investorMigration.queries.ts)
 - [`notification.queries.ts`](../../../app/src/queries/notification.queries.ts)
 
-- [Query barrel](../../../app/src/queries/index.ts), [query factory](../../../app/src/queries/queryFactory.ts), and
+- [Query barrel](../../../app/src/queries/index.ts), [query factory](../../../app/src/queries/queryFactory.ts),
+  [factory tests](../../../app/src/queries/__tests__/queryFactory.spec.ts), and
   [single-file upload query](../../../app/src/queries/file.queries.ts)
 - [Profile image consumer](../../../app/src/components/forms/ProfileImageUpload.vue) and
   [pure upload/query tests](../../../app/src/queries/__tests__/file.queries.spec.ts)

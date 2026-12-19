@@ -1483,7 +1483,7 @@ generic table dictionary. This is a compile-time boundary; it does not claim val
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `ce5ca3138c82d8af4ef68f5d3c32cfd1a08080a8`
+**Implementation evidence reviewed against:** `fc54a45f970644f568a6629eddbdd567b393e605`
 
 - [`AddressTooltip.vue`](../../../app/src/components/ui/AddressTooltip.vue)
 
