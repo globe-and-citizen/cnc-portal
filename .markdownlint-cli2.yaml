@@ -11,5 +11,6 @@ globs:
   - "**/*.md"
 ignores:
   - ".claude/worktrees/**"
+  - "reports/**"
   - "**/node_modules/**"
   - "**/coverage/**"
