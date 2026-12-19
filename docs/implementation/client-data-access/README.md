@@ -114,14 +114,14 @@ mocked provider responses; live browser validation remains pending.
 ### Browser request coordination
 
 Safe and CoinGecko HTTP requests live in their query modules and use the existing
-[external Axios client](../../../app/src/lib/external.axios.ts), including its 15-second timeout and query cancellation signal. Independent
-Transaction Service movement and transaction reads share a queue that waits for the previous read to finish and spaces request starts by at
-least 500 ms; Safe information reads bypass it. Each query retries transient failures independently, without a provider-wide cooldown;
-exhausted errors remain visible and explicit refresh is available. The existing Axios client's request interceptor attaches
-`VITE_APP_SAFE_API_KEY` only to GET requests under `https://api.safe.global/tx-service/`; its error interceptor removes authorization
-headers from propagated diagnostics. Gateway and other providers receive no Safe credential. Direct production URLs avoid cross-origin
-redirects. A production key must come from `developer.safe.global`; staging keys from `developer.5afe.dev` do not establish a production
-quota. Service writes retain their explicit mutation path. Gateway keeps its own balance query cadence.
+[external Axios client](../../../app/src/lib/external.axios.ts), including its 15-second timeout and query cancellation signal. Transaction
+Service movement and transaction reads share a queue that waits for the previous read to finish and spaces request starts by at least 500
+ms; Safe information reads bypass it. Each query retries transient failures independently, without a provider-wide cooldown; exhausted
+errors remain visible and explicit refresh is available. The existing Axios client's request interceptor attaches `VITE_APP_SAFE_API_KEY`
+only to GET requests under `https://api.safe.global/tx-service/`; its error interceptor removes authorization headers from propagated
+diagnostics. Gateway and other providers receive no Safe credential. Direct production URLs avoid cross-origin redirects. A production key
+must come from `developer.safe.global`; staging keys from `developer.5afe.dev` do not establish a production quota. Service writes retain
+their explicit mutation path. Gateway keeps its own balance query cadence.
 
 CoinGecko requests use standard TanStack cache identities and independent query error states. Queries for the same identity share one
 browser request; distinct identities can reach the backend concurrently. The backend shares validated responses, miss leases, provider
@@ -232,7 +232,7 @@ market query.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `fc54a45f970644f568a6629eddbdd567b393e605`
+**Implementation evidence reviewed against:** `4b49886c8e8e3b059846ca43b18fd712947c5c47`
 
 - [`action.queries.ts`](../../../app/src/queries/action.queries.ts)
 - [`expense.queries.ts`](../../../app/src/queries/expense.queries.ts)
