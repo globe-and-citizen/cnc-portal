@@ -1134,7 +1134,7 @@ notice, not to wage or claim persistence. No payroll posting or signature rule c
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `fc54a45f970644f568a6629eddbdd567b393e605`
+**Implementation evidence reviewed against:** `b44804de3a55f0c15a3a0306878f69f34544166f`
 
 - [`CashRemunerationTotalBalance.vue`](../../../app/src/components/sections/CashRemunerationView/CashRemunerationTotalBalance.vue)
 - [`DeleteClaimConfirmation.vue`](../../../app/src/components/sections/CashRemunerationView/DeleteClaimConfirmation.vue)
