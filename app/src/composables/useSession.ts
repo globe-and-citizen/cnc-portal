@@ -27,9 +27,6 @@ function createSession() {
     serializer: { read: (value: string) => value, write: (value: string | null) => value ?? '' }
   }
   const token = useLocalStorage<string | null>('authToken', null, options)
-  const legacyName = useLocalStorage<string | null>('name', null, options)
-  const legacyNonce = useLocalStorage<string | null>('nonce', null, options)
-  const legacyImage = useLocalStorage<string | null>('imageUrl', null, options)
   const verifiedToken = ref<string | null>(null)
   const isAuth = computed(() => verifiedToken.value !== null && verifiedToken.value === token.value)
   let expiryTimer: ReturnType<typeof setTimeout> | undefined
@@ -70,10 +67,6 @@ function createSession() {
   function clearSession() {
     setSessionToken(null)
     setAddress('')
-    // Remove legacy profile copies left by earlier versions.
-    legacyName.value = null
-    legacyNonce.value = null
-    legacyImage.value = null
   }
 
   function confirmSession(checkedToken: string) {
