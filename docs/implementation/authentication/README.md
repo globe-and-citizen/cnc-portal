@@ -77,7 +77,7 @@ sequenceDiagram
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `9401e6c6a096904b77792ff55bf268059ad06e9f`
+**Implementation evidence reviewed against:** `1fb45838b0bd02eefe6bd16b895fd9080330c874`
 
 - [Client lock screen](../../../app/src/components/layout/LockScreen.vue), [application shell](../../../app/src/App.vue), and
   [client startup guard](../../../app/src/router/index.ts)
