@@ -1,8 +1,9 @@
 import { type Address, isAddress, isAddressEqual } from 'viem'
 import { type MaybeRef, computed, unref } from 'vue'
 import { bankAbi, boardOfDirectorsAbi } from '@/artifacts/abi/generated'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { useReadContract } from '@wagmi/vue'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 /**
  * BOD contract types and constants
  */
@@ -148,8 +149,8 @@ export function useBodApprovalCount() {
  * Check if an action is a BOD action (combine multiple reads)
  */
 export function useBodIsBodAction(contractAddress: MaybeRef<Address>) {
-  const userDataStore = useUserDataStore()
-  const currentUserAddress = computed(() => userDataStore.address)
+  const session = useSession()
+  const currentUserAddress = computed(() => session.address)
   const { data: isBodMember } = useBodIsMember(currentUserAddress)
   const { data: owner } = useBodOwner(contractAddress)
 

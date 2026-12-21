@@ -1,7 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { BACKEND_URL } from '@/constant'
 import { captureAxiosError } from '@/lib/sentry'
-import { useUserDataStore } from '@/stores/user'
+import { useSession } from '@/composables/useSession'
 
 const apiClient = axios.create({
   baseURL: `${BACKEND_URL}/api/`,
@@ -12,7 +12,7 @@ const apiClient = axios.create({
 
 // Add auth interceptor
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('authToken')
+  const token = useSession().token
   if (token) {
     config.headers.set('Authorization', `Bearer ${token}`, false)
   }
@@ -72,14 +72,14 @@ apiClient.interceptors.response.use(
 /** Install session invalidation for the portal after Pinia is available. */
 export const setupAuthInterceptor = () => {
   apiClient.interceptors.response.use(undefined, (error: AxiosError) => {
-    const token = localStorage.getItem('authToken')
+    const token = useSession().token
     if (
       token &&
       error.response?.status === 401 &&
       error.config?.url !== 'auth/siwe' &&
       error.config?.headers.get('Authorization') === `Bearer ${token}`
     ) {
-      useUserDataStore().clearUserData()
+      useSession().clearSession()
     }
     return Promise.reject(error)
   })

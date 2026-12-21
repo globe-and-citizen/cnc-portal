@@ -75,7 +75,6 @@
 </template>
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import type { Address } from 'viem'
 import BodApprovalDetails from './BodApprovalDetails.vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
@@ -86,13 +85,15 @@ import { config } from '@/wagmi.config'
 import { log } from '@/lib/logging'
 import { readContract } from '@wagmi/core'
 import { useReadContract } from '@wagmi/vue'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 
 const props = defineProps<{ row: TableRow; loading: boolean }>()
 
 defineEmits(['approve-action', 'close'])
 
 const teamStore = useTeamStore()
-const { address: currentAddress } = useUserDataStore()
+const { address: currentAddress } = useSession()
 const approvals = ref<{ id: string; name: string; address: string; status: string }[]>([])
 
 const bodAddress = computed(() => teamStore.getContractAddressByType('BoardOfDirectors'))

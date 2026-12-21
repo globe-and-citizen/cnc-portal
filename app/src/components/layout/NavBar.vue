@@ -28,7 +28,7 @@
         <UDropdownMenu :items="profileItems" data-test="profile">
           <UAvatar
             :src="
-              userStore.imageUrl ||
+              currentUser?.imageUrl ||
               'https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp'
             "
             alt="User avatar"
@@ -58,10 +58,14 @@ import EditUserForm from '@/components/forms/EditUserForm.vue'
 import NotificationDropdown from '@/components/layout/NotificationDropdown.vue'
 import { latestDeployedVersionForChain } from '@/artifacts/registry'
 import { ref } from 'vue'
-import { useUserDataStore } from '@/stores'
+import { useGetUserQuery } from '@/queries/user.queries'
+import { useSession } from '@/composables/useSession'
 
 defineEmits(['toggleSideButton', 'toggleEditUserModal'])
-const userStore = useUserDataStore()
+const session = useSession()
+const { data: currentUser } = useGetUserQuery({
+  pathParams: { address: () => session.address || undefined }
+})
 
 const open = ref(false)
 const showContractVersion = import.meta.env.DEV
@@ -69,6 +73,6 @@ const latestContractVersion = latestDeployedVersionForChain(currentChainId)
 
 const profileItems = <DropdownMenuItem[]>[
   { label: 'Settings', onSelect: () => (open.value = true) },
-  { label: 'Logout', onSelect: userStore.clearUserData }
+  { label: 'Logout', onSelect: session.clearSession }
 ]
 </script>

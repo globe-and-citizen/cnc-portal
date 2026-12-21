@@ -65,14 +65,15 @@ import { type Address, parseEther, zeroAddress } from 'viem'
 import { SUPPORTED_TOKENS, type TokenId } from '@/constant'
 import { computed, ref } from 'vue'
 import { contractBalanceKeys, useContractBalance } from '@/composables/useContractBalance'
-import { useCurrencyStore, useUserDataStore } from '@/stores'
 import { useERC20Approve, useERC20Transfer } from '@/composables/erc20/writes'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
 import { useChainId } from '@wagmi/vue'
+import { useCurrencyStore } from '@/stores'
 import { useErc20Allowance } from '@/composables/erc20/reads'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useSafeSendTransaction } from '@/composables/transactions/useSafeSendTransaction'
+import { useSession } from '@/composables/useSession'
 import { z } from 'zod'
 
 const queryClient = useQueryClient()
@@ -130,7 +131,7 @@ const formSchema = computed(() =>
 
 // Stores
 const currencyStore = useCurrencyStore()
-const userDataStore = useUserDataStore()
+const session = useSession()
 const toast = useToast()
 
 const errorMessage = computed(() => {
@@ -140,7 +141,7 @@ const errorMessage = computed(() => {
 })
 
 // Reactive state for balances
-const { data: balance, isLoading } = useContractBalance(userDataStore.address)
+const { data: balance, isLoading } = useContractBalance(session.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 // Native token deposit using safe transaction handler
@@ -173,7 +174,7 @@ const selectedTokenAddress = computed<Address>(
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  userDataStore.address,
+  session.address,
   props.safeAddress
 )
 

@@ -60,6 +60,6 @@ describe('NavBar', () => {
 
     items[1]?.onSelect?.()
 
-    expect(mockUserStore.clearUserData).toHaveBeenCalledTimes(1)
+    expect(mockUserStore.clearSession).toHaveBeenCalledTimes(1)
   })
 })

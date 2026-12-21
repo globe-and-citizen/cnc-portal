@@ -161,21 +161,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import type { Team } from '@/types/team'
 import { routeForSelectedTeam } from '@/utils/teams/navigation'
 import { useGetTeamsQuery } from '@/queries/team.queries'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 
 const router = useRouter()
 const route = useRoute()
-const userStore = useUserDataStore()
+const session = useSession()
 const teamStore = useTeamStore()
 
 const open = ref(false)
 const query = ref('')
 
 const { data: teams, isPending: teamsLoading } = useGetTeamsQuery({
-  queryParams: { userAddress: computed(() => userStore.address) }
+  queryParams: { userAddress: computed(() => session.address) }
 })
 
 /** Shared row styling for the dropdown items. */
@@ -215,8 +216,8 @@ const isAllCompaniesActive = computed(() => !activeTeamId.value)
 
 const isOwner = (team: Team) =>
   !!team.ownerAddress &&
-  !!userStore.address &&
-  team.ownerAddress.toLowerCase() === userStore.address.toLowerCase()
+  !!session.address &&
+  team.ownerAddress.toLowerCase() === session.address.toLowerCase()
 
 const isTeamActive = (team: Team) => Number(team.id) === Number(activeTeamId.value)
 

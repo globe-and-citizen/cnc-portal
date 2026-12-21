@@ -198,13 +198,13 @@ import { useERC20Approve } from '@/composables/erc20/writes'
 import { useErc20Allowance } from '@/composables/erc20/reads'
 import { useFixedReturnLendFunds } from '@/composables/fixedReturn/writes'
 import { useQueryClient } from '@tanstack/vue-query'
+import { useSession } from '@/composables/useSession'
 import { useToast } from '@nuxt/ui/composables'
-import { useUserDataStore } from '@/stores'
 
 const props = defineProps<{ round: CreditRound | null }>()
 const emit = defineEmits<{ close: []; lent: [] }>()
 
-const userStore = useUserDataStore()
+const session = useSession()
 const fixedReturnAddress = useFixedReturnAddress()
 const toast = useToast()
 const queryClient = useQueryClient()
@@ -224,7 +224,7 @@ const amountUnits = computed(() => parseUnits(String(numericAmount.value || 0), 
 
 const { data: allowance, refetch: refetchAllowance } = useErc20Allowance(
   computed(() => (token.value?.address as Address) ?? zeroAddress),
-  computed(() => userStore.address ?? zeroAddress),
+  computed(() => session.address ?? zeroAddress),
   computed(() => fixedReturnAddress.value ?? zeroAddress)
 )
 const allowanceValue = computed(() => (typeof allowance.value === 'bigint' ? allowance.value : 0n))

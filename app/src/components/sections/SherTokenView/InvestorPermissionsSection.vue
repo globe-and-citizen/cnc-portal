@@ -184,16 +184,17 @@ import {
 import { computed, ref } from 'vue'
 import { useGrantInvestorRole, useRevokeInvestorRole } from '@/composables/investor/writes'
 import { useInvestorHasRole, useInvestorPermissions } from '@/composables/investor/permissions'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import SelectMemberContractsInput from '@/components/ui/inputs/SelectMemberContractsInput.vue'
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { isAddress } from 'viem'
 import { useGetTeamOfficersQuery } from '@/queries/contract.queries'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const session = useSession()
 const toast = useToast()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 const officerHistory = useGetTeamOfficersQuery({
@@ -206,9 +207,7 @@ const officers = computed(() =>
   )
 )
 const permissions = useInvestorPermissions(officers)
-const currentAccount = computed(() =>
-  isAddress(userStore.address) ? userStore.address : undefined
-)
+const currentAccount = computed(() => (isAddress(session.address) ? session.address : undefined))
 const adminRole = useInvestorHasRole(DEFAULT_ADMIN_ROLE, currentAccount)
 const grantRole = useGrantInvestorRole()
 const revokeRole = useRevokeInvestorRole()

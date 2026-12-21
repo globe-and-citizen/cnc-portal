@@ -111,15 +111,15 @@ const userStoreDataDefaults = (): UserStoreData => ({
 export const makeUserStore = (overrides: Partial<UserStoreData> = {}) => ({
   ...userStoreDataDefaults(),
   ...overrides,
-  setUserData: vi.fn(),
-  clearUserData: vi.fn(),
+  setAddress: vi.fn(),
+  clearSession: vi.fn(),
   token: '' as string | null,
   setSessionToken: vi.fn(),
   confirmSession: vi.fn()
 })
 
 /**
- * Shared instance returned by the globally-mocked `useUserDataStore`.
+ * Shared instance returned by the globally-mocked `useSession`.
  * Specs set up state by mutating it directly (e.g. `mockUserStore.address = '0x…'`);
  * `resetUserStoreMock()` (called in a global `beforeEach`) restores defaults so
  * mutations never leak across tests.
@@ -128,8 +128,8 @@ export const mockUserStore = makeUserStore()
 
 export const resetUserStoreMock = () => {
   Object.assign(mockUserStore, userStoreDataDefaults())
-  mockUserStore.setUserData.mockClear()
-  mockUserStore.clearUserData.mockClear()
+  mockUserStore.setAddress.mockClear()
+  mockUserStore.clearSession.mockClear()
   mockUserStore.token = null
   mockUserStore.setSessionToken.mockClear()
   mockUserStore.confirmSession.mockClear()

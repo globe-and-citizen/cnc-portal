@@ -74,7 +74,6 @@ import {
   invalidateAfterRepay
 } from '@/composables/fixedReturn/invalidation'
 import { useBankAddress, useBankOwner, useBankPaused } from '@/composables/bank/reads'
-import { useCommunityCreditStore, useUserDataStore } from '@/stores'
 import {
   useFixedReturnAcceptPartialFunding,
   useFixedReturnRefundLenders
@@ -94,9 +93,11 @@ import type { RepaymentPanelState } from '@/components/sections/CommunityCreditV
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { decimalsForFixedReturnToken } from '@/utils/communityCredit/offer'
 import { isRepayableRoundStatus } from '@/utils/communityCredit/roundStatus'
+import { useCommunityCreditStore } from '@/stores'
 import { useErc20BalanceOf } from '@/composables/erc20/reads'
 import { useFundFixedReturnRepayment } from '@/composables/bank/writes'
 import { useQueryClient } from '@tanstack/vue-query'
+import { useSession } from '@/composables/useSession'
 import { useToast } from '@nuxt/ui/composables'
 import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
 
@@ -105,7 +106,7 @@ const router = useRouter()
 const toast = useToast()
 const queryClient = useQueryClient()
 const store = useCommunityCreditStore()
-const userStore = useUserDataStore()
+const session = useSession()
 const { resolveUser } = useTransactionPresentation()
 const teamId = computed(() => String(route.params.id))
 const roundId = computed(() => String(route.params.roundId))
@@ -149,7 +150,7 @@ const round = computed<CreditRound | undefined>(() => {
       offerLenderToCreditLender(
         lender,
         (address) => resolveUser(address).name,
-        userStore.address,
+        session.address,
         base
       )
     )
@@ -177,7 +178,7 @@ const treasuryBalanceUnits = computed(() =>
 const isRepayable = computed(() => !!round.value && isRepayableRoundStatus(round.value.status))
 const canRepayViaBank = computed(() => {
   const owner = bankOwner.value
-  const userAddress = userStore.address
+  const userAddress = session.address
   return (
     typeof owner === 'string' &&
     isAddress(owner) &&

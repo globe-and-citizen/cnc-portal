@@ -127,16 +127,16 @@ describe('apiClient retry interceptor', () => {
   ])(
     'handles $status for $url with token replacement: $changed',
     async ({ url, status, changed, clearsSession }) => {
-      localStorage.setItem('authToken', 'current-token')
+      mockUserStore.token = 'current-token'
       setupAuthInterceptor()
       apiClient.defaults.adapter = (config) => {
         expect(config.headers.get('Authorization')).toBe('Bearer current-token')
-        if (changed) localStorage.setItem('authToken', 'new-token')
+        if (changed) mockUserStore.token = 'new-token'
         return Promise.reject(Object.assign(new Error('Rejected'), fakeError(status), { config }))
       }
 
       await expect(apiClient.get(url)).rejects.toMatchObject({ response: { status } })
-      expect(mockUserStore.clearUserData).toHaveBeenCalledTimes(clearsSession ? 1 : 0)
+      expect(mockUserStore.clearSession).toHaveBeenCalledTimes(clearsSession ? 1 : 0)
     }
   )
 })

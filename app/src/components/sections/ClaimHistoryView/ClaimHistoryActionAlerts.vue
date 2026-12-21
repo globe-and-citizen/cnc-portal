@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-4">
       <!-- Submit Claims Alert (for member's own view) -->
       <UAlert
-        v-if="memberAddress === userStore.address"
+        v-if="memberAddress === session.address"
         color="info"
         variant="soft"
         icon="heroicons:information-circle"
@@ -77,7 +77,7 @@
         v-if="
           weeklyClaim &&
           (weeklyClaim.status == 'signed' || weeklyClaim.status == 'withdrawn') &&
-          userStore.address === weeklyClaim.wage.userAddress
+          session.address === weeklyClaim.wage.userAddress
         "
         color="info"
         variant="soft"
@@ -103,7 +103,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useGetTeamWagesQuery, useGetTeamWeeklyClaimsQuery } from '@/queries'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import type { Address } from 'viem'
 import CRSigne from '../CashRemunerationView/CRSigne.vue'
 import CRWithdrawClaim from '../CashRemunerationView/CRWithdrawClaim.vue'
@@ -112,6 +111,8 @@ import SubmitWeeklyGoals from '../CashRemunerationView/SubmitWeeklyGoals.vue'
 import type { WeeklyClaim } from '@/types'
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 import utc from 'dayjs/plugin/utc'
 
 dayjs.extend(utc)
@@ -126,7 +127,7 @@ interface Props {
 const props = defineProps<Props>()
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const session = useSession()
 const toast = useToast()
 
 const { data: teamWageData, error: teamWageDataError } = useGetTeamWagesQuery({
@@ -141,7 +142,7 @@ const { data: memberWeeklyClaims } = useGetTeamWeeklyClaimsQuery({
 })
 
 const userWage = computed(() =>
-  teamWageData.value?.find((wage) => wage.userAddress === userStore.address)
+  teamWageData.value?.find((wage) => wage.userAddress === session.address)
 )
 
 const hasWage = computed(() => !!userWage.value)

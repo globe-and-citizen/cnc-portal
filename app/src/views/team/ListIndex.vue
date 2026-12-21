@@ -75,7 +75,7 @@
         class="my-4 text-sm font-bold text-gray-500"
         data-test="empty-state"
       >
-        You are currently not a part of any team, <strong>{{ userDataStore.name }}</strong> . Create
+        You are currently not a part of any team, <strong>{{ currentUser?.name }}</strong> . Create
         a new team now!
       </span>
 
@@ -174,16 +174,20 @@ import TeamMetaDeleteModal from '@/components/sections/DashboardView/TeamMetaDel
 import TeamMetaUpdateModal from '@/components/sections/DashboardView/TeamMetaUpdateModal.vue'
 import TeamMetaVisibilityModal from '@/components/sections/DashboardView/TeamMetaVisibilityModal.vue'
 import type { TeamTreasuryDisplay } from '@/utils/teams/treasury'
+import { useGetUserQuery } from '@/queries/user.queries'
+import { useSession } from '@/composables/useSession'
 import { useTeamListTreasuryBalances } from '@/composables/useTeamListTreasuryBalances'
 import { useToast } from '@nuxt/ui/composables'
-import { useUserDataStore } from '@/stores'
 
 const openModal = ref(false)
 const showHidden = ref(false)
 const showArchived = ref(false)
 
 const route = useRoute()
-const userDataStore = useUserDataStore()
+const session = useSession()
+const { data: currentUser } = useGetUserQuery({
+  pathParams: { address: () => session.address || undefined }
+})
 
 const {
   data: teams,
@@ -191,7 +195,7 @@ const {
   error: teamsError
 } = useGetTeamsQuery({
   queryParams: {
-    userAddress: userDataStore.address,
+    userAddress: session.address,
     showHidden,
     showArchived
   }

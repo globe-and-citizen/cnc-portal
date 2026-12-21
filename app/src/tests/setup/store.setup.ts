@@ -17,11 +17,11 @@ beforeEach(() => {
 // Mocking the barrel as well risks duplicate `vi.mock` declarations whose
 // resolution order is non-deterministic.
 
-vi.mock('@/stores/user', async (importOriginal) => {
+vi.mock('@/composables/useSession', async (importOriginal) => {
   const actual: object = await importOriginal()
   return {
     ...actual,
-    useUserDataStore: vi.fn(() => mocks.mockUserStore)
+    useSession: vi.fn(() => mocks.mockUserStore)
   }
 })
 

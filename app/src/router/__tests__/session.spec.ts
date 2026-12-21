@@ -54,6 +54,6 @@ describe('Restoring a saved session', () => {
 
     expect(startupRouter.currentRoute.value.name).toBe('login')
     expect(mockUserStore.confirmSession).not.toHaveBeenCalled()
-    expect(mockUserStore.clearUserData).not.toHaveBeenCalled()
+    expect(mockUserStore.clearSession).not.toHaveBeenCalled()
   })
 })

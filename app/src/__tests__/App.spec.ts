@@ -118,7 +118,7 @@ describe('App', () => {
     const wrapper = mountApp()
     const effects = mockUseConnectionEffect.mock.calls.at(-1)?.[0] as { onDisconnect: () => void }
     effects.onDisconnect()
-    expect(mockUserStore.clearUserData).toHaveBeenCalledOnce()
+    expect(mockUserStore.clearSession).toHaveBeenCalledOnce()
     wrapper.unmount()
   })
 })

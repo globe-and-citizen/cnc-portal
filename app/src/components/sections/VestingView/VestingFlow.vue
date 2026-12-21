@@ -109,10 +109,11 @@
 <script setup lang="ts">
 import type { VestingSchedule, VestingScheduleState, VestingStatus } from '@/types/vesting'
 import { computed, ref } from 'vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import VestingActionReviewModal from './VestingActionReviewModal.vue'
 import VestingScheduleDetailsModal from './VestingScheduleDetailsModal.vue'
 import VestingScheduleList from './VestingScheduleList.vue'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 const props = defineProps<{
@@ -123,10 +124,10 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ retry: [] }>()
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const session = useSession()
 const { isWriteDisabled } = useTeamWriteGuard()
 const selectedScope = ref<'mine' | 'team'>(
-  teamStore.currentTeam?.ownerAddress.toLowerCase() === userStore.address?.toLowerCase()
+  teamStore.currentTeam?.ownerAddress.toLowerCase() === session.address?.toLowerCase()
     ? 'team'
     : 'mine'
 )
@@ -168,7 +169,7 @@ const activeStates: VestingScheduleState[] = [
 ]
 const scopedSchedules = computed(() => {
   if (selectedScope.value === 'team') return props.schedules
-  const address = userStore.address?.toLowerCase()
+  const address = session.address?.toLowerCase()
   return props.schedules.filter((schedule) => schedule.member.toLowerCase() === address)
 })
 const counts = computed(() => ({
@@ -211,11 +212,11 @@ const canRelease = (schedule: VestingSchedule) =>
   !isWriteDisabled.value &&
   schedule.active &&
   schedule.claimableAmount > 0n &&
-  schedule.member.toLowerCase() === userStore.address?.toLowerCase()
+  schedule.member.toLowerCase() === session.address?.toLowerCase()
 const canStop = (schedule: VestingSchedule) =>
   !isWriteDisabled.value &&
   schedule.active &&
-  teamStore.currentTeam?.ownerAddress.toLowerCase() === userStore.address?.toLowerCase()
+  teamStore.currentTeam?.ownerAddress.toLowerCase() === session.address?.toLowerCase()
 const openActionReview = (kind: 'release' | 'stop', schedule: VestingSchedule) => {
   actionKind.value = kind
   actionScheduleKey.value = { member: schedule.member, index: schedule.index }

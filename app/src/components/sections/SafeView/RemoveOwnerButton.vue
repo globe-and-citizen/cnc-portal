@@ -20,8 +20,8 @@ import { computed } from 'vue'
 import { log } from '@/lib/logging'
 
 import { useChainId } from '@wagmi/vue'
+import { useSession } from '@/composables/useSession'
 import { useUpdateSafeOwnersMutation } from '@/queries/safe.mutations'
-import { useUserDataStore } from '@/stores'
 
 interface Props {
   ownerAddress: string
@@ -35,11 +35,11 @@ const props = defineProps<Props>()
 
 const toast = useToast()
 const chainId = useChainId()
-const userDataStore = useUserDataStore()
+const session = useSession()
 const { mutate: updateOwners, isPending: isUpdating } = useUpdateSafeOwnersMutation()
 
 const isCurrentUserAddress = computed(() => {
-  return userDataStore.address?.toLowerCase() === props.ownerAddress.toLowerCase()
+  return session.address?.toLowerCase() === props.ownerAddress.toLowerCase()
 })
 
 const isDisabled = computed(() => {

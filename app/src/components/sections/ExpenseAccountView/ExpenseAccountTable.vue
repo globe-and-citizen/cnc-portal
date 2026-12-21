@@ -18,8 +18,7 @@
             :loading="isLoadingSetStatus && signatureToUpdate === row.signature"
             :disabled="
               isWriteDisabled ||
-              (row.sourceGeneration !== 'previous' &&
-                !(contractOwnerAddress === userDataStore.address))
+              (row.sourceGeneration !== 'previous' && !(contractOwnerAddress === session.address))
             "
             label="Disable"
             @click="
@@ -40,8 +39,7 @@
             :loading="isLoadingSetStatus && signatureToUpdate === row.signature"
             :disabled="
               isWriteDisabled ||
-              (row.sourceGeneration !== 'previous' &&
-                !(contractOwnerAddress === userDataStore.address))
+              (row.sourceGeneration !== 'previous' && !(contractOwnerAddress === session.address))
             "
             label="Enable"
             @click="
@@ -142,7 +140,6 @@ import {
   useExpenseAccountActivateApproval,
   useExpenseAccountDeactivateApproval
 } from '@/composables/expenseAccount/writes'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import PreviousApprovalNotice from './PreviousApprovalNotice.vue'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
 import { expenseAccountEip712Abi } from '@/artifacts/abi/generated'
@@ -151,6 +148,8 @@ import { log } from '@/lib/logging'
 import { tokenSymbol } from '@/utils/tokens/metadata'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useReadContract } from '@wagmi/vue'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
 
@@ -158,7 +157,7 @@ const teamStore = useTeamStore()
 const { resolveUser } = useTransactionPresentation()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 const toast = useToast()
-const userDataStore = useUserDataStore()
+const session = useSession()
 const queryClient = useQueryClient()
 function refreshExpenses() {
   queryClient
@@ -231,7 +230,7 @@ const verifyPreviousOwner = async (row: NonNullable<typeof formattedExpenseData.
   if (row.sourceGeneration !== 'previous') return true
   const address = row.data.signedAgainstContractAddress
   if (!address || !isAddress(address)) return false
-  return isExpenseApprovalOwner(address, userDataStore.address)
+  return isExpenseApprovalOwner(address, session.address)
 }
 
 const deactivateApproval = async (row: NonNullable<typeof formattedExpenseData.value>[number]) => {

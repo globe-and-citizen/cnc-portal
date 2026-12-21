@@ -7,7 +7,7 @@ import {
 } from '@/tests/mocks'
 import type { Address } from 'viem'
 import { reactive } from 'vue'
-import { useUserDataStore } from '@/stores'
+import { useSession } from '@/composables/useSession'
 
 // `bod.setup.ts` supplies component tests with a mock of these composables.
 // This spec validates their actual contract-read configuration and ownership
@@ -79,7 +79,7 @@ describe('BOD Contract Reads', () => {
 
   it('reacts when the connected Board member address becomes available after setup', () => {
     const userStore = reactive({ ...mockUserStore, address: '' })
-    vi.mocked(useUserDataStore).mockReturnValue(userStore as ReturnType<typeof useUserDataStore>)
+    vi.mocked(useSession).mockReturnValue(userStore)
     const membershipRead = createContractReadMock(true)
     const ownerRead = createContractReadMock<Address | undefined>(MOCK_DATA.bodAddress)
     mockTeamStore.getContractAddressByType = vi.fn(() => MOCK_DATA.bodAddress)
@@ -95,9 +95,7 @@ describe('BOD Contract Reads', () => {
     expect(membershipConfig?.query?.enabled.value).toBe(true)
     expect(membershipConfig?.args.value).toEqual([MOCK_DATA.memberAddress])
 
-    vi.mocked(useUserDataStore).mockReturnValue(
-      mockUserStore as ReturnType<typeof useUserDataStore>
-    )
+    vi.mocked(useSession).mockReturnValue(mockUserStore)
   })
 
   it('recognizes a Bank owned by the current Board regardless of address casing', () => {

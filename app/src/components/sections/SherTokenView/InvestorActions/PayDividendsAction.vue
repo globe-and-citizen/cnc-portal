@@ -46,7 +46,6 @@ import {
   useDistributeNativeDividends,
   useDistributeTokenDividends
 } from '@/composables/bank/writes'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import ActionButton from '@/components/sections/SherTokenView/ActionButton.vue'
 import type { Address } from 'viem'
 import PayDividendsForm from '@/components/sections/SherTokenView/forms/PayDividendsForm.vue'
@@ -57,6 +56,8 @@ import { log } from '@/lib/logging'
 import { useBankOwner } from '@/composables/bank/reads'
 import { useBodAddAction } from '@/composables/bod/writes'
 import { useBodIsBodAction } from '@/composables/bod/reads'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 interface Props {
@@ -68,7 +69,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { address: currentAddress } = useUserDataStore()
+const { address: currentAddress } = useSession()
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 

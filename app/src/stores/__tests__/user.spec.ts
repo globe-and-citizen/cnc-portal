@@ -1,82 +1,78 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createPinia, disposePinia, setActivePinia } from 'pinia'
 
-// Unmock the store files so we can test the real implementation
-vi.unmock('@/stores/user')
+vi.unmock('@/composables/useSession')
+import { queryClient } from '@/queries/queryClient'
+import { useSession } from '@/composables/useSession'
 
-import { useUserDataStore } from '@/stores/user'
-
-describe('User Data Store', () => {
+describe('shared session', () => {
   const address = '0x123456789'
-
-  let pinia: ReturnType<typeof createPinia>
   beforeEach(() => {
+    useSession().clearSession()
     localStorage.clear()
-    pinia = createPinia()
-    setActivePinia(pinia)
   })
-
   afterEach(() => {
-    disposePinia(pinia)
+    useSession().clearSession()
     vi.useRealTimers()
   })
 
-  it('stores the user identity and nonce', () => {
-    const userStore = useUserDataStore()
-    const name = 'John Doe'
-    const address = '0x123456789'
-    const nonce = '123'
-
-    userStore.setUserData(name, address, nonce, '')
-
-    expect(userStore.name).toBe(name)
-    expect(userStore.address).toBe(address)
-    expect(userStore.nonce).toBe(nonce)
+  it('shares state and requires confirmation for the exact token', () => {
+    const session = useSession()
+    session.setAddress(address)
+    session.setSessionToken('stored-token')
+    expect(useSession().isAuth).toBe(false)
+    expect(session.confirmSession('different-token')).toBe(false)
+    expect(session.confirmSession('stored-token')).toBe(true)
+    expect(useSession().isAuth).toBe(true)
+    session.setSessionToken('new-token')
+    expect(session.isAuth).toBe(false)
   })
 
-  it('clears the stored user identity and nonce', () => {
-    const userStore = useUserDataStore()
-    const name = 'John Doe'
-    const address = '0x123456789'
-    const nonce = '123'
-
-    userStore.setUserData(name, address, nonce, '')
-    userStore.clearUserData()
-
-    expect(userStore.name).toBe('')
-    expect(userStore.address).toBe('')
-    expect(userStore.nonce).toBe('')
-  })
-
-  it('requires server confirmation for a persisted token even if the old flag is true', () => {
-    localStorage.setItem('isAuth', 'true')
-    localStorage.setItem('authToken', 'stored-token')
-    localStorage.setItem('ownerAddress', address)
-    const userStore = useUserDataStore()
-
-    expect(userStore.isAuth).toBe(false)
-    expect(userStore.confirmSession('different-token')).toBe(false)
-    expect(userStore.confirmSession('stored-token')).toBe(true)
-    expect(userStore.isAuth).toBe(true)
-    userStore.setSessionToken('new-token')
-    expect(userStore.isAuth).toBe(false)
-  })
-
-  it('clears the open session when the confirmed JWT expires', () => {
+  it('clears the session when the confirmed JWT expires', () => {
     vi.useFakeTimers()
     const exp = Math.floor(Date.now() / 1000) + 60
-    const payload = btoa(JSON.stringify({ exp })).replace(/=+$/, '')
-    const token = `header.${payload}.signature`
-    const userStore = useUserDataStore()
-    userStore.setUserData('Alice', address, 'nonce', '')
-    userStore.setSessionToken(token)
-
-    expect(userStore.confirmSession(token)).toBe(true)
-    vi.advanceTimersByTime(exp * 1000 - Date.now() - 1)
-    expect(userStore.isAuth).toBe(true)
-    vi.advanceTimersByTime(1)
-    expect(userStore.isAuth).toBe(false)
+    const token = `header.${btoa(JSON.stringify({ exp })).replace(/=+$/, '')}.signature`
+    const session = useSession()
+    session.setAddress(address)
+    session.setSessionToken(token)
+    expect(session.confirmSession(token)).toBe(true)
+    vi.advanceTimersByTime(exp * 1000 - Date.now())
+    expect(session.isAuth).toBe(false)
     expect(localStorage.getItem('authToken')).toBeNull()
-    expect(userStore.address).toBe('')
+    expect(session.address).toBe('')
+  })
+
+  it('invalidates verification when the address changes', () => {
+    const session = useSession()
+    session.setAddress(address)
+    session.setSessionToken('stored-token')
+    expect(session.confirmSession('stored-token')).toBe(true)
+    session.setAddress('0x987654321')
+    expect(session.isAuth).toBe(false)
+  })
+
+  it('removes cached data when a session token changes', () => {
+    const session = useSession()
+    session.setSessionToken('old-token')
+    queryClient.setQueryData(['private-data'], { owner: 'old-user' })
+    session.setSessionToken('new-token')
+    expect(queryClient.getQueryData(['private-data'])).toBeUndefined()
+  })
+
+  it('invalidates a confirmed session when another tab changes its token', () => {
+    const session = useSession()
+    session.setAddress(address)
+    session.setSessionToken('old-token')
+    expect(session.confirmSession('old-token')).toBe(true)
+    localStorage.setItem('authToken', 'new-token')
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: 'authToken',
+        newValue: 'new-token',
+        oldValue: 'old-token',
+        storageArea: localStorage
+      })
+    )
+    expect(session.token).toBe('new-token')
+    expect(session.isAuth).toBe(false)
   })
 })

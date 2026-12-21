@@ -150,13 +150,14 @@
 <script setup lang="ts">
 import { type RouteLocationRaw, RouterLink } from 'vue-router'
 import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
-import { useCurrencyStore, useUserDataStore } from '@/stores'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Team } from '@/types'
 import type { TeamTreasuryDisplay } from '@/utils/teams/treasury'
 import type { TokenId } from '@/constant'
 import { computed } from 'vue'
 import { formatCurrency } from '@/utils/format'
+import { useCurrencyStore } from '@/stores'
+import { useSession } from '@/composables/useSession'
 
 interface Props {
   team: Team
@@ -174,10 +175,10 @@ const emit = defineEmits<{
   toggleFavorite: []
 }>()
 
-const userStore = useUserDataStore()
+const session = useSession()
 const currencyStore = useCurrencyStore()
 
-const isOwner = computed(() => props.team.ownerAddress === userStore.address)
+const isOwner = computed(() => props.team.ownerAddress === session.address)
 
 // Legacy = an Officer is deployed but on an older contract generation. Gate on
 // the Officer existing so onboarding teams (isMigrated false, no Officer) don't

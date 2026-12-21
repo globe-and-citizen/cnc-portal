@@ -180,7 +180,7 @@ describe('EditUserForm', () => {
       expect(wrapper.find('div[data-test="error-alert"]').exists()).toBe(true)
     })
 
-    it('disables the submit button while pending and reloads after success', async () => {
+    it('disables the submit button while pending and keeps the page after success', async () => {
       vi.useFakeTimers()
 
       const reloadMock = vi.fn()
@@ -230,7 +230,7 @@ describe('EditUserForm', () => {
         await vi.advanceTimersByTimeAsync(2000)
 
         // Verify reload was called
-        expect(reloadMock).toHaveBeenCalled()
+        expect(reloadMock).not.toHaveBeenCalled()
       } finally {
         // Restore original location and timers
         Object.defineProperty(window, 'location', {

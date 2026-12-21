@@ -20,9 +20,9 @@
             <span
               class="hover:text-primary cursor-pointer transition-colors"
               data-test="user-address"
-              @click="openExplorer(userStore.address)"
+              @click="openExplorer(session.address)"
             >
-              {{ userStore.address }}
+              {{ session.address }}
             </span>
           </UTooltip>
           <UTooltip :text="copied ? 'Copied!' : 'Click to copy address'">
@@ -34,7 +34,7 @@
               size="xs"
               square
               data-test="copy-address-icon"
-              @click="copy(userStore.address)"
+              @click="copy(session.address)"
             />
             <UButton
               v-if="copied"
@@ -107,20 +107,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
-import { useCurrencyStore, useUserDataStore } from '@/stores'
+import { computed, reactive, ref, watch } from 'vue'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { LIST_CURRENCIES } from '@/constant'
 import { NETWORK } from '@/constant'
 import ProfileImageUpload from '@/components/forms/ProfileImageUpload.vue'
 import { useClipboard } from '@vueuse/core'
+import { useCurrencyStore } from '@/stores'
+import { useGetUserQuery } from '@/queries/user.queries'
+import { useSession } from '@/composables/useSession'
 import { useUpdateUserMutation } from '@/queries/user.queries'
 import { z } from 'zod'
 
 // Stores
 const currencyStore = useCurrencyStore()
 const toast = useToast()
-const userStore = useUserDataStore()
+const session = useSession()
+const { data: currentUser } = useGetUserQuery({
+  pathParams: { address: () => session.address || undefined }
+})
 const selectedCurrency = ref<string>(currencyStore.localCurrency?.code)
 
 // Zod validation schema
@@ -136,9 +141,21 @@ type UserSchema = z.output<typeof userSchema>
 
 // Form state
 const userCopy = reactive<Partial<UserSchema>>({
-  name: userStore.name,
-  imageUrl: userStore.imageUrl
+  name: '',
+  imageUrl: ''
 })
+
+const profileInitialized = ref(false)
+watch(
+  currentUser,
+  (profile) => {
+    if (!profile || profileInitialized.value) return
+    profileInitialized.value = true
+    userCopy.name = profile.name || ''
+    userCopy.imageUrl = profile.imageUrl || ''
+  },
+  { immediate: true }
+)
 
 // Currency options for USelect
 const currencyOptions = computed(() =>
@@ -150,7 +167,10 @@ const currencyOptions = computed(() =>
 
 // Computed property to check if name or image has changed
 const hasChanges = computed(() => {
-  return userCopy.name !== userStore.name || userCopy.imageUrl !== userStore.imageUrl
+  return (
+    userCopy.name !== (currentUser.value?.name || '') ||
+    userCopy.imageUrl !== (currentUser.value?.imageUrl || '')
+  )
 })
 
 const {
@@ -162,7 +182,7 @@ const {
 const submitForm = async (event: FormSubmitEvent<UserSchema>) => {
   try {
     const updatedUser = await updateUser({
-      pathParams: { address: userStore.address },
+      pathParams: { address: session.address },
       body: {
         name: event.data.name,
         imageUrl: event.data.imageUrl
@@ -171,16 +191,8 @@ const submitForm = async (event: FormSubmitEvent<UserSchema>) => {
 
     if (updatedUser) {
       toast.add({ title: 'User updated', color: 'success' })
-      userStore.setUserData(
-        updatedUser.name ?? '',
-        updatedUser.address ?? '',
-        String(updatedUser.nonce ?? ''),
-        updatedUser.imageUrl ?? ''
-      )
-      setTimeout(() => {
-        toast.add({ title: 'Reloading page to reflect changes', color: 'success' })
-        window.location.reload()
-      }, 2000)
+      userCopy.name = updatedUser.name || ''
+      userCopy.imageUrl = updatedUser.imageUrl || ''
     }
   } catch {
     toast.add({ title: 'Failed to update user', color: 'error' })

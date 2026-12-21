@@ -25,12 +25,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 import { useUpdateTeamMutation } from '@/queries/team.queries'
-import { useUserDataStore } from '@/stores/user'
 const teamStore = useTeamStore()
-const { address } = useUserDataStore()
+const { address } = useSession()
 const { isTeamArchived } = useTeamWriteGuard()
 
 const isOwner = computed(() => teamStore.currentTeamMeta.data?.ownerAddress === address)

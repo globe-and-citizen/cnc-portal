@@ -43,7 +43,6 @@ import {
   useInvestorSymbol,
   useInvestorTotalSupply
 } from '@/composables/investor/reads'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { EMPTY_VALUE } from '@/utils/format'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
 import bagIcon from '@/assets/bag.svg'
@@ -51,15 +50,17 @@ import cartIcon from '@/assets/cart.svg'
 import { formatUnits } from 'viem'
 import { log } from '@/lib/logging'
 import personIcon from '@/assets/person.svg'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 import { useToast } from '@nuxt/ui/composables'
 
 const teamStore = useTeamStore()
 const toast = useToast()
-const userStore = useUserDataStore()
+const session = useSession()
 
 const { data: tokenSymbol, error: tokenSymbolError } = useInvestorSymbol()
 const { data: totalSupply, error: totalSupplyError } = useInvestorTotalSupply()
-const { data: tokenBalance, error: tokenBalanceError } = useInvestorBalanceOf(userStore.address)
+const { data: tokenBalance, error: tokenBalanceError } = useInvestorBalanceOf(session.address)
 const { data: shareholders, error: shareholderError } = useInvestorShareholders()
 
 const tokenSymbolText = computed(() =>

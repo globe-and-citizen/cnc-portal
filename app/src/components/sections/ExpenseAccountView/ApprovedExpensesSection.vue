@@ -7,7 +7,7 @@
           <UButton
             color="success"
             :disabled="
-              isWriteDisabled || !(userDataStore.address === contractOwnerAddress || isBodAction())
+              isWriteDisabled || !(session.address === contractOwnerAddress || isBodAction())
             "
             data-test="approve-users-button"
             @click="
@@ -85,7 +85,6 @@ import type { BudgetLimit, User } from '@/types'
 import { budgetLimitTypes, buildContractBudgetLimit } from '@/utils/expenses/model'
 import { computed, ref, watch } from 'vue'
 import { useChainId, useReadContract, useSignTypedData } from '@wagmi/vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import ApproveExpenseSummaryForm from '@/components/sections/ExpenseAccountView/forms/ApproveExpenseSummaryForm.vue'
 import ApproveUsersEIP712Form from '@/components/sections/ExpenseAccountView/forms/ApproveUsersEIP712Form.vue'
 import ExpenseAccountTable from '@/components/sections/ExpenseAccountView/ExpenseAccountTable.vue'
@@ -96,6 +95,8 @@ import { log } from '@/lib/logging'
 import { useCreateExpenseMutation } from '@/queries/expense.queries'
 import { useExpenseAccountSupportedTokens } from '@/composables/expenseAccount/reads'
 import { useRoute } from 'vue-router'
+import { useSession } from '@/composables/useSession'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 const confirmationModal = ref(false)
@@ -109,7 +110,7 @@ const approveMemo = ref('')
 
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
-const userDataStore = useUserDataStore()
+const session = useSession()
 const toast = useToast()
 const route = useRoute()
 const chainId = useChainId()
@@ -136,7 +137,7 @@ const {
 
 const approveMemberTooltip = computed(() => {
   if (archivedTooltip.value) return archivedTooltip.value
-  if (!(userDataStore.address === contractOwnerAddress.value || isBodAction())) {
+  if (!(session.address === contractOwnerAddress.value || isBodAction())) {
     return 'Only the contract owner can grant approvals'
   }
   return undefined
