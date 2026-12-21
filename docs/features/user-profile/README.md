@@ -72,19 +72,19 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy      | Current Evidence   | Status          |
-| ---------------------- | ------------------- | ------------------ | --------------- |
-| `AC-US-PROFILE-001-01` | `PS-API-INTEGRATED` | Frontend           | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-01` | `PS-BACKEND`        | Frontend           | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-02` | `PS-API-INTEGRATED` | Frontend           | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-03` | `PS-FRONTEND`       | Frontend           | ✅ Met          |
-| `AC-US-PROFILE-001-04` | `PS-FRONTEND`       | Frontend + Backend | ✅ Met          |
-| `AC-US-PROFILE-001-04` | `PS-BACKEND`        | Frontend + Backend | ✅ Met          |
-| `AC-US-PROFILE-001-05` | `PS-FRONTEND`       | Frontend           | ✅ Met          |
-| `AC-US-PROFILE-001-06` | `PS-FRONTEND`       | None linked        | ❌ Missing      |
-| `AC-US-PROFILE-001-07` | `PS-BROWSER`        | Frontend           | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-08` | `PS-FRONTEND`       | Frontend           | ✅ Met          |
-| `AC-US-PROFILE-001-09` | `PS-BACKEND`        | Backend            | ✅ Met          |
+| Acceptance Criterion   | Proof Strategy      | Current Evidence          | Status          |
+| ---------------------- | ------------------- | ------------------------- | --------------- |
+| `AC-US-PROFILE-001-01` | `PS-API-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-01` | `PS-BACKEND`        | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-02` | `PS-API-INTEGRATED` | Frontend                  | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-03` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
+| `AC-US-PROFILE-001-04` | `PS-FRONTEND`       | Frontend + Backend        | ✅ Met          |
+| `AC-US-PROFILE-001-04` | `PS-BACKEND`        | Frontend + Backend        | ✅ Met          |
+| `AC-US-PROFILE-001-05` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
+| `AC-US-PROFILE-001-06` | `PS-FRONTEND`       | None linked               | ❌ Missing      |
+| `AC-US-PROFILE-001-07` | `PS-BROWSER`        | Frontend                  | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-08` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
+| `AC-US-PROFILE-001-09` | `PS-BACKEND`        | Backend                   | ✅ Met          |
 
 **Dependencies:** An authenticated portal user and the user-profile API
 
