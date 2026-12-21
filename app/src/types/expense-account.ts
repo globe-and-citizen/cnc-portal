@@ -1,6 +1,6 @@
+import type { Address } from 'viem'
 import type { BytesLike } from 'ethers'
 import type { TokenOption } from '@/types'
-import type { Address } from 'viem'
 
 // export interface BudgetLimit {
 //   approvedAddress: string
@@ -71,6 +71,8 @@ export interface ExpenseResponse {
   userAddress: string
   signature: string
   data: BudgetLimit
+  /** Why the owner granted the approval; never shown in Accounting */
+  memo?: string | null
   createdAt: Date
   updatedAt: Date
 }

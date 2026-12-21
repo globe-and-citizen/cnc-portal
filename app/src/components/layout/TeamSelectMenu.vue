@@ -159,12 +159,12 @@
 </template>
 
 <script setup lang="ts">
-import { useUserDataStore, useTeamStore } from '@/stores'
-import { useGetTeamsQuery } from '@/queries/team.queries'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useTeamStore, useUserDataStore } from '@/stores'
 import type { Team } from '@/types/team'
 import { routeForSelectedTeam } from '@/utils/teams/navigation'
-import { computed, ref } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useGetTeamsQuery } from '@/queries/team.queries'
 
 const router = useRouter()
 const route = useRoute()
@@ -194,8 +194,8 @@ const gradientStyle = {
 const getTeamInitials = (name: string) => {
   const words = name.trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return '?'
-  if (words.length === 1) return words[0]!.slice(0, 2).toUpperCase()
-  return (words[0]![0]! + words[1]![0]!).toUpperCase()
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+  return (words[0][0] + words[1][0]).toUpperCase()
 }
 
 const teamList = computed<Team[]>(() => teams.value ?? [])
@@ -238,17 +238,17 @@ const closeMenu = () => {
 
 const selectTeam = (team: Team) => {
   teamStore.setCurrentTeamId(team.id)
-  router.push(routeForSelectedTeam(route, team.id))
   closeMenu()
+  return router.push(routeForSelectedTeam(route, team.id))
 }
 
 const goAllCompanies = () => {
-  router.push('/teams')
   closeMenu()
+  return router.push('/teams')
 }
 
 const createCompany = () => {
-  router.push({ path: '/teams', query: { create: '1' } })
   closeMenu()
+  return router.push({ path: '/teams', query: { create: '1' } })
 }
 </script>

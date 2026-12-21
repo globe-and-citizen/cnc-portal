@@ -1,7 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { nextTick } from 'vue'
 import { BaseError, UserRejectedRequestError } from 'viem'
-import SetSafeAddressAction from '../SetSafeAddressAction.vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   mockSafeDepositRouterAddress,
   mockSafeDepositRouterReads,
@@ -11,6 +9,8 @@ import {
   mockUseConnection,
   renderWithProviders
 } from '@/tests/mocks'
+import SetSafeAddressAction from '../SetSafeAddressAction.vue'
+import { nextTick } from 'vue'
 
 const TEAM_SAFE_ADDRESS = '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
 const OTHER_ADDRESS = '0x1111111111111111111111111111111111111111'
@@ -63,9 +63,7 @@ describe('SetSafeAddressAction.vue', () => {
   })
 
   it('[AC-US-SHER-005-08] blocks Safe configuration when the company Safe is missing', async () => {
-    mockTeamStore.getContractAddressByType = vi.fn(
-      () => ''
-    ) as unknown as typeof mockTeamStore.getContractAddressByType
+    mockTeamStore.getContractAddressByType = vi.fn(() => '')
     const wrapper = createWrapper()
 
     await wrapper.findComponent({ name: 'ActionButton' }).vm.$emit('click')

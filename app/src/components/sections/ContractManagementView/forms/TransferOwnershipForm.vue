@@ -10,7 +10,7 @@
         <!-- BOD Card -->
         <OwnershipRecipientOptionCard
           label="Transfer to BOD"
-          :isSelected="selectedOption === 'bod'"
+          :is-selected="selectedOption === 'bod'"
           icon="heroicons:user-group-solid"
           @selected="selectedOption = 'bod'"
         />
@@ -18,7 +18,7 @@
         <!-- Member Card -->
         <OwnershipRecipientOptionCard
           label="Transfer to Member"
-          :isSelected="selectedOption === 'member'"
+          :is-selected="selectedOption === 'member'"
           icon="heroicons:user-solid"
           @selected="selectedOption = 'member'"
         />
@@ -52,8 +52,8 @@
 
         <div class="h-20">
           <UserIdentity
-            class="bg-muted grow rounded-lg p-4 hover:cursor-pointer"
             v-if="input.address"
+            class="bg-muted grow rounded-lg p-4 hover:cursor-pointer"
             :user="input"
           />
         </div>
@@ -64,7 +64,7 @@
           :hidden-members="[]"
           show-on-focus
           member-scope="team-members"
-          @selectMember="selectMember"
+          @select-member="selectMember"
         />
         <UAlert v-if="addressError" color="error" :description="addressError" class="mt-2" />
       </div>
@@ -81,15 +81,15 @@
       class="mt-6 flex"
       :class="{ 'justify-end': isBodAction, 'justify-between': !isBodAction }"
     >
-      <UButton v-if="!isBodAction" color="error" @click="currentStep--" data-test="back-button">
+      <UButton v-if="!isBodAction" color="error" data-test="back-button" @click="currentStep--">
         <span><IconifyIcon icon="heroicons:arrow-left" /></span> Back
       </UButton>
       <UButton
         :loading="loading"
         color="primary"
         data-test="transfer-ownership-button"
-        @click="handleTransferOwnership"
         :disabled="loading"
+        @click="handleTransferOwnership"
       >
         Transfer Ownership
       </UButton>
@@ -98,16 +98,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import SelectMemberInput from '@/components/ui/inputs/SelectMemberInput.vue'
-import { onClickOutside } from '@vueuse/core'
+import { onMounted, ref } from 'vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
 import OwnershipRecipientOptionCard from '../OwnershipRecipientOptionCard.vue'
-import { useTeamStore } from '@/stores'
-import { isAddress, type Address } from 'viem'
-import { z } from 'zod'
+import SelectMemberInput from '@/components/ui/inputs/SelectMemberInput.vue'
 import type { User } from '@/types'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
+import { isAddress } from 'viem'
+import { onClickOutside } from '@vueuse/core'
+import { useTeamStore } from '@/stores'
+import { z } from 'zod'
 
 const props = defineProps<{ loading: boolean; isBodAction: boolean }>()
 const emits = defineEmits(['transfer-ownership'])
@@ -145,7 +145,7 @@ const handleTransferOwnership = () => {
   }
   addressError.value = ''
   if (selectedOption.value === 'member') {
-    emits('transfer-ownership', input.value.address as Address)
+    emits('transfer-ownership', input.value.address)
   } else if (selectedOption.value === 'bod') {
     emits('transfer-ownership', teamStore.getContractAddressByType('BoardOfDirectors'))
   }

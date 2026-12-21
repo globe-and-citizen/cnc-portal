@@ -1,23 +1,22 @@
+import { ADDR, usd } from './fixtures'
 import { describe, expect, it } from 'vitest'
-import type { Address } from 'viem'
+import type { CncAccountingInput } from '@/utils/accounting/assemble'
 import type { TeamContract } from '@/types/teamContract'
 import { USDC_ADDRESS } from '@/constant'
-import type { CncAccountingInput } from '@/utils/accounting/assemble'
-import { ADDR, usd } from './fixtures'
 import { assembleAccounting } from './assembleAccounting'
 import { normalizeLegacyBankFeeTokens } from '@/composables/bank/bankFees'
 
 const LEGACY_BANK = '0x2323232323232323232323232323232323232323'
 
 const CONTRACTS: TeamContract[] = [
-  { type: 'Bank', address: ADDR.bank as Address, deployer: ADDR.founder as Address, admins: [] },
+  { type: 'Bank', address: ADDR.bank, deployer: ADDR.founder, admins: [] },
   {
     type: 'Bank',
-    address: LEGACY_BANK as Address,
-    deployer: ADDR.founder as Address,
+    address: LEGACY_BANK,
+    deployer: ADDR.founder,
     admins: []
   },
-  { type: 'Safe', address: ADDR.safe as Address, deployer: ADDR.founder as Address, admins: [] }
+  { type: 'Safe', address: ADDR.safe, deployer: ADDR.founder, admins: [] }
 ]
 
 const BASE: CncAccountingInput = {
@@ -83,7 +82,7 @@ describe('Bank fee journal assembly', () => {
       ]
     })
     expect(
-      accounting.journal[0]!.lines.filter(
+      accounting.journal[0].lines.filter(
         (line) => line.account.family.name === 'Transaction Fee Expense'
       )
     ).toHaveLength(1)

@@ -29,12 +29,12 @@
         <UButton
           color="error"
           data-test="delete-team-button"
-          @click="deleteTeam()"
           :loading="teamIsDeleting"
           :disabled="teamIsDeleting"
           label="Delete"
+          @click="deleteTeam()"
         />
-        <UButton color="primary" variant="outline" @click="open = false" label="Cancel" />
+        <UButton color="primary" variant="outline" label="Cancel" @click="open = false" />
       </div>
     </template>
   </UModal>
@@ -42,10 +42,11 @@
 
 <script setup lang="ts">
 import type { Team } from '@/types/team'
+import { getAxiosErrorMessage } from '@/utils/errors/http'
+import { log } from '@/lib/logging'
+import { useDeleteTeamMutation } from '@/queries/team.queries'
 import { useRouter } from 'vue-router'
 import { useTeamStore } from '@/stores'
-import { useDeleteTeamMutation } from '@/queries/team.queries'
-import { getAxiosErrorMessage } from '@/utils/errors/http'
 
 const props = withDefaults(
   defineProps<{
@@ -87,10 +88,12 @@ function deleteTeam() {
   deleteTeamMutate(
     { pathParams: { teamId } },
     {
-      onSuccess: async () => {
+      onSuccess: () => {
         toast.add({ title: 'Company deleted successfully', color: 'success' })
         open.value = false
-        await router.push('/teams')
+        void router.push('/teams').catch((error: unknown) => {
+          log.error('Failed to navigate after company deletion', error)
+        })
       }
     }
   )

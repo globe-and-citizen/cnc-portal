@@ -1,12 +1,12 @@
-import { mount, type VueWrapper } from '@vue/test-utils'
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { nextTick } from 'vue'
+import { type VueWrapper, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockBODReads, mockElectionsReads } from '@/tests/mocks'
 
 import BodMembersSection from '../BodMembersSection.vue'
-import { useTeamStore } from '@/stores'
 import { log } from '@/lib/logging'
-import { mockBODReads, mockElectionsReads } from '@/tests/mocks'
+import { nextTick } from 'vue'
 import { useBodGetBoardOfDirectors } from '@/composables/bod/reads'
+import { useTeamStore } from '@/stores'
 
 const NotFoundStub = { template: '<div data-test="not-found">no-members</div>' }
 
@@ -78,7 +78,7 @@ describe('BodMembersSection', () => {
     wrappers.forEach((wrapper) => wrapper.unmount())
   })
 
-  it('shows Loading... when fetching', async () => {
+  it('shows Loading... when fetching', () => {
     seedBoard([], true)
 
     const wrapper = mountSection()
@@ -86,7 +86,7 @@ describe('BodMembersSection', () => {
     expect(wrapper.text()).toContain('Loading...')
   })
 
-  it('shows the empty Board state when no members are available', async () => {
+  it('shows the empty Board state when no members are available', () => {
     const wrapper = mountSection()
 
     expect(wrapper.find('[data-test="not-found"]').exists()).toBe(true)
@@ -97,7 +97,7 @@ describe('BodMembersSection', () => {
    * - [AC-US-EL-07-01]
    * - [AC-US-EL-07-03]
    */
-  it('renders current board members from the Board contract read', async () => {
+  it('renders current board members from the Board contract read', () => {
     seedBoard(['0x1', '0x2'])
 
     const wrapper = mountSection()
@@ -109,7 +109,7 @@ describe('BodMembersSection', () => {
     expect(users[1]?.attributes('data-name')).toBe('Bob')
   })
 
-  it('[AC-US-EL-07-02] renders election winners when electionId is provided', async () => {
+  it('[AC-US-EL-07-02] renders election winners when electionId is provided', () => {
     seedBoard(['0x1'])
     mockElectionsReads.getWinners.data.value = ['0x2']
 
@@ -120,7 +120,7 @@ describe('BodMembersSection', () => {
     expect(users[0]?.attributes('data-name')).toBe('Bob')
   })
 
-  it('renders the elected board even when the current board is empty', async () => {
+  it('renders the elected board even when the current board is empty', () => {
     mockElectionsReads.getWinners.data.value = ['0x2']
 
     const wrapper = mountSection({ electionId: 1n })
@@ -129,7 +129,7 @@ describe('BodMembersSection', () => {
     expect(wrapper.find('[data-test="not-found"]').exists()).toBe(false)
   })
 
-  it('falls back to empty list when board data is unavailable', async () => {
+  it('falls back to empty list when board data is unavailable', () => {
     seedBoard(undefined)
 
     const wrapper = mountSection()

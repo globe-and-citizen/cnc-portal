@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { createTestingPinia } from '@pinia/testing'
-import { useRoute } from 'vue-router'
-import ListIndex from '@/views/team/ListIndex.vue'
-import { useGetTeamsQuery, useUpdateTeamMutation } from '@/queries/team.queries'
-import { mockTeamData } from '@/tests/mocks'
 import { createMockMutationResponse, createMockQueryResponse } from '@/tests/mocks/query.mock'
-import { mockToast } from '@/tests/mocks/store.mock'
+import { useGetTeamsQuery, useUpdateTeamMutation } from '@/queries/team.queries'
+import ListIndex from '@/views/team/ListIndex.vue'
 import type { Team } from '@/types'
+import { createTestingPinia } from '@pinia/testing'
+import { mockTeamData } from '@/tests/mocks'
+import { mockToast } from '@/tests/mocks/store.mock'
+import { mount } from '@vue/test-utils'
+import { useRoute } from 'vue-router'
 
 const TeamCardStub = {
   name: 'TeamCard',
@@ -49,9 +49,9 @@ describe('[US-COMPANIES-009] ListIndex - pinning a company', () => {
     const { mutate } = mockUpdateMutation()
     const wrapper = createWrapper([{ ...mockTeamData, id: '1', isFavorite: false }])
 
-    cardsOf(wrapper)[0]!.vm.$emit('toggleFavorite')
+    cardsOf(wrapper)[0].vm.$emit('toggleFavorite')
 
-    expect(mutate.mock.calls[0]![0]).toEqual({
+    expect(mutate.mock.calls[0][0]).toEqual({
       pathParams: { id: '1' },
       body: { isFavorite: true }
     })
@@ -61,17 +61,17 @@ describe('[US-COMPANIES-009] ListIndex - pinning a company', () => {
     const { mutate } = mockUpdateMutation()
     const wrapper = createWrapper([{ ...mockTeamData, id: '1', isFavorite: true }])
 
-    cardsOf(wrapper)[0]!.vm.$emit('toggleFavorite')
+    cardsOf(wrapper)[0].vm.$emit('toggleFavorite')
 
-    expect(mutate.mock.calls[0]![0].body).toEqual({ isFavorite: false })
+    expect(mutate.mock.calls[0][0].body).toEqual({ isFavorite: false })
   })
 
   it('[AC-US-COMPANIES-009-07] reports a failed pin', () => {
     const { mutate } = mockUpdateMutation()
     const wrapper = createWrapper([{ ...mockTeamData, id: '1', name: 'Acme' }])
 
-    cardsOf(wrapper)[0]!.vm.$emit('toggleFavorite')
-    mutate.mock.calls[0]![1].onError()
+    cardsOf(wrapper)[0].vm.$emit('toggleFavorite')
+    mutate.mock.calls[0][1].onError()
 
     expect(mockToast.add).toHaveBeenCalledWith({
       title: 'Could not update the pin on Acme',

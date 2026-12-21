@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref, toValue, type MaybeRefOrGetter } from 'vue'
-import { useSafeSwapPnl } from '../useSafeSwapPnl'
-import type { SafeClientBalance, SafeIncomingTransfer } from '@/types/safe'
-import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
 import * as swapValuation from '@/utils/safe/swapValuation'
-import { currentChainId, SUPPORTED_TOKENS, USDC_ADDRESS } from '@/constant'
+import { type MaybeRefOrGetter, ref, toValue } from 'vue'
+import { SUPPORTED_TOKENS, USDC_ADDRESS, currentChainId } from '@/constant'
+import type { SafeClientBalance, SafeIncomingTransfer } from '@/types/safe'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
+import { useSafeSwapPnl } from '../useSafeSwapPnl'
 
 const { mockTransfers, mockRates, mockOrders, requests } = vi.hoisted(() => ({
   mockTransfers: {
@@ -107,7 +107,7 @@ describe('[US-SAFE-007] useSafeSwapPnl', () => {
   })
 
   it('requests each unknown ERC-20 market once and skips configured tokens and native transfers', () => {
-    const token = swapLegs[1]!
+    const token = swapLegs[1]
     mockTransfers.data.value = [
       ...swapLegs,
       { ...token, tokenAddress: token.tokenAddress!.toUpperCase() },
@@ -216,13 +216,13 @@ describe('[US-SAFE-007] useSafeSwapPnl', () => {
   it('[AC-US-SAFE-007-02] filters swap transactions while retaining the original transfer objects', () => {
     const costBasis = vi.spyOn(swapValuation, 'buildSafeCostBasis')
     const sent = Object.freeze({
-      ...swapLegs[1]!,
+      ...swapLegs[1],
       transferId: 'sent',
       executionDate: '2026-06-01T10:00:00.123Z'
     })
-    const received = Object.freeze({ ...swapLegs[0]!, transferId: 'received' })
+    const received = Object.freeze({ ...swapLegs[0], transferId: 'received' })
     const refund = Object.freeze({
-      ...swapLegs[1]!,
+      ...swapLegs[1],
       transferId: 'refund',
       from: SETTLEMENT,
       to: SAFE,

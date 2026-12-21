@@ -74,25 +74,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import DatePicker from '@/components/ui/DatePicker.vue'
 import ExportReportModal, {
   type ExportFormat
 } from '@/components/sections/AccountingView/ExportReportModal.vue'
+import { type Range, defaultValueForMode, isAllTimeRange } from '@/utils/dates/picker'
+import type { SectionKey, SectionSpec } from '@/utils/accounting/exportSpec'
+import { computed, ref } from 'vue'
+import { filterByPeriod, periodLabel, presentSummary } from '@/utils/accounting/presenter'
+import DatePicker from '@/components/ui/DatePicker.vue'
+import { exportFilename } from '@/utils/accounting/exportNaming'
 import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
 import { useAccountingExport } from '@/composables/accounting/useAccountingExport'
-import { exportFilename } from '@/utils/accounting/exportNaming'
-import { filterByPeriod, periodLabel, presentSummary } from '@/utils/accounting/presenter'
-import type { SectionKey, SectionSpec } from '@/utils/accounting/exportSpec'
-import { defaultValueForMode, isAllTimeRange, type Range } from '@/utils/dates/picker'
+import { useRoute } from 'vue-router'
 
 const accounting = useAccountingContext()
 
 // The period of the cards and of the exported report. The other Accounting pages
 // keep their own dates.
 const period = ref<Range>(defaultValueForMode('range') as Range)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-summary-period`
+const periodStorageKey = `cnc-accounting-${String(useRoute().params.id)}-summary-period`
 // "All time" starts at the epoch, which is not a user choice: it means no bounds.
 const bounds = computed(() =>
   isAllTimeRange(period.value)
@@ -133,7 +133,7 @@ function onGenerate({ format, keys }: { format: ExportFormat; keys: SectionKey[]
   const specs = keys.map((key): SectionSpec => ({ key, from, to, asOf: to }))
   const report: SectionSpec = { key: 'summary', from, to }
   if (format === 'pdf') {
-    exportPdf(
+    void exportPdf(
       specs,
       {
         filename: exportFilename(report, 'pdf'),
@@ -143,7 +143,7 @@ function onGenerate({ format, keys }: { format: ExportFormat; keys: SectionKey[]
       'Accounting report exported to PDF'
     )
   } else {
-    exportExcel(specs, exportFilename(report, 'xlsx'), 'Accounting report exported to Excel')
+    void exportExcel(specs, exportFilename(report, 'xlsx'), 'Accounting report exported to Excel')
   }
 }
 </script>

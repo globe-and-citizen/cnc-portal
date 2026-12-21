@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { finalizeJournalEntryDrafts } from '../journalEntry'
-import { journalLedgerRows } from '../journalLedgerPresenter'
-import { historicalRateTargets } from '../toUsd'
-import { buildAccountingSummary } from '../accountingSummary'
-import { usd } from './fixtures'
 import { drafts, history } from './safeExchangeFixtures'
+import { buildAccountingSummary } from '../accountingSummary'
+import { finalizeJournalEntryDrafts } from '../journalEntry'
+import { historicalRateTargets } from '../toUsd'
+import { journalLedgerRows } from '../journalLedgerPresenter'
+import { usd } from './fixtures'
 
 const purchaseOf = (rows = history().slice(0, 3), marketRate = 2000) =>
   finalizeJournalEntryDrafts(drafts(rows, marketRate))
@@ -32,10 +32,10 @@ describe('Safe swap price paid', () => {
   })
   it('keeps a fractional receipt at the exact price paid', () => {
     const rows = history().slice(0, 3)
-    rows[0]!.value = '100000000'
-    rows[1]!.value = '300000'
-    rows[2]!.value = '286595379927822735'
-    rows[2]!.tokenInfo = { ...rows[2]!.tokenInfo!, symbol: 'DAI', name: 'Dai' }
+    rows[0].value = '100000000'
+    rows[1].value = '300000'
+    rows[2].value = '286595379927822735'
+    rows[2].tokenInfo = { ...rows[2].tokenInfo!, symbol: 'DAI', name: 'Dai' }
     const result = purchaseOf(rows, 0.999819)
     expect(result.assetDiagnostics).toEqual([])
     const swap = swapOf(result)
@@ -52,9 +52,9 @@ describe('Safe swap price paid', () => {
   })
   it('carries a whole 100-dollar deposit into 98 tokens instead of booking a loss', () => {
     const rows = history().slice(0, 3)
-    rows[0]!.value = '100000000'
-    rows[1]!.value = '100000000'
-    rows[2]!.value = '98000000000000000000'
+    rows[0].value = '100000000'
+    rows[1].value = '100000000'
+    rows[2].value = '98000000000000000000'
     const result = purchaseOf(rows, 1)
     expect(result.assetDiagnostics).toEqual([])
     expect(

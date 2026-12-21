@@ -1,6 +1,6 @@
-import { mount, flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { flushPromises, mount } from '@vue/test-utils'
 import CampaignManagerRatesForm from '../CampaignManagerRatesForm.vue'
 import type { CampaignManagerSettings } from '@/composables/campaign/reads'
 import { createContractWriteV3Mock } from '@/tests/mocks/erc20.mock'
@@ -96,8 +96,8 @@ describe('[US-CONTRACT-003] Campaign Manager rate draft', () => {
       { args: [700000000000000000n] },
       expect.anything()
     )
-    const clickOptions = click.mutate.mock.calls[0]![1] as SuccessOptions
-    const impressionOptions = impression.mutate.mock.calls[0]![1] as SuccessOptions
+    const clickOptions = click.mutate.mock.calls[0][1] as SuccessOptions
+    const impressionOptions = impression.mutate.mock.calls[0][1] as SuccessOptions
     clickOptions.onSuccess?.()
     await flushPromises()
     expect(wrapper.emitted('close')).toBeUndefined()
@@ -112,7 +112,7 @@ describe('[US-CONTRACT-003] Campaign Manager rate draft', () => {
     await wrapper.get('[data-test="manager-cost-per-click"]').setValue('0.2')
     await wrapper.get('[data-test="manager-cost-per-impression"]').setValue('0.7')
     await wrapper.get('[data-test="campaign-rate-save"]').trigger('click')
-    ;(click.mutate.mock.calls[0]![1] as SuccessOptions).onSuccess?.()
+    ;(click.mutate.mock.calls[0][1] as SuccessOptions).onSuccess?.()
     impression.error.value = new Error('reverted')
     await flushPromises()
     expect(mockToast.add).toHaveBeenCalledWith({
@@ -123,7 +123,7 @@ describe('[US-CONTRACT-003] Campaign Manager rate draft', () => {
     await wrapper.get('[data-test="campaign-rate-save"]').trigger('click')
     expect(click.mutate).toHaveBeenCalledTimes(1)
     expect(impression.mutate).toHaveBeenCalledTimes(2)
-    ;(impression.mutate.mock.calls[1]![1] as SuccessOptions).onSuccess?.()
+    ;(impression.mutate.mock.calls[1][1] as SuccessOptions).onSuccess?.()
     await flushPromises()
     expect(wrapper.emitted('close')).toHaveLength(1)
   })

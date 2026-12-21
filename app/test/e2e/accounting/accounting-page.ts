@@ -1,8 +1,8 @@
 // Browser helpers for the Accounting section: reaching each report, reading what
 // it renders, and driving the owner account-assignment editor. Every helper only
 // sequences the visible product UI.
-import { expect, type Locator, type Page } from '@playwright/test'
-import { groupLedgerEntries, type LedgerLine, type LedgerView } from './accounting-books'
+import { type LedgerView, groupLedgerEntries } from './accounting-books'
+import { type Locator, type Page, expect } from '@playwright/test'
 
 export type AccountingSection =
   'summary' | 'income' | 'balance' | 'trial' | 'ledger' | 'account-assignments'
@@ -60,16 +60,16 @@ export async function readLedger(page: Page): Promise<LedgerView> {
         transaction: cells[2] ?? '',
         txHash: element.querySelector('[data-test="ledger-tx-hash"]')?.getAttribute('title') ?? '',
         activity: cells[4] ?? '',
-        account: cells[5] ?? '',
-        currency: cells[6] ?? '',
-        quantity: cells[7] ?? '',
-        rate: cells[8] ?? '',
-        dr: cells[9] ?? '',
-        cr: cells[10] ?? ''
+        account: cells[6] ?? '',
+        currency: cells[7] ?? '',
+        quantity: cells[8] ?? '',
+        rate: cells[9] ?? '',
+        dr: cells[10] ?? '',
+        cr: cells[11] ?? ''
       }
     })
   )
-  return groupLedgerEntries(rows as LedgerLine[])
+  return groupLedgerEntries(rows)
 }
 
 /** The number of journal entries the General Ledger header reports. */

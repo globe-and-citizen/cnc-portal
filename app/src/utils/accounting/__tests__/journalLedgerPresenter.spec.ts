@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
-import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
 import {
   filterJournalLedgerByAccount,
   filterJournalLedgerByCurrency,
@@ -8,6 +6,8 @@ import {
   journalLedgerRows,
   journalLedgerTotal
 } from '@/utils/accounting/journalLedgerPresenter'
+import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
 
 const BANK_A = '0x1111111111111111111111111111111111111111'
 const BANK_B = '0x2222222222222222222222222222222222222222'
@@ -50,7 +50,7 @@ describe('journalLedgerPresenter', () => {
       quantityDisplay: '0.000382',
       rate: '$2,698.41899'
     })
-    expect(rows[1]!.quantityDisplay).toBe('0.000382')
+    expect(rows[1].quantityDisplay).toBe('0.000382')
     expect(journal).toEqual(original)
   })
 

@@ -50,6 +50,6 @@ const description = computed(() =>
 function goToContractManagement() {
   const teamId = teamStore.currentTeamId
   if (!teamId) return
-  router.push({ name: 'contract-management', params: { id: String(teamId) } })
+  return router.push({ name: 'contract-management', params: { id: String(teamId) } })
 }
 </script>

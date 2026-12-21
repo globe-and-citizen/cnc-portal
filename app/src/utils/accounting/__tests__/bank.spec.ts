@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { ADDR, draftUsdValue, makeCtx } from './fixtures'
+import { describe, expect, it } from 'vitest'
 import { getAddress } from 'viem'
 import { mapBankEvents } from '@/utils/accounting/mappers/bank'
-import { makeCtx, ADDR, draftUsdValue } from './fixtures'
 
 const ctx = makeCtx()
 
@@ -106,8 +106,8 @@ describe('mapBankEvents', () => {
       internal: true
     })
     // Each leg stays on the deployment that actually held the cash.
-    expect(entry!.debitInstance?.toLowerCase()).toBe(REPLACEMENT_BANK)
-    expect(entry!.creditInstance?.toLowerCase()).toBe(ADDR.bank)
+    expect(entry.debitInstance?.toLowerCase()).toBe(REPLACEMENT_BANK)
+    expect(entry.creditInstance?.toLowerCase()).toBe(ADDR.bank)
   })
 
   it('flags an external transfer out for an off-chain account assignment', () => {

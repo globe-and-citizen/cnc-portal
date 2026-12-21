@@ -7,13 +7,13 @@
  * price, the FX rate-of-record) is assembled once by the orchestrator that drives
  * the mappers; the mappers themselves only see this context.
  */
-import { getAddress, isAddress, zeroAddress, type Address } from 'viem'
-import type { TokenId } from '@/constant'
-import { resolveTokenIdByAddress } from '@/utils/tokens/metadata'
-import { toUsd as toUsdUtil, type UsdRateOfRecord } from '@/utils/accounting/toUsd'
+import { type Address, getAddress, isAddress, zeroAddress } from 'viem'
+import { type UsdRateOfRecord, toUsd as toUsdUtil } from '@/utils/accounting/toUsd'
 import type { AccountName } from '@/utils/accounting/chartOfAccounts'
-import { cashAccountForContractType } from '@/utils/accounting/accountInstances'
 import type { TeamContract } from '@/types/teamContract'
+import type { TokenId } from '@/constant'
+import { cashAccountForContractType } from '@/utils/accounting/accountInstances'
+import { resolveTokenIdByAddress } from '@/utils/tokens/metadata'
 
 export interface MapperContext {
   /** The team's own contract addresses (checksum-normalized). */
@@ -52,7 +52,7 @@ const SHER_TOKEN_CONTRACT_TYPES = new Set<string>(['Investor', 'InvestorV1'])
  */
 function collectSherTokens(
   contracts: readonly TeamContract[] | undefined,
-  sherTokenAddress: Address | string | null | undefined
+  sherTokenAddress: string | null | undefined
 ): Set<Address> {
   const candidates = [
     sherTokenAddress,
@@ -73,7 +73,7 @@ interface BuildMapperContextInput {
   /** The set of internal addresses (from `collectInternalAddresses`). */
   internalAddresses: ReadonlySet<Address>
   /** The current SHER token address; every generation's Investor contract also resolves to `sher`. */
-  sherTokenAddress?: Address | string | null
+  sherTokenAddress?: string | null
   /** FX resolver for non-pegged tokens (native, SHER) — see {@link toUsdUtil}. */
   rateOfRecord?: UsdRateOfRecord
 }

@@ -1,7 +1,7 @@
+import { createMutationHook, createQueryHook, queryPresets } from './queryFactory'
 import type { ExpenseResponse } from '@/types'
 import type { MaybeRefOrGetter } from 'vue'
 import { toValue } from 'vue'
-import { createQueryHook, createMutationHook, queryPresets } from './queryFactory'
 
 /**
  * Query key factory for expense-related queries
@@ -60,13 +60,15 @@ export interface CreateExpenseBody {
     approvedAddress: string
   }
   /** Signature for the expense account data */
-  signature?: `0x${string}` | string
+  signature?: string
   /** ExpenseAccountEIP712 contract the signature was bound to */
   signedAgainstContractAddress: string
   /** Chain ID the signature was bound to */
   chainId: number
   /** Team ID this expense belongs to */
   teamId?: string | number | string[]
+  /** Why the approval is granted; shown with it, never in Accounting */
+  memo?: string
 }
 
 /**

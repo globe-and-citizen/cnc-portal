@@ -10,10 +10,10 @@
  * no money. Monetary value is derived exactly from `rawAmount × rate` only when
  * the final JournalEntry lines are built.
  */
-import { getAddress, isAddress, type Address } from 'viem'
+import { type Address, getAddress, isAddress } from 'viem'
 import type { AssetId, AssetMetadata } from '@/utils/tokens/assets'
-import type { UsdAmount } from './types'
 import type { AccountName } from './chartOfAccounts'
+import type { UsdAmount } from './types'
 
 /** The transaction-hash head of an indexed event id (`<txHash>-<logIndex>`). */
 const EVENT_ID_TRANSACTION_HASH = /^(0x[0-9a-fA-F]{64})(?:-|$)/
@@ -228,7 +228,7 @@ export interface JournalEntryDraft {
 }
 
 /** Checksum-normalize an address, returning `undefined` for invalid input. */
-function normalizeAddress(address: Address | string | null | undefined): Address | undefined {
+function normalizeAddress(address: string | null | undefined): Address | undefined {
   if (!address || !isAddress(address)) return undefined
   return getAddress(address)
 }
@@ -250,13 +250,13 @@ export function makeJournalEntryDraft(
     | 'sourceContract'
   > &
     Partial<Pick<JournalEntryDraft, 'internal' | 'enrichment'>> & {
-      counterparty?: Address | string | null
+      counterparty?: string | null
       /** Cash-pocket instance for the debit leg — checksum-normalized, invalid dropped. */
-      debitInstance?: Address | string | null
+      debitInstance?: string | null
       /** Cash-pocket instance for the credit leg — checksum-normalized, invalid dropped. */
-      creditInstance?: Address | string | null
+      creditInstance?: string | null
       /** Contract that emitted this source event — checksum-normalized, invalid dropped. */
-      sourceContract?: Address | string | null
+      sourceContract?: string | null
     }
 ): JournalEntryDraft {
   const {

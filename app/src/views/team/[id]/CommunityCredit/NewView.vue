@@ -148,34 +148,34 @@
 </template>
 
 <script setup lang="ts">
+import { type CreditCallForm, createCreditCallTermsSchema, creditCallBasicsSchema } from '@/types'
+import { applyZodFieldErrors, toCreditCallOfferParams } from '@/utils/communityCredit/model'
+import {
+  buildCreditOfferingForm,
+  createDefaultCreditCallForm,
+  creditCallDeadlineContext,
+  creditChipClass
+} from '@/utils/communityCredit/wizard'
 import { computed, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { parseEventLogs } from 'viem'
-import type { Address } from 'viem'
-import { useToast } from '@nuxt/ui/composables'
-import { useQueryClient } from '@tanstack/vue-query'
-import { fixedReturnAbi } from '@/artifacts/abi/generated'
 import {
   useFixedReturnAddress,
   useFixedReturnGetSupportedTokens
 } from '@/composables/fixedReturn/reads'
-import { useFixedReturnCreateLendingOffer } from '@/composables/fixedReturn/writes'
-import { invalidateAfterCreateLendingOffer } from '@/composables/fixedReturn/invalidation'
-import { useCreateFixedReturnOfferingMutation } from '@/queries/fixedReturnOffering.queries'
-import { applyZodFieldErrors, toCreditCallOfferParams } from '@/utils/communityCredit/model'
-import {
-  buildCreditOfferingForm,
-  creditCallDeadlineContext,
-  creditChipClass,
-  createDefaultCreditCallForm
-} from '@/utils/communityCredit/wizard'
-import { classifyError } from '@/utils/errors/classifyContractError'
-import { getSupportedCreditTokenOptions } from '@/utils/communityCredit/offer'
-import { createCreditCallTermsSchema, creditCallBasicsSchema, type CreditCallForm } from '@/types'
-import StepIndicator from '@/components/ui/StepIndicator.vue'
+import { useRoute, useRouter } from 'vue-router'
+import type { Address } from 'viem'
 import CreditCallAccessStep from '@/components/sections/CommunityCreditView/CreditCallAccessStep.vue'
-import CreditCallTermsStep from '@/components/sections/CommunityCreditView/CreditCallTermsStep.vue'
 import CreditCallSummaryCard from '@/components/sections/CommunityCreditView/CreditCallSummaryCard.vue'
+import CreditCallTermsStep from '@/components/sections/CommunityCreditView/CreditCallTermsStep.vue'
+import StepIndicator from '@/components/ui/StepIndicator.vue'
+import { classifyError } from '@/utils/errors/classifyContractError'
+import { fixedReturnAbi } from '@/artifacts/abi/generated'
+import { getSupportedCreditTokenOptions } from '@/utils/communityCredit/offer'
+import { invalidateAfterCreateLendingOffer } from '@/composables/fixedReturn/invalidation'
+import { parseEventLogs } from 'viem'
+import { useCreateFixedReturnOfferingMutation } from '@/queries/fixedReturnOffering.queries'
+import { useFixedReturnCreateLendingOffer } from '@/composables/fixedReturn/writes'
+import { useQueryClient } from '@tanstack/vue-query'
+import { useToast } from '@nuxt/ui/composables'
 
 const route = useRoute()
 const router = useRouter()
@@ -267,10 +267,7 @@ function next() {
   if (step.value === 0 && !validateBasics()) return
   // Only the off-chain details are left to save: skip Terms/Access and the deadline
   // re-check, which no longer applies to a round that already exists.
-  if (isOfferOnChain.value) {
-    publish()
-    return
-  }
+  if (isOfferOnChain.value) return publish()
   if (step.value === 1 && termsStepRef.value?.validate?.() === false) return
   if (step.value === 2 && accessStepRef.value?.validate?.() === false) return
 
@@ -284,7 +281,7 @@ function next() {
       'Subscription deadline must be a little further in the future — go back to Terms to update it.'
     return
   }
-  publish()
+  return publish()
 }
 
 async function publish() {
@@ -328,17 +325,18 @@ async function publish() {
 
     await invalidateAfterCreateLendingOffer(queryClient)
     toast.add({ title: 'Credit call published — now Open', color: 'success' })
-    goList()
   } catch (error) {
     const message = classifyError(error, { contract: 'FixedReturn' }).userMessage
     submitError.value =
       createdOfferId.value !== null
         ? `Round #${createdOfferId.value} was created on-chain, but saving its title and purpose failed (${message}). Click "Retry saving details" to try again — this will not create another on-chain round.`
         : message
+    return
   }
+  return goList()
 }
 
 function goList() {
-  router.push({ name: 'community-credit', params: { id: teamId.value } })
+  return router.push({ name: 'community-credit', params: { id: teamId.value } })
 }
 </script>

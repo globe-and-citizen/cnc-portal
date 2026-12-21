@@ -1,7 +1,7 @@
+import { type VueWrapper, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
-import VestingSummary from '@/components/sections/VestingView/VestingSummary.vue'
 import type { VestingCreation } from '@/types/vesting'
+import VestingSummary from '@/components/sections/VestingView/VestingSummary.vue'
 
 describe('[US-VESTING-001] VestingSummary.vue', () => {
   let wrapper: VueWrapper
@@ -60,5 +60,9 @@ describe('[US-VESTING-001] VestingSummary.vue', () => {
     wrapper = mountComponent({ loading: true })
     expect(wrapper.find('[data-test="back-btn"]').attributes('disabled')).toBeDefined()
     expect(wrapper.find('[data-test="confirm-btn"]').text()).toContain('Creating schedule')
+  })
+  it('identifies an unnamed beneficiary by wallet', async () => {
+    await wrapper.setProps({ vesting: { ...vesting, member: { ...vesting.member, name: '' } } })
+    expect(wrapper.get('[data-test="summary-member"]').text()).toBe(vesting.member.address)
   })
 })

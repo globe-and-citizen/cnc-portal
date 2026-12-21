@@ -40,18 +40,18 @@
 
         <div class="text-xl font-bold">{{ formatMinutesAsDuration(submittedTime) }}</div>
 
-        <span class="text-center text-sm text-gray-500" v-if="props.weeklyClaim && hasOvertimeWage">
+        <span v-if="props.weeklyClaim && hasOvertimeWage" class="text-center text-sm text-gray-500">
           of {{ effectiveWage?.maximumHoursPerWeek ?? '-' }} hrs weekly limit &amp;
           {{ effectiveWage?.maximumOvertimeHoursPerWeek ?? '-' }} overtime hrs
         </span>
-        <span class="text-sm text-gray-500" v-else-if="props.weeklyClaim">
+        <span v-else-if="props.weeklyClaim" class="text-sm text-gray-500">
           of {{ effectiveWage?.maximumHoursPerWeek ?? '-' }} hrs weekly limit
         </span>
-        <span class="text-center text-sm text-gray-500" v-else-if="hasOvertimeWage">
+        <span v-else-if="hasOvertimeWage" class="text-center text-sm text-gray-500">
           {{ effectiveWage?.maximumHoursPerWeek ?? '-' }} hrs available this week &amp;
           {{ effectiveWage?.maximumOvertimeHoursPerWeek ?? '-' }} overtime hrs available
         </span>
-        <span class="text-sm text-gray-500" v-else>
+        <span v-else class="text-sm text-gray-500">
           {{ effectiveWage?.maximumHoursPerWeek ?? '-' }} hrs available this week
         </span>
       </div>
@@ -110,18 +110,18 @@
 </template>
 
 <script setup lang="ts">
-import type { TokenId } from '@/constant'
-import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
-import { computed } from 'vue'
-import { useCurrencyStore } from '@/stores'
-import { formatCurrency } from '@/utils/format'
 import type { RatePerHour, Wage, WeeklyClaim } from '@/types/cash-remuneration'
-import RateDotList from '@/components/ui/RateDotList.vue'
 import {
   computeClaimTokenAmounts,
   formatMinutesAsDuration,
   splitClaimMinutes
 } from '@/utils/wages/model'
+import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
+import RateDotList from '@/components/ui/RateDotList.vue'
+import type { TokenId } from '@/constant'
+import { computed } from 'vue'
+import { formatCurrency } from '@/utils/format'
+import { useCurrencyStore } from '@/stores'
 
 const props = defineProps<{
   weeklyClaim?: WeeklyClaim
@@ -172,7 +172,7 @@ const hourlyRateInUserCurrency = computed(() =>
 
 const overtimeHourlyRateInUserCurrency = computed(() =>
   effectiveWage.value?.overtimeRatePerHour
-    ? getHourlyRateInUserCurrency(effectiveWage.value.overtimeRatePerHour as RatePerHour[])
+    ? getHourlyRateInUserCurrency(effectiveWage.value.overtimeRatePerHour)
     : 0
 )
 

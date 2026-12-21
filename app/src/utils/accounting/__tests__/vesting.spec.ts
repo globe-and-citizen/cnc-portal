@@ -1,14 +1,13 @@
-import { describe, it, expect } from 'vitest'
-import { type Address } from 'viem'
-import { mapVestingEvents } from '@/utils/accounting/mappers/vesting'
-import { mapInvestorEvents } from '@/utils/accounting/mappers/investor'
+import { ADDR, draftUsdValue, makeCtx, usdNumber } from './fixtures'
+import { describe, expect, it } from 'vitest'
+import type { AccountName } from '@/utils/accounting/chartOfAccounts'
+import type { JournalEntry } from '@/utils/accounting/types'
+import { assembleAccounting } from './assembleAccounting'
 import { buildBalanceSheet } from '@/utils/accounting/balanceSheet'
 import { buildIncomeStatement } from '@/utils/accounting/incomeStatement'
 import { journalFamilyBalances } from '@/utils/accounting/journalBalances'
-import type { JournalEntry } from '@/utils/accounting/types'
-import type { AccountName } from '@/utils/accounting/chartOfAccounts'
-import { makeCtx, ADDR, draftUsdValue, usdNumber } from './fixtures'
-import { assembleAccounting } from './assembleAccounting'
+import { mapInvestorEvents } from '@/utils/accounting/mappers/investor'
+import { mapVestingEvents } from '@/utils/accounting/mappers/vesting'
 
 const ctx = makeCtx()
 
@@ -183,14 +182,14 @@ function assembleVesting(options: {
     contracts: [
       {
         type: 'Vesting',
-        address: ADDR.safe as Address,
-        deployer: ADDR.safe as Address,
+        address: ADDR.safe,
+        deployer: ADDR.safe,
         admins: []
       },
       {
         type: 'Investor',
-        address: ADDR.sherToken as Address,
-        deployer: ADDR.safe as Address,
+        address: ADDR.sherToken,
+        deployer: ADDR.safe,
         admins: []
       }
     ],

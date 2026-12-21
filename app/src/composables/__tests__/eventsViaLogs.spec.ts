@@ -1,15 +1,15 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ref, toValue, type MaybeRefOrGetter } from 'vue'
-import { parseEventLogs } from 'viem'
 import {
-  scanContractLogs,
-  START_BLOCK,
-  useContractEventsViaLogs,
   type ChainClient,
   type DecodedLogLike,
   type EventMapContext,
-  type ScanTarget
+  START_BLOCK,
+  type ScanTarget,
+  scanContractLogs,
+  useContractEventsViaLogs
 } from '../eventsViaLogs'
+import { type MaybeRefOrGetter, ref, toValue } from 'vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { parseEventLogs } from 'viem'
 import { useQueryFn } from '@/tests/mocks/composables.mock'
 
 /**
@@ -52,14 +52,15 @@ const makeClient = (
   logsByAddress: Record<string, DecodedLogLike[]>,
   timestamps: Record<string, number> = { '10': 1010, '20': 1020, '30': 1030, '40': 1040 }
 ) => ({
-  getLogs: vi.fn(
-    async ({ address }: { address: string; fromBlock: bigint }) =>
-      logsByAddress[address.toLowerCase()] ?? []
+  getLogs: vi.fn(({ address }: { address: string; fromBlock: bigint }) =>
+    Promise.resolve(logsByAddress[address.toLowerCase()] ?? [])
   ),
-  getBlock: vi.fn(async ({ blockNumber }: { blockNumber: bigint }) => ({
-    number: blockNumber,
-    timestamp: BigInt(timestamps[String(blockNumber)] ?? 1000)
-  }))
+  getBlock: vi.fn(({ blockNumber }: { blockNumber: bigint }) =>
+    Promise.resolve({
+      number: blockNumber,
+      timestamp: BigInt(timestamps[String(blockNumber)] ?? 1000)
+    })
+  )
 })
 
 describe('scanContractLogs', () => {
@@ -156,9 +157,7 @@ describe('scanContractLogs', () => {
       client as unknown as ChainClient,
       [{ address: OLD }],
       opts,
-      async () => {
-        throw new Error('block unavailable')
-      }
+      () => Promise.reject(new Error('block unavailable'))
     )
 
     expect(out.events.items).toEqual([])
@@ -205,14 +204,16 @@ describe('scanContractLogs', () => {
 
   it('[AC-US-ACCT-005-12] records a gap and keeps the other generations when one scan fails', async () => {
     const client = {
-      getLogs: vi.fn(async ({ address }: { address: string; fromBlock: bigint }) => {
-        if (address.toLowerCase() === OLD) throw new Error('RPC boom')
-        return [log({ transactionHash: '0x2', logIndex: 0, blockNumber: 20n })]
+      getLogs: vi.fn(({ address }: { address: string; fromBlock: bigint }) => {
+        if (address.toLowerCase() === OLD) return Promise.reject(new Error('RPC boom'))
+        return Promise.resolve([log({ transactionHash: '0x2', logIndex: 0, blockNumber: 20n })])
       }),
-      getBlock: vi.fn(async ({ blockNumber }: { blockNumber: bigint }) => ({
-        number: blockNumber,
-        timestamp: 1020n
-      }))
+      getBlock: vi.fn(({ blockNumber }: { blockNumber: bigint }) =>
+        Promise.resolve({
+          number: blockNumber,
+          timestamp: 1020n
+        })
+      )
     }
 
     const out = await scanContractLogs(
@@ -238,15 +239,16 @@ describe('scanContractLogs', () => {
     const client = makeClient({ [OLD]: [] })
     const withExtra = {
       ...opts,
-      extraLogs: async () => [
-        log({
-          transactionHash: '0xfee',
-          logIndex: 0,
-          blockNumber: 40n,
-          address: '0xfeecollector',
-          eventName: 'FeePaid'
-        })
-      ],
+      extraLogs: () =>
+        Promise.resolve([
+          log({
+            transactionHash: '0xfee',
+            logIndex: 0,
+            blockNumber: 40n,
+            address: '0xfeecollector',
+            eventName: 'FeePaid'
+          })
+        ]),
       mapExtra: ({ out, id, contract, eventName }: EventMapContext<Out>) =>
         void out.items.push({ id, contract, timestamp: 0, eventName })
     }

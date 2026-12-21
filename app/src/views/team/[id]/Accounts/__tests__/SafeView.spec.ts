@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
-import type { Address } from 'viem'
-import SafeView from '../SafeView.vue'
+import { makeTokenBalance, mockUseContractBalance } from '@/tests/mocks/composables.mock'
 import { mockTeamData, mockTeamStore, mockUserStore } from '@/tests/mocks'
-import { mockUseContractBalance, makeTokenBalance } from '@/tests/mocks/composables.mock'
+import SafeView from '../SafeView.vue'
 import { mockSafeDepositRouterReads } from '@/tests/mocks/safeDepositRouter.mock'
 import { toValue } from 'vue'
 import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
@@ -118,7 +117,7 @@ describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
           ...mockTeamData.teamContracts,
           {
             type: 'Safe',
-            address: SAFE.toLowerCase() as Address,
+            address: SAFE.toLowerCase(),
             deployer: mockTeamData.ownerAddress,
             admins: [],
             activatedAt: '2026-10-01T00:00:00Z',

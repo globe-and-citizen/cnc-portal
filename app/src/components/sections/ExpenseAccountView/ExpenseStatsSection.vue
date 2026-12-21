@@ -6,7 +6,7 @@
   </div>
 
   <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-    <OwnerTreasuryWithdrawAction contractType="ExpenseAccountEIP712" />
+    <OwnerTreasuryWithdrawAction contract-type="ExpenseAccountEIP712" />
 
     <div
       class="ml-auto flex flex-wrap justify-end gap-2 sm:gap-4"
@@ -19,14 +19,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import AddressTooltip from '@/components/ui/AddressTooltip.vue'
-import { useTeamStore } from '@/stores'
 import { type Address } from 'viem'
+import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import ExpenseAccountBalance from '@/components/sections/ExpenseAccountView/ExpenseAccountBalance.vue'
-import ExpenseMonthSpent from '@/components/sections/ExpenseAccountView/ExpenseMonthSpent.vue'
 import ExpenseAccountTotalApproved from '@/components/sections/ExpenseAccountView/ExpenseAccountTotalApproved.vue'
+import ExpenseMonthSpent from '@/components/sections/ExpenseAccountView/ExpenseMonthSpent.vue'
 import OwnerTreasuryWithdrawAction from '@/components/sections/OwnerTreasuryWithdrawAction.vue'
+import { computed } from 'vue'
+import { useTeamStore } from '@/stores'
 
 //#region  Composables
 const teamStore = useTeamStore()

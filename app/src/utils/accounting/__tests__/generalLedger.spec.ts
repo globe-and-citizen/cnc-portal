@@ -1,9 +1,9 @@
-import { describe, it, expect } from 'vitest'
-import { buildGeneralLedger } from '@/utils/accounting/generalLedger'
-import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
+import { describe, expect, it } from 'vitest'
 import type { AccountName } from '@/utils/accounting/chartOfAccounts'
 import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import { buildGeneralLedger } from '@/utils/accounting/generalLedger'
 import { catalogueLedger } from './catalogueLedger'
+import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
 import { usdNumber } from './fixtures'
 
 const generalLedger = (entries: readonly JournalEntryDraft[]) =>
@@ -113,7 +113,7 @@ describe('buildGeneralLedger — catalogue worked example', () => {
       timestamp,
       useCase: 'UC-BANK-02',
       debit: 'Cash — Bank',
-      debitInstance: instance as `0x${string}`,
+      debitInstance: instance,
       credit: 'Service Revenue',
       token: 'usdc',
       rawAmount: String(amountUsd * 1e6),
@@ -168,7 +168,7 @@ describe('buildGeneralLedger — catalogue worked example', () => {
       timestamp: Number(id),
       useCase: 'UC-BANK-02',
       debit: 'Cash — Safe',
-      debitInstance: instance as `0x${string}`,
+      debitInstance: instance,
       credit: 'Service Revenue',
       token: 'usdc',
       rawAmount: String(amountUsd * 1e6),
@@ -196,7 +196,7 @@ describe('buildGeneralLedger — catalogue worked example', () => {
         timestamp: 1,
         useCase: 'UC-BANK-02',
         debit: 'Cash — Bank',
-        debitInstance: bank as `0x${string}`,
+        debitInstance: bank,
         credit: 'Service Revenue',
         token: 'usdc',
         rawAmount: '42000000',

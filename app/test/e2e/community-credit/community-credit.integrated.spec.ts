@@ -1,5 +1,3 @@
-import { parseUnits } from 'viem'
-import { expect, test } from '../fixtures/integrated'
 import {
   E2E_MEMBER,
   E2E_MEMBER_PRIVATE_KEY,
@@ -7,10 +5,6 @@ import {
   publicClient,
   tokenBalance
 } from '../e2e-chain'
-import { openAccountFromSidebar } from '../e2e-page'
-import { depositUsdc } from '../bank/bank-integrated-helpers'
-import { getLendingOffer, lenderDeposits, totalOfferings } from './community-credit-chain'
-import { lendToRound, openRound, publishCreditCall } from './community-credit-page'
 import {
   contractAddress,
   createdEvent,
@@ -27,6 +21,12 @@ import {
   successfulReceipt,
   usdc
 } from './community-credit-integrated-helpers'
+import { expect, test } from '../fixtures/integrated'
+import { getLendingOffer, lenderDeposits, totalOfferings } from './community-credit-chain'
+import { lendToRound, openRound, publishCreditCall } from './community-credit-page'
+import { depositUsdc } from '../bank/bank-integrated-helpers'
+import { openAccountFromSidebar } from '../e2e-page'
+import { parseUnits } from 'viem'
 
 test.describe('G4 integrated Community Credit lifecycle', { tag: '@integrated' }, () => {
   test.setTimeout(300_000)
@@ -72,7 +72,7 @@ test.describe('G4 integrated Community Credit lifecycle', { tag: '@integrated' }
     })
     expect(offerCreated).toHaveLength(1)
     expect(offerCreated[0]?.args).toMatchObject({ fundingTarget: target, token: usdc })
-    const createHash = offerCreated[0]!.transactionHash
+    const createHash = offerCreated[0].transactionHash
     await successfulReceipt(createHash, E2E_OWNER, fixedReturn)
     await expectPersistedRound(team.teamId, name, purpose)
 
@@ -90,7 +90,7 @@ test.describe('G4 integrated Community Credit lifecycle', { tag: '@integrated' }
     })
     expect(lent).toHaveLength(1)
     expect(lent[0]?.args.amount).toBe(target)
-    const lendHash = lent[0]!.transactionHash
+    const lendHash = lent[0].transactionHash
     await successfulReceipt(lendHash, E2E_MEMBER, fixedReturn)
     expect(
       await publicClient.getLogs({
@@ -139,7 +139,7 @@ test.describe('G4 integrated Community Credit lifecycle', { tag: '@integrated' }
     expect(distributed[0]?.args.totalAmount).toBe(repayment)
     expect(paid).toHaveLength(1)
     expect(paid[0]?.args.amount).toBe(repayment)
-    const repayHash = distributed[0]!.transactionHash
+    const repayHash = distributed[0].transactionHash
     await successfulReceipt(repayHash, E2E_OWNER, bank)
     expect(await tokenBalance(usdc, E2E_MEMBER)).toBe(memberStartingBalance - target + repayment)
     expect(await tokenBalance(usdc, bank)).toBe(bankStartingBalance + parseUnits('4', 6))
@@ -193,7 +193,7 @@ test.describe('G4 integrated Community Credit lifecycle', { tag: '@integrated' }
       fromBlock: fromBlock + 1n
     })
     expect(created).toHaveLength(1)
-    const createHash = created[0]!.transactionHash
+    const createHash = created[0].transactionHash
     await successfulReceipt(createHash, E2E_OWNER, fixedReturn)
     await expectPersistedRound(team.teamId, name, purpose)
 
@@ -210,7 +210,7 @@ test.describe('G4 integrated Community Credit lifecycle', { tag: '@integrated' }
       fromBlock: lendFromBlock + 1n
     })
     expect(lent).toHaveLength(1)
-    const lendHash = lent[0]!.transactionHash
+    const lendHash = lent[0].transactionHash
     await successfulReceipt(lendHash, E2E_MEMBER, fixedReturn)
     expect(await tokenBalance(usdc, E2E_MEMBER)).toBe(memberStartingBalance - deposit)
     expect(await tokenBalance(usdc, fixedReturn)).toBe(creditStartingBalance + deposit)
@@ -250,7 +250,7 @@ test.describe('G4 integrated Community Credit lifecycle', { tag: '@integrated' }
     expect(refunded[0]?.args.amount).toBe(deposit)
     expect(distributed).toHaveLength(1)
     expect(distributed[0]?.args.totalAmount).toBe(deposit)
-    const refundHash = distributed[0]!.transactionHash
+    const refundHash = distributed[0].transactionHash
     await successfulReceipt(refundHash, E2E_OWNER, fixedReturn)
     expect(await tokenBalance(usdc, E2E_MEMBER)).toBe(memberStartingBalance)
     expect(await tokenBalance(usdc, fixedReturn)).toBe(creditStartingBalance)

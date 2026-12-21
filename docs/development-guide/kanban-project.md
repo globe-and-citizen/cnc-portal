@@ -8,7 +8,7 @@ cross-repository issues. Keep an existing card; add one when missing. Native hie
 Preserve cards in other Projects.
 
 This guide owns field meanings and lifecycle requirements. [AGENTS.md](../../AGENTS.md) requires compliance; the
-[GitHub flow skill](../../.agents/skills/cnc-github-flow/SKILL.md) owns issue creation, hierarchy, publication and closure procedures.
+[CNC GitHub workflow](../../docs/development-guide/github-workflow.md) owns issue creation, hierarchy, publication and closure procedures.
 
 ## Field meanings
 

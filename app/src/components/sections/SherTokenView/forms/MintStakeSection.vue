@@ -9,8 +9,8 @@
           :variant="state.stakeMode === 'add' ? 'solid' : 'ghost'"
           class="justify-center rounded-lg font-semibold"
           data-test="add-mode-button"
-          @click="setStakeMode('add')"
           label="Add %"
+          @click="setStakeMode('add')"
         />
         <UButton
           size="sm"
@@ -19,8 +19,8 @@
           class="justify-center rounded-lg font-semibold"
           data-test="ending-mode-button"
           :disabled="totalSupplyNumber === 0"
-          @click="setStakeMode('ending')"
           label="Ending %"
+          @click="setStakeMode('ending')"
         />
       </div>
     </div>
@@ -28,10 +28,10 @@
       <TwinAmountInputs
         :percentage="state.percentage"
         :amount="state.amount"
-        :inputColor="state.stakeMode === 'add' ? 'primary' : 'neutral'"
-        :minPercentage="state.stakeMode === 'add' ? 0 : stakeConstraints.endingMin"
-        :maxPercentage="state.stakeMode === 'add' ? stakeConstraints.addMax : 100"
-        :disablePercentage="stakeConstraints.addMax === 0 && totalSupplyNumber > 0"
+        :input-color="state.stakeMode === 'add' ? 'primary' : 'neutral'"
+        :min-percentage="state.stakeMode === 'add' ? 0 : stakeConstraints.endingMin"
+        :max-percentage="state.stakeMode === 'add' ? stakeConstraints.addMax : 100"
+        :disable-percentage="stakeConstraints.addMax === 0 && totalSupplyNumber > 0"
         @update:percentage="onPercentageChange"
         @update:amount="onAmountChange"
       />
@@ -40,30 +40,30 @@
       </template>
     </UFormField>
     <MintRecapCard
-      :recipientAddress="recipientAddress"
-      :issuedAmount="recapIssuedAmount"
-      :requestedStakePercentage="
+      :recipient-address="recipientAddress"
+      :issued-amount="recapIssuedAmount"
+      :requested-stake-percentage="
         state.stakeMode === 'ending' ? state.percentage : currentStakePercentage + state.percentage
       "
-      :hasValidationError="!!props.hasValidationError"
+      :has-validation-error="!!props.hasValidationError"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import { formatUnits } from 'viem'
-import { useInvestorTotalSupply, useInvestorBalanceOf } from '@/composables/investor/reads'
+import { type StakeMode, type StakePayload } from '@/types/investor'
 import {
+  TOKEN_DECIMALS,
   computeAmountFromPercentageInput,
   computeIssuedAmountFromAmountInput,
-  computePercentageFromAmountInput,
-  TOKEN_DECIMALS
+  computePercentageFromAmountInput
 } from '@/utils/investors/mintAllocation'
-import { type StakeMode, type StakePayload } from '@/types/investor'
-import TwinAmountInputs from './TwinAmountInputs.vue'
-import MintRecapCard from './MintRecapCard.vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { useInvestorBalanceOf, useInvestorTotalSupply } from '@/composables/investor/reads'
 import { type Address } from 'viem'
+import MintRecapCard from './MintRecapCard.vue'
+import TwinAmountInputs from './TwinAmountInputs.vue'
+import { formatUnits } from 'viem'
 
 const props = defineProps<{
   recipientAddress: Address
@@ -77,10 +77,10 @@ const emit = defineEmits<{
 }>()
 
 // State stores RAW numeric values (or 0 for invalid/empty)
-const state = reactive({
+const state = reactive<Pick<StakePayload, 'amount' | 'percentage' | 'stakeMode'>>({
   amount: 0,
   percentage: 0,
-  stakeMode: 'ending' as StakeMode
+  stakeMode: 'ending'
 })
 
 // Track which field the user last edited

@@ -5,16 +5,16 @@
  * check that the table shows the numbered name and carries the concrete account and contract with the
  * account when the row is clicked through to the trial balance.
  */
-import { afterEach, beforeEach, describe, it, expect } from 'vitest'
-import { flushPromises } from '@vue/test-utils'
-import { NETWORK } from '@/constant'
-import { renderWithProviders } from '@/tests/mocks'
-import LedgerTable from '../LedgerTable.vue'
-import { LEDGER_COLUMNS } from '@/utils/accounting/ledgerColumns'
-import { journalLedgerRows } from '@/utils/accounting/journalLedgerPresenter'
-import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
-import { accountFor } from '@/utils/accounting/accountRegistry'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import { LEDGER_COLUMNS } from '@/utils/accounting/ledgerColumns'
+import LedgerTable from '../LedgerTable.vue'
+import { NETWORK } from '@/constant'
+import { accountFor } from '@/utils/accounting/accountRegistry'
+import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
+import { flushPromises } from '@vue/test-utils'
+import { journalLedgerRows } from '@/utils/accounting/journalLedgerPresenter'
+import { renderWithProviders } from '@/tests/mocks'
 
 const BANK_1 = '0x1111111111111111111111111111111111111111'
 const BANK_2 = '0x2222222222222222222222222222222222222222'
@@ -43,7 +43,7 @@ function deposit(
     timestamp,
     useCase: 'UC-BANK-02',
     debit: 'Cash — Bank',
-    debitInstance: instance as `0x${string}`,
+    debitInstance: instance,
     credit: 'Service Revenue',
     token: 'usdc',
     rawAmount: '100000000',
@@ -86,7 +86,7 @@ describe('General ledger — redeployed pocket', () => {
     // Both deployments share the account, so the click must say which contract it is.
     const links = wrapper.findAll('[data-test="ledger-account-link-Cash — Bank"]')
     expect(links).toHaveLength(2)
-    await links[1]!.trigger('click')
+    await links[1].trigger('click')
     expect(wrapper.emitted('accountSelect')?.[0]).toEqual([
       'Cash — Bank',
       BANK_2,
@@ -111,13 +111,13 @@ describe('General ledger — redeployed pocket', () => {
 
     const hashes = wrapper.findAll('[data-test="ledger-tx-hash"]')
     expect(hashes).toHaveLength(2)
-    expect(hashes[0]!.text()).toBe('0xaaaa...aaaa')
-    expect(hashes[0]!.attributes('title')).toBe(TX_HASH)
-    expect(hashes[0]!.attributes('href')).toBe(`${EXPLORER_URL}/tx/${TX_HASH}`)
-    expect(hashes[0]!.attributes('target')).toBe('_blank')
-    expect(hashes[0]!.attributes('rel')).toBe('noopener noreferrer')
-    expect(hashes[1]!.text()).toBe('—')
-    expect(hashes[1]!.attributes('href')).toBeUndefined()
+    expect(hashes[0].text()).toBe('0xaaaa...aaaa')
+    expect(hashes[0].attributes('title')).toBe(TX_HASH)
+    expect(hashes[0].attributes('href')).toBe(`${EXPLORER_URL}/tx/${TX_HASH}`)
+    expect(hashes[0].attributes('target')).toBe('_blank')
+    expect(hashes[0].attributes('rel')).toBe('noopener noreferrer')
+    expect(hashes[1].text()).toBe('—')
+    expect(hashes[1].attributes('href')).toBeUndefined()
   })
 
   it('resizes every General Ledger column, with reset and keyboard controls', async () => {

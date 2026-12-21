@@ -7,8 +7,8 @@
   <!-- Inline form to add new admin -->
   <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
     <form
-      @submit.prevent="submitAdminChange(newAdminAddress as `0x${string}`, 'addAdmin')"
       class="mb-4 flex items-center space-x-2"
+      @submit.prevent="submitAdminChange(newAdminAddress as `0x${string}`, 'addAdmin')"
     >
       <UInput
         v-model="newAdminAddress"
@@ -50,11 +50,11 @@
       <template #action-cell="{ row: { original: row } }">
         <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
           <UButton
-            @click="submitAdminChange(row.admin, 'removeAdmin')"
             size="xs"
             color="error"
             label="Remove"
             :disabled="archivedDisabled"
+            @click="submitAdminChange(row.admin, 'removeAdmin')"
           />
         </TeamArchivedTooltip>
       </template>
@@ -67,15 +67,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-import { useReadContract } from '@wagmi/vue'
-import { useContractWritesV3 } from '@/composables/contracts/useContractWritesV3'
-import type { TeamContract } from '@/types'
+import type { Address } from 'viem'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import type { TeamContract } from '@/types'
 import { adCampaignManagerAbi } from '@/artifacts/abi/generated'
-import type { Address } from 'viem'
+import { useContractWritesV3 } from '@/composables/contracts/useContractWritesV3'
+import { useReadContract } from '@wagmi/vue'
 const toast = useToast()
 
 const props = defineProps<{
@@ -88,7 +88,7 @@ const isLoading = computed(() => loadingRemoveAdmin.value || loadingAddAdmin.val
 // State for new admin address
 const newAdminAddress = ref('')
 
-const managerAddress = computed(() => (props.manager?.address || '') as Address)
+const managerAddress = computed(() => props.manager?.address || '')
 
 const {
   mutate: addAdmin,
@@ -110,11 +110,7 @@ const {
   functionName: 'removeAdmin'
 })
 
-const {
-  data: admins,
-  refetch: executeGetAdminList,
-  error: errorGetAdminList
-} = useReadContract({
+const { data: admins, error: errorGetAdminList } = useReadContract({
   functionName: 'getAdminList',
   address: managerAddress,
   abi: adCampaignManagerAbi
@@ -149,7 +145,6 @@ function submitAdminChange(adminAddress: Address, action: string) {
       {
         onSuccess: () => {
           toast.add({ title: 'Admin removed successfully', color: 'success' })
-          executeGetAdminList()
         }
       }
     )
@@ -160,7 +155,6 @@ function submitAdminChange(adminAddress: Address, action: string) {
         onSuccess: () => {
           toast.add({ title: 'Admin added successfully', color: 'success' })
           newAdminAddress.value = ''
-          executeGetAdminList()
         }
       }
     )

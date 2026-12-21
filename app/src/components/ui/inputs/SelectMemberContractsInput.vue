@@ -1,23 +1,23 @@
 <template>
   <div
+    ref="formRef"
     class="relative"
     :class="isFetching ? 'animate-pulse' : ''"
-    ref="formRef"
     data-test="member-contracts-input"
     :data-loading="isFetching || undefined"
   >
     <UFieldGroup :data-test="`member-contracts-input`" class="w-full">
       <UInput
-        v-model="input.name"
         ref="nameInput"
+        v-model="input.name"
         placeholder="Name"
         :data-test="`member-contracts-name-input`"
         :disabled="disabled"
         class="w-28"
       />
       <UInput
-        v-model="input.address"
         ref="addressInput"
+        v-model="input.address"
         placeholder="Address"
         :data-test="`member-contracts-address-input`"
         :disabled="disabled"
@@ -56,14 +56,13 @@
  * @model input - Two-way bound object: { name: string, address: string }
  */
 
-import { ref, useTemplateRef, computed } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
+import SelectContractResults from '@/components/ui/inputs/SelectContractResults.vue'
+import SelectMemberResults from '@/components/ui/inputs/SelectMemberResults.vue'
+import { contractsInUse } from '@/utils/safe/teamSafes'
+import { filterDirectoryItems } from '@/utils/teams/search'
 import { useTeamStore } from '@/stores'
 import { watchDebounced } from '@vueuse/core'
-import SelectMemberResults from '@/components/ui/inputs/SelectMemberResults.vue'
-import SelectContractResults from '@/components/ui/inputs/SelectContractResults.vue'
-import type { Member, TeamContract } from '@/types'
-import { filterDirectoryItems } from '@/utils/teams/search'
-import { contractsInUse } from '@/utils/safe/teamSafes'
 
 const props = defineProps<{ disabled?: boolean }>()
 
@@ -97,12 +96,12 @@ const contracts = computed(() =>
 
 const filteredMembers = computed(() => {
   if (!members.value.length) return []
-  return filterDirectoryItems(members.value, input.value) as Member[]
+  return filterDirectoryItems(members.value, input.value)
 })
 
 const filteredContracts = computed(() => {
   if (!contracts.value.length) return []
-  return filterDirectoryItems(contracts.value, input.value) as TeamContract[]
+  return filterDirectoryItems(contracts.value, input.value)
 })
 
 const selecting = ref(false)

@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { toValue } from 'vue'
-import externalApiClient from '@/lib/external.axios'
 import type { SafeIncomingTransfer, SafeTransaction } from '@/types/safe'
-import { useQueryFn, useQueryClientFn } from '@/tests/mocks/composables.mock'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useQueryClientFn, useQueryFn } from '@/tests/mocks/composables.mock'
+import externalApiClient from '@/lib/external.axios'
 import { mockWagmiCore } from '@/tests/mocks/wagmi.vue.mock'
 import { queueSafeRead } from '../safe.readQueue'
+import { toValue } from 'vue'
 
 const LOWERCASE_SAFE_ADDRESS = '0x0557f280d9da274254e85ee70c2936694e494275'
 const CHECKSUM_SAFE_ADDRESS = '0x0557F280D9DA274254e85Ee70c2936694e494275'
@@ -61,7 +61,7 @@ describe('safe queries', () => {
     const result = await capturedQuery<SafeIncomingTransfer>().queryFn({
       signal: new AbortController().signal
     })
-    expect(result[0]!.tokenInfo).toMatchObject({
+    expect(result[0].tokenInfo).toMatchObject({
       address: SECOND_LOWERCASE_SAFE_ADDRESS,
       decimals: 6,
       symbol: 'ASSET',

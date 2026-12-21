@@ -79,28 +79,28 @@
       :entries="drilldownEntries"
       :all-entries="accounting.journal.value"
       :balance="drilldownBalance"
-      columns-storage-key="cnc-accounting-income-drilldown-columns-v1"
+      columns-storage-key="cnc-accounting-income-drilldown-columns-v2"
       @export="onDrilldownExport"
     />
   </div>
 </template>
 
 <script setup lang="ts">
+import { type Range, defaultValueForMode, isAllTimeRange } from '@/utils/dates/picker'
+import { type StatementLineView, presentIncome } from '@/utils/accounting/presenter'
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import DatePicker from '@/components/ui/DatePicker.vue'
 import AccountingExportBar from '@/components/sections/AccountingView/AccountingExportBar.vue'
-import StatementLine from '@/components/sections/AccountingView/StatementLine.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import LedgerDrilldownModal from '@/components/sections/AccountingView/LedgerDrilldownModal.vue'
-import { defaultValueForMode, isAllTimeRange, type Range } from '@/utils/dates/picker'
+import StatementLine from '@/components/sections/AccountingView/StatementLine.vue'
 import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
-import { useSectionExport } from '@/composables/accounting/useSectionExport'
 import { useLedgerDrilldown } from '@/composables/accounting/useLedgerDrilldown'
-import { presentIncome, type StatementLineView } from '@/utils/accounting/presenter'
+import { useRoute } from 'vue-router'
+import { useSectionExport } from '@/composables/accounting/useSectionExport'
 
 // Reporting period (range mode) — defaults to "All time".
 const period = ref<Range>(defaultValueForMode('range') as Range)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-income-period`
+const periodStorageKey = `cnc-accounting-${String(useRoute().params.id)}-income-period`
 
 const accounting = useAccountingContext()
 const income = computed(() =>

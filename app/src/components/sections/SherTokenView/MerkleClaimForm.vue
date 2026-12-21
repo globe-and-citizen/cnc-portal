@@ -43,8 +43,8 @@
             :loading="claim.isPending.value"
             :disabled="!userAmount || !userProof || claim.isPending.value || !migrationData"
             color="success"
-            @click="onClaim"
             data-test="claim-button"
+            @click="onClaim"
           >
             Claim shares
           </UButton>
@@ -55,11 +55,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { type Address, type Hex, formatUnits } from 'viem'
+import type { InvestorMigration } from '@/queries/investorMigration.queries'
+import { computed } from 'vue'
 import { useClaimMigrationMutation } from '@/composables/investor/useClaimMigration'
 import { useToast } from '@nuxt/ui/composables'
-import type { InvestorMigration } from '@/queries/investorMigration.queries'
 
 interface Props {
   investorAddress: Address
@@ -90,7 +90,7 @@ const formattedUserAmount = computed(() => {
   return formatUnits(BigInt(userAmount.value), 6)
 })
 
-const onClaim = async () => {
+const onClaim = () => {
   if (!userProof.value || !userAmount.value) {
     toast.add({
       title: 'Error',

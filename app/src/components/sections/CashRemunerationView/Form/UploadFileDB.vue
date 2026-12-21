@@ -11,9 +11,9 @@
         <div
           class="flex cursor-pointer flex-col items-center gap-4 rounded-lg border-2 border-dashed border-gray-400 p-6 dark:border-gray-500"
           :class="{ 'pointer-events-none opacity-50': isUploading || disabled }"
-          @click="open()"
           data-test="upload-zone"
           :data-disabled="isUploading || disabled || undefined"
+          @click="open()"
         >
           <div class="flex flex-col items-center text-gray-500">
             <p>Add Screenshot or File</p>
@@ -43,9 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import * as z from 'zod'
-import FilePreviewGallery from './FilePreviewGallery.vue'
 import {
   ACCEPTED_FILE_TYPES,
   ALLOWED_DOCUMENT_EXTENSIONS,
@@ -53,9 +51,11 @@ import {
   ALLOWED_IMAGE_MIMETYPES,
   ALLOWED_MIMETYPES,
   MAX_FILES,
-  createFileSchema,
-  type PreviewFile
+  type PreviewFile,
+  createFileSchema
 } from '@/types/upload'
+import { computed, ref } from 'vue'
+import FilePreviewGallery from './FilePreviewGallery.vue'
 
 /** Props **/
 interface Props {

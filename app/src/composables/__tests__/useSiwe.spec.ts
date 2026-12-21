@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { setActivePinia, createPinia } from 'pinia'
-import { flushPromises } from '@vue/test-utils'
-import { UserRejectedRequestError, SwitchChainError } from 'viem'
 import { AxiosError, AxiosHeaders } from 'axios'
+import { SwitchChainError, UserRejectedRequestError } from 'viem'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { flushPromises } from '@vue/test-utils'
 
 vi.unmock('@/stores/user')
 
@@ -16,18 +16,18 @@ vi.mock('@/api/user.api', () => ({
 vi.mock('@/api/auth.api', () => ({
   siweAuth: vi.fn()
 }))
+import * as authApi from '@/api/auth.api'
+import * as userApi from '@/api/user.api'
+import * as wagmiCore from '@wagmi/core'
 import {
-  useSiweMutation,
-  WalletConnectRejectedError,
   ChainSwitchRejectedError,
-  SignatureRejectedError
+  SignatureRejectedError,
+  WalletConnectRejectedError,
+  useSiweMutation
 } from '@/composables/useSiwe'
-import { useMutationFn, smartUseMutation } from '@/tests/mocks'
+import { mockLog, smartUseMutation, useMutationFn } from '@/tests/mocks'
 import { mockToast } from '@/tests/mocks/store.mock'
 import router from '@/router'
-import * as userApi from '@/api/user.api'
-import * as authApi from '@/api/auth.api'
-import * as wagmiCore from '@wagmi/core'
 
 const mockRouterPush = vi.mocked(router.push)
 const ADDRESS = '0x1234567890123456789012345678901234567890'
@@ -72,6 +72,7 @@ describe('useSiweMutation', () => {
     setActivePinia(createPinia())
     localStorage.removeItem('authToken')
     useMutationFn.mockImplementation(smartUseMutation)
+    mockRouterPush.mockResolvedValue(undefined)
     vi.mocked(wagmiCore.getConnection).mockReturnValue(connectedReturn)
     vi.mocked(wagmiCore.connect).mockResolvedValue(undefined as never)
     vi.mocked(wagmiCore.switchChain).mockResolvedValue(undefined as never)
@@ -109,6 +110,18 @@ describe('useSiweMutation', () => {
     })
     expect(userApi.getUser).toHaveBeenCalledWith(ADDRESS, 'jwt.token')
     expect(mockRouterPush).toHaveBeenCalledWith('/teams')
+  })
+
+  it('keeps the confirmed session when navigation fails', async () => {
+    const error = new Error('Navigation failed')
+    mockRouterPush.mockRejectedValueOnce(error)
+    const { mutateAsync } = useSiweMutation()
+
+    await mutateAsync()
+    await flushPromises()
+
+    expect(localStorage.getItem('authToken')).toBe('jwt.token')
+    expect(mockLog.error).toHaveBeenCalledWith('Failed to navigate after sign-in', error)
   })
 
   it('[AC-US-AUTH-001-04] binds the wallet address, nonce, chain, domain, URI and version', async () => {

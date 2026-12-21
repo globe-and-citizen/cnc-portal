@@ -126,17 +126,16 @@
 </template>
 
 <script setup lang="ts">
-import { sumFiatValues } from '@/utils/currency/valuation'
-import { useTeamStore } from '@/stores/teamStore'
-import { useCurrencyStore } from '@/stores'
-import { computed } from 'vue'
-import { useContractBalance } from '@/composables/useContractBalance'
-import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
-import { getSafeValuedFiatTotal } from '@/utils/safe/portfolio'
 import CashOutAllAction from '@/components/sections/DashboardView/CashOutAllAction.vue'
-import type { Address } from 'viem'
+import { computed } from 'vue'
 import { formatCurrency } from '@/utils/format'
 import { formatCurrencyShort } from '@/utils/currency/display'
+import { getSafeValuedFiatTotal } from '@/utils/safe/portfolio'
+import { sumFiatValues } from '@/utils/currency/valuation'
+import { useContractBalance } from '@/composables/useContractBalance'
+import { useCurrencyStore } from '@/stores'
+import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
+import { useTeamStore } from '@/stores/teamStore'
 
 const teamStore = useTeamStore()
 const currencyStore = useCurrencyStore()
@@ -148,12 +147,12 @@ const expenseAddress = computed(() => teamStore.getContractAddressByType('Expens
 const cashRemAddress = computed(() => teamStore.getContractAddressByType('CashRemunerationEIP712'))
 
 // Balances
-const bankBalance = useContractBalance(bankAddress as unknown as Address)
+const bankBalance = useContractBalance(bankAddress)
 const safeBalance = useGetSafeBalancesQuery({
   pathParams: { safeAddress, fiatCode: () => currencyStore.localCurrency.code }
 })
-const expenseBalance = useContractBalance(expenseAddress as unknown as Address)
-const cashRemBalance = useContractBalance(cashRemAddress as unknown as Address)
+const expenseBalance = useContractBalance(expenseAddress)
+const cashRemBalance = useContractBalance(cashRemAddress)
 
 const safeTotal = computed(() =>
   safeAddress.value ? (getSafeValuedFiatTotal(safeBalance.data.value) ?? null) : 0

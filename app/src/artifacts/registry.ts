@@ -17,7 +17,7 @@ import registryJson from './version-registry.json'
  * single composable keeps using the current ABI. See composables/contracts/README.md.
  */
 
-export type FolderVersion = keyof typeof registryJson.folders & string
+export type FolderVersion = keyof typeof registryJson.folders
 
 // Folders oldest-first (v1, v2, …).
 const FOLDERS = Object.keys(registryJson.folders).sort(

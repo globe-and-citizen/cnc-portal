@@ -1,9 +1,9 @@
-import { describe, it, expect } from 'vitest'
-import type { Address } from 'viem'
-import type { TeamContract, ContractType } from '@/types/teamContract'
-import type { CncAccountingInput } from '@/utils/accounting/assemble'
+import type { ContractType, TeamContract } from '@/types/teamContract'
+import { describe, expect, it } from 'vitest'
 import { usdAmountToNumber, usdRateToNumber } from '@/utils/accounting/monetaryAmount'
 import { ADDR } from './fixtures'
+import type { Address } from 'viem'
+import type { CncAccountingInput } from '@/utils/accounting/assemble'
 import { assembleAccounting } from './assembleAccounting'
 
 const ROUTER = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
@@ -16,7 +16,7 @@ const CONTRACTS: TeamContract[] = (
     ['Safe', ADDR.safe],
     ['SafeDepositRouter', ROUTER]
   ] as [ContractType, string][]
-).map(([type, address]) => ({ type, address: address as Address, deployer: DEPLOYER, admins: [] }))
+).map(([type, address]) => ({ type, address: address, deployer: DEPLOYER, admins: [] }))
 
 const BASE: CncAccountingInput = {
   contracts: CONTRACTS,
@@ -73,7 +73,7 @@ describe('SHER accrual valuation at the current multiplier', () => {
     // weeks value alike — 50 SHER is 50 SHER whenever it was earned, only its USD
     // worth follows the current rate.
     for (const accrual of accruals) {
-      const line = accrual.lines[0]!
+      const line = accrual.lines[0]
       expect(line.movement?.token).toBe('sher')
       expect(usdRateToNumber(line.movement!.rate)).toBeCloseTo(1 / 6, 6)
       expect(usdAmountToNumber(line.debit ?? line.credit ?? 0n)).toBeCloseTo(50 / 6, 4)

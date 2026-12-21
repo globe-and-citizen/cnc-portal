@@ -33,20 +33,20 @@
         <UButton
           :color="isArchived ? 'success' : 'error'"
           data-test="archive-team-button"
-          @click="isArchived ? unarchiveTeam() : archiveTeam()"
           :loading="teamIsUpdating"
           :disabled="teamIsUpdating"
           :label="isArchived ? 'Unarchive' : 'Archive'"
+          @click="isArchived ? unarchiveTeam() : archiveTeam()"
         />
-        <UButton color="primary" variant="outline" @click="open = false" label="Cancel" />
+        <UButton color="primary" variant="outline" label="Cancel" @click="open = false" />
       </div>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { Team } from '@/types/team'
+import { computed } from 'vue'
 import { useTeamStore } from '@/stores'
 import { useUpdateTeamMutation } from '@/queries/team.queries'
 

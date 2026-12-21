@@ -109,25 +109,25 @@
       :entries="drilldownEntries"
       :all-entries="accounting.journal.value"
       :balance="drilldownBalance"
-      columns-storage-key="cnc-accounting-drilldown-columns-v1"
+      columns-storage-key="cnc-accounting-drilldown-columns-v2"
       @export="onDrilldownExport"
     />
   </div>
 </template>
 
 <script setup lang="ts">
+import type { TableColumn, TableRow } from '@nuxt/ui'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import type { TableColumn, TableRow } from '@nuxt/ui'
-import DatePicker from '@/components/ui/DatePicker.vue'
+import type { Account } from '@/utils/accounting/types'
 import AccountingExportBar from '@/components/sections/AccountingView/AccountingExportBar.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import LedgerDrilldownModal from '@/components/sections/AccountingView/LedgerDrilldownModal.vue'
 import { defaultValueForMode } from '@/utils/dates/picker'
-import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
-import { useSectionExport } from '@/composables/accounting/useSectionExport'
-import { useLedgerDrilldown } from '@/composables/accounting/useLedgerDrilldown'
-import type { Account } from '@/utils/accounting/types'
 import { presentTrial } from '@/utils/accounting/presenter'
+import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
+import { useLedgerDrilldown } from '@/composables/accounting/useLedgerDrilldown'
+import { useSectionExport } from '@/composables/accounting/useSectionExport'
 
 interface TrialTableRow {
   /** Canonical concrete account. Absent only on the total row. */
@@ -155,7 +155,8 @@ const REDEPLOY_HINT =
 // Point-in-time "as of" date (date mode) — defaults to end of today. The trial
 // balance is rebuilt from the slice of entries up to this date.
 const asOf = ref<Date>(defaultValueForMode('date') as Date)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-trial-asof`
+const route = useRoute()
+const periodStorageKey = `cnc-accounting-${String(route.params.id)}-trial-asof`
 
 const accounting = useAccountingContext()
 const trial = computed(() => presentTrial(accounting.journal.value, asOf.value))
@@ -214,7 +215,6 @@ function openDrilldown(row: TrialTableRow): void {
   openFor(row.account, value, row.label)
 }
 
-const route = useRoute()
 const router = useRouter()
 
 /**
@@ -252,7 +252,7 @@ watch(
     delete query.account
     delete query.instance
     delete query.accountId
-    router.replace({ query })
+    return router.replace({ query })
   },
   { immediate: true }
 )

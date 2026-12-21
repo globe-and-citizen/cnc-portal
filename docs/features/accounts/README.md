@@ -110,7 +110,7 @@ Runs of at least three consecutive missing criteria use inclusive ranges with fu
 | US-BANK-002 | ✅ Integrated | ⚠️ 11/13        | `AC-US-BANK-002-01`, `AC-US-BANK-002-02`                                          |
 | US-BANK-003 | ✅ Integrated | ⚠️ 8/10 met     | `AC-US-BANK-003-08`, `AC-US-BANK-003-09`                                          |
 | US-BANK-004 | 🚧 Partial    | ⚠️ 6/8          | `AC-US-BANK-004-01`, `AC-US-BANK-004-02`                                          |
-| US-EXP-001  | ✅ Integrated | ⚠️ 13/15        | `AC-US-EXP-001-01`, `AC-US-EXP-001-02`                                            |
+| US-EXP-001  | ✅ Integrated | ⚠️ 15/17        | `AC-US-EXP-001-01`, `AC-US-EXP-001-02`                                            |
 | US-EXP-002  | 🚧 Partial    | ⚠️ 12/16        | `AC-US-EXP-002-01`, `AC-US-EXP-002-02`, `AC-US-EXP-002-07`, `AC-US-EXP-002-09`    |
 | US-EXP-003  | ✅ Integrated | ✅ 9/9          | —                                                                                 |
 | US-EXP-004  | ✅ Integrated | ⚠️ 13/14 met    | `AC-US-EXP-004-13`                                                                |
@@ -486,6 +486,8 @@ remain as recorded above.
 - [x] `AC-US-EXP-001-07` The signed Expense Account must match the company's current Expense Account. _(API)_
 - [x] `AC-US-EXP-001-14` A new approval offers the native asset and only product-recognized ERC-20 assets enabled by the current Expense
       Account contract.
+- [x] `AC-US-EXP-001-16` The owner can add an optional memo explaining an approval; company members see it with the approval, and it never
+      appears in Accounting.
 
 ##### Edge & Error Cases
 
@@ -496,6 +498,7 @@ remain as recorded above.
 - [x] `AC-US-EXP-001-12` An approval end date must be later than its start date.
 - [x] `AC-US-EXP-001-13` A custom-frequency approval requires a positive period length.
 - [x] `AC-US-EXP-001-15` An unavailable token-support read prevents an ERC-20 approval instead of relying on a fixed token list.
+- [x] `AC-US-EXP-001-17` An approval memo longer than 500 characters is rejected without creating the approval.
 
 #### Test Coverage
 
@@ -519,6 +522,9 @@ remain as recorded above.
 | `AC-US-EXP-001-13`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
 | `AC-US-EXP-001-14`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
 | `AC-US-EXP-001-15`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
+| `AC-US-EXP-001-16`   | `PS-BACKEND`        | Frontend + Backend       | ✅ Met          |
+| `AC-US-EXP-001-16`   | `PS-FRONTEND`       | Frontend + Backend       | ✅ Met          |
+| `AC-US-EXP-001-17`   | `PS-BACKEND`        | Backend                  | ✅ Met          |
 
 **Accounting:** Creating an approval moves no money and creates no journal entry. A later spend owns the accounting operation.
 
@@ -659,6 +665,11 @@ remain as recorded above.
 | `AC-US-EXP-003-08`   | `PS-BROWSER`          | Mocked browser                       | ✅ Met |
 | `AC-US-EXP-003-09`   | `PS-FRONTEND`         | Frontend                             | ✅ Met |
 
+Owner activation and deactivation are transactions on the approval's signing Expense Account. The API creates signed approvals and reads
+back their state; it does not accept a direct status update. The retired `PATCH /expense/:id` endpoint returns HTTP 404 for authenticated
+callers, including the owner. Availability is derived from the registered signing contract's usage and active state together with chain
+time, so a stale stored terminal status does not override current readback.
+
 **Accounting:** Changing an approval's active state moves no money and creates no journal entry.
 
 **Dependencies:** US-EXP-001
@@ -719,7 +730,8 @@ remain as recorded above.
 | `AC-US-EXP-004-03`   | `PS-FRONTEND`              | Mocked browser + Frontend           | ✅ Met     |
 | `AC-US-EXP-004-04`   | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend           | ✅ Met     |
 | `AC-US-EXP-004-05`   | `PS-BROWSER`               | Mocked browser                      | ✅ Met     |
-| `AC-US-EXP-004-06`   | `PS-BROWSER`               | Mocked browser                      | ✅ Met     |
+| `AC-US-EXP-004-06`   | `PS-BROWSER`               | Mocked browser + Backend            | ✅ Met     |
+| `AC-US-EXP-004-06`   | `PS-BACKEND`               | Mocked browser + Backend            | ✅ Met     |
 | `AC-US-EXP-004-07`   | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
 | `AC-US-EXP-004-08`   | `PS-BROWSER`               | Mocked browser                      | ✅ Met     |
 | `AC-US-EXP-004-09`   | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
@@ -1477,7 +1489,9 @@ generic table dictionary. This is a compile-time boundary; it does not claim val
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `fcc6f3c18d73110697497451a97c3331a1646b5c`
+**Implementation evidence reviewed against:** `4b49886c8e8e3b059846ca43b18fd712947c5c47`
+
+- [`AddressTooltip.vue`](../../../app/src/components/ui/AddressTooltip.vue)
 
 - [Bank deposit modal](../../../app/src/components/sections/BankView/forms/DepositModal.vue),
   [Bank transfer modal](../../../app/src/components/sections/BankView/forms/TransferModal.vue),
@@ -1555,7 +1569,8 @@ generic table dictionary. This is a compile-time boundary; it does not claim val
   [older-generation retirement warning](../../../app/src/components/sections/ContractManagementView/LegacyExpenseApprovalWarning.vue),
   [approval token policy](../../../app/src/utils/expenses/tokenPolicy.ts),
   [approval token amounts and balances](../../../app/src/utils/expenses/model.ts),
-  [Expense API controller](../../../backend/src/controllers/expenseController.ts), and
+  [Expense API controller](../../../backend/src/controllers/expenseController.ts),
+  [Expense API routes](../../../backend/src/routes/expenseRoute.ts), and
   [Expense Account contract](../../../contract/contracts/expense-account/ExpenseAccountEIP712.sol)
 - [Expense component tests](../../../app/src/components/sections/ExpenseAccountView/__tests__),
   [Expense API tests](../../../backend/src/controllers/__tests__/expenseController.test.ts),
@@ -1652,10 +1667,10 @@ answer: with code they load as above, without code one notice that no Safe exist
 is made for them. Like the other queries, that answer lives in the in-memory query cache, so a reload reads the chain again before any
 section starts. Initial reads remain loading during recovery and update without a page reload. Other client errors, cancellation, malformed
 responses and an explicit monthly-quota-exceeded response are not automatically retried. Periodic and explicit refresh remain available.
-There is no shared request queue or provider-wide cooldown. Complete history pagination and contract metadata recovery are retained. The
-Axios client sends the optional `VITE_APP_SAFE_API_KEY` only to GET requests on the direct production Transaction Service. Keys must be
-issued by `developer.safe.global`; staging keys do not establish a production quota. The approval queue identifies rate limiting instead of
-reporting a connection problem. Gateway keeps its own balance cadence. See
+Movement and transaction reads share a queue. Each request follows its own rate-limit retry delay. Complete history pagination and contract
+metadata recovery are retained. The Axios client sends the optional `VITE_APP_SAFE_API_KEY` only to GET requests on the direct production
+Transaction Service. Keys must be issued by `developer.safe.global`; staging keys do not establish a production quota. The approval queue
+identifies rate limiting instead of reporting a connection problem. Gateway keeps its own balance cadence. See
 [Client Data Access](../../implementation/client-data-access/README.md#browser-request-coordination) for recovery and session boundaries.
 
 Confirmed Safe transaction execution and directly executed transfers use one invalidation helper for all Safe service queries and the wallet

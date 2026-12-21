@@ -18,12 +18,11 @@
  * ```
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
-import type { QueryKey, UseQueryOptions, UseMutationOptions } from '@tanstack/vue-query'
-import apiClient from '@/lib/axios'
-import type { MaybeRefOrGetter } from 'vue'
-import { computed, toValue } from 'vue'
 import type { AxiosError, AxiosRequestConfig } from 'axios'
+import type { QueryKey, UseMutationOptions, UseQueryOptions } from '@tanstack/vue-query'
+import { computed, toValue } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import apiClient from '@/lib/axios'
 
 // ============================================================================
 // Types
@@ -124,7 +123,7 @@ export function unwrapParams<T extends Record<string, unknown>>(
 
   const result: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(params)) {
-    result[key] = toValue(value as MaybeRefOrGetter<unknown>)
+    result[key] = toValue(value)
   }
   return result
 }
@@ -145,7 +144,21 @@ export function buildEndpoint<TParams extends BaseQueryParams>(
 
   let url = endpoint
   for (const [key, value] of Object.entries(pathParams)) {
-    url = url.replace(`{${key}}`, String(value ?? ''))
+    let replacement = ''
+    if (value != null) {
+      switch (typeof value) {
+        case 'string':
+        case 'number':
+        case 'boolean':
+        case 'bigint':
+        case 'symbol':
+          replacement = String(value)
+          break
+        default:
+          throw new TypeError(`Path parameter "${key}" must be a scalar value`)
+      }
+    }
+    url = url.replace(`{${key}}`, replacement)
   }
   return url
 }
@@ -270,7 +283,7 @@ export function createMutationHook<TResponse, TParams extends BaseMutationParams
             response = await apiClient.get<TResponse>(url, requestConfig)
             break
           default:
-            throw new Error(`Unsupported HTTP method: ${config.method}`)
+            throw new Error(`Unsupported HTTP method: ${String(config.method)}`)
         }
 
         const data = response.data

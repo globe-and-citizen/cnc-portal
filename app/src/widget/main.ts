@@ -13,14 +13,14 @@
  * compiled Tailwind/Nuxt UI CSS injected as an inline `<style>` so it stays
  * scoped to the widget and never leaks onto (or clashes with) the host page.
  */
-import { createApp, type App, type Component } from 'vue'
-import ui from '@nuxt/ui/vue-plugin'
-import { isAddress, type Address } from 'viem'
-import { z } from 'zod'
+import { type Address, isAddress } from 'viem'
+import { type App, type Component, createApp } from 'vue'
+import type { WidgetPaymentStatus, WidgetToken } from './payment'
 import { SUPPORTED_TOKENS } from '@/constant'
-import type { WidgetPaymentStatus } from './payment'
-import WidgetApp, { type WidgetToken } from './WidgetApp.vue'
+import WidgetApp from './WidgetApp.vue'
 import WidgetMisconfigured from './WidgetMisconfigured.vue'
+import ui from '@nuxt/ui/vue-plugin'
+import { z } from 'zod'
 // `?inline` tells Vite to return the fully compiled CSS as a plain string
 // instead of injecting it into the page's <head> — we inject it ourselves,
 // into the shadow root, a few lines down.
@@ -120,7 +120,7 @@ function readScriptConfig(): { bankAddress: Address; tokenSymbol: string } | und
     console.error(`[CNC Pay] data-bank "${bankAddress}" ${reason}`)
     return undefined
   }
-  return { bankAddress: addressResult.data as Address, tokenSymbol }
+  return { bankAddress: addressResult.data, tokenSymbol }
 }
 
 /**

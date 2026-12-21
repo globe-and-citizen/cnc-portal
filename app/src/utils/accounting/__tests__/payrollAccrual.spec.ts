@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { ADDR, draftUsdValue, makeCtx } from './fixtures'
+import { describe, expect, it } from 'vitest'
 import type { WeeklyClaim } from '@/types/cash-remuneration'
 import { mapPayroll } from '@/utils/accounting/mappers/payroll'
-import { makeCtx, ADDR, draftUsdValue } from './fixtures'
 
 const ctx = makeCtx() // toUsd: native $2, usdc $1, sher $0.50
 
@@ -12,7 +12,7 @@ function claim(over: Partial<WeeklyClaim> = {}): WeeklyClaim {
     status: 'pending',
     weekStart: new Date(1_000_000).toISOString(),
     createdAt: new Date(1_000_000).toISOString(),
-    memberAddress: ADDR.member as `0x${string}`,
+    memberAddress: ADDR.member,
     minutesWorked: 120, // 2h
     wage: { ratePerHour: [{ type: 'usdc', amount: 25 }] },
     claims: [],
@@ -165,5 +165,14 @@ describe('mapPayroll accruals', () => {
     const weekEnd = new Date('2026-06-28T12:00:00Z') // Sunday noon UTC
     expect(entry.timestamp).toBe(Math.floor(weekEnd.getTime() / 1000))
     expect(entry.periodEnd).toBe(Math.floor(weekEnd.getTime() / 1000))
+  })
+  it('uses the submission timestamp when a legacy claim has no usable week start', () => {
+    const submitted = claim({ weekStart: 'unknown', createdAt: '2025-05-01T00:00:00Z' })
+    const [entry] = mapPayroll({ weeklyClaims: [submitted] }, ctx)
+    expect(entry.timestamp).toBe(Date.parse(submitted.createdAt) / 1000)
+    expect(entry.periodEnd).toBeUndefined()
+    const [undated] = mapPayroll({ weeklyClaims: [{ ...submitted, createdAt: '' }] }, ctx)
+    expect(undated.timestamp).toBe(0)
+    expect(mapPayroll({ weeklyClaims: [claim({ minutesWorked: 0 })] }, ctx)).toEqual([])
   })
 })

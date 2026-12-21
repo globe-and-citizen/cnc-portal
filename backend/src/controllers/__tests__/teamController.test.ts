@@ -808,6 +808,26 @@ describe('Team Controller', () => {
       vi.clearAllMocks();
     });
 
+    it.each([
+      {
+        body: { isArchived: true },
+        status: 403,
+        message: 'Unauthorized: Only team owner can archive/unarchive the team',
+      },
+      { body: {}, status: 400, message: 'No fields to update' },
+    ])('rejects an ineligible team update $body', async ({ body, status, message }) => {
+      vi.mocked(prisma.team.findUnique).mockResolvedValueOnce({
+        id: 1,
+        ownerAddress: '0x1111111111111111111111111111111111111111',
+        isArchived: false,
+        members: [{ address: mockOwner.address }],
+      } as never);
+      const response = await request(app).put('/1').send(body);
+      expect(response.status).toBe(status);
+      expect(response.body.message).toBe(message);
+      expect(prisma.team.update).not.toHaveBeenCalled();
+    });
+
     it('[AC-US-COMPANIES-004-06] rejects metadata updates for an unavailable company', async () => {
       vi.spyOn(prisma.team, 'findUnique').mockResolvedValue(null);
 

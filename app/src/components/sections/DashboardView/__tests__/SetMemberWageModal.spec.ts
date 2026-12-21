@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import SetMemberWageModal from '../SetMemberWageModal.vue'
+import { createMockMutationResponse } from '@/tests/mocks'
 import { createTestingPinia } from '@pinia/testing'
 import { defineComponent } from 'vue'
-import SetMemberWageModal from '../SetMemberWageModal.vue'
+import { mount } from '@vue/test-utils'
 import { useSetMemberWageMutation } from '@/queries/wage.queries'
-import { createMockMutationResponse } from '@/tests/mocks'
 
 const mockMember = { address: '0x123', name: 'Alice' }
 const mockTeamId = 1
@@ -150,7 +150,7 @@ describe('SetMemberWageModal', () => {
       ? wrapper.findComponent(StandardStepStub)
       : wrapper.findComponent(OvertimeStepStub)
     const current = step.props('wageData') as WageDataVm
-    await step.vm.$emit('update:wageData', { ...current, ...patch })
+    step.vm.$emit('update:wageData', { ...current, ...patch })
     await wrapper.vm.$nextTick()
   }
 
@@ -192,7 +192,7 @@ describe('SetMemberWageModal', () => {
     await updateWageData(wrapper, { maximumHoursPerWeek: 99 })
     expect(currentWageData(wrapper).maximumHoursPerWeek).toBe(99)
 
-    await wrapper.findComponent(StandardStepStub).vm.$emit('reset')
+    wrapper.findComponent(StandardStepStub).vm.$emit('reset')
     await wrapper.vm.$nextTick()
 
     expect(currentWageData(wrapper).maximumHoursPerWeek).toBe(mockWage.maximumHoursPerWeek)

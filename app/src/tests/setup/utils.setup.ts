@@ -10,13 +10,12 @@ beforeEach(() => {
 // `classifyError` is deliberately left un-mocked: specs assert the message a
 // user actually sees, which is the whole point of routing through the catalog.
 vi.mock('@/lib/logging', async (importOriginal) => {
-  const actual = (await importOriginal()) as Record<string, unknown>
-  const actualLog = (actual.log as Record<string, unknown> | undefined) ?? {}
+  const actual = await importOriginal<typeof import('@/lib/logging')>()
 
   return {
     ...actual,
     log: {
-      ...actualLog,
+      ...actual.log,
       ...mockLog
     }
   }

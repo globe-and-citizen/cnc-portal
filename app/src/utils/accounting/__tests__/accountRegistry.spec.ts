@@ -1,8 +1,8 @@
+import { type JournalEntryDraft, makeJournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
 import { describe, expect, it } from 'vitest'
 import type { Address } from 'viem'
-import { buildAccountRegistry } from '@/utils/accounting/accountRegistry'
-import { makeJournalEntryDraft, type JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
 import { assembleRawAccounting } from './assembleAccounting'
+import { buildAccountRegistry } from '@/utils/accounting/accountRegistry'
 
 const BANK_1 = '0x1111111111111111111111111111111111111111' as Address
 const BANK_2 = '0x2222222222222222222222222222222222222222' as Address
@@ -107,4 +107,13 @@ describe('canonical account registry', () => {
       resolution: 'resolved'
     })
   })
+})
+
+it('retrieves known account IDs and leaves absent deployments outside the registry', () => {
+  const registry = buildAccountRegistry([posting('bank-1', 'Cash — Bank', BANK_1)])
+  const known = registry.resolve('Cash — Bank', BANK_1)
+  expect(registry.get(known.id)).toBe(known)
+  const other = registry.resolve('Cash — Bank', BANK_2)
+  expect(other.contractAddress).toBe(BANK_2)
+  expect(registry.get(other.id)).toBeUndefined()
 })

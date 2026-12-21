@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isActiveOfficerVersion } from '../officerVersion';
+import publicClient from '../viem.config';
+import {
+  isActiveOfficerVersion,
+  resolveOfficerVersion,
+  semverForOfficerBeacon,
+} from '../officerVersion';
 
 vi.mock('../viem.config', () => ({
   default: {
@@ -59,5 +64,22 @@ describe('officerVersion', () => {
     it('returns false for a network with no active generation configured', () => {
       expect(isActiveOfficerVersion('2.0.0', 999)).toBe(false);
     });
+  });
+  it('rejects an out-of-range or overlong semantic version', () => {
+    expect(isActiveOfficerVersion('2.0.0.1')).toBe(false);
+    expect(isActiveOfficerVersion('2.-2.0')).toBe(false);
+  });
+
+  it('leaves the officer version unresolved for an empty beacon storage word', async () => {
+    vi.mocked(publicClient.readContract).mockRejectedValueOnce(new Error('no version'));
+    vi.mocked(publicClient.getStorageAt).mockResolvedValueOnce(
+      ('0x' + '0'.repeat(64)) as `0x${string}`
+    );
+    await expect(
+      resolveOfficerVersion('0x1111111111111111111111111111111111111111')
+    ).resolves.toEqual({ version: null, source: null });
+    expect(
+      semverForOfficerBeacon('0x1111111111111111111111111111111111111111', 99)
+    ).toBeUndefined();
   });
 });

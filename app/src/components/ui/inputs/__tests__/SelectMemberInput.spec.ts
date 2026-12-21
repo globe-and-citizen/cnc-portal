@@ -1,10 +1,10 @@
-import { mount } from '@vue/test-utils'
+import type { Member, User } from '@/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import SelectMemberInput from '../SelectMemberInput.vue'
-import { useGetSearchUsersQuery } from '@/queries'
 import { mockTeamStore } from '@/tests/mocks'
-import type { Member, User } from '@/types'
+import { mount } from '@vue/test-utils'
+import { useGetSearchUsersQuery } from '@/queries'
 
 const TEAM_MEMBER: User = {
   id: 'team-member',
@@ -58,7 +58,7 @@ describe('SelectMemberInput', () => {
     mockTeamStore.currentTeamMeta.data = {
       ...mockTeamStore.currentTeam,
       members: [TEAM_MEMBER as Member]
-    } as typeof mockTeamStore.currentTeamMeta.data
+    }
     vi.mocked(useGetSearchUsersQuery).mockReturnValue({
       data: ref({ users: [TEAM_MEMBER, EXTERNAL_USER] }),
       isFetching: ref(false),

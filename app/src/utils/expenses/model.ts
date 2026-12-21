@@ -1,12 +1,13 @@
 import type {
   BudgetLimit,
-  ExpenseResponse,
   ExpenseApproval,
+  ExpenseResponse,
   TokenBalance,
-  TokenOption
+  TokenOption,
+  TransferData
 } from '@/types'
-import { parseUnits } from 'viem'
 import type { TokenId } from '@/constant'
+import { parseUnits } from 'viem'
 import { productExpenseToken } from './tokenPolicy'
 
 /**
@@ -130,3 +131,17 @@ const getRemainingExpenseBalance = (
 
   return Math.min(contractBalance, remainingBudget)
 }
+
+/** An empty Spend form: no recipient, no amount, USDC selected. */
+export const createDefaultTransferData = (): TransferData => ({
+  address: { name: '', address: '' },
+  token: {
+    symbol: '',
+    balance: 0,
+    tokenId: 'usdc',
+    price: 0,
+    code: 'USD',
+    spendableBalance: 0
+  },
+  amount: '0'
+})

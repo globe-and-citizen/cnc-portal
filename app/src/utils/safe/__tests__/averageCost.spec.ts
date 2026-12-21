@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest'
 import {
+  type AverageCostPosition,
   averageCost,
   enterPosition,
   exitAtAverageCost,
-  realizeExit,
-  type AverageCostPosition
+  realizeExit
 } from '../averageCost'
+import { describe, expect, it } from 'vitest'
 
 const emptyPosition = (): AverageCostPosition => ({ quantity: 0, costUsd: 0, realizedUsd: 0 })
 
@@ -47,5 +47,11 @@ describe('average-cost position', () => {
     enterPosition(position, 1, 3000)
 
     expect(averageCost(position)).toBe(3000)
+  })
+  it('preserves unknown acquisition cost when only part of the position leaves', () => {
+    const position = emptyPosition()
+    enterPosition(position, 3, null)
+    expect(exitAtAverageCost(position, 1)).toBeNull()
+    expect(position).toEqual({ quantity: 2, costUsd: null, realizedUsd: 0 })
   })
 })

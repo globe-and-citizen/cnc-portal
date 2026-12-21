@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
-import { z } from 'zod'
-import type { FormSubmitEvent } from '@nuxt/ui'
 import type { Address, Hex } from 'viem'
-import { useDeployContract } from '@/composables/useContractFunctions'
-import { useUserDataStore } from '@/stores/user'
-import { useTeamStore } from '@/stores'
-import { adCampaignManagerAbi } from '@/artifacts/abi/generated'
-import { CAMPAIGN_BYTECODE } from '@/artifacts/bytecode/adCampaignManager'
-import { useCreateContractMutation } from '@/queries/contract.queries'
-import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { computed, reactive, ref } from 'vue'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
+import { CAMPAIGN_BYTECODE } from '@/artifacts/bytecode/adCampaignManager'
+import type { FormSubmitEvent } from '@nuxt/ui'
+import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { adCampaignManagerAbi } from '@/artifacts/abi/generated'
 import { formatToken } from '@/utils/format'
+import { useCreateContractMutation } from '@/queries/contract.queries'
+import { useDeployContract } from '@/composables/useContractFunctions'
+import { useTeamStore } from '@/stores'
+import { useUserDataStore } from '@/stores/user'
+import { z } from 'zod'
 
 const emit = defineEmits(['close'])
 const toast = useToast()
@@ -27,7 +27,19 @@ const formState = reactive({
 })
 
 const positiveAmount = z.preprocess(
-  (value) => (value == null ? '' : String(value)),
+  (value) => {
+    if (value == null) return ''
+    if (
+      typeof value === 'string' ||
+      typeof value === 'number' ||
+      typeof value === 'bigint' ||
+      typeof value === 'boolean' ||
+      typeof value === 'symbol'
+    ) {
+      return String(value)
+    }
+    return value
+  },
   z
     .string()
     .trim()
@@ -108,7 +120,7 @@ function deployCampaignManager(event: FormSubmitEvent<CampaignManagerDeploymentS
   submissionError.value = null
   deployContract.mutate(
     {
-      bankAddress: event.data.bankAddress as Address,
+      bankAddress: event.data.bankAddress,
       costPerClick: event.data.costPerClick,
       costPerImpression: event.data.costPerImpression
     },

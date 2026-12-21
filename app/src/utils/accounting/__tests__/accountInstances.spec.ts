@@ -1,14 +1,14 @@
-import { describe, expect, it } from 'vitest'
 import type { Address, Hex } from 'viem'
-import type { TeamContract } from '@/types/teamContract'
-import { assembleWithAccountEvidence } from '@/utils/accounting/assemble'
+import { type JournalEntryDraft, makeJournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
 import {
+  type TransactionAccountEvidence,
   knownDeploymentAccounts,
   resolveAccountInstances,
-  transfersFromReceiptLogs,
-  type TransactionAccountEvidence
+  transfersFromReceiptLogs
 } from '@/utils/accounting/accountInstances'
-import { makeJournalEntryDraft, type JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import { describe, expect, it } from 'vitest'
+import type { TeamContract } from '@/types/teamContract'
+import { assembleWithAccountEvidence } from '@/utils/accounting/assemble'
 
 const BANK = '0x1111111111111111111111111111111111111111' as Address
 const BANK_2 = '0x2222222222222222222222222222222222222222' as Address
@@ -54,7 +54,7 @@ function posting(
   })
 }
 
-const topicFor = (address: Address): Hex => `0x${address.slice(2).padStart(64, '0')}` as Hex
+const topicFor = (address: Address): Hex => `0x${address.slice(2).padStart(64, '0')}`
 
 describe('deployment account evidence', () => {
   const accounts = knownDeploymentAccounts(contracts)

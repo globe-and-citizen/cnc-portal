@@ -6,9 +6,9 @@
     :data-loading="isFetching || undefined"
   >
     <UInput
-      type="text"
-      v-model="input"
       ref="inputSearch"
+      v-model="input"
+      type="text"
       placeholder="Search by name or address"
       data-test="member-input"
       :disabled="disabled"
@@ -28,7 +28,6 @@
             <div
               v-for="user in filteredUsers.slice(0, 8)"
               :key="user.address"
-              @click="handleSelectMember(user)"
               class="flex items-center"
               :class="
                 isSafeOwner(user)
@@ -38,6 +37,7 @@
                     : 'cursor-pointer'
               "
               data-test="user-row"
+              @click="handleSelectMember(user)"
             >
               <UTooltip
                 :text="
@@ -74,18 +74,18 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch } from 'vue'
+import type { MemberSelectionScope, User } from '@/types'
+import { computed, ref, watch } from 'vue'
 import { useFocus, watchDebounced } from '@vueuse/core'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
-import type { MemberSelectionScope, User } from '@/types'
-import { useTeamStore } from '@/stores/teamStore'
 import { useGetSearchUsersQuery } from '@/queries'
+import { useTeamStore } from '@/stores/teamStore'
 
 interface Props {
   disabled?: boolean
   showOnFocus?: boolean
   memberScope?: MemberSelectionScope
-  hiddenMembers: User[]
+  hiddenMembers?: User[]
   currentSafeOwners?: string[]
 }
 
@@ -140,7 +140,7 @@ const filteredUsers = computed<User[]>(() => {
   if (props.memberScope === 'team-members') {
     members = teamStore.currentTeamMeta.data?.members ?? []
   } else {
-    members = users.value ? (users.value.users as User[]) : []
+    members = users.value ? users.value.users : []
   }
 
   return members.filter(

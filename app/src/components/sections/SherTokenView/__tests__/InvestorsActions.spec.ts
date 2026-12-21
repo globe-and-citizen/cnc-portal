@@ -1,10 +1,10 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { createTestingPinia } from '@pinia/testing'
-import { nextTick, ref } from 'vue'
-import InvestorsActions from '@/components/sections/SherTokenView/InvestorsActions.vue'
-import type { Address } from 'viem'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockInvestorReads, mockTeamStore } from '@/tests/mocks'
+import { nextTick, ref } from 'vue'
+import type { Address } from 'viem'
+import InvestorsActions from '@/components/sections/SherTokenView/InvestorsActions.vue'
+import { createTestingPinia } from '@pinia/testing'
+import { mount } from '@vue/test-utils'
 
 const DistributeMintActionStub = {
   props: ['tokenSymbol', 'investorsAddress'],
@@ -92,18 +92,14 @@ describe('[US-SHER-001][US-SHER-002][US-SHER-004][US-SHER-005] InvestorsActions.
     const pay = wrapper.findComponent(PayDividendsActionStub)
 
     expect(distribute.props('tokenSymbol')).toBe('SHER')
-    expect(distribute.props('investorsAddress')).toBe(
-      '0x2222222222222222222222222222222222222222' as Address
-    )
+    expect(distribute.props('investorsAddress')).toBe('0x2222222222222222222222222222222222222222')
 
     expect(mint.props('tokenSymbol')).toBe('SHER')
 
     expect(pay.props('tokenSymbol')).toBe('SHER')
     expect(pay.props('shareholdersCount')).toBe(2)
-    expect(pay.props('investorsAddress')).toBe(
-      '0x2222222222222222222222222222222222222222' as Address
-    )
-    expect(pay.props('bankAddress')).toBe('0x1111111111111111111111111111111111111111' as Address)
+    expect(pay.props('investorsAddress')).toBe('0x2222222222222222222222222222222222222222')
+    expect(pay.props('bankAddress')).toBe('0x1111111111111111111111111111111111111111')
   })
 
   it('updates the dividend Bank address when the team contracts finish loading', async () => {

@@ -1,20 +1,20 @@
-import { describe, expect, it } from 'vitest'
 import {
+  NO_OPENING,
   accountLedgerTitle,
   accountNet,
   accountOpening,
   entriesForAccount,
-  NO_OPENING,
   openingRow,
   withRunningBalance
 } from '@/utils/accounting/accountLedger'
+import { describe, expect, it } from 'vitest'
+import type { AccountName } from '@/utils/accounting/chartOfAccounts'
+import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
 import { buildGeneralLedger } from '@/utils/accounting/generalLedger'
+import { catalogueLedger } from './catalogueLedger'
 import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
 import { journalLedgerRows } from '@/utils/accounting/journalLedgerPresenter'
 import { money } from '@/utils/accounting/presenter'
-import type { AccountName } from '@/utils/accounting/chartOfAccounts'
-import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
-import { catalogueLedger } from './catalogueLedger'
 import { usd } from './fixtures'
 
 const journal = finalizeJournal(catalogueLedger)
@@ -79,7 +79,7 @@ describe('accountLedger — JournalEntry drill-downs', () => {
   it('carries prior journal lines into a dated window', () => {
     const account: AccountName = 'Cash — Safe'
     const all = entriesForAccount(journal, account)
-    const from = new Date((all[1]!.timestamp + 1) * 1000)
+    const from = new Date((all[1].timestamp + 1) * 1000)
     const opening = accountOpening(journal, account, from)
     const prior = entriesForAccount(journal, account, null, new Date(from.getTime() - 1000))
     const current = entriesForAccount(journal, account, from)

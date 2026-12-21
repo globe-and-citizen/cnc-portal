@@ -1,18 +1,18 @@
-import { parseEther, parseUnits, type Address } from 'viem'
-import { expect, test } from '../fixtures/integrated'
 import { E2E_OWNER, nativeBalance, publicClient, tokenBalance } from '../e2e-chain'
-import { dialogAmount, openAccountFromSidebar } from '../e2e-page'
-import { createOperationalCompany, deleteCompanyThroughUi } from '../company/real-company-page'
-import { grossForNet } from './bank-chain'
 import {
   addressFrom,
   bankDepositReceipt,
   depositUsdc,
   expectBankHistoryEntry
 } from './bank-integrated-helpers'
-import { transferBankToContract } from './bank-page'
-import { readFileSync } from 'node:fs'
+import { createOperationalCompany, deleteCompanyThroughUi } from '../company/real-company-page'
+import { dialogAmount, openAccountFromSidebar } from '../e2e-page'
+import { expect, test } from '../fixtures/integrated'
+import { parseEther, parseUnits } from 'viem'
 import { fileURLToPath } from 'node:url'
+import { grossForNet } from './bank-chain'
+import { readFileSync } from 'node:fs'
+import { transferBankToContract } from './bank-page'
 
 const deploymentManifest = JSON.parse(
   readFileSync(
@@ -22,8 +22,8 @@ const deploymentManifest = JSON.parse(
     'utf8'
   )
 ) as Record<string, string>
-const usdc = deploymentManifest['MockTokens#USDC'] as Address
-const feeCollector = deploymentManifest['FeeCollectorModule#FeeCollector'] as Address
+const usdc = deploymentManifest['MockTokens#USDC']
+const feeCollector = deploymentManifest['FeeCollectorModule#FeeCollector']
 
 test.describe(
   '[US-BANK-001/002/003] Integrated Bank funding',

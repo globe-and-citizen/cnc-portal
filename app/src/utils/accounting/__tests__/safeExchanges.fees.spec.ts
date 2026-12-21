@@ -1,14 +1,14 @@
+import { ADDR, usd } from './fixtures'
+import { ROUTER, TOKEN, history, transfer, tx } from './safeExchangeFixtures'
 import { describe, expect, it } from 'vitest'
-import { USDC_ADDRESS } from '@/constant'
 import type { CowOrder } from '@/types/cow'
+import type { JournalEntry } from '../types'
 import type { SafeIncomingTransfer } from '@/types/safe'
-import { safeSwapTransfers } from '@/utils/safe/swapValuation'
+import { USDC_ADDRESS } from '@/constant'
 import { buildCncJournalEntryDrafts } from '../assemble'
 import { finalizeJournalEntryDrafts } from '../journalEntry'
+import { safeSwapTransfers } from '@/utils/safe/swapValuation'
 import { toSafeSwapFeeRows } from '../safeTransfers'
-import type { JournalEntry } from '../types'
-import { usd, ADDR } from './fixtures'
-import { history, ROUTER, TOKEN, transfer, tx } from './safeExchangeFixtures'
 
 const OTHER_TOKEN = '0xdddddddddddddddddddddddddddddddddddddddd'
 
@@ -67,7 +67,7 @@ describe('Safe swap transaction fees', () => {
 
   it('books the entire fee once when the sold amount is split across several transfers', () => {
     const rows = history().slice(0, 3)
-    const sold = rows[1]!
+    const sold = rows[1]
     sold.value = '3000000'
     rows.splice(2, 0, { ...sold, transferId: `${tx(2)}-2`, value: '17000000' })
 

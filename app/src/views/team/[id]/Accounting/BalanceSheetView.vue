@@ -68,28 +68,28 @@
       :entries="drilldownEntries"
       :all-entries="accounting.journal.value"
       :balance="drilldownBalance"
-      columns-storage-key="cnc-accounting-balance-drilldown-columns-v1"
+      columns-storage-key="cnc-accounting-balance-drilldown-columns-v2"
       @export="onDrilldownExport"
     />
   </div>
 </template>
 
 <script setup lang="ts">
+import { type StatementLineView, presentBalance } from '@/utils/accounting/presenter'
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import DatePicker from '@/components/ui/DatePicker.vue'
 import AccountingExportBar from '@/components/sections/AccountingView/AccountingExportBar.vue'
 import BalanceSheetTable from '@/components/sections/AccountingView/BalanceSheetTable.vue'
+import DatePicker from '@/components/ui/DatePicker.vue'
 import LedgerDrilldownModal from '@/components/sections/AccountingView/LedgerDrilldownModal.vue'
 import { defaultValueForMode } from '@/utils/dates/picker'
 import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
-import { useSectionExport } from '@/composables/accounting/useSectionExport'
 import { useLedgerDrilldown } from '@/composables/accounting/useLedgerDrilldown'
-import { presentBalance, type StatementLineView } from '@/utils/accounting/presenter'
+import { useRoute } from 'vue-router'
+import { useSectionExport } from '@/composables/accounting/useSectionExport'
 
 // Point-in-time "as of" date (date mode) — defaults to end of today.
 const asOf = ref<Date>(defaultValueForMode('date') as Date)
-const periodStorageKey = `cnc-accounting-${useRoute().params.id}-balance-asof`
+const periodStorageKey = `cnc-accounting-${String(useRoute().params.id)}-balance-asof`
 
 const accounting = useAccountingContext()
 const balance = computed(() => presentBalance(accounting.journal.value, asOf.value))

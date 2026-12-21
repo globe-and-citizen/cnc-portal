@@ -26,6 +26,12 @@
       <span class="text-gray-500">End Date</span>
       <span class="font-semibold">{{ formatDateTime(fromUnix(budgetLimit.endDate)) }}</span>
     </div>
+    <div v-if="memo" class="flex justify-between gap-4">
+      <span class="text-gray-500">Memo</span>
+      <span class="text-right font-semibold whitespace-pre-line" data-test="approval-memo">{{
+        memo
+      }}</span>
+    </div>
   </div>
 
   <USeparator class="my-4" />
@@ -35,30 +41,31 @@
       color="error"
       variant="outline"
       :disabled="loading"
-      @click="$emit('close')"
       data-test="cancel-button"
       label="Cancel"
+      @click="$emit('close')"
     />
     <UButton
       :disabled="loading"
       :loading="loading"
       color="primary"
-      @click="$emit('submit', budgetLimit)"
       data-test="approve-button"
       label="Sign & Approve"
+      @click="$emit('submit', budgetLimit)"
     />
   </div>
 </template>
 <script setup lang="ts">
-import type { BudgetLimit } from '@/types'
-import { tokenSymbol } from '@/utils/tokens/metadata'
-import { getFrequencyType } from '@/utils/expenses/model'
 import { formatDateTime, fromUnix } from '@/utils/format'
+import type { BudgetLimit } from '@/types'
+import { getFrequencyType } from '@/utils/expenses/model'
+import { tokenSymbol } from '@/utils/tokens/metadata'
 
 defineEmits(['submit', 'close'])
 
 defineProps<{
   budgetLimit: BudgetLimit
   loading: boolean
+  memo?: string
 }>()
 </script>

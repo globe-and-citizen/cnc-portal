@@ -1,17 +1,11 @@
-import { useMutation, useQueryClient, type QueryClient } from '@tanstack/vue-query'
-import { useChainId, useConnection } from '@wagmi/vue'
-import { isAddress } from 'viem'
-import externalApiClient from '@/lib/external.axios.ts'
 import type {
-  ExecuteTransactionParams,
   ApproveTransactionParams,
-  UpdateSafeOwnersParams,
+  ExecuteTransactionParams,
+  SafeExecutionResult,
   TransferFromSafeParams,
-  SafeExecutionResult
+  UpdateSafeOwnersParams
 } from '@/types/safe.mutation'
-import { transferFromSafeSchema } from '@/types/safe.schemas'
-import { useSafeSDK } from '@/composables/safe/useSafeSdk'
-import { getTokenAddress } from '@/utils/tokens/metadata'
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/vue-query'
 import {
   buildOwnerManagementTransactions,
   buildTokenTransferData,
@@ -21,8 +15,15 @@ import {
   waitForTransaction
 } from '@/lib/safe/transactions'
 import { getTxServiceUrl, transformToSafeMultisigResponse } from '@/utils/safe/model'
+import { useChainId, useConnection } from '@wagmi/vue'
+import externalApiClient from '@/lib/external.axios.ts'
 import { getConnectedSigner } from '@/utils/wallet/address'
+import { getTokenAddress } from '@/utils/tokens/metadata'
+import { isAddress } from 'viem'
+import { log } from '@/lib/logging'
 import { safeKeys } from './safe.queries'
+import { transferFromSafeSchema } from '@/types/safe.schemas'
+import { useSafeSDK } from '@/composables/safe/useSafeSdk'
 
 /** Refresh all Safe service reads and this wallet's on-chain balance groups. */
 export function invalidateSafeQueries(client: QueryClient, safeAddress: string, chainId: number) {
@@ -70,9 +71,9 @@ export function useApproveTransactionMutation() {
       )
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: safeKeys.transactions(variables.pathParams.safeAddress)
-      })
+      queryClient
+        .invalidateQueries({ queryKey: safeKeys.transactions(variables.pathParams.safeAddress) })
+        .catch((error) => log.error('Failed to refresh approved Safe transactions:', error))
     }
   })
 }
@@ -156,7 +157,7 @@ export function useUpdateSafeOwnersMutation() {
       // Validate all addresses
       for (const owner of [...ownersToAdd, ...ownersToRemove]) {
         if (!isAddress(owner)) {
-          throw new Error(`Invalid owner address: ${owner}`)
+          throw new Error(`Invalid owner address: ${String(owner)}`)
         }
       }
 
@@ -191,11 +192,11 @@ export function useUpdateSafeOwnersMutation() {
         transactionData
       })
     },
-    onSuccess: (txHash, variables) => {
-      queryClient.invalidateQueries({ queryKey: safeKeys.info(variables.pathParams.safeAddress) })
-      queryClient.invalidateQueries({
-        queryKey: safeKeys.transactions(variables.pathParams.safeAddress)
-      })
+    onSuccess: (_, { pathParams: { safeAddress } }) => {
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: safeKeys.info(safeAddress) }),
+        queryClient.invalidateQueries({ queryKey: safeKeys.transactions(safeAddress) })
+      ]).catch((error) => log.error('Failed to refresh Safe owners and transactions:', error))
     }
   })
 }

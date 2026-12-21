@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { flushPromises } from '@vue/test-utils'
-import { renderWithProviders } from '@/tests/mocks'
 import LedgerPrecisionCell from '../LedgerPrecisionCell.vue'
 import LedgerTable from '../LedgerTable.vue'
-import { journalLedgerRows } from '@/utils/accounting/journalLedgerPresenter'
 import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
+import { flushPromises } from '@vue/test-utils'
+import { journalLedgerRows } from '@/utils/accounting/journalLedgerPresenter'
+import { renderWithProviders } from '@/tests/mocks'
 
 function renderQuantity() {
   return renderWithProviders(LedgerPrecisionCell, {
@@ -91,12 +91,10 @@ describe('Ledger precision details', () => {
       '0.286595',
       '$1.000034'
     ])
-    expect(cells[0]!.attributes('aria-label')).toBe(
-      `Exact quantity: 0.286595379927822735 ${rows[0]!.currency}`
+    expect(cells[0].attributes('aria-label')).toBe(
+      `Exact quantity: 0.286595379927822735 ${rows[0].currency}`
     )
-    expect(cells[1]!.attributes('aria-label')).toBe(
-      `Recorded rate: $1.000034 / ${rows[0]!.currency}`
-    )
+    expect(cells[1].attributes('aria-label')).toBe(`Recorded rate: $1.000034 / ${rows[0].currency}`)
     expect(wrapper.text()).toContain('$0.29')
     wrapper.unmount()
   })

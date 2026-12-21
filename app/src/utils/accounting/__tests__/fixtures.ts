@@ -3,21 +3,21 @@
  * {@link MapperContext} with hand-picked addresses and a stub FX rate, so each
  * mapper spec can exercise pure logic without Vue, the chain, or a price oracle.
  */
-import { formatUnits, parseUnits, type Address } from 'viem'
-import { USDC_ADDRESS, type TokenId } from '@/constant'
-import type { CncAccounting } from '@/utils/accounting/assemble'
-import type { AccountName } from '@/utils/accounting/chartOfAccounts'
-import { accountFor } from '@/utils/accounting/accountRegistry'
-import { createJournalEntry } from '@/utils/accounting/journalEntry'
-import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
-import type { MapperContext } from '@/utils/accounting/mappers/context'
+import type { JournalEntry, UsdAmount } from '@/utils/accounting/types'
+import { type TokenId, USDC_ADDRESS } from '@/constant'
+import { formatUnits, parseUnits } from 'viem'
 import {
   usdAmountFromToken,
   usdAmountToNumber,
   usdRateFromNumber
 } from '@/utils/accounting/monetaryAmount'
-import type { JournalEntry, UsdAmount } from '@/utils/accounting/types'
+import type { AccountName } from '@/utils/accounting/chartOfAccounts'
+import type { CncAccounting } from '@/utils/accounting/assemble'
+import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import type { MapperContext } from '@/utils/accounting/mappers/context'
+import { accountFor } from '@/utils/accounting/accountRegistry'
 import { assembleAccounting } from './assembleAccounting'
+import { createJournalEntry } from '@/utils/accounting/journalEntry'
 
 /** Exact accounting amount shorthand for domain-level assertions. */
 export const usd = (amount: number | string): UsdAmount =>
@@ -132,7 +132,7 @@ export function makeCtx(overrides: Partial<MapperContext> = {}): MapperContext {
     return 'native'
   }
   return {
-    internalAddresses: new Set(Object.keys(POCKETS) as Address[]),
+    internalAddresses: new Set(Object.keys(POCKETS)),
     toUsd: (amount, token) => Number(formatUnits(amount, DECIMALS[token])) * RATE[token],
     tokenIdOf,
     pocketOf: (address) => (address ? (POCKETS[address.toLowerCase()] ?? null) : null),
@@ -202,11 +202,11 @@ export function draftUsdValue(entry: JournalEntryDraft): number {
 export function sampleBooks(): CncAccounting {
   return assembleAccounting({
     contracts: [
-      { type: 'Bank', address: ADDR.bank as Address, deployer: ADDR.bank as Address, admins: [] },
+      { type: 'Bank', address: ADDR.bank, deployer: ADDR.bank, admins: [] },
       {
         type: 'ExpenseAccountEIP712',
-        address: ADDR.expense as Address,
-        deployer: ADDR.bank as Address,
+        address: ADDR.expense,
+        deployer: ADDR.bank,
         admins: []
       }
     ],

@@ -1,7 +1,7 @@
+import type { Member, Notification, Team, User, Wage, WeeklyClaim } from '@/types'
+import type { HealthCheckResponse } from '@/queries/health.queries'
 import { ref } from 'vue'
 import { vi } from 'vitest'
-import type { Team, Member, Wage, Notification, WeeklyClaim, User } from '@/types'
-import type { HealthCheckResponse } from '@/queries/health.queries'
 
 export const mockMembersData: User[] = [
   {
@@ -160,7 +160,7 @@ export const mockWeeklyClaimData: WeeklyClaim[] = [
     signedAgainstContractAddress: null,
     weeklyGoals: null,
     wageId: 1,
-    wage: mockWageData[0] as Wage,
+    wage: mockWageData[0],
     claims: [
       {
         id: 1,
@@ -171,7 +171,7 @@ export const mockWeeklyClaimData: WeeklyClaim[] = [
         updatedAt: '2024-01-01T08:00:00Z',
         memo: '',
         wageId: 1,
-        wage: mockWageData[0] as Wage
+        wage: mockWageData[0]
       }
     ],
     createdAt: '2024-01-01T00:00:00Z',

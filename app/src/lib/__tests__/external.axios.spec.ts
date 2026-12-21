@@ -1,4 +1,4 @@
-import { AxiosError, CanceledError, type AxiosAdapter } from 'axios'
+import { type AxiosAdapter, AxiosError, CanceledError } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sentryMocks = vi.hoisted(() => ({
@@ -27,9 +27,15 @@ describe('external Axios Safe authentication', () => {
     ['https://api.safe.global/other-api/', undefined],
     ['https://api.safe.global.example/tx-service/pol/', undefined]
   ])('scopes the configured credential for %s', async (url, authorization) => {
-    const adapter: AxiosAdapter = async (config) => {
+    const adapter: AxiosAdapter = (config) => {
       expect(config.headers.get('Authorization')).toBe(authorization)
-      return { data: { address: '0xSafe' }, status: 200, statusText: 'OK', headers: {}, config }
+      return Promise.resolve({
+        data: { address: '0xSafe' },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config
+      })
     }
     const { data } = await externalApiClient.get(url, { adapter })
     expect(data).toEqual({ address: '0xSafe' })
@@ -37,16 +43,16 @@ describe('external Axios Safe authentication', () => {
 
   it('allows public reads without a configured credential', async () => {
     vi.stubEnv('VITE_APP_SAFE_API_KEY', '')
-    const adapter: AxiosAdapter = async (config) => {
+    const adapter: AxiosAdapter = (config) => {
       expect(config.headers.has('Authorization')).toBe(false)
-      return { data: {}, status: 200, statusText: 'OK', headers: {}, config }
+      return Promise.resolve({ data: {}, status: 200, statusText: 'OK', headers: {}, config })
     }
     await externalApiClient.get('https://api.safe.global/tx-service/pol/', { adapter })
   })
 
   it('redacts credentials while preserving the HTTP failure', async () => {
     let failure!: AxiosError
-    const adapter: AxiosAdapter = async (config) => {
+    const adapter: AxiosAdapter = (config) => {
       failure = new AxiosError('Too many requests', 'ERR_BAD_REQUEST', config, undefined, {
         data: {},
         status: 429,
@@ -54,7 +60,7 @@ describe('external Axios Safe authentication', () => {
         headers: {},
         config
       })
-      throw failure
+      return Promise.reject(failure)
     }
     await expect(
       externalApiClient.get('https://api.safe.global/tx-service/pol/', { adapter })
@@ -80,15 +86,16 @@ describe('external Axios Safe authentication', () => {
   })
 
   it('does not capture expected client failures', async () => {
-    const adapter: AxiosAdapter = async (config) => {
-      throw new AxiosError('Not found', 'ERR_BAD_REQUEST', config, undefined, {
-        data: {},
-        status: 404,
-        statusText: 'Not found',
-        headers: {},
-        config
-      })
-    }
+    const adapter: AxiosAdapter = (config) =>
+      Promise.reject(
+        new AxiosError('Not found', 'ERR_BAD_REQUEST', config, undefined, {
+          data: {},
+          status: 404,
+          statusText: 'Not found',
+          headers: {},
+          config
+        })
+      )
 
     await expect(
       externalApiClient.get('https://safe-client.safe.global/v1/chains/137/', { adapter })

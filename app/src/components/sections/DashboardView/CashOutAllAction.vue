@@ -116,16 +116,15 @@
 </template>
 
 <script setup lang="ts">
-import { sumFiatValues } from '@/utils/currency/valuation'
-import { computed, ref } from 'vue'
-import type { Address } from 'viem'
-import { useContractBalance } from '@/composables'
-import { useBankOwner } from '@/composables/bank/reads'
 import { buildCashOutPlan, useCashOutAll } from '@/composables/cashOut'
+import { computed, ref } from 'vue'
 import { useCurrencyStore, useTeamStore, useUserDataStore } from '@/stores'
-import { formatCurrencyShort } from '@/utils/currency/display'
 import CashOutStepList from '@/components/ui/CashOutStepList.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { formatCurrencyShort } from '@/utils/currency/display'
+import { sumFiatValues } from '@/utils/currency/valuation'
+import { useBankOwner } from '@/composables/bank/reads'
+import { useContractBalance } from '@/composables'
 
 const teamStore = useTeamStore()
 const userStore = useUserDataStore()
@@ -136,9 +135,9 @@ const bankAddress = computed(() => teamStore.getContractAddressByType('Bank'))
 const cashRemAddress = computed(() => teamStore.getContractAddressByType('CashRemunerationEIP712'))
 const expenseAddress = computed(() => teamStore.getContractAddressByType('ExpenseAccountEIP712'))
 
-const bankBalance = useContractBalance(bankAddress as unknown as Address)
-const cashRemBalance = useContractBalance(cashRemAddress as unknown as Address)
-const expenseBalance = useContractBalance(expenseAddress as unknown as Address)
+const bankBalance = useContractBalance(bankAddress)
+const cashRemBalance = useContractBalance(cashRemAddress)
+const expenseBalance = useContractBalance(expenseAddress)
 
 const { data: bankOwner } = useBankOwner()
 
@@ -151,8 +150,8 @@ const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.balances.some((tokenBalance) => tokenBalance.raw > 0n) ?? false
 
 const isOwner = computed(() => {
-  if (!bankOwner.value || !userStore.address) return false
-  return String(bankOwner.value).toLowerCase() === userStore.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userStore.address) return false
+  return bankOwner.value.toLowerCase() === userStore.address.toLowerCase()
 })
 
 const balancesFiat = computed(() => ({

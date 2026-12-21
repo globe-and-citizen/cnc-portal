@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sampleBooks } from '@/utils/accounting/__tests__/fixtures'
 import { buildTables, exportTablesPdf } from '../pdf'
 import { buildSheets } from '../spreadsheet'
+import { sampleBooks } from '@/utils/accounting/__tests__/fixtures'
 
 const autoTableMock = vi.hoisted(() => vi.fn())
 
@@ -38,7 +38,7 @@ describe('[AC-US-ACCT-004-06] Balance Sheet export follows the screen structure'
 
   describe('PDF', () => {
     const [balance] = buildTables(books, [{ key: 'balance' }])
-    const body = balance!.body
+    const body = balance.body
     const indexOf = (label: string) => body.findIndex((cells) => cells[0] === label)
 
     it('prints every section with its own column headers', () => {
@@ -55,8 +55,8 @@ describe('[AC-US-ACCT-004-06] Balance Sheet export follows the screen structure'
     })
 
     it('renders without a table header, in bold on section rows only', async () => {
-      await exportTablesPdf([balance!], { filename: 'balance.pdf' })
-      const { head, didParseCell } = autoTableMock.mock.calls[0]![1]
+      await exportTablesPdf([balance], { filename: 'balance.pdf' })
+      const { head, didParseCell } = autoTableMock.mock.calls[0][1]
       const styleOfRow = (index: number) => {
         const cell = { styles: {} }
         didParseCell({ section: 'body', row: { index }, cell })
@@ -71,7 +71,7 @@ describe('[AC-US-ACCT-004-06] Balance Sheet export follows the screen structure'
 
   describe('Excel', () => {
     const [balance] = buildSheets(books, [{ key: 'balance' }])
-    const rows = balance!.rows
+    const rows = balance.rows
     const indexOf = (label: string) => rows.findIndex((cells) => cells[0] === label)
 
     it('prints every section with its own column headers', () => {
@@ -84,9 +84,9 @@ describe('[AC-US-ACCT-004-06] Balance Sheet export follows the screen structure'
     })
 
     it('emphasizes section titles and totals, not account lines', () => {
-      expect(balance!.emphasizedRows).toContain(indexOf('Assets'))
-      expect(balance!.emphasizedRows).toContain(indexOf('Total assets'))
-      expect(balance!.emphasizedRows).not.toContain(indexOf('Cash — Bank'))
+      expect(balance.emphasizedRows).toContain(indexOf('Assets'))
+      expect(balance.emphasizedRows).toContain(indexOf('Total assets'))
+      expect(balance.emphasizedRows).not.toContain(indexOf('Cash — Bank'))
     })
   })
 })
@@ -105,8 +105,8 @@ describe('[AC-US-ACCT-004-11] report sections over a selected period', () => {
       { key: 'assignments', ...scope }
     ])
 
-    expect(summary!.title).toBe(`Summary — ${periodLabel}`)
-    expect(assignments!.title).toBe(`Account Assignments — ${periodLabel}`)
+    expect(summary.title).toBe(`Summary — ${periodLabel}`)
+    expect(assignments.title).toBe(`Account Assignments — ${periodLabel}`)
   })
 
   it('names the period on the Excel Summary and Account Assignments', () => {
@@ -115,23 +115,23 @@ describe('[AC-US-ACCT-004-11] report sections over a selected period', () => {
       { key: 'assignments', ...scope }
     ])
 
-    expect(summary!.rows[0]).toEqual([`Summary — ${periodLabel}`])
-    expect(assignments!.rows[0]).toEqual([`Account Assignments — ${periodLabel}`])
+    expect(summary.rows[0]).toEqual([`Summary — ${periodLabel}`])
+    expect(assignments.rows[0]).toEqual([`Account Assignments — ${periodLabel}`])
   })
 
   it('drops PDF assignment rows outside the period', () => {
     const [wholeBook] = buildTables(assignedBooks, [{ key: 'assignments' }])
     const [scoped] = buildTables(assignedBooks, [{ key: 'assignments', ...scope }])
 
-    expect(wholeBook!.body.length).toBeGreaterThan(0)
-    expect(scoped!.body).toEqual([])
+    expect(wholeBook.body.length).toBeGreaterThan(0)
+    expect(scoped.body).toEqual([])
   })
 
   it('drops Excel assignment rows outside the period', () => {
     const [wholeBook] = buildSheets(assignedBooks, [{ key: 'assignments' }])
     const [scoped] = buildSheets(assignedBooks, [{ key: 'assignments', ...scope }])
 
-    expect(wholeBook!.rows.length).toBeGreaterThan(sheetHeaderRows)
-    expect(scoped!.rows).toHaveLength(sheetHeaderRows)
+    expect(wholeBook.rows.length).toBeGreaterThan(sheetHeaderRows)
+    expect(scoped.rows).toHaveLength(sheetHeaderRows)
   })
 })

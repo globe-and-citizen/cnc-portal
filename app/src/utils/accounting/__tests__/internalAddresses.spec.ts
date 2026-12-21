@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { getAddress } from 'viem'
-import type { TeamContract } from '@/types/teamContract'
 import { collectInternalAddresses, isInternalAddress } from '../internalAddresses'
+import { describe, expect, it } from 'vitest'
+import type { TeamContract } from '@/types/teamContract'
+import { getAddress } from 'viem'
 
 const BANK = '0x1111111111111111111111111111111111111111'
 const INVESTOR = '0x2222222222222222222222222222222222222222'
@@ -11,9 +11,9 @@ const FEE_COLLECTOR = '0x5FbDB2315678afecb367f032d93F642f64180aa3'
 const EXTERNAL = '0x9999999999999999999999999999999999999999'
 
 const contract = (type: TeamContract['type'], address: string): TeamContract => ({
-  address: address as TeamContract['address'],
+  address: address,
   type,
-  deployer: BANK as TeamContract['deployer'],
+  deployer: BANK,
   admins: []
 })
 

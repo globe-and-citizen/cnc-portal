@@ -1,11 +1,11 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, it, expect, beforeEach, vi } from 'vitest'
 import DeployCampaignManagerForm from '@/components/sections/ContractManagementView/forms/DeployCampaignManagerForm.vue'
+import { createMockMutationResponse } from '@/tests/mocks/query.mock'
 import { mockDeployState } from '@/tests/mocks/composables.mock'
+import { mockTeamStore } from '@/tests/mocks/store.mock'
 import { useCreateContractMutation } from '@/queries/contract.queries'
 import { useTeamStore } from '@/stores'
-import { mockTeamStore } from '@/tests/mocks/store.mock'
-import { createMockMutationResponse } from '@/tests/mocks/query.mock'
 
 const mountComponent = () => mount(DeployCampaignManagerForm)
 
@@ -147,6 +147,20 @@ describe('[US-CONTRACT-003] DeployCampaignManagerForm.vue', () => {
         },
         { onSuccess: expect.any(Function) }
       )
+    })
+
+    it('does not accept an object that converts to a numeric amount', async () => {
+      const wrapper = mountComponent()
+      const setupState = wrapper.getCurrentComponent().setupState as Record<string, unknown>
+      const formState = setupState.formState as Record<string, unknown>
+      formState.costPerClick = { toString: () => '1' }
+      formState.costPerImpression = '1'
+
+      await wrapper.vm.$nextTick()
+      await wrapper.find('form').trigger('submit')
+      await flushPromises()
+
+      expect(mockDeployState.mutate).not.toHaveBeenCalled()
     })
 
     it('sets submissionError and skips deploy when bankAddress is missing', async () => {

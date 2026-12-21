@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { reactive } from 'vue'
 import SetMemberWageStandardStep from '../SetMemberWageStandardStep.vue'
 import type { WageWithForm } from '../SetMemberWageModal.vue'
+import { reactive } from 'vue'
 
 const createWageData = (overrides: Partial<WageWithForm> = {}): WageWithForm =>
   reactive({
@@ -86,7 +86,7 @@ describe('[US-PAYROLL-001] SetMemberWageStandardStep.vue', () => {
     expect(wrapper.find('[data-test="daily-cap-hint"]').text()).toContain('6 hrs/day')
   })
 
-  it('falls back to the default daily cap in the hint when the field is emptied', async () => {
+  it('falls back to the default daily cap in the hint when the field is emptied', () => {
     const wrapper = createWrapper(createWageData({ maximumHoursPerDay: 0 }))
 
     expect(wrapper.find('[data-test="daily-cap-hint"]').text()).toContain('8 hrs/day')

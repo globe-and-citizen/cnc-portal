@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { ADDR, draftUsdValue, makeCtx } from './fixtures'
+import { describe, expect, it } from 'vitest'
 import { mapPayroll } from '@/utils/accounting/mappers/payroll'
-import { makeCtx, ADDR, draftUsdValue } from './fixtures'
 
 const ctx = makeCtx()
 
@@ -174,6 +174,26 @@ describe('mapPayroll settlements', () => {
       useCase: 'INTERNAL',
       debit: 'Cash — Bank',
       credit: 'Cash — Payroll',
+      internal: true
+    })
+  })
+  it('records a token sweep to the Bank and excludes an empty token withdrawal', () => {
+    const common = { contractAddress: ADDR.payroll, tokenAddress: ADDR.usdcToken, timestamp: 100 }
+    const entries = mapPayroll(
+      {
+        withdrawTokens: [{ ...common, id: 'empty', withdrawer: ADDR.member, amount: '0' }],
+        ownerTreasuryWithdrawTokens: [
+          { ...common, id: 'sweep', ownerAddress: ADDR.founder, amount: '2000000' }
+        ]
+      },
+      ctx
+    )
+    expect(entries).toHaveLength(1)
+    expect(entries[0]).toMatchObject({
+      debit: 'Cash — Bank',
+      credit: 'Cash — Payroll',
+      token: 'usdc',
+      rawAmount: '2000000',
       internal: true
     })
   })

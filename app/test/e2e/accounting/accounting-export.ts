@@ -1,10 +1,10 @@
 // Read an Accounting export back. The portal builds the workbook in the browser
 // and hands it to the download pipeline, so the file the company receives is the
 // only honest evidence that an export carries the reviewed state.
-import { readFile } from 'node:fs/promises'
-import { expect, type Page } from '@playwright/test'
-import xlsx from 'xlsx-js-style'
+import { type Page, expect } from '@playwright/test'
 import type { SectionKey } from '../../../src/utils/accounting/exportSpec'
+import { readFile } from 'node:fs/promises'
+import xlsx from 'xlsx-js-style'
 
 /** SheetJS ships CommonJS, so its helpers arrive on the default export. */
 const { read, utils } = xlsx
@@ -27,7 +27,7 @@ export async function downloadWorkbook(page: Page, run: () => Promise<void>): Pr
   const workbook = read(await readFile(path), { type: 'buffer' })
   const sheets: Record<string, SheetRows> = {}
   for (const name of workbook.SheetNames) {
-    sheets[name] = utils.sheet_to_json<(string | number)[]>(workbook.Sheets[name]!, {
+    sheets[name] = utils.sheet_to_json<(string | number)[]>(workbook.Sheets[name], {
       header: 1,
       blankrows: true,
       defval: ''
@@ -70,7 +70,7 @@ export function rowIndexOf(rows: SheetRows, label: string): number {
 export function sheetRow(rows: SheetRows, label: string): (string | number)[] {
   const index = rowIndexOf(rows, label)
   expect(index, `Expected an exported row labelled "${label}"`).toBeGreaterThanOrEqual(0)
-  return rows[index]!
+  return rows[index]
 }
 
 /** The exported General Ledger data rows, between the header and the total row. */

@@ -1,9 +1,9 @@
+import { type Address, isAddress, zeroAddress } from 'viem'
+import amoy from '@/artifacts/deployed_addresses/chain-80002.json'
 import { getNetwork } from './network'
-import sepolia from '@/artifacts/deployed_addresses/chain-11155111.json'
 import hardhat from '@/artifacts/deployed_addresses/chain-31337.json'
 import polygon from '@/artifacts/deployed_addresses/chain-137.json'
-import amoy from '@/artifacts/deployed_addresses/chain-80002.json'
-import { isAddress, zeroAddress, type Address } from 'viem'
+import sepolia from '@/artifacts/deployed_addresses/chain-11155111.json'
 
 export { getSafeInfraAddresses, type SafeInfraAddresses } from './safeInfra'
 
@@ -50,10 +50,10 @@ interface AddressMapping {
 }
 
 const addressesMap: Record<number, AddressMapping> = {
-  11155111: sepolia as AddressMapping,
-  31337: hardhat as AddressMapping,
-  80002: amoy as AddressMapping,
-  137: polygon as AddressMapping
+  11155111: sepolia,
+  31337: hardhat,
+  80002: amoy,
+  137: polygon
 }
 
 const chainId = parseInt(NETWORK.chainId, 16)
@@ -73,10 +73,10 @@ export function resolveAddress(key: keyof AddressMapping): Address {
   }
 
   if (isAddress(address) === false) {
-    throw new Error(`Invalid address format for "${key}": ${address}`)
+    throw new Error(`Invalid address format for "${key}": ${String(address)}`)
   }
 
-  return address as Address
+  return address
 }
 
 // Safe version that returns null instead of throwing
@@ -90,11 +90,11 @@ export function safeResolveAddress(key: keyof AddressMapping): Address | null {
     }
 
     if (isAddress(address) === false) {
-      console.warn(`Invalid address format for "${key}": ${address}`)
+      console.warn(`Invalid address format for "${key}": ${String(address)}`)
       return null
     }
 
-    return address as Address
+    return address
   } catch (error) {
     console.warn(`Failed to resolve address for "${key}":`, error)
     return null
@@ -129,14 +129,14 @@ const e2eTokenAddress = (name: 'USDC' | 'USDCe'): Address | undefined => {
   if (import.meta.env.VITE_E2E !== 'true') return undefined
 
   const address = import.meta.env[`VITE_E2E_${name.toUpperCase()}_ADDRESS`]
-  return address && isAddress(address) ? (address as Address) : undefined
+  return address && isAddress(address) ? address : undefined
 }
 
 const getUSDCAddress = () => {
   const e2eAddress = e2eTokenAddress('USDC')
   if (e2eAddress) return e2eAddress
   if (currentChainId === 11155111 || currentChainId === 31337) {
-    return safeResolveAddress('MockTokens#USDC') || ('' as Address)
+    return safeResolveAddress('MockTokens#USDC') || ''
   }
   return TOKEN_ADDRESSES[currentChainId]?.USDC || ''
 }
@@ -144,13 +144,13 @@ const getUSDCeAddress = () => {
   const e2eAddress = e2eTokenAddress('USDCe')
   if (e2eAddress) return e2eAddress
   if (currentChainId === 11155111 || currentChainId === 31337) {
-    return safeResolveAddress('MockTokens#USDCe') || ('' as Address)
+    return safeResolveAddress('MockTokens#USDCe') || ''
   }
   return TOKEN_ADDRESSES[currentChainId]?.USDCe || ''
 }
 const getUSDTAddress = () => {
   if (currentChainId === 11155111 || currentChainId === 31337) {
-    return safeResolveAddress('MockTokens#USDT') || ('' as Address)
+    return safeResolveAddress('MockTokens#USDT') || ''
   }
   return TOKEN_ADDRESSES[currentChainId]?.USDT || ''
 }
@@ -268,7 +268,7 @@ export const SUPPORTED_TOKENS: TokenConfig[] = [
     code: 'USDC',
     coingeckoId: 'usd-coin',
     decimals: 6,
-    address: USDC_ADDRESS as Address
+    address: USDC_ADDRESS
   },
   {
     id: 'usdc.e',
@@ -277,7 +277,7 @@ export const SUPPORTED_TOKENS: TokenConfig[] = [
     code: 'USDCe',
     coingeckoId: 'usd-coin',
     decimals: 6,
-    address: USDC_E_ADDRESS as Address
+    address: USDC_E_ADDRESS
   },
   {
     id: 'native',

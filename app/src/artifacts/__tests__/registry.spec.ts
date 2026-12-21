@@ -1,13 +1,13 @@
-import { describe, it, expect } from 'vitest'
 import {
-  resolveFolder,
+  CURRENT_VERSION,
   folderForOfficerBeacon,
   latestDeployedVersionForChain,
-  CURRENT_VERSION
+  resolveFolder
 } from '@/artifacts/registry'
-import registry from '@/artifacts/version-registry.json'
+import { describe, expect, it } from 'vitest'
 import addrV0 from '@/artifacts/deployed_addresses/V0/chain-137.json'
 import addrV1 from '@/artifacts/deployed_addresses/V1/chain-137.json'
+import registry from '@/artifacts/version-registry.json'
 
 const POLYGON = 137
 const V0_OFFICER_BEACON = (addrV0 as Record<string, string>)[registry.folders.V0.beacons.Officer]
@@ -25,6 +25,7 @@ describe('artifacts/registry', () => {
     // needs to be regenerated from a real local deploy to pick up the V2
     // beacon address. Unrelated to the Investor v1->v2 migration in this PR;
     // re-enable once chain-31337.json is refreshed.
+    // eslint-disable-next-line vitest/no-disabled-tests -- The committed local deployment snapshot must be regenerated first.
     it.skip('matches the active Hardhat Officer beacon to the V2 deployment snapshot', () => {
       expect(latestDeployedVersionForChain(31337)).toBe('V2')
     })
@@ -87,7 +88,7 @@ describe('artifacts/registry', () => {
     // Sanity: the current folder carries the module-key maps the backend/app
     // address resolvers depend on. Values are Ignition module keys
     // (`Module#Contract`), not addresses.
-    const folder = registry.folders[CURRENT_VERSION as keyof typeof registry.folders]
+    const folder = registry.folders[CURRENT_VERSION]
     expect(folder).toBeDefined()
     expect(folder.beacons.Bank).toContain('#')
     expect(folder.implementations.FeeCollector).toContain('#')

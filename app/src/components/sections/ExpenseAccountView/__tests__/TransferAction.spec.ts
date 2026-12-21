@@ -1,18 +1,18 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
+import { SUPPORTED_TOKENS, USDC_ADDRESS } from '@/constant'
+import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { ref, toValue } from 'vue'
-import { readContract, estimateGas } from '@wagmi/core'
-import { recoverTypedDataAddress } from 'viem'
-import TransferAction from '../TransferAction.vue'
+import { estimateGas, readContract } from '@wagmi/core'
 import {
   makeTokenBalance,
   mockERC20Writes,
   mockExpenseAccountWrites,
   mockTeamStore
 } from '@/tests/mocks'
-import { SUPPORTED_TOKENS, USDC_ADDRESS } from '@/constant'
+import { ref, toValue } from 'vue'
 import type { TokenBalance } from '@/types'
+import TransferAction from '../TransferAction.vue'
+import { recoverTypedDataAddress } from 'viem'
 
 const usdcConfig = SUPPORTED_TOKENS.find((token) => token.id === 'usdc')!
 const defaultBalances = (): TokenBalance[] => [
@@ -41,12 +41,23 @@ vi.mock('@/composables', () => ({
 
 const MockTransferForm = {
   name: 'TransferForm',
-  template: '<div data-test="transfer-form" />',
+  template: '<div data-test="transfer-form"><slot name="fields" /></div>',
   props: ['tokens', 'loading', 'modelValue'],
   emits: ['transfer', 'closeModal']
 }
 
-type MutationOpts = { onSuccess?: () => void; onError?: (e: unknown) => void }
+type MutationOpts = {
+  onSuccess?: (result: { hash: string }) => void
+  onError?: (e: unknown) => void
+}
+
+const { saveTransactionMemo } = vi.hoisted(() => ({ saveTransactionMemo: vi.fn() }))
+
+vi.mock('@/composables/accounting/useSaveTransactionMemo', () => ({
+  useSaveTransactionMemo: () => ({ saveTransactionMemo })
+}))
+
+const PAYMENT_TX = `0x${'e'.repeat(64)}`
 
 import type { BudgetLimit, ExpenseApproval } from '@/types/expense-account'
 
@@ -129,14 +140,14 @@ describe('TransferAction.vue', () => {
       await flushPromises()
     }
 
-    it('[AC-US-EXP-004-14] keys the balance query on the signed source contract', async () => {
+    it('[AC-US-EXP-004-14] keys the balance query on the signed source contract', () => {
       mockTeamStore.getContractAddressByType = vi.fn(() => CURRENT_EXPENSE_ACCOUNT)
       createComponent({
         ...ERC20_BUDGET,
         signedAgainstContractAddress: '0x6666666666666666666666666666666666666666'
       })
 
-      const [addressSource] = useContractBalanceSpy.mock.calls[0]!
+      const [addressSource] = useContractBalanceSpy.mock.calls[0]
       expect(toValue(addressSource)).toBe('0x6666666666666666666666666666666666666666')
     })
 
@@ -225,13 +236,44 @@ describe('TransferAction.vue', () => {
   it('closes the modal when the transfer mutation resolves', async () => {
     vi.mocked(readContract).mockResolvedValueOnce(OWNER_ADDRESS)
     transfer.mutate.mockImplementationOnce((_v: unknown, opts?: MutationOpts) =>
-      opts?.onSuccess?.()
+      opts?.onSuccess?.({ hash: PAYMENT_TX })
     )
 
     const wrapper = createComponent()
     await submitTransfer(wrapper)
 
     expect(wrapper.find('[data-test="transfer-form"]').exists()).toBe(false)
+  })
+
+  it('[AC-US-ACCT-011-02] saves the typed memo against the payment transaction', async () => {
+    vi.mocked(readContract).mockResolvedValueOnce(OWNER_ADDRESS)
+    transfer.mutate.mockImplementationOnce((_v: unknown, opts?: MutationOpts) =>
+      opts?.onSuccess?.({ hash: PAYMENT_TX })
+    )
+    const wrapper = createComponent()
+    await wrapper.find('[data-test="transfer-button"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('textarea[data-test="memo-input"]').setValue('Figma seat')
+
+    await submitTransfer(wrapper)
+
+    expect(saveTransactionMemo).toHaveBeenCalledWith(PAYMENT_TX, 'Figma seat')
+  })
+
+  it('starts the next payment with an empty memo once the dialog is closed', async () => {
+    const wrapper = createComponent()
+    await wrapper.find('[data-test="transfer-button"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('textarea[data-test="memo-input"]').setValue('Figma seat')
+
+    await wrapper.findComponent({ name: 'TransferForm' }).vm.$emit('closeModal')
+    await flushPromises()
+    expect(wrapper.find('[data-test="transfer-form"]').exists()).toBe(false)
+    await wrapper.find('[data-test="transfer-button"]').trigger('click')
+    await flushPromises()
+
+    const memoInput = wrapper.get('textarea[data-test="memo-input"]')
+    expect((memoInput.element as HTMLTextAreaElement).value).toBe('')
   })
 
   it('shows the classified error when estimateGas rejects on native transfer', async () => {

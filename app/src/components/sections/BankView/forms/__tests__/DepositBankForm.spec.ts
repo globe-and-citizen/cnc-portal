@@ -1,24 +1,31 @@
-import { mount, flushPromises } from '@vue/test-utils'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createTestingPinia } from '@pinia/testing'
-import { nextTick, ref } from 'vue'
-import { zeroAddress, type Address } from 'viem'
-import DepositBankForm from '@/components/sections/BankView/forms/DepositBankForm.vue'
+import { type Address, zeroAddress } from 'viem'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import {
-  mockTransactionFunctions,
-  mockUseSafeSendTransaction,
+  mockBankWrites,
   mockERC20Reads,
   mockERC20Writes,
-  mockBankWrites,
-  useQueryClientFn,
+  mockTransactionFunctions,
   mockUseChainId,
+  mockUseSafeSendTransaction,
+  useQueryClientFn,
   useReadContractFn
 } from '@/tests/mocks'
+import { nextTick, ref } from 'vue'
+import DepositBankForm from '@/components/sections/BankView/forms/DepositBankForm.vue'
 import { contractBalanceKeys } from '@/composables/useContractBalance'
+import { createTestingPinia } from '@pinia/testing'
+
+const { saveTransactionMemo } = vi.hoisted(() => ({ saveTransactionMemo: vi.fn() }))
+
+vi.mock('@/composables/accounting/useSaveTransactionMemo', () => ({
+  useSaveTransactionMemo: () => ({ saveTransactionMemo })
+}))
 
 const defaultProps = {
   bankAddress: zeroAddress as Address
 }
+const DEPOSIT_TX = `0x${'d'.repeat(64)}`
 
 const createQueryClient = () => {
   const invalidateQueries = vi.fn()
@@ -75,7 +82,19 @@ describe('DepositBankForm.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     createQueryClient()
-    mockBankWrites.deposit.mutateAsync.mockResolvedValue(undefined)
+    mockBankWrites.deposit.mutateAsync.mockResolvedValue({ hash: DEPOSIT_TX })
+  })
+
+  it('[AC-US-ACCT-011-01] saves the typed memo against the deposit transaction', async () => {
+    mockERC20Reads.allowance.data.value = 1000000n
+    const wrapper = createWrapper()
+
+    await wrapper.get('textarea[data-test="memo-input"]').setValue('Invoice #142')
+    await setTokenAmount(wrapper, '1', 'usdc', true)
+    await submitForm(wrapper)
+
+    expect(saveTransactionMemo).toHaveBeenCalledWith(DEPOSIT_TX, 'Invoice #142')
+    expect(wrapper.emitted('closeModal')).toBeTruthy()
   })
 
   it('resets and emits closeModal when cancelled', async () => {

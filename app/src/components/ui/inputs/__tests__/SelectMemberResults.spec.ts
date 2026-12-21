@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Member } from '@/types'
 import SelectMemberResults from '@/components/ui/inputs/SelectMemberResults.vue'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import type { Member } from '@/types'
 
 // Mock data
 const MOCK_MEMBERS: Member[] = [
@@ -85,7 +85,7 @@ describe('SelectMemberResults', () => {
     const rows = wrapper.findAll(SELECTORS.userRow)
     expect(rows.length).toBeGreaterThan(0)
 
-    await rows[0]!.trigger('click')
+    await rows[0].trigger('click')
 
     expect(wrapper.emitted('select')).toBeTruthy()
     expect(wrapper.emitted('select')?.[0]).toEqual([MOCK_MEMBERS[0]])
@@ -98,7 +98,7 @@ describe('SelectMemberResults', () => {
     const rows = wrapper.findAll(SELECTORS.userRow)
 
     for (let i = 0; i < MOCK_MEMBERS.length; i++) {
-      await rows[i]!.trigger('click')
+      await rows[i].trigger('click')
     }
 
     expect(wrapper.emitted('select')).toBeTruthy()
@@ -110,13 +110,13 @@ describe('SelectMemberResults', () => {
   })
 
   it('renders a single member result', async () => {
-    const singleMember = [MOCK_MEMBERS[0]!]
+    const singleMember = [MOCK_MEMBERS[0]]
     wrapper = createWrapper({ members: singleMember })
     await nextTick()
 
     expect(wrapper.text()).toContain('Team Members')
     expect(wrapper.findAll(SELECTORS.userRow).length).toBe(1)
-    expect(wrapper.find(SELECTORS.userComponent(singleMember[0]!.address)).exists()).toBe(true)
+    expect(wrapper.find(SELECTORS.userComponent(singleMember[0].address)).exists()).toBe(true)
   })
 
   it('updates when members prop changes', async () => {

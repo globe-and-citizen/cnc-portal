@@ -38,27 +38,27 @@
 </template>
 
 <script setup lang="ts">
-import { cashRemunerationEip712Abi } from '@/artifacts/abi/generated'
-import { useToast } from '@nuxt/ui/composables'
-import { USDC_ADDRESS } from '@/constant'
-import { useTeamStore, useUserDataStore } from '@/stores'
-import type { WeeklyClaim } from '@/types'
-import { buildWageClaimPayload } from '@/utils/wages/model'
-import { log } from '@/lib/logging'
-import { useChainId, useReadContract, useSignTypedData } from '@wagmi/vue'
-import { readContract } from '@wagmi/core'
-import dayjs from 'dayjs'
-import { keccak256, zeroAddress, type Address } from 'viem'
-import { computed, ref, watch } from 'vue'
-import { config } from '@/wagmi.config'
-import { useUpdateWeeklyClaimMutation } from '@/queries'
-import { useEnableClaim } from '@/composables/cashRemuneration/writes'
+import { type Address, keccak256, zeroAddress } from 'viem'
 import {
   CASH_REMUNERATION_EIP712_TYPES,
   buildCashRemunerationDomain
 } from './cashRemunerationEip712'
-import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { computed, ref, watch } from 'vue'
+import { useChainId, useReadContract, useSignTypedData } from '@wagmi/vue'
+import { useTeamStore, useUserDataStore } from '@/stores'
 import { TEAM_ARCHIVED_TOOLTIP } from '@/composables/useTeamWriteGuard'
+import { USDC_ADDRESS } from '@/constant'
+import type { WeeklyClaim } from '@/types'
+import { buildWageClaimPayload } from '@/utils/wages/model'
+import { cashRemunerationEip712Abi } from '@/artifacts/abi/generated'
+import { config } from '@/wagmi.config'
+import dayjs from 'dayjs'
+import { log } from '@/lib/logging'
+import { readContract } from '@wagmi/core'
+import { useEnableClaim } from '@/composables/cashRemuneration/writes'
+import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useToast } from '@nuxt/ui/composables'
+import { useUpdateWeeklyClaimMutation } from '@/queries'
 
 const props = defineProps<{
   weeklyClaim: WeeklyClaim
@@ -126,8 +126,8 @@ const typedDataDomain = computed(() =>
 
 // Helper functions
 const getTokenAddress = (type: string): Address => {
-  if (type === 'native') return zeroAddress as Address
-  if (type === 'usdc') return USDC_ADDRESS as Address
+  if (type === 'native') return zeroAddress
+  if (type === 'usdc') return USDC_ADDRESS
   return teamStore.getInvestorAddress() as Address
 }
 
@@ -174,7 +174,7 @@ const approveClaim = async () => {
       return
     }
 
-    await enableClaim(signature as `0x${string}`)
+    await enableClaim(signature)
     // Send the verifying contract + the typed-data envelope so the backend
     // can authenticate the signature (recoverTypedDataAddress) and tag the
     // row with the contract it was bound to. bigint fields (`date`,

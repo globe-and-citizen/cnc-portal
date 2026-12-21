@@ -47,19 +47,18 @@
         variant="outline"
         :disabled="candidate.isVoteDisabled"
         :loading="isLoadingCastVoteLocal && isLoading"
-        @click="onCastVote"
         label="Cast a Vote"
+        @click="onCastVote"
       />
     </UTooltip>
   </UCard>
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import ElectionCandidateIdentity from './ElectionCandidateIdentity.vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
-import { watch, ref } from 'vue'
 import type { User } from '@/types'
-import type { Address } from 'viem'
 
 const props = withDefaults(
   defineProps<{
@@ -84,7 +83,7 @@ const isLoadingCastVoteLocal = ref(false)
 function onCastVote() {
   if (props.candidate.isVoteDisabled) return
   isLoadingCastVoteLocal.value = true
-  emits('castVote', props.candidate.address as Address)
+  emits('castVote', props.candidate.address)
 }
 
 watch(

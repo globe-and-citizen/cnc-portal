@@ -14,6 +14,9 @@ or grant authority to make product decisions, merge, deploy or record human acce
 2. Read `reports/planning.md` when it exists and maintain it under the scratchpad rules below.
 3. Read the [applicable implementation standards](./CONTRIBUTION.md#implementation-standards) and the repository skill for the requested
    task. Use the [shared validation commands](./CONTRIBUTION.md#required-validation-before-pushing) for each affected subproject.
+4. For a documentation change or a behavioural change with documentation impact, follow
+   [Documentation Maintenance](./docs/platform/documentation-maintenance.md): identify the canonical owner, verify its evidence and
+   consumers, keep other entry points as links, and leave product or policy decisions to their authorized human owner.
 
 ## Agent planning scratchpad
 
@@ -31,13 +34,17 @@ or grant authority to make product decisions, merge, deploy or record human acce
 
 ## Repository skills
 
-Task-specific agent workflows are versioned under `.agents/skills/`. Select the workflow that matches the work. For product feature
+Install the full W3 Frame collection globally using `npx skills add W3-Frame/agent-skills --skill '*' --global` and select your agents.
+Start a new session if needed. If a shared skill is unavailable, report it and apply the repository instructions and local workflow.
+
+CNC-specific agent workflows are versioned under `.agents/skills/`. Select the workflow that matches the work. For product feature
 documentation, use `w3-feature-documentation` as the primary workflow and apply `cnc-feature-documentation` for CNC-specific evidence and
 review requirements:
 
 - `cnc-work-orchestrator` — plan dependencies and bounded multi-agent work.
 - `cnc-code-audit` — audit a scoped checkout, propose concrete corrections, and track decisions, delivery and verification.
-- `cnc-github-flow` — issues, Sprint hierarchy, PRs, reviews and publishing.
+- `w3-git-github` — required shared Git, branch, commit, issue and PR lifecycle, checks, reviews, and issue-impact report; apply the
+  [CNC GitHub workflow](./docs/development-guide/github-workflow.md) for local rules.
 - `cnc-pr-review` — issue conformance and code-quality review.
 - `cnc-docs-governance` — agent and implementation documentation.
 - `w3-feature-documentation` — primary workflow for product modules, features, stories and acceptance criteria.
@@ -69,7 +76,7 @@ confidence and safety boundaries.
   Maintain applicable Project fields at creation, implementation start/end, scope or Sprint changes, reopening and closure. Follow the
   [Kanban Project field contract](./docs/development-guide/kanban-project.md) for Size, Sprint Iteration, Status, Priority, Blocking, actual
   implementation dates and justified empty fields. Verify membership and values by readback; issue creation alone does not complete setup.
-- Apply the shared native-parent and Sprint-placement rules through the [GitHub flow skill](./.agents/skills/cnc-github-flow/SKILL.md).
+- Apply the shared native-parent and Sprint-placement rules through the [CNC GitHub workflow](./docs/development-guide/github-workflow.md).
   Reconcile coordination and dependencies at ordinary parents, expected results and exit criteria at Goals, and agreed commitments and major
   blockers at Sprint roots. Keep routine PR, commit, CI and test progress on the delivery issue or PR.
 - Update the Sprint root only when agreed objectives or scope, major Sprint-level blockers or verified Goal outcomes change. After closing

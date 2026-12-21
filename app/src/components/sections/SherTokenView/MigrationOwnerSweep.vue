@@ -34,8 +34,8 @@
               :loading="sweep.isPending.value"
               :disabled="sweep.isPending.value || archivedDisabled || snapshotClaimCount === 0"
               color="info"
-              @click="onDispatch"
               data-test="dispatch-button"
+              @click="onDispatch"
             >
               Dispatch remaining claims
             </UButton>
@@ -44,8 +44,8 @@
               :disabled="sweep.isPending.value || completion.isPending.value || archivedDisabled"
               color="neutral"
               variant="outline"
-              @click="onComplete"
               data-test="complete-migration-button"
+              @click="onComplete"
             >
               Complete migration
             </UButton>
@@ -57,15 +57,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { type Address } from 'viem'
 import {
   useCompleteMigrationMutation,
   useSweepMigrationMutation
 } from '@/composables/investor/useSweepMigration'
-import { useToast } from '@nuxt/ui/composables'
-import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { type Address } from 'viem'
 import type { InvestorMigration } from '@/queries/investorMigration.queries'
+import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
+import { computed } from 'vue'
+import { useToast } from '@nuxt/ui/composables'
 
 interface Props {
   investorAddress: Address
@@ -89,7 +89,7 @@ const shareholdersWithProofs = computed(() => {
 const snapshotClaimCount = computed(() => shareholdersWithProofs.value.length)
 const shareholderCount = computed(() => props.migrationData?.shareholders?.length ?? 0)
 
-const onDispatch = async () => {
+const onDispatch = () => {
   if (snapshotClaimCount.value === 0) {
     toast.add({
       title: 'Migration proofs unavailable',
@@ -102,7 +102,7 @@ const onDispatch = async () => {
   sweep.mutate(
     {
       investorAddress: props.investorAddress,
-      holders: shareholdersWithProofs.value.map((sh) => sh.shareholder as Address),
+      holders: shareholdersWithProofs.value.map((sh) => sh.shareholder),
       amounts: shareholdersWithProofs.value.map((sh) => BigInt(sh.amount)),
       proofs: shareholdersWithProofs.value.map(
         (sh) => props.migrationData?.proofs[sh.shareholder.toLowerCase()] ?? []

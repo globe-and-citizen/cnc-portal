@@ -15,8 +15,8 @@ describe('Safe browser helpers', () => {
 
   it('[AC-US-AUTH-004-07] checks a cached SDK provider again before each transaction request', async () => {
     let chainId = '0x7a69'
-    const request = vi.fn(async (args: { method: string }) =>
-      args.method === 'eth_chainId' ? chainId : '0xhash'
+    const request = vi.fn((args: { method: string }) =>
+      Promise.resolve(args.method === 'eth_chainId' ? chainId : '0xhash')
     )
     vi.stubGlobal('ethereum', { request })
     const provider = getInjectedProvider()

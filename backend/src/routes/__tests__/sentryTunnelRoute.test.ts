@@ -136,4 +136,13 @@ describe('sentryTunnelRoute', () => {
     expect(res.status).toBe(200);
     expect(mockFetch).not.toHaveBeenCalled();
   });
+  it('acknowledges envelopes without forwarding when the configured DSN is malformed', async () => {
+    const app = await buildApp('invalid DSN', PROJECT_ID);
+    const response = await request(app)
+      .post('/api/sentry-tunnel')
+      .set('Content-Type', 'text/plain')
+      .send(makeEnvelope(VALID_DSN));
+    expect(response.status).toBe(200);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
 });

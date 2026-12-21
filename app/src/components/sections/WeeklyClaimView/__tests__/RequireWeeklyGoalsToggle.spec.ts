@@ -1,10 +1,10 @@
-import { mount } from '@vue/test-utils'
-import { defineComponent, ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useUpdateTeamMutation } from '@/queries/team.queries'
-import { useTeamStore } from '@/stores'
+import { defineComponent, ref } from 'vue'
 import { mockTeamData, mockUserStore } from '@/tests/mocks'
 import RequireWeeklyGoalsToggle from '../RequireWeeklyGoalsToggle.vue'
+import { mount } from '@vue/test-utils'
+import { useTeamStore } from '@/stores'
+import { useUpdateTeamMutation } from '@/queries/team.queries'
 
 const OWNER = '0x2222222222222222222222222222222222222222'
 const MEMBER = '0x1111111111111111111111111111111111111111'
@@ -54,10 +54,10 @@ describe('[AC-US-PAYROLL-015-01] RequireWeeklyGoalsToggle', () => {
     expect(findSwitch(wrapper).props('modelValue')).toBe(true)
   })
 
-  it('saves the new rule on the team when the owner flips it', async () => {
+  it('saves the new rule on the team when the owner flips it', () => {
     const wrapper = mountToggle({ requireWeeklyGoals: false })
 
-    await findSwitch(wrapper).vm.$emit('update:modelValue', true)
+    findSwitch(wrapper).vm.$emit('update:modelValue', true)
 
     expect(mutateSpy).toHaveBeenCalledWith(
       { pathParams: { id: '7' }, body: { requireWeeklyGoals: true } },

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { createTestingPinia } from '@pinia/testing'
-import VestingActions from '@/components/sections/VestingView/VestingActions.vue'
-import CreateVesting from '@/components/sections/VestingView/forms/CreateVesting.vue'
 import { mockTeamStore, mockUserStore } from '@/tests/mocks'
+import CreateVesting from '@/components/sections/VestingView/forms/CreateVesting.vue'
+import VestingActions from '@/components/sections/VestingView/VestingActions.vue'
+import { createTestingPinia } from '@pinia/testing'
+import { mount } from '@vue/test-utils'
 
 const mountComponent = () =>
   mount(VestingActions, {
@@ -39,6 +39,12 @@ describe('[US-VESTING-001] VestingActions.vue', () => {
     wrapper.getComponent(CreateVesting).vm.$emit('closeAddVestingModal')
     await wrapper.vm.$nextTick()
 
+    expect(wrapper.findComponent(CreateVesting).exists()).toBe(false)
+  })
+  it('dismisses the creation form using the modal close control', async () => {
+    const wrapper = mountComponent()
+    await wrapper.get('[data-test="createAddVesting"]').trigger('click')
+    await wrapper.get('[data-test="close-wage-modal-button"]').trigger('click')
     expect(wrapper.findComponent(CreateVesting).exists()).toBe(false)
   })
 })

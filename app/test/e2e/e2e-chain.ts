@@ -1,27 +1,28 @@
 // Chain access shared by every account journey: the E2E accounts, the viem
 // clients bound to the dedicated Hardhat node, contract artifacts, and the
 // deterministic infrastructure prepared before browser acceptance starts.
-import { readFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 import {
+  type Abi,
+  type Address,
+  type Hex,
   createPublicClient,
   createWalletClient,
   encodeFunctionData,
   http,
   parseEther,
   parseUnits,
-  type Abi,
-  type Address,
-  type Hex
+  testActions
 } from 'viem'
-import { privateKeyToAccount } from 'viem/accounts'
-import { hardhat } from 'viem/chains'
 import {
   E2E_RPC_URL as DEFAULT_E2E_RPC_URL,
   E2E_SAFE_INFRA,
   E2E_SAFE_LIBRARIES,
   E2E_TOKENS
 } from '../../src/e2e/chain.ts'
+import { fileURLToPath } from 'node:url'
+import { hardhat } from 'viem/chains'
+import { privateKeyToAccount } from 'viem/accounts'
+import { readFile } from 'node:fs/promises'
 
 /** Hardhat's well-known accounts #0, #1 and #2 — public test keys. */
 export const E2E_OWNER_PRIVATE_KEY: Hex =
@@ -41,6 +42,7 @@ export const E2E_USDCE_ADDRESS: Address = E2E_TOKENS.usdcE
 export const ownerAccount = privateKeyToAccount(E2E_OWNER_PRIVATE_KEY)
 export const memberAccount = privateKeyToAccount(E2E_MEMBER_PRIVATE_KEY)
 export const publicClient = createPublicClient({ chain: hardhat, transport: http(E2E_RPC_URL) })
+const testClient = publicClient.extend(testActions({ mode: 'hardhat' }))
 export const walletClient = createWalletClient({
   account: ownerAccount,
   chain: hardhat,
@@ -70,7 +72,7 @@ export async function deploy(contract: Artifact, args: readonly unknown[] = []):
   const hash = await walletClient.deployContract({
     abi: contract.abi,
     bytecode: contract.bytecode,
-    args: args as never
+    args: args
   })
   const receipt = await publicClient.waitForTransactionReceipt({ hash })
   if (!receipt.contractAddress) throw new Error('E2E contract deployment did not create a contract')
@@ -87,13 +89,13 @@ export async function write(
     address,
     abi,
     functionName,
-    args: args as never
+    args: args
   })
   return publicClient.waitForTransactionReceipt({ hash })
 }
 
 export function encode(abi: Abi, functionName: string, args: readonly unknown[] = []): Hex {
-  return encodeFunctionData({ abi, functionName, args: args as never })
+  return encodeFunctionData({ abi, functionName, args: args })
 }
 
 export async function hasCode(address: Address): Promise<boolean> {
@@ -146,7 +148,7 @@ export async function ensureE2EInfrastructure(): Promise<void> {
   ]
   for (const [index, [contract, args]] of deployments.entries()) {
     const address = await deploy(contract, args)
-    if (address.toLowerCase() !== expected[index]!.toLowerCase()) {
+    if (address.toLowerCase() !== expected[index].toLowerCase()) {
       throw new Error(`E2E infrastructure landed on ${address} instead of ${expected[index]}`)
     }
   }
@@ -176,10 +178,10 @@ export async function sendToken(token: Address, to: Address, amount: string): Pr
   await write(token, mockErc20.abi, 'transfer', [to, parseUnits(amount, 6)])
 }
 
-export async function snapshotChain(): Promise<string> {
-  return publicClient.request({ method: 'evm_snapshot' } as never) as Promise<string>
+export function snapshotChain(): Promise<Hex> {
+  return testClient.snapshot()
 }
 
-export async function revertChain(snapshotId: string): Promise<void> {
-  await publicClient.request({ method: 'evm_revert', params: [snapshotId] } as never)
+export function revertChain(snapshotId: Hex): Promise<void> {
+  return testClient.revert({ id: snapshotId })
 }

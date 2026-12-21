@@ -10,9 +10,9 @@
     :style="{ pointerEvents: enableTx.isPending.value || isTeamArchived ? 'none' : undefined }"
     :title="isTeamArchived ? archivedTooltip : undefined"
     @click="
-      async () => {
+      () => {
         if (enableTx.isPending.value || isTeamArchived) return
-        await enableClaim()
+        enableClaim()
       }
     "
   >
@@ -26,13 +26,13 @@
 </template>
 <script lang="ts" setup>
 import { useSyncWeeklyClaimsMutation, weeklyClaimKeys } from '@/queries/weeklyClaim.queries'
-import { keccak256 } from 'viem'
+import type { WeeklyClaim } from '@/types'
 import { classifyError } from '@/utils/errors/classifyContractError'
+import { keccak256 } from 'viem'
 import { log } from '@/lib/logging'
+import { useEnableClaim } from '@/composables/cashRemuneration/writes'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useTeamStore } from '@/stores'
-import type { WeeklyClaim } from '@/types'
-import { useEnableClaim } from '@/composables/cashRemuneration/writes'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 
 const props = defineProps<{
@@ -49,27 +49,31 @@ const queryClient = useQueryClient()
 const enableTx = useEnableClaim()
 const { mutateAsync: syncWeeklyClaim } = useSyncWeeklyClaimsMutation()
 
-const enableClaim = async () => {
+const onEnableSuccess = async () => {
+  toast.add({ title: 'Claim enabled', color: 'success' })
+
+  try {
+    await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId! } })
+  } catch {
+    toast.add({ title: 'Failed to update Claim status', color: 'error' })
+  }
+
+  queryClient
+    .invalidateQueries({ queryKey: weeklyClaimKeys.teams() })
+    .catch((error) => log.error('Failed to refresh weekly claims:', error))
+
+  emit('close')
+}
+
+const enableClaim = () => {
   if (!props.isCashRemunerationOwner) return
   if (enableTx.isPending.value) return
 
   enableTx.mutate(
     { args: [keccak256(props.weeklyClaim.signature as `0x${string}`)] },
     {
-      onSuccess: async () => {
-        toast.add({ title: 'Claim enabled', color: 'success' })
-
-        try {
-          await syncWeeklyClaim({ queryParams: { teamId: teamStore.currentTeamId! } })
-        } catch {
-          toast.add({ title: 'Failed to update Claim status', color: 'error' })
-        }
-
-        queryClient.invalidateQueries({
-          queryKey: weeklyClaimKeys.teams()
-        })
-
-        emit('close')
+      onSuccess: () => {
+        void onEnableSuccess()
       },
       onError: (error) => {
         log.error('Enable error', error)

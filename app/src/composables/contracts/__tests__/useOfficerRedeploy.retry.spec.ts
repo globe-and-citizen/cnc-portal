@@ -1,14 +1,14 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { useOfficerRedeploy } from '../useOfficerRedeploy'
-import { useTeamStore } from '@/stores'
-import { useCreateOfficerMutation } from '@/queries/contract.queries'
-import { mockWagmiCore } from '@/tests/mocks'
 import {
-  resetMutation,
+  NEW_INVESTOR,
   NEW_OFFICER,
   PREV_OFFICER,
-  NEW_INVESTOR
+  resetMutation
 } from './useOfficerRedeploy.fixture'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockWagmiCore } from '@/tests/mocks'
+import { useCreateOfficerMutation } from '@/queries/contract.queries'
+import { useOfficerRedeploy } from '../useOfficerRedeploy'
+import { useTeamStore } from '@/stores'
 
 // Hoisted refs so each mutation's exposed state can be flipped per test.
 // vi.mock() factories are hoisted above imports, so these can't live in the
@@ -88,10 +88,10 @@ describe('useOfficerRedeploy — migration failure, retry, skip, reset', () => {
     const err = new Error('setMigrationRoot reverted')
     // Don't throw — the wrapping tanstack mutation would set .error.value and
     // return undefined rather than rethrow in the real impl. Mirror that here.
-    migrateMutationRefs.mutateAsync.mockImplementation(async () => {
+    migrateMutationRefs.mutateAsync.mockImplementation(() => {
       migrateMutationRefs.isSuccess.value = false
       migrateMutationRefs.error.value = err
-      return undefined
+      return Promise.resolve(undefined)
     })
 
     const { redeploy, migrationRecovery } = useOfficerRedeploy()
@@ -117,9 +117,9 @@ describe('useOfficerRedeploy — migration failure, retry, skip, reset', () => {
     mockWagmiCore.readContract.mockResolvedValue([
       { contractType: 'Investor', contractAddress: NEW_INVESTOR }
     ])
-    migrateMutationRefs.mutateAsync.mockImplementationOnce(async () => {
+    migrateMutationRefs.mutateAsync.mockImplementationOnce(() => {
       migrateMutationRefs.error.value = new Error('boom')
-      return undefined
+      return Promise.resolve(undefined)
     })
 
     const composable = useOfficerRedeploy()
@@ -127,14 +127,14 @@ describe('useOfficerRedeploy — migration failure, retry, skip, reset', () => {
     expect(composable.migrationRecovery.value).not.toBeNull()
 
     // Now retry — this time the migration succeeds.
-    migrateMutationRefs.mutateAsync.mockImplementationOnce(async (ctx) => {
+    migrateMutationRefs.mutateAsync.mockImplementationOnce((ctx) => {
       expect(ctx).toEqual({
         teamId: 42,
         previousOfficerAddress: PREV_OFFICER,
         newInvestorAddress: NEW_INVESTOR
       })
       migrateMutationRefs.isSuccess.value = true
-      return { kind: 'done', migratedCount: 0, shareholders: [] }
+      return Promise.resolve({ kind: 'done', migratedCount: 0, shareholders: [] })
     })
     await composable.retryMigration()
 
@@ -157,9 +157,9 @@ describe('useOfficerRedeploy — migration failure, retry, skip, reset', () => {
     mockWagmiCore.readContract.mockResolvedValue([
       { contractType: 'Investor', contractAddress: NEW_INVESTOR }
     ])
-    migrateMutationRefs.mutateAsync.mockImplementation(async () => {
+    migrateMutationRefs.mutateAsync.mockImplementation(() => {
       migrateMutationRefs.error.value = new Error('migrate boom')
-      return undefined
+      return Promise.resolve(undefined)
     })
 
     const composable = useOfficerRedeploy()

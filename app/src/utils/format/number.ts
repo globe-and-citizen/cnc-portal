@@ -6,8 +6,8 @@
  * enforces it. See `.github/copilot-instructions/formatting-standards.md`.
  */
 
+import { EMPTY_VALUE, FORMAT_LOCALE, collapseSignedZero, toFiniteNumber } from './shared'
 import { formatUnits } from 'viem'
-import { collapseSignedZero, EMPTY_VALUE, FORMAT_LOCALE, toFiniteNumber } from './shared'
 
 /** Value accepted by every amount formatter — on-chain amounts arrive as decimal strings. */
 export type NumericInput = number | string | null | undefined
@@ -49,7 +49,7 @@ export interface UsdOptions {
 export function formatExactNumber(value: string): string {
   const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value)
   if (!match) return EMPTY_VALUE
-  const integer = BigInt(match[2]!)
+  const integer = BigInt(match[2])
   const fraction = (match[3] ?? '').replace(/0+$/, '')
   const sign = match[1] && (integer !== 0n || fraction) ? '-' : ''
   const grouped = new Intl.NumberFormat(FORMAT_LOCALE, { maximumFractionDigits: 0 }).format(integer)

@@ -10,7 +10,7 @@
         :key="memberAddress"
         class="bg-success/10 border-success/30 overflow-hidden rounded-xl border shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
       >
-        <UserIdentity :user="memberFor(memberAddress)" :isDetailedView="true" class="p-6" />
+        <UserIdentity :user="memberFor(memberAddress)" :is-detailed-view="true" class="p-6" />
       </div>
     </div>
     <div v-else-if="isFetching" class="col-span-full text-center">Loading...</div>
@@ -18,14 +18,14 @@
   </UCard>
 </template>
 <script setup lang="ts">
-import UserIdentity from '@/components/ui/UserIdentity.vue'
+import { computed, watch } from 'vue'
 import BodMembersEmptyState from './BodMembersEmptyState.vue'
-import { useTeamStore } from '@/stores'
 import type { User } from '@/types'
+import UserIdentity from '@/components/ui/UserIdentity.vue'
+import { log } from '@/lib/logging'
 import { useBodGetBoardOfDirectors } from '@/composables/bod/reads'
 import { useElectionsGetWinners } from '@/composables/elections'
-import { computed, watch } from 'vue'
-import { log } from '@/lib/logging'
+import { useTeamStore } from '@/stores'
 
 const props = defineProps<{
   electionId?: bigint

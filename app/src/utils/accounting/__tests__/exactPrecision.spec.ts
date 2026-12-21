@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { presentBalance, presentIncome } from '@/utils/accounting/presenter'
+import { usdAmountFromToken, usdRateFromNumber } from '@/utils/accounting/monetaryAmount'
+import type { AccountName } from '@/utils/accounting/chartOfAccounts'
+import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
+import type { TokenId } from '@/constant'
 import { buildAccountingSummary } from '@/utils/accounting/accountingSummary'
 import { buildBalanceSheet } from '@/utils/accounting/balanceSheet'
 import { buildGeneralLedger } from '@/utils/accounting/generalLedger'
-import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
 import { buildIncomeStatement } from '@/utils/accounting/incomeStatement'
-import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
-import { usdAmountFromToken, usdRateFromNumber } from '@/utils/accounting/monetaryAmount'
-import { presentBalance, presentIncome } from '@/utils/accounting/presenter'
-import type { TokenId } from '@/constant'
-import type { AccountName } from '@/utils/accounting/chartOfAccounts'
+import { finalizeJournal } from '@/utils/accounting/__tests__/assembleAccounting'
 import { usd } from './fixtures'
 
 function posting(
@@ -105,12 +105,12 @@ describe('exact accounting precision', () => {
     ])
 
     expect(journal).toHaveLength(1)
-    expect(journal[0]!.lines.map((line) => line.debit ?? line.credit)).toEqual([
+    expect(journal[0].lines.map((line) => line.debit ?? line.credit)).toEqual([
       usd(100),
       usd(1),
       usd(101)
     ])
-    expect(journal[0]!.lines[0]!.movement).toMatchObject({
+    expect(journal[0].lines[0].movement).toMatchObject({
       rawAmount: 100_000_000n,
       decimals: 6,
       rate: usdRateFromNumber(1)

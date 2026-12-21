@@ -337,7 +337,7 @@ story; no error outcome is claimed as implemented.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `20b213c1c6c1903766d67725d2b430b95e156cdf`
+**Implementation evidence reviewed against:** `00d699610bb0caa1dab2251174158af2b94b3fe3`
 
 - [Setup page](../../../app/src/views/team/[id]/PaymentGate/IntegrationView.vue), combining
   [Bank address + embed snippet, with a snippet format selector and explicit no-Bank/no-widget-URL states](../../../app/src/components/sections/PaymentGateView/IntegrationCard.vue),
@@ -355,8 +355,10 @@ story; no error outcome is claimed as implemented.
   [useFactureHistory](../../../app/src/composables/paymentGate/useFactureHistory.ts) (`US-PAYGATE-004`).
 - [Reference page](../../../app/src/views/team/[id]/PaymentGate/ReferenceView.vue) and its
   [recall-by-facture-ID card](../../../app/src/components/sections/PaymentGateView/ReferenceCard.vue) (`US-PAYGATE-005`).
-- [Shared contract-error catalog](../../../app/src/utils/errors/contractCatalog.ts), decoded via
-  [describeWidgetError](../../../app/src/widget/errorMessage.ts) (`US-PAYGATE-003`).
+- [Widget error decoder](../../../app/src/widget/errorMessage.ts) and
+  [shared contract-error catalog](../../../app/src/utils/errors/contractCatalog.ts) (`US-PAYGATE-003`). The
+  [contract interaction guide](../../implementation/contract-interactions/README.md#invariants-and-failure-behaviour) describes how the
+  message uses partial error details.
 - [Current Bank contract](../../../contract/contracts/Bank.sol) — the on-chain target every payment settles into.
 - [Facture-ID calldata encoding tests](../../../app/src/utils/paymentGate/__tests__/factureCalldata.spec.ts),
   [widget payment-flow tests](../../../app/src/widget/__tests__/payment.spec.ts),

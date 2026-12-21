@@ -1,7 +1,6 @@
+import { isSupportedTokenId, isValidPositiveTokenAmount } from '@/utils/tokens/metadata'
 import { isAddress } from 'viem'
 import { z } from 'zod'
-import { isValidPositiveTokenAmount, isSupportedTokenId } from '@/utils/tokens/metadata'
-import type { TokenId } from '@/constant'
 
 export const deploySafeSchema = z
   .object({
@@ -34,7 +33,7 @@ export const transferFromSafeSchema = z.object({
           .refine((value) => value === undefined || isSupportedTokenId(value), {
             message: 'Invalid token'
           })
-          .transform((value) => value as TokenId | undefined)
+          .transform((value) => value)
       })
       .refine(({ amount, tokenId = 'native' }) => isValidPositiveTokenAmount(amount, tokenId), {
         message: 'Invalid transfer amount',

@@ -1,5 +1,3 @@
-import { encodeFunctionData, parseUnits } from 'viem'
-import { expect, test } from '../fixtures/integrated'
 import {
   E2E_MEMBER,
   E2E_MEMBER_PRIVATE_KEY,
@@ -10,15 +8,12 @@ import {
   tokenBalance
 } from '../e2e-chain'
 import {
-  boardAction,
-  boardActionAddedEvents,
-  boardActionCount,
-  boardActionExecutedEvents,
-  boardApprovalEvents,
-  currentBoard,
-  electionsFixtureFromTeam,
-  establishBoardThroughElection
-} from '../elections/elections-chain'
+  approvePendingBankDividend,
+  distributeUsdcDividends,
+  fundBankWithUsdc,
+  issueShares,
+  openRealShareholderManagement
+} from './shareholder-page'
 import {
   bankDividendEvents,
   bankOwner,
@@ -32,12 +27,17 @@ import {
   transferBankOwnership
 } from './shareholder-chain'
 import {
-  approvePendingBankDividend,
-  distributeUsdcDividends,
-  fundBankWithUsdc,
-  issueShares,
-  openRealShareholderManagement
-} from './shareholder-page'
+  boardAction,
+  boardActionAddedEvents,
+  boardActionCount,
+  boardActionExecutedEvents,
+  boardApprovalEvents,
+  currentBoard,
+  electionsFixtureFromTeam,
+  establishBoardThroughElection
+} from '../elections/elections-chain'
+import { encodeFunctionData, parseUnits } from 'viem'
+import { expect, test } from '../fixtures/integrated'
 
 const normalizedShareholders = (
   shareholders: readonly { shareholder: `0x${string}`; amount: bigint }[]
@@ -120,7 +120,7 @@ test.describe(
       for (const event of mints) {
         expect(event.transactionHash).toBeTruthy()
         expect(
-          (await publicClient.getTransactionReceipt({ hash: event.transactionHash! })).status
+          (await publicClient.getTransactionReceipt({ hash: event.transactionHash })).status
         ).toBe('success')
       }
 
@@ -177,7 +177,7 @@ test.describe(
 
       const distributionHash = distributions[0]?.transactionHash
       expect(distributionHash).toBeTruthy()
-      expect((await publicClient.getTransactionReceipt({ hash: distributionHash! })).status).toBe(
+      expect((await publicClient.getTransactionReceipt({ hash: distributionHash })).status).toBe(
         'success'
       )
 
@@ -258,7 +258,7 @@ test.describe(
       expect(allPayments).toHaveLength(4)
       const executionHash = executedEvents[0]?.transactionHash
       expect(executionHash).toBeTruthy()
-      expect((await publicClient.getTransactionReceipt({ hash: executionHash! })).status).toBe(
+      expect((await publicClient.getTransactionReceipt({ hash: executionHash })).status).toBe(
         'success'
       )
 

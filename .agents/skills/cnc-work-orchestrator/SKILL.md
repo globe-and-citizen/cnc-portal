@@ -16,7 +16,7 @@ evidence.
    proposals for missing relations.
 3. Select only the needed skills:
    - Scoped codebase audit or finding follow-up → [cnc-code-audit](../cnc-code-audit/SKILL.md)
-   - GitHub artifacts or publishing → `cnc-github-flow`
+   - GitHub artifacts or publishing → `w3-git-github` and the CNC GitHub workflow
    - PR review → `cnc-pr-review`
    - Agent or implementation docs → `cnc-docs-governance`
    - `app/` changes → `cnc-frontend-change`

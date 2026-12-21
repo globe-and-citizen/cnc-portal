@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SAFE_READ_SPACING_MS, queueSafeRead } from '../safe.readQueue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -24,7 +24,7 @@ describe('queueSafeRead', () => {
     const second = vi.fn().mockResolvedValue('second')
 
     const firstResult = queueSafeRead(() => first.promise)
-    queueSafeRead(second)
+    const secondResult = queueSafeRead(second)
     await vi.advanceTimersByTimeAsync(SAFE_READ_SPACING_MS * 4)
     expect(second).not.toHaveBeenCalled()
 
@@ -32,20 +32,21 @@ describe('queueSafeRead', () => {
     await expect(firstResult).resolves.toBe('first')
     await vi.advanceTimersByTimeAsync(0)
     expect(second).toHaveBeenCalledOnce()
+    await expect(secondResult).resolves.toBe('second')
   })
 
   it('keeps the spacing between two fast reads', async () => {
     const first = vi.fn().mockResolvedValue('first')
     const second = vi.fn().mockResolvedValue('second')
 
-    queueSafeRead(first)
-    queueSafeRead(second)
+    const results = Promise.all([queueSafeRead(first), queueSafeRead(second)])
     await vi.advanceTimersByTimeAsync(SAFE_READ_SPACING_MS - 1)
     expect(first).toHaveBeenCalledOnce()
     expect(second).not.toHaveBeenCalled()
 
     await vi.advanceTimersByTimeAsync(1)
     expect(second).toHaveBeenCalledOnce()
+    await expect(results).resolves.toEqual(['first', 'second'])
   })
 
   it('lets the next read run after a failed one and returns each own outcome', async () => {

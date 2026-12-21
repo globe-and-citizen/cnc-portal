@@ -1,10 +1,5 @@
-import { formatUnits, zeroAddress } from 'viem'
-import { SUPPORTED_TOKENS } from '@/constant'
 import type { CoinGeckoAssetMarketResponse, CoinGeckoHistoricalResponse } from '@/types/coingecko'
 import type { CowOrder, CowTransactionOrders } from '@/types/cow'
-import type { SafeClientBalance, SafeIncomingTransfer } from '@/types/safe'
-import { assetMarketFromResponse, historicalRateFromResponse } from '@/utils/tokens/coingecko'
-import { computeSafeCostBasis, type SafeCostBasis, type SafeSwapFeeOf } from './costBasis'
 import {
   SAFE_NATIVE_ASSET,
   netSafeTransfers,
@@ -12,6 +7,11 @@ import {
   safeSwapHashes,
   safeTransferAsset
 } from './swapTransfers'
+import type { SafeClientBalance, SafeIncomingTransfer } from '@/types/safe'
+import { type SafeCostBasis, type SafeSwapFeeOf, computeSafeCostBasis } from './costBasis'
+import { assetMarketFromResponse, historicalRateFromResponse } from '@/utils/tokens/coingecko'
+import { formatUnits, zeroAddress } from 'viem'
+import { SUPPORTED_TOKENS } from '@/constant'
 
 /** CoinGecko identities valued at their $1 peg instead of a market quote. */
 const STABLE_COIN_IDS = new Set(['usd-coin', 'tether', 'dai'])
@@ -182,6 +182,6 @@ function safeSwapPricing(sources: SafeSwapValuationSources) {
     return Number.isFinite(price) && price > 0 ? price : priceOn(asset, sources.today)
   }
   const feeOf: SafeSwapFeeOf = (rows) =>
-    cowSwapFee(rows, orders.get(rows[0]!.transactionHash) ?? [], sources.safeAddress)
+    cowSwapFee(rows, orders.get(rows[0].transactionHash) ?? [], sources.safeAddress)
   return { prices: { on: priceOn, now: priceNow }, isStable, feeOf }
 }

@@ -3,8 +3,8 @@
 
   <UStepper
     v-if="selectedToken?.token.id !== 'native'"
-    :items="stepperItems"
     v-model="currentStep"
+    :items="stepperItems"
     disabled
     class="my-4 w-full"
   />
@@ -12,9 +12,9 @@
   <UForm :schema="formSchema" :state="{ amount }" @submit="submitForm">
     <UFormField name="amount" class="w-full">
       <TokenAmountInput
-        :tokens="tokenList"
         v-model="tokenAmountModel"
-        :isLoading="isLoading"
+        :tokens="tokenList"
+        :is-loading="isLoading"
         :max-amount="maxAmountInput"
         @validation="isAmountValid = $event"
       >
@@ -54,6 +54,8 @@
         </div>
       </dl>
     </template>
+
+    <MemoField v-model="memo" class="mt-4" />
 
     <UAlert
       v-if="errorMessage"
@@ -96,23 +98,25 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { type Address, formatUnits, zeroAddress } from 'viem'
+import { SUPPORTED_TOKENS, type TokenId } from '@/constant'
+import { computed, ref, watch } from 'vue'
+import { contractBalanceKeys, useContractBalance } from '@/composables/useContractBalance'
+import { formatPercent, formatTokenUnits } from '@/utils/format'
+import { isPositiveDecimal, useBankDepositFee } from '@/composables/bank/useBankDepositFee'
+import { useCurrencyStore, useUserDataStore } from '@/stores'
+import MemoField from '@/components/forms/MemoField.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import { z } from 'zod'
-import { formatUnits, zeroAddress, type Address } from 'viem'
-import { useContractBalance, contractBalanceKeys } from '@/composables/useContractBalance'
-import { useSafeSendTransaction } from '@/composables/transactions/useSafeSendTransaction'
+import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
+import { bankEventKeys } from '@/composables/bank/useBankEventsViaLogs'
+import { useChainId } from '@wagmi/vue'
+import { useDepositToken } from '@/composables/bank/writes'
 import { useERC20Approve } from '@/composables/erc20/writes'
 import { useErc20Allowance } from '@/composables/erc20/reads'
-import { useDepositToken } from '@/composables/bank/writes'
-import { isPositiveDecimal, useBankDepositFee } from '@/composables/bank/useBankDepositFee'
-import { formatPercent, formatTokenUnits } from '@/utils/format'
-import { bankEventKeys } from '@/composables/bank/useBankEventsViaLogs'
-import { SUPPORTED_TOKENS, type TokenId } from '@/constant'
-import { useCurrencyStore, useUserDataStore } from '@/stores'
-import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
 import { useQueryClient } from '@tanstack/vue-query'
-import { useChainId } from '@wagmi/vue'
+import { useSafeSendTransaction } from '@/composables/transactions/useSafeSendTransaction'
+import { useSaveTransactionMemo } from '@/composables/accounting/useSaveTransactionMemo'
+import { z } from 'zod'
 
 const queryClient = useQueryClient()
 const chainId = useChainId()
@@ -131,16 +135,18 @@ function reset() {
   isAmountValid.value = false
   submitError.value = null
   shouldAddFee.value = false
+  memo.value = ''
 }
 
 // Component state
 const amount = ref<string>('')
+const memo = ref('')
 const selectedTokenId = ref<TokenId>('native')
 const tokenAmountModel = computed({
   get: () => ({ amount: amount.value, tokenId: selectedTokenId.value }),
-  set: (value: { amount: string; tokenId: TokenId | string }) => {
+  set: (value: { amount: string; tokenId: TokenId }) => {
     amount.value = value.amount ?? ''
-    selectedTokenId.value = (value.tokenId as TokenId) ?? 'native'
+    selectedTokenId.value = value.tokenId ?? 'native'
     submitError.value = null
   }
 })
@@ -161,7 +167,7 @@ const userDataStore = useUserDataStore()
 const toast = useToast()
 
 // Reactive state for balances
-const { data: balance, isLoading } = useContractBalance(userDataStore.address as Address)
+const { data: balance, isLoading } = useContractBalance(userDataStore.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 // Native token deposit using safe transaction handler
@@ -190,7 +196,7 @@ const selectedTokenAddress = computed<Address>(
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  userDataStore.address as Address,
+  userDataStore.address,
   props.bankAddress
 )
 
@@ -230,6 +236,7 @@ watch(maxAmountInput, (nextMax, previousMax) => {
 const ERC20ApproveResult = useERC20Approve(selectedTokenAddress)
 
 const bankDepositTokenResult = useDepositToken()
+const { saveTransactionMemo } = useSaveTransactionMemo()
 
 const formSchema = computed(() =>
   z.object({
@@ -264,12 +271,14 @@ const submitForm = async () => {
   submitError.value = null
   try {
     if (selectedTokenId.value === 'native') {
-      await nativeDeposit.mutateAsync({ value: depositAmount.value })
+      const { hash } = await nativeDeposit.mutateAsync({ value: depositAmount.value })
+      await saveTransactionMemo(hash, memo.value)
       await queryClient.invalidateQueries({
         queryKey: contractBalanceKeys.detail(props.bankAddress, chainId.value)
       })
       void queryClient.invalidateQueries({ queryKey: bankEventKeys.all })
       amount.value = ''
+      memo.value = ''
       toast.add({
         title: `${selectedToken.value?.token.code} deposited successfully`,
         color: 'success'
@@ -285,9 +294,10 @@ const submitForm = async () => {
         })
       }
       currentStep.value = 2
-      await bankDepositTokenResult.mutateAsync({
+      const { hash } = await bankDepositTokenResult.mutateAsync({
         args: [selectedTokenAddress.value, depositAmount.value]
       })
+      await saveTransactionMemo(hash, memo.value)
 
       // The Bank's native and ERC-20 amounts share one query per contract, so
       // one key refreshes what the deposit changed. `chainId` is a ref — it has
@@ -299,6 +309,7 @@ const submitForm = async () => {
 
       submitting.value = false
       amount.value = ''
+      memo.value = ''
       toast.add({
         title: `${selectedToken.value?.token.code} deposited successfully`,
         color: 'success'

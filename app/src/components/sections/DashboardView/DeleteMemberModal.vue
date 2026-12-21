@@ -19,7 +19,7 @@
     <template #body>
       <div class="flex flex-col gap-4">
         <div class="flex justify-center py-2">
-          <UserIdentity :user="member" isDetailedView />
+          <UserIdentity :user="member" is-detailed-view />
         </div>
 
         <USeparator />
@@ -44,8 +44,8 @@
           <UButton
             color="neutral"
             variant="outline"
-            @click="showModal = false"
             data-test="delete-member-cancel-button"
+            @click="showModal = false"
           >
             Cancel
           </UButton>
@@ -53,8 +53,8 @@
             :loading="memberIsDeleting"
             :disabled="memberIsDeleting"
             color="error"
-            @click="handleDelete"
             data-test="delete-member-confirm-button"
+            @click="handleDelete"
             >Remove</UButton
           >
         </div>
@@ -65,11 +65,11 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
-import { getAxiosErrorMessage } from '@/utils/errors/http'
 import type { Member } from '@/types'
-import { useDeleteMemberMutation } from '@/queries/member.queries'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
+import { getAxiosErrorMessage } from '@/utils/errors/http'
+import { useDeleteMemberMutation } from '@/queries/member.queries'
+import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 const props = defineProps<{
   member: Partial<Member>
   teamId: number | string

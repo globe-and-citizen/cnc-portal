@@ -16,17 +16,14 @@
   </OverviewCard>
 </template>
 <script lang="ts" setup>
+import OverviewCard from '@/components/ui/OverviewCard.vue'
 import bagIcon from '@/assets/bag.svg'
 import uptrendIcon from '@/assets/uptrend.svg'
-import OverviewCard from '@/components/ui/OverviewCard.vue'
 import { useContractBalance } from '@/composables/useContractBalance'
 import { useTeamStore } from '@/stores'
-import type { Address } from 'viem'
 
 const teamStore = useTeamStore()
 
 const contractAddress = teamStore.getContractAddressByType('CashRemunerationEIP712')
-const { isLoading: isLoadingBalance, data: balance } = useContractBalance(
-  contractAddress as Address
-)
+const { isLoading: isLoadingBalance, data: balance } = useContractBalance(contractAddress)
 </script>

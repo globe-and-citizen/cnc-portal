@@ -13,15 +13,15 @@
           v-model="state.addressInput"
           data-test="address-input"
           :disabled="props.disabled"
-          @selectItem="handleSelectItem"
+          @select-item="handleSelectItem"
         />
       </UFormField>
 
       <MintStakeSection
-        :recipientAddress="state.address"
-        :hasValidationError="!isStakeValid"
-        @update:issuedAmount="(v) => (issuedAmount = v)"
-        @update:stakePayload="onStakePayloadUpdate"
+        :recipient-address="state.address"
+        :has-validation-error="!isStakeValid"
+        @update:issued-amount="(v) => (issuedAmount = v)"
+        @update:stake-payload="onStakePayloadUpdate"
       />
 
       <UAlert
@@ -38,8 +38,8 @@
           color="error"
           data-test="cancel-button"
           :disabled="isMintPending"
-          @click="emit('close-modal')"
           label="Cancel"
+          @click="emit('close-modal')"
         />
         <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
           <UButton
@@ -58,27 +58,28 @@
 </template>
 
 <script setup lang="ts">
-import { z } from 'zod'
+import { computed, reactive, ref, watch } from 'vue'
 import { isAddress, parseUnits } from 'viem'
-import { reactive, ref, computed, watch } from 'vue'
-import SelectMemberContractsInput from '@/components/ui/inputs/SelectMemberContractsInput.vue'
 import MintStakeSection from './MintStakeSection.vue'
-import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import { useIndividualMint } from '@/composables/investor/writes'
-import { log } from '@/lib/logging'
-import { useQueryClient } from '@tanstack/vue-query'
+import SelectMemberContractsInput from '@/components/ui/inputs/SelectMemberContractsInput.vue'
+import { type StakePayload } from '@/types/investor'
 import { TOKEN_DECIMALS } from '@/utils/investors/mintAllocation'
+import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import { formatAmountWithPrecision } from '@/utils/currency/display'
-import { type StakeMode, type StakePayload } from '@/types/investor'
+import { log } from '@/lib/logging'
+import { useIndividualMint } from '@/composables/investor/writes'
+import { useQueryClient } from '@tanstack/vue-query'
+import { z } from 'zod'
 
+const initialStake: Pick<StakePayload, 'amount' | 'percentage' | 'stakeMode'> = {
+  amount: 0,
+  percentage: 0,
+  stakeMode: 'ending'
+}
 const state = reactive({
   addressInput: { name: '', address: '' },
   address: '',
-  stake: {
-    amount: 0,
-    percentage: 0,
-    stakeMode: 'ending' as StakeMode
-  }
+  stake: initialStake
 })
 const mintErrorMessage = ref<string | null>(null)
 const issuedAmount = ref<number | null>(null)
@@ -199,6 +200,12 @@ const onStakePayloadUpdate = (payload: StakePayload) => {
   stakeContext.totalSupply = payload.totalSupply
 }
 
+const onMintSuccess = async () => {
+  toast.add({ title: 'Tokens issued successfully', color: 'success' })
+  await queryClient.invalidateQueries({ queryKey: ['readContract'] })
+  emit('close-modal')
+}
+
 const onSubmit = () => {
   if (issuedAmount.value === null || issuedAmount.value <= 0 || !isAddress(state.address)) return
 
@@ -206,10 +213,8 @@ const onSubmit = () => {
   mint(
     { args: [state.address, parseUnits(String(issuedAmount.value), TOKEN_DECIMALS)] },
     {
-      onSuccess: async () => {
-        toast.add({ title: 'Tokens issued successfully', color: 'success' })
-        await queryClient.invalidateQueries({ queryKey: ['readContract'] })
-        emit('close-modal')
+      onSuccess: () => {
+        void onMintSuccess()
       },
       onError: (error) => {
         log.error('Failed to mint', error)

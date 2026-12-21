@@ -199,7 +199,7 @@ export function settleWithdrawnSher(
       ...(pendingRawAmount > 0n ? [{ rawAmount: pendingRawAmount, rate: currentSherRate }] : [])
     ]
     if (slices.length === 1) {
-      return [{ ...entry, rawAmount: String(slices[0]!.rawAmount), rate: slices[0]!.rate }]
+      return [{ ...entry, rawAmount: String(slices[0].rawAmount), rate: slices[0].rate }]
     }
 
     const sourceOperationId = entry.sourceOperationId ?? sourceOperationIdOf(entry.id)

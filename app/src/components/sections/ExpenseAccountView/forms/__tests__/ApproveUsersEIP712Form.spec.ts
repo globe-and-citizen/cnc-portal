@@ -1,9 +1,9 @@
-import { flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getLocalTimeZone, parseDate, today, type CalendarDate } from '@internationalized/date'
-import { renderWithProviders } from '@/tests/mocks'
-import { mockExpenseAccountReads } from '@/tests/mocks'
+import { type CalendarDate, getLocalTimeZone, parseDate, today } from '@internationalized/date'
 import { USDC_ADDRESS, USDC_E_ADDRESS } from '@/constant'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { mockExpenseAccountReads } from '@/tests/mocks'
+import { renderWithProviders } from '@/tests/mocks'
 
 // USelect is auto-imported by @nuxt/ui/vite, so config.global.stubs cannot catch it —
 // vi.mock on the resolved module is the reliable hook. Reuse the shared <select> stub,
@@ -162,6 +162,38 @@ describe('ApproveUsersEIP712Form.vue', () => {
     expect(wrapper.emitted('approveUser')?.[1]?.[0].customFrequency).toBe(14 * 24 * 60 * 60)
   })
 
+  it('[AC-US-EXP-001-16] sends the trimmed memo explaining the approval', async () => {
+    const wrapper = createWrapper()
+    const { startDate, endDate } = makeValidDates()
+    const calendars = wrapper.findAllComponents({ name: 'UCalendar' })
+    await wrapper
+      .findComponent({ name: 'SelectMemberWithTokenInput' })
+      .vm.$emit('update:modelValue', makeValidState().input)
+    await wrapper.find('[data-test="amount-input"]').setValue('1500')
+    calendars[0].vm.$emit('update:modelValue', startDate)
+    calendars[1].vm.$emit('update:modelValue', endDate)
+    await wrapper.get('textarea[data-test="memo-input"]').setValue('  Figma seats for Q1  ')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.emitted('approveUser')?.[0]?.[1]).toBe('Figma seats for Q1')
+  })
+
+  it('closes the start date calendar once a day is picked', async () => {
+    const wrapper = createWrapper()
+    const startDatePopover = wrapper.findAllComponents({ name: 'UPopover' })[0]
+    const startDateCalendar = wrapper.findAllComponents({ name: 'UCalendar' })[0]
+    startDatePopover.vm.$emit('update:open', true)
+    await flushPromises()
+    expect(startDatePopover.attributes('data-open')).toBe('true')
+
+    startDateCalendar.vm.$emit('update:modelValue', makeValidDates().startDate)
+    await flushPromises()
+
+    expect(startDatePopover.attributes('data-open')).toBe('false')
+  })
+
   it('validates bod description, address, token and amount requirements', () => {
     const wrapper = createWrapper({ isBodAction: true })
     const vm = getVm(wrapper)
@@ -188,7 +220,7 @@ describe('ApproveUsersEIP712Form.vue', () => {
     )
   })
 
-  it('[AC-US-EXP-001-14] derives the selectable assets from current contract support', async () => {
+  it('[AC-US-EXP-001-14] derives the selectable assets from current contract support', () => {
     mockExpenseAccountReads.supportedTokens.data.value = [USDC_E_ADDRESS]
     const wrapper = createWrapper()
     const selector = wrapper.findComponent({ name: 'SelectMemberWithTokenInput' })
@@ -295,7 +327,7 @@ describe('ApproveUsersEIP712Form.vue', () => {
     expect(result.success).toBe(true)
   })
 
-  it('renders the inline error alert when errorMessage prop is provided', async () => {
+  it('renders the inline error alert when errorMessage prop is provided', () => {
     const wrapper = createWrapper()
     expect(wrapper.find('[data-test="error-alert"]').exists()).toBe(false)
 

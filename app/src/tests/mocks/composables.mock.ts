@@ -1,7 +1,7 @@
-import { vi } from 'vitest'
+import type { CurrencyPair, Money, TokenBalance } from '@/types'
 import { computed, ref } from 'vue'
 import type { TokenConfig } from '@/constant'
-import type { CurrencyPair, Money, TokenBalance } from '@/types'
+import { vi } from 'vitest'
 
 const FALLBACK_TOKEN: TokenConfig = {
   id: 'native',
@@ -339,8 +339,8 @@ export const resetUploadFileState = () => resetMutationStateMock(mockUploadFileS
  * Use these in tests that need per-test configuration via mockReturnValue/mockReturnValueOnce.
  */
 export const useQueryClientFn = vi.fn(() => ({
-  invalidateQueries: vi.fn(async () => undefined),
-  refetchQueries: vi.fn(async () => undefined),
+  invalidateQueries: vi.fn(() => Promise.resolve(undefined)),
+  refetchQueries: vi.fn(() => Promise.resolve(undefined)),
   getQueryData: vi.fn(() => undefined),
   setQueryData: vi.fn(() => undefined),
   removeQueries: vi.fn(() => undefined)

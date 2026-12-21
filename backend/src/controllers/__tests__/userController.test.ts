@@ -244,6 +244,23 @@ describe('User Controller', () => {
       }
     );
 
+    it('updates a changed image without storage cleanup when storage is disabled', async () => {
+      mockIsStorageConfigured.mockReturnValueOnce(false);
+      vi.mocked(prisma.user.findUnique).mockResolvedValueOnce({
+        ...mockUser,
+        imageUrl: 'profiles/previous.png',
+      });
+      vi.mocked(prisma.user.update).mockResolvedValueOnce({
+        ...mockUser,
+        imageUrl: 'https://example.invalid/new.png',
+      });
+      const response = await request(app)
+        .put('/' + DEFAULT_ADDRESS)
+        .send({ imageUrl: 'https://example.invalid/new.png' });
+      expect(response.status).toBe(200);
+      expect(mockDeleteFile).not.toHaveBeenCalled();
+    });
+
     it('does not delete old profile when next image key is the same', async () => {
       vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({
         ...mockUser,

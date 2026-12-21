@@ -1,10 +1,10 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
-import { nextTick, ref, defineComponent } from 'vue'
+import { type VueWrapper, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, nextTick, ref } from 'vue'
+import { useTeamStore, useUserDataStore } from '@/stores'
 import type { Address } from 'viem'
 import SafeOwnersCard from '../SafeOwnersCard.vue'
 import { useChainIdFn } from '@/tests/mocks'
-import { useTeamStore, useUserDataStore } from '@/stores'
 
 // Mock @iconify/vue FIRST
 vi.mock('@iconify/vue', () => ({
@@ -19,7 +19,7 @@ vi.mock('@iconify/vue', () => ({
 interface MockSafeInfo {
   address: Address
   threshold: number
-  owners: Address[]
+  owners: readonly Address[]
 }
 
 interface MockTeam {
@@ -42,16 +42,16 @@ const MOCK_DATA = {
     '0x3333333333333333333333333333333333333333' as Address
   ],
   safeInfo: {
-    address: '0x1234567890123456789012345678901234567890' as Address,
+    address: '0x1234567890123456789012345678901234567890',
     threshold: 2,
     owners: [
-      '0x1111111111111111111111111111111111111111' as Address,
-      '0x2222222222222222222222222222222222222222' as Address,
-      '0x3333333333333333333333333333333333333333' as Address
+      '0x1111111111111111111111111111111111111111',
+      '0x2222222222222222222222222222222222222222',
+      '0x3333333333333333333333333333333333333333'
     ]
-  } as MockSafeInfo,
+  },
   team: {
-    safeAddress: '0x1234567890123456789012345678901234567890' as Address,
+    safeAddress: '0x1234567890123456789012345678901234567890',
     id: '1',
     name: 'Test Team'
   } as MockTeam
@@ -224,7 +224,7 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
      */
     it('disables signer management when the connected wallet is not a Safe owner', async () => {
       vi.mocked(useUserDataStore).mockReturnValue({
-        address: '0x9999999999999999999999999999999999999999' as Address
+        address: '0x9999999999999999999999999999999999999999'
       } as ReturnType<typeof useUserDataStore>)
       mockSafeInfoData.value = MOCK_DATA.safeInfo
       wrapper = createWrapper()
@@ -233,5 +233,48 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
       const addSignerBtn = wrapper.find(SELECTORS.addSignerBtn)
       expect(addSignerBtn.attributes('disabled')).toBeDefined()
     })
+  })
+  it('identifies team signers and refreshes the policy after signer and threshold changes', async () => {
+    mockSafeInfoData.value = MOCK_DATA.safeInfo
+    vi.mocked(useTeamStore).mockReturnValue({
+      currentTeam: { ...MOCK_DATA.team, members: [{ name: 'Alice', address: MOCK_DATA.owners[0] }] }
+    } as ReturnType<typeof useTeamStore>)
+    vi.mocked(useUserDataStore).mockReturnValue({ address: MOCK_DATA.owners[0] } as ReturnType<
+      typeof useUserDataStore
+    >)
+    wrapper = createWrapper()
+    expect(mockuseGetSafeInfoQuery.mock.lastCall![0].pathParams.safeAddress.value).toBe(
+      MOCK_DATA.safeAddress
+    )
+    const owners = wrapper.findAll(SELECTORS.ownerItem)
+    expect(owners[0].text()).toContain('Alice')
+    expect(owners[0].text()).toContain('Connected wallet')
+    expect(owners[1].text()).toContain('External signer')
+    await wrapper.get(SELECTORS.addSignerBtn).trigger('click')
+    const add = wrapper.getComponent(AddSignerModalStub)
+    expect(add.props('modelValue')).toBe(true)
+    add.vm.$emit('update:modelValue', false)
+    add.vm.$emit('signer-added')
+    await wrapper.get(SELECTORS.updateThresholdBtn).trigger('click')
+    const threshold = wrapper.getComponent(UpdateThresholdModalStub)
+    expect(threshold.props('open')).toBe(true)
+    threshold.vm.$emit('update:open', false)
+    threshold.vm.$emit('threshold-updated')
+    await nextTick()
+    expect(add.props('modelValue')).toBe(false)
+    expect(threshold.props('open')).toBe(false)
+    expect(mockRefetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('retries a failed policy read and shows a Safe with no owners', async () => {
+    mockError.value = new Error('Unavailable')
+    wrapper = createWrapper()
+    await wrapper.get('[data-test="retry-safe-owners-button"]').trigger('click')
+    expect(mockRefetch).toHaveBeenCalledOnce()
+    mockError.value = null
+    mockSafeInfoData.value = { ...MOCK_DATA.safeInfo, owners: [] }
+    await nextTick()
+    expect(wrapper.text()).toContain('No Safe owners found')
+    expect(wrapper.get(SELECTORS.updateThresholdBtn).attributes('disabled')).toBeDefined()
   })
 })
