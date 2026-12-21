@@ -41,10 +41,9 @@ export const generateUniqueSlug = async (
 ): Promise<string> => {
   const root = slugify(base);
   let candidate = root;
-  let suffix = 1;
+  let suffix = 2;
   while (await exists(candidate)) {
-    suffix += 1;
-    candidate = `${root}-${suffix}`;
+    candidate = `${root}-${suffix++}`;
   }
   return candidate;
 };
