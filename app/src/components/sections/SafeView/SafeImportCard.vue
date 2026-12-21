@@ -174,9 +174,9 @@ import { getAxiosErrorMessage } from '@/utils/errors/http'
 import { teamSafes } from '@/utils/safe/teamSafes'
 import { useCreateContractMutation } from '@/queries/contract.queries'
 import { useInspectSafe } from '@/composables/safe/useSafeImport'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useToast } from '@nuxt/ui/composables'
+import { useUserSession } from '@/composables/useUserSession'
 
 interface Props {
   teamId: number
@@ -189,7 +189,7 @@ const emit = defineEmits<{
 }>()
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 const safeAddressInput = ref('')
 
@@ -208,10 +208,10 @@ const {
 
 const canManageSafe = computed(
   () =>
-    !!session.address &&
-    isAddress(session.address) &&
+    !!userSession.address &&
+    isAddress(userSession.address) &&
     (props.teamOwnerAddress ?? teamStore.currentTeam?.ownerAddress)?.toLowerCase() ===
-      session.address.toLowerCase()
+      userSession.address.toLowerCase()
 )
 
 const inspectedSafe = computed(() => {
@@ -247,7 +247,7 @@ const canImport = computed(
 const network = computed(() => NETWORK)
 
 const importPermissionHint = computed(() => {
-  if (!session.address) return 'Connect the team owner wallet to import this Safe.'
+  if (!userSession.address) return 'Connect the team owner wallet to import this Safe.'
   if (!canManageSafe.value) return 'Only the team owner can attach a Safe to this team.'
   if (alreadyRegisteredMessage.value) return alreadyRegisteredMessage.value
   if (!inspectedSafe.value) return 'Inspect and confirm a valid Safe before importing it.'
@@ -267,7 +267,7 @@ function handleInspect() {
 }
 
 function isConnectedAddress(address: Address) {
-  return session.address?.toLowerCase() === address.toLowerCase()
+  return userSession.address?.toLowerCase() === address.toLowerCase()
 }
 
 function resetInspection() {
@@ -276,7 +276,7 @@ function resetInspection() {
 }
 
 function handleImport() {
-  if (!inspectedSafe.value || !session.address) return
+  if (!inspectedSafe.value || !userSession.address) return
 
   createContract(
     {
@@ -284,7 +284,7 @@ function handleImport() {
         teamId: String(props.teamId),
         contractAddress: inspectedSafe.value.address,
         contractType: 'Safe',
-        deployer: session.address
+        deployer: userSession.address
       }
     },
     {

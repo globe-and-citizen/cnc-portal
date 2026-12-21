@@ -155,8 +155,8 @@ import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import RemoveOwnerButton from './RemoveOwnerButton.vue'
 import UpdateThresholdModal from '@/components/sections/SafeView/forms/UpdateThresholdModal.vue'
 import { useGetSafeInfoQuery } from '@/queries/safe.queries'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 interface Props {
   address?: string
@@ -164,7 +164,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), { address: '' })
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 
 const {
   data: safeInfo,
@@ -176,9 +176,9 @@ const {
 })
 
 const isConnectedUserOwner = computed(() => {
-  if (!session.address || !safeInfo.value?.owners?.length) return false
+  if (!userSession.address || !safeInfo.value?.owners?.length) return false
   return safeInfo.value.owners.some(
-    (owner) => owner.toLowerCase() === session.address?.toLowerCase()
+    (owner) => owner.toLowerCase() === userSession.address?.toLowerCase()
   )
 })
 
@@ -195,7 +195,7 @@ const roleDescription = computed(() =>
 )
 
 const isCurrentUserAddress = (ownerAddress: string) =>
-  session.address?.toLowerCase() === ownerAddress.toLowerCase()
+  userSession.address?.toLowerCase() === ownerAddress.toLowerCase()
 
 const getOwnerDisplayName = (ownerAddress: string) => {
   const member = teamStore.currentTeam?.members?.find(

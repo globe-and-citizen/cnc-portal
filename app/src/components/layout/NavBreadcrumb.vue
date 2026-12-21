@@ -22,11 +22,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 const route = useRoute()
-const session = useSession()
+const userSession = useUserSession()
 const teamStore = useTeamStore()
 
 type Crumb = {
@@ -64,8 +64,8 @@ const breadcrumbItems = computed<Crumb[]>(() => {
   if (teamMeta?.data) {
     const owner =
       !!teamMeta.data.ownerAddress &&
-      !!session.address &&
-      teamMeta.data.ownerAddress.toLowerCase() === session.address.toLowerCase()
+      !!userSession.address &&
+      teamMeta.data.ownerAddress.toLowerCase() === userSession.address.toLowerCase()
     return [
       companies,
       { label: teamMeta.data.name, to: `/teams/${teamId}`, role: owner ? 'Owner' : 'Employee' },

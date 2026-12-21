@@ -112,9 +112,9 @@ import { computed, ref } from 'vue'
 import VestingActionReviewModal from './VestingActionReviewModal.vue'
 import VestingScheduleDetailsModal from './VestingScheduleDetailsModal.vue'
 import VestingScheduleList from './VestingScheduleList.vue'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const props = defineProps<{
   schedules: VestingSchedule[]
@@ -124,10 +124,10 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ retry: [] }>()
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const { isWriteDisabled } = useTeamWriteGuard()
 const selectedScope = ref<'mine' | 'team'>(
-  teamStore.currentTeam?.ownerAddress.toLowerCase() === session.address?.toLowerCase()
+  teamStore.currentTeam?.ownerAddress.toLowerCase() === userSession.address?.toLowerCase()
     ? 'team'
     : 'mine'
 )
@@ -169,7 +169,7 @@ const activeStates: VestingScheduleState[] = [
 ]
 const scopedSchedules = computed(() => {
   if (selectedScope.value === 'team') return props.schedules
-  const address = session.address?.toLowerCase()
+  const address = userSession.address?.toLowerCase()
   return props.schedules.filter((schedule) => schedule.member.toLowerCase() === address)
 })
 const counts = computed(() => ({
@@ -212,11 +212,11 @@ const canRelease = (schedule: VestingSchedule) =>
   !isWriteDisabled.value &&
   schedule.active &&
   schedule.claimableAmount > 0n &&
-  schedule.member.toLowerCase() === session.address?.toLowerCase()
+  schedule.member.toLowerCase() === userSession.address?.toLowerCase()
 const canStop = (schedule: VestingSchedule) =>
   !isWriteDisabled.value &&
   schedule.active &&
-  teamStore.currentTeam?.ownerAddress.toLowerCase() === session.address?.toLowerCase()
+  teamStore.currentTeam?.ownerAddress.toLowerCase() === userSession.address?.toLowerCase()
 const openActionReview = (kind: 'release' | 'stop', schedule: VestingSchedule) => {
   actionKind.value = kind
   actionScheduleKey.value = { member: schedule.member, index: schedule.index }

@@ -2,9 +2,9 @@
   <UApp>
     <div class="bg-muted min-h-screen">
       <RouterView v-if="route.name === 'login'" name="login" />
-      <LockScreen v-else-if="lock" :user="{ address: session.address }" />
+      <LockScreen v-else-if="lock" :user="{ address: userSession.address }" />
       <NetworkLockScreen v-else-if="networkLocked" />
-      <UDashboardGroup v-else-if="session.isAuth && route.name">
+      <UDashboardGroup v-else-if="userSession.isAuth && route.name">
         <SidebarLayout />
         <UDashboardPanel
           :ui="{
@@ -40,7 +40,7 @@
         </UDashboardPanel>
       </UDashboardGroup>
       <p
-        v-else-if="!route.name && session.token && !session.isAuth"
+        v-else-if="!route.name && userSession.token && !userSession.isAuth"
         role="status"
         class="text-muted py-10 text-center"
       >
@@ -69,7 +69,7 @@ import { VueQueryDevtools } from '@tanstack/vue-query-devtools'
 import { configuredChainId } from '@/lib/walletNetwork'
 
 import { useBackendWake } from '@/composables/useBackendWake'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 const route = useRoute()
 const router = useRouter()
@@ -79,21 +79,21 @@ useBackendWake()
 
 const toast = useToast()
 
-const session = useSession()
+const userSession = useUserSession()
 watch(
-  () => session.isAuth,
+  () => userSession.isAuth,
   (authenticated) => {
     if (!authenticated && route.name !== 'login') void router.replace({ name: 'login' })
   }
 )
 const networkLocked = computed(
-  () => session.isAuth && connection.chainId.value !== configuredChainId
+  () => userSession.isAuth && connection.chainId.value !== configuredChainId
 )
 
 const lock = computed(() => {
   if (
-    session.isAuth &&
-    connection.address?.value?.toLowerCase() !== session.address.toLowerCase()
+    userSession.isAuth &&
+    connection.address?.value?.toLowerCase() !== userSession.address.toLowerCase()
   ) {
     return true
   }
@@ -102,9 +102,9 @@ const lock = computed(() => {
 
 useConnectionEffect({
   onDisconnect() {
-    if (session.isAuth) {
+    if (userSession.isAuth) {
       toast.add({ title: 'Disconnected from wallet', color: 'error' })
-      session.clearSession()
+      userSession.clearSession()
     }
   }
 })

@@ -97,7 +97,7 @@ import dayjs from 'dayjs'
 import { formatDateWeekdayShort } from '@/utils/format'
 import { formatMinutesAsDuration } from '@/utils/wages/model'
 import isoWeek from 'dayjs/plugin/isoWeek'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 import utc from 'dayjs/plugin/utc'
 
 dayjs.extend(utc)
@@ -124,7 +124,7 @@ const emit = defineEmits<{
   'quick-submit': [dayIso: string]
 }>()
 
-const session = useSession()
+const userSession = useUserSession()
 
 interface FileAttachment {
   fileType: string
@@ -174,7 +174,8 @@ const weekDayClaims = computed(() => {
 const canModifyClaims = computed(() => {
   if (!props.weeklyClaim) return false
   return (
-    props.weeklyClaim.status === 'pending' && props.weeklyClaim.wage.userAddress === session.address
+    props.weeklyClaim.status === 'pending' &&
+    props.weeklyClaim.wage.userAddress === userSession.address
   )
 })
 
@@ -197,7 +198,7 @@ const isDayWithinSubmitWindow = (date: dayjs.Dayjs): boolean => {
 }
 
 const canQuickSubmitDay = (entry: DayEntry): boolean => {
-  if (entry.totalMinutes !== 0 || props.memberAddress !== session.address) return false
+  if (entry.totalMinutes !== 0 || props.memberAddress !== userSession.address) return false
   if (props.isRestricted && !isDayWithinSubmitWindow(entry.date)) return false
   return true
 }

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import { makeTokenBalance, mockUseContractBalance } from '@/tests/mocks/composables.mock'
-import { mockTeamData, mockTeamStore, mockUserStore } from '@/tests/mocks'
+import { mockTeamData, mockTeamStore, mockUserSession } from '@/tests/mocks'
 import SafeView from '../SafeView.vue'
 import { mockSafeDepositRouterReads } from '@/tests/mocks/safeDepositRouter.mock'
 import { toValue } from 'vue'
@@ -66,7 +66,7 @@ describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
     mockTeamStore.getContractAddressByType.mockReturnValue(
       '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
     )
-    mockUserStore.address = mockTeamData.ownerAddress
+    mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
     safeQueries.bytecode.value = '0x'
     const wrapper = mount(SafeView, {
@@ -82,7 +82,7 @@ describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
     mockTeamStore.getContractAddressByType.mockReturnValue(
       '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
     )
-    mockUserStore.address = '0x0000000000000000000000000000000000000099'
+    mockUserSession.address = '0x0000000000000000000000000000000000000099'
     mockTeamStore.currentTeam = mockTeamData
     safeQueries.bytecode.value = '0x'
     const wrapper = mount(SafeView, {
@@ -110,7 +110,7 @@ describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
 
     beforeEach(() => {
       mockTeamStore.getContractAddressByType.mockReturnValue(SAFE)
-      mockUserStore.address = mockTeamData.ownerAddress
+      mockUserSession.address = mockTeamData.ownerAddress
       mockTeamStore.currentTeam = {
         ...mockTeamData,
         teamContracts: [

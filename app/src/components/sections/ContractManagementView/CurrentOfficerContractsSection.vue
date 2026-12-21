@@ -37,7 +37,7 @@
               icon="i-lucide-refresh-cw"
               label="Redeploy contracts"
               :disabled="
-                teamStore.currentTeam?.ownerAddress !== session.address || archivedDisabled
+                teamStore.currentTeam?.ownerAddress !== userSession.address || archivedDisabled
               "
               data-test="redeploy-officer"
               @click="openRedeployModal"
@@ -67,16 +67,16 @@ import type { ContractGeneration } from '@/types/deployments'
 import ManagedContractsTable from './ManagedContractsTable.vue'
 import RedeployOfficerModal from './RedeployOfficerModal.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const props = defineProps<{
   generation?: ContractGeneration
 }>()
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const { isWriteDisabled } = useTeamWriteGuard()
 const isRedeployModalOpen = ref(false)
 const currentContracts = computed(

@@ -82,9 +82,9 @@ import {
 } from '@/queries/transactionMemo.queries'
 import { computed, ref, watch } from 'vue'
 import type { TransactionMemoTarget } from '@/utils/accounting/transactionMemo'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useToast } from '@nuxt/ui/composables'
+import { useUserSession } from '@/composables/useUserSession'
 
 const props = defineProps<{
   memo?: string
@@ -94,7 +94,7 @@ const props = defineProps<{
 
 const toast = useToast()
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 
 const open = ref(false)
 const draft = ref(props.memo ?? '')
@@ -109,8 +109,8 @@ const isSameAddress = (a?: string | null, b?: string | null) =>
 const editable = computed(
   () =>
     !!props.target &&
-    (isSameAddress(session.address, teamStore.currentTeam?.ownerAddress) ||
-      isSameAddress(session.address, props.target.senderAddress))
+    (isSameAddress(userSession.address, teamStore.currentTeam?.ownerAddress) ||
+      isSameAddress(userSession.address, props.target.senderAddress))
 )
 
 const upsert = useUpsertTransactionMemoMutation()

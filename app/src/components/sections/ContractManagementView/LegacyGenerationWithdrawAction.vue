@@ -174,8 +174,8 @@ import { sumFiatValues } from '@/utils/currency/valuation'
 import { useBankOwner } from '@/composables/bank/reads'
 import { useContractBalance } from '@/composables/useContractBalance'
 import { useOfficerBeaconFolderQuery } from '@/composables/contracts/useOfficerBeaconFolder'
-import { useSession } from '@/composables/useSession'
 import { useToast } from '@nuxt/ui/composables'
+import { useUserSession } from '@/composables/useUserSession'
 
 /**
  * Drains the contracts of ONE archived Officer generation back into the team's
@@ -190,7 +190,7 @@ const props = defineProps<{
 }>()
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const currencyStore = useCurrencyStore()
 const { isWriteDisabled } = useTeamWriteGuard()
 const toast = useToast()
@@ -227,8 +227,8 @@ const fiatFormatted = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.total.local.formatted ?? '—'
 
 const isOwner = computed(() => {
-  if (typeof bankOwner.value !== 'string' || !session.address) return false
-  return bankOwner.value.toLowerCase() === session.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userSession.address) return false
+  return bankOwner.value.toLowerCase() === userSession.address.toLowerCase()
 })
 
 const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>

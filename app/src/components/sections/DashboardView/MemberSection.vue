@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between">
         <p class="text-lg font-semibold">Team Members</p>
 
-        <template v-if="teamStore.currentTeamMeta.data?.ownerAddress == session.address">
+        <template v-if="teamStore.currentTeamMeta.data?.ownerAddress == userSession.address">
           <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
             <UButton
               icon="i-heroicons-plus-circle"
@@ -146,16 +146,16 @@ import UserIdentity from '@/components/ui/UserIdentity.vue'
 import { log } from '@/lib/logging'
 import { teamKeys } from '@/queries/team.queries'
 import { useQueryClient } from '@tanstack/vue-query'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 import { useToggleWageStatusMutation } from '@/queries/wage.queries'
+import { useUserSession } from '@/composables/useUserSession'
 
 type MemberRow = Member & {
   index: number
 }
 
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
@@ -205,7 +205,7 @@ const columns = computed((): TableColumn<MemberRow>[] => {
     { id: 'standard', header: 'Standard Wage' },
     { id: 'overtime', header: 'Overtime Wage' }
   ]
-  if (teamStore.currentTeamMeta.data?.ownerAddress == session.address) {
+  if (teamStore.currentTeamMeta.data?.ownerAddress == userSession.address) {
     cols.push({ id: 'action', header: 'Action' })
   }
   return cols

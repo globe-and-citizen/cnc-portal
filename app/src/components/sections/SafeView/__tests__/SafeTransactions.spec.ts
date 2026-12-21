@@ -2,7 +2,7 @@ import { type VueWrapper, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import { makeTransaction, ownerAddress, safeAddress } from './safeTransactionFixture'
-import { mockToast, mockUserStore } from '@/tests/mocks/store.mock'
+import { mockToast, mockUserSession } from '@/tests/mocks/store.mock'
 import type { SafeTransaction } from '@/types/safe'
 import SafeTransactions from '../SafeTransactions.vue'
 
@@ -89,7 +89,7 @@ describe('[US-SAFE-005] [US-SAFE-006] SafeTransactions', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.address = ownerAddress
+    mockUserSession.address = ownerAddress
     transactions.value = [makeTransaction()]
     mockUseGetSafeTransactionsQuery.mockReturnValue({
       data: transactions,

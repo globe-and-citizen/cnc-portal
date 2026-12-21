@@ -12,8 +12,8 @@ import { erc20Abi } from 'viem'
 import { useOwnerWithdrawAllToBank as useCashOwnerWithdrawAll } from '@/composables/cashRemuneration/writes'
 import { useOwnerWithdrawAllToBank as useExpenseOwnerWithdrawAll } from '@/composables/expenseAccount/writes'
 import { useQueryClient } from '@tanstack/vue-query'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 import { config as wagmiConfig } from '@/wagmi.config'
 
 export type CashOutStepStatus = 'pending' | 'active' | 'success' | 'failed'
@@ -83,13 +83,15 @@ export interface CashOutOptions {
  */
 export function useCashOutAll(options: CashOutOptions = {}) {
   const teamStore = useTeamStore()
-  const session = useSession()
+  const userSession = useUserSession()
   const queryClient = useQueryClient()
 
   const bankAddress = computed(
     () => toValue(options.sources?.bank) ?? teamStore.getContractAddressByType('Bank')
   )
-  const recipient = computed(() => toValue(options.to) ?? (session.address as Address | undefined))
+  const recipient = computed(
+    () => toValue(options.to) ?? (userSession.address as Address | undefined)
+  )
 
   const cashWithdraw = useCashOwnerWithdrawAll(options.sources?.cashRemuneration)
   const expenseWithdraw = useExpenseOwnerWithdrawAll(options.sources?.expense)

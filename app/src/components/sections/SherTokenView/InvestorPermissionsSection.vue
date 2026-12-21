@@ -189,12 +189,12 @@ import SelectMemberContractsInput from '@/components/ui/inputs/SelectMemberContr
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { isAddress } from 'viem'
 import { useGetTeamOfficersQuery } from '@/queries/contract.queries'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 const officerHistory = useGetTeamOfficersQuery({
@@ -207,7 +207,9 @@ const officers = computed(() =>
   )
 )
 const permissions = useInvestorPermissions(officers)
-const currentAccount = computed(() => (isAddress(session.address) ? session.address : undefined))
+const currentAccount = computed(() =>
+  isAddress(userSession.address) ? userSession.address : undefined
+)
 const adminRole = useInvestorHasRole(DEFAULT_ADMIN_ROLE, currentAccount)
 const grantRole = useGrantInvestorRole()
 const revokeRole = useRevokeInvestorRole()

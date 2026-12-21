@@ -15,7 +15,7 @@ function getTokenExpiry(token: string): number | undefined {
 }
 
 function createSession() {
-  const address = useLocalStorage<Address>('ownerAddress', '', {
+  const address = useLocalStorage<Address>('userAddress', '', {
     flush: 'sync',
     writeDefaults: false,
     listenToStorageChanges: false
@@ -53,7 +53,7 @@ function createSession() {
   useEventListener(window, 'storage', (event) => {
     if (event.storageArea !== window.localStorage) return
     if (event.key === 'authToken' || event.key === null) token.value = event.newValue
-    if (event.key === 'ownerAddress' || event.key === null) address.value = event.newValue || ''
+    if (event.key === 'userAddress' || event.key === null) address.value = event.newValue || ''
   })
 
   function setSessionToken(value: string | null) {
@@ -98,9 +98,9 @@ function createSession() {
   })
 }
 
-let session: ReturnType<typeof createSession> | undefined
+let userSession: ReturnType<typeof createSession> | undefined
 
 /** Shared browser session; a stored token is not authenticated until verified. */
-export function useSession() {
-  return (session ??= createSession())
+export function useUserSession() {
+  return (userSession ??= createSession())
 }

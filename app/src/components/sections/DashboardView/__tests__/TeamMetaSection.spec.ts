@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TeamMetaSection from '../TeamMetaSection.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mount } from '@vue/test-utils'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStoreState = {
   currentTeamId: '22',
@@ -52,7 +52,7 @@ const mountSection = () =>
 describe('[US-COMPANIES-003] TeamMetaSection.vue', () => {
   beforeEach(() => {
     vi.mocked(useTeamStore).mockReturnValue(teamStoreState as never)
-    vi.mocked(useSession).mockReturnValue({ address: '0xOWNER' } as never)
+    vi.mocked(useUserSession).mockReturnValue({ address: '0xOWNER' } as never)
   })
 
   it('renders team name, description and owner badge', () => {
@@ -63,7 +63,7 @@ describe('[US-COMPANIES-003] TeamMetaSection.vue', () => {
   })
 
   it('renders employee badge when user is not owner', () => {
-    vi.mocked(useSession).mockReturnValue({ address: '0xEMP' } as never)
+    vi.mocked(useUserSession).mockReturnValue({ address: '0xEMP' } as never)
     const wrapper = mountSection()
     expect(wrapper.text()).toContain('Employee')
     expect(wrapper.text()).not.toContain('Owner')
@@ -86,7 +86,7 @@ describe('[US-COMPANIES-003] TeamMetaSection.vue', () => {
     expect(ownerWrapper.find('[data-test="archive"]').exists()).toBe(true)
     expect(ownerWrapper.find('[data-test="delete"]').exists()).toBe(true)
 
-    vi.mocked(useSession).mockReturnValue({ address: '0xEMP' } as never)
+    vi.mocked(useUserSession).mockReturnValue({ address: '0xEMP' } as never)
     const employeeWrapper = mountSection()
     expect(employeeWrapper.find('[data-test="update"]').exists()).toBe(false)
     expect(employeeWrapper.find('[data-test="archive"]').exists()).toBe(false)

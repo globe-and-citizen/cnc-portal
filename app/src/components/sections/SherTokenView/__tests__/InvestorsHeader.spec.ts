@@ -3,7 +3,7 @@ import {
   mockInvestorReads,
   mockTeamStore,
   mockToast,
-  mockUserStore,
+  mockUserSession,
   renderWithProviders
 } from '@/tests/mocks'
 import { EMPTY_VALUE } from '@/utils/format'
@@ -40,7 +40,7 @@ describe('[US-SHER-003] InvestorsHeader', () => {
       name: 'Test Team',
       ownerAddress: '0x123'
     }
-    mockUserStore.address = '0xUser123'
+    mockUserSession.address = '0xUser123'
 
     mockInvestorReads.symbol.data.value = mockTokenData.symbol
     mockInvestorReads.totalSupply.data.value = mockTokenData.totalSupply

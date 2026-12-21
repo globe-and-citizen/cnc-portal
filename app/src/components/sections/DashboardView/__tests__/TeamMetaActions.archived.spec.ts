@@ -6,9 +6,9 @@ import TeamMetaUpdateModal from '../TeamMetaUpdateModal.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mount } from '@vue/test-utils'
 import { ref } from 'vue'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const archivedTeamMeta = {
   data: {
@@ -45,7 +45,7 @@ describe('[US-COMPANIES-006] archived team write guard (TeamMetaActions)', () =>
     vi.clearAllMocks()
     // Caller is the team owner so the archive guard is the only thing that can
     // disable owner-gated write actions (e.g. ElectionActions create button).
-    vi.mocked(useSession).mockReturnValue({ address: '0xOWNER' } as never)
+    vi.mocked(useUserSession).mockReturnValue({ address: '0xOWNER' } as never)
   })
 
   describe('TeamMetaUpdateModal', () => {

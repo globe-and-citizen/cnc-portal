@@ -102,12 +102,12 @@
 import { computed, ref, watch } from 'vue'
 import { formatAddress } from '@/utils/format'
 import { useGetUserQuery } from '@/queries/user.queries'
-import { useSession } from '@/composables/useSession'
 import { useSidebarNavItems } from '@/composables/useSidebarNavItems'
+import { useUserSession } from '@/composables/useUserSession'
 
-const session = useSession()
+const userSession = useUserSession()
 const { data: currentUser } = useGetUserQuery({
-  pathParams: { address: () => session.address || undefined }
+  pathParams: { address: () => userSession.address || undefined }
 })
 
 const open = ref(false)
@@ -137,7 +137,7 @@ function onMenuToggle(value: unknown): void {
   openSections.value = added ? [added] : []
 }
 
-const formatedUserAddress = computed(() => formatAddress(session.address))
+const formatedUserAddress = computed(() => formatAddress(userSession.address))
 </script>
 
 <style scoped></style>

@@ -110,9 +110,9 @@ import { getContractPresentation } from '@/utils/contracts/presentation'
 import { useBodIsMember } from '@/composables/bod/reads'
 import { useClipboard } from '@vueuse/core'
 import { useGetBodActionsQuery } from '@/queries'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 type ContractActionSurface = 'details' | 'transfer' | 'approval' | null
 
@@ -131,7 +131,7 @@ const props = withDefaults(
 )
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 const { copy } = useClipboard()
 const { isWriteDisabled } = useTeamWriteGuard()
@@ -144,7 +144,7 @@ const selectedActionSurface = ref<ContractActionSurface>(null)
 const pauseToggleRequest = ref<ContractPauseToggleRequest | null>(null)
 const nextPauseToggleRequestId = ref(0)
 const showActions = computed(() => props.showActions)
-const bodMemberAddress = computed<Address>(() => (showActions.value ? session.address : ''))
+const bodMemberAddress = computed<Address>(() => (showActions.value ? userSession.address : ''))
 const { data: isCurrentUserBodMember } = useBodIsMember(bodMemberAddress)
 const { data: bodActions } = useGetBodActionsQuery({
   queryParams: {
@@ -213,7 +213,7 @@ const canSubmitBodAction = (contract: ManagedContractReadModel) =>
   contract.owner === teamStore.getContractAddressByType('BoardOfDirectors') &&
   isCurrentUserBodMember.value === true
 const canManage = (contract: ManagedContractReadModel) =>
-  !isWriteDisabled.value && (contract.owner === session.address || canSubmitBodAction(contract))
+  !isWriteDisabled.value && (contract.owner === userSession.address || canSubmitBodAction(contract))
 const canReviewPendingActions = (contract: ManagedContractReadModel) =>
   !isWriteDisabled.value && canSubmitBodAction(contract) && pendingActionsFor(contract).length > 0
 const actionStateFor = (contract: ManagedContractReadModel): ContractActionState | undefined =>

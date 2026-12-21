@@ -93,7 +93,7 @@ import { useDeposit } from '@/composables/safeDepositRouter/writes'
 import { useERC20Approve } from '@/composables/erc20/writes'
 import { useErc20Allowance } from '@/composables/erc20/reads'
 import { useInvestorSymbol } from '@/composables/investor/reads'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 const emits = defineEmits<{
   closeModal: []
@@ -122,7 +122,7 @@ const isUpdatingFromSher = ref(false)
 const guardError = ref<string | null>(null)
 
 const currencyStore = useCurrencyStore()
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 
 const safeDepositRouterAddress = useSafeDepositRouterAddress()
@@ -137,7 +137,7 @@ const formattedMultiplier = computed(() =>
 
 const multiplierNumber = computed(() => parseFloat(formattedMultiplier.value) || 0)
 
-const { data: balance, isLoading: isBalanceLoading } = useContractBalance(session.address)
+const { data: balance, isLoading: isBalanceLoading } = useContractBalance(userSession.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 const ROUTER_SUPPORTED_TOKENS: TokenId[] = ['usdc']
@@ -209,7 +209,7 @@ watch(multiplierNumber, (newMultiplier) => {
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  session.address,
+  userSession.address,
   safeDepositRouterAddress as unknown as Address
 )
 

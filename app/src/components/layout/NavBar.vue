@@ -59,12 +59,12 @@ import NotificationDropdown from '@/components/layout/NotificationDropdown.vue'
 import { latestDeployedVersionForChain } from '@/artifacts/registry'
 import { ref } from 'vue'
 import { useGetUserQuery } from '@/queries/user.queries'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 defineEmits(['toggleSideButton', 'toggleEditUserModal'])
-const session = useSession()
+const userSession = useUserSession()
 const { data: currentUser } = useGetUserQuery({
-  pathParams: { address: () => session.address || undefined }
+  pathParams: { address: () => userSession.address || undefined }
 })
 
 const open = ref(false)
@@ -73,6 +73,6 @@ const latestContractVersion = latestDeployedVersionForChain(currentChainId)
 
 const profileItems = <DropdownMenuItem[]>[
   { label: 'Settings', onSelect: () => (open.value = true) },
-  { label: 'Logout', onSelect: session.clearSession }
+  { label: 'Logout', onSelect: userSession.clearSession }
 ]
 </script>

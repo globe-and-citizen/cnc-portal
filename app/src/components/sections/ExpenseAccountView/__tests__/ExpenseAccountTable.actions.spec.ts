@@ -6,7 +6,7 @@ import {
   mockUseBalance,
   mockUseReadContract,
   mockUseSignTypedData,
-  mockUserStore
+  mockUserSession
 } from '@/tests/mocks'
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -128,7 +128,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
   beforeEach(() => {
     // Make contractOwnerAddress match userDataStore.address so the
     // Enable/Disable action buttons aren't disabled.
-    mockUseReadContract.data.value = mockUserStore.address
+    mockUseReadContract.data.value = mockUserSession.address
     mockUseReadContract.error.value = null
     mockUseBalance.data.value = null
     mockUseSignTypedData.data.value = '0xExpenseDataSignature'
@@ -267,7 +267,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
 
     it('[AC-US-EXP-004-14] identifies previous approvals and offers owner retirement', async () => {
       const oldContract = '0x6666666666666666666666666666666666666666'
-      vi.mocked(readContract).mockResolvedValueOnce(mockUserStore.address)
+      vi.mocked(readContract).mockResolvedValueOnce(mockUserSession.address)
       vi.mocked(useGetExpensesQuery).mockReturnValue(
         createMockQueryResponse([
           {

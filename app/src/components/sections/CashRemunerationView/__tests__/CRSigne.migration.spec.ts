@@ -6,7 +6,7 @@ import {
   mockTeamStore,
   mockUseReadContract,
   mockUseSignTypedData,
-  mockUserStore,
+  mockUserSession,
   mockWagmiCore
 } from '@/tests/mocks'
 import CRSigne from '../CRSigne.vue'
@@ -114,7 +114,7 @@ describe('CRSigne — issue #1825 sign payload + migration freeze', () => {
       data: mockTeamStore.currentTeam
     }
 
-    mockUserStore.address = MOCK_OWNER_ADDRESS
+    mockUserSession.address = MOCK_OWNER_ADDRESS
     mockUseReadContract.data.value = MOCK_OWNER_ADDRESS
     mockUseReadContract.error.value = null
     setSignTypedDataResult('0xsignature')

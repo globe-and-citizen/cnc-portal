@@ -4,7 +4,7 @@ import {
   createMockQueryResponse,
   mockTeamStore,
   mockUseReadContract,
-  mockUserStore
+  mockUserSession
 } from '@/tests/mocks'
 import WeeklyClaim from '../WeeklyClaim.vue'
 import WeeklyClaimActionDropdown from '../WeeklyClaimActionDropdown.vue'
@@ -27,7 +27,7 @@ describe('Company Payroll history', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockTeamStore.currentTeamId = '1'
-    mockUserStore.address = owner
+    mockUserSession.address = owner
     mockUseReadContract.data.value = owner
   })
 

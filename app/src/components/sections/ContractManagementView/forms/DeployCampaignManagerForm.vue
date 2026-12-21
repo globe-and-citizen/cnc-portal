@@ -9,14 +9,14 @@ import { adCampaignManagerAbi } from '@/artifacts/abi/generated'
 import { formatToken } from '@/utils/format'
 import { useCreateContractMutation } from '@/queries/contract.queries'
 import { useDeployContract } from '@/composables/useContractFunctions'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 import { z } from 'zod'
 
 const emit = defineEmits(['close'])
 const toast = useToast()
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const bankAddress = teamStore.getContractAddressByType('Bank')
 const campaignBytecode = CAMPAIGN_BYTECODE as Hex
 
@@ -82,7 +82,7 @@ const registerCampaignManager = (contractAddress: Address) => {
         teamId: String(team.id),
         contractAddress,
         contractType: 'Campaign',
-        deployer: session.address
+        deployer: userSession.address
       }
     },
     {

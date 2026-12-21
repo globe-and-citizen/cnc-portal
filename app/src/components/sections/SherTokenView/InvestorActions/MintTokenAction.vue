@@ -32,8 +32,8 @@ import type { Address } from 'viem'
 import { MINTER_ROLE } from '@/queries/investorPermissions.queries'
 import MintForm from '@/components/sections/SherTokenView/forms/MintForm.vue'
 import { useInvestorHasRole } from '@/composables/investor/permissions'
-import { useSession } from '@/composables/useSession'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 interface Props {
   tokenSymbol: string
@@ -41,9 +41,9 @@ interface Props {
 
 defineProps<Props>()
 
-const session = useSession()
+const userSession = useUserSession()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
-const currentAddress = computed(() => session.address as Address | undefined)
+const currentAddress = computed(() => userSession.address as Address | undefined)
 const minterRole = useInvestorHasRole(MINTER_ROLE, currentAddress)
 
 const modalState = ref({

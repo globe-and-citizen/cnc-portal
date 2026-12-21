@@ -44,9 +44,9 @@ import PublishResult from '@/components/sections/AdministrationView/PublishResul
 import { computed } from 'vue'
 import { useBoDElections } from '@/composables/elections'
 import { useRouter } from 'vue-router'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const PUBLISH_OWNER_ONLY_TOOLTIP = 'Only the owner can publish the results'
 const AWAITING_PUBLICATION_TOOLTIP =
@@ -57,13 +57,13 @@ const props = defineProps<{ electionId: bigint }>()
 const emits = defineEmits(['showCreateElectionModal'])
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const router = useRouter()
 const currentElectionId = computed(() => props.electionId)
 const { formattedElection, electionStatus, owner } = useBoDElections(currentElectionId)
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 
-const isOwner = computed(() => session.address === owner.value)
+const isOwner = computed(() => userSession.address === owner.value)
 
 // An election that is over but never published keeps blocking the team: no new
 // election can be created until its results are out.

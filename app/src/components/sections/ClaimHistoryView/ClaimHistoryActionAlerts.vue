@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-4">
       <!-- Submit Claims Alert (for member's own view) -->
       <UAlert
-        v-if="memberAddress === session.address"
+        v-if="memberAddress === userSession.address"
         color="info"
         variant="soft"
         icon="heroicons:information-circle"
@@ -77,7 +77,7 @@
         v-if="
           weeklyClaim &&
           (weeklyClaim.status == 'signed' || weeklyClaim.status == 'withdrawn') &&
-          session.address === weeklyClaim.wage.userAddress
+          userSession.address === weeklyClaim.wage.userAddress
         "
         color="info"
         variant="soft"
@@ -111,8 +111,8 @@ import SubmitWeeklyGoals from '../CashRemunerationView/SubmitWeeklyGoals.vue'
 import type { WeeklyClaim } from '@/types'
 import dayjs from 'dayjs'
 import isoWeek from 'dayjs/plugin/isoWeek'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 import utc from 'dayjs/plugin/utc'
 
 dayjs.extend(utc)
@@ -127,7 +127,7 @@ interface Props {
 const props = defineProps<Props>()
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 
 const { data: teamWageData, error: teamWageDataError } = useGetTeamWagesQuery({
@@ -142,7 +142,7 @@ const { data: memberWeeklyClaims } = useGetTeamWeeklyClaimsQuery({
 })
 
 const userWage = computed(() =>
-  teamWageData.value?.find((wage) => wage.userAddress === session.address)
+  teamWageData.value?.find((wage) => wage.userAddress === userSession.address)
 )
 
 const hasWage = computed(() => !!userWage.value)

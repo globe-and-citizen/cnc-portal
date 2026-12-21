@@ -20,9 +20,9 @@
             <span
               class="hover:text-primary cursor-pointer transition-colors"
               data-test="user-address"
-              @click="openExplorer(session.address)"
+              @click="openExplorer(userSession.address)"
             >
-              {{ session.address }}
+              {{ userSession.address }}
             </span>
           </UTooltip>
           <UTooltip :text="copied ? 'Copied!' : 'Click to copy address'">
@@ -34,7 +34,7 @@
               size="xs"
               square
               data-test="copy-address-icon"
-              @click="copy(session.address)"
+              @click="copy(userSession.address)"
             />
             <UButton
               v-if="copied"
@@ -115,16 +115,16 @@ import ProfileImageUpload from '@/components/forms/ProfileImageUpload.vue'
 import { useClipboard } from '@vueuse/core'
 import { useCurrencyStore } from '@/stores'
 import { useGetUserQuery } from '@/queries/user.queries'
-import { useSession } from '@/composables/useSession'
 import { useUpdateUserMutation } from '@/queries/user.queries'
+import { useUserSession } from '@/composables/useUserSession'
 import { z } from 'zod'
 
 // Stores
 const currencyStore = useCurrencyStore()
 const toast = useToast()
-const session = useSession()
+const userSession = useUserSession()
 const { data: currentUser } = useGetUserQuery({
-  pathParams: { address: () => session.address || undefined }
+  pathParams: { address: () => userSession.address || undefined }
 })
 const selectedCurrency = ref<string>(currencyStore.localCurrency?.code)
 
@@ -182,7 +182,7 @@ const {
 const submitForm = async (event: FormSubmitEvent<UserSchema>) => {
   try {
     const updatedUser = await updateUser({
-      pathParams: { address: session.address },
+      pathParams: { address: userSession.address },
       body: {
         name: event.data.name,
         imageUrl: event.data.imageUrl

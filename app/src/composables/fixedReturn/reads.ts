@@ -17,8 +17,8 @@ import { log } from '@/lib/logging'
 import { readContract } from '@wagmi/core'
 import { useQuery } from '@tanstack/vue-query'
 import { useReadContract } from '@wagmi/vue'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 /** View/pure names only — `useReadContract` rejects state-changing ones. */
 type FixedReturnReadNames = ContractFunctionName<typeof fixedReturnAbi, 'view' | 'pure'>
@@ -157,8 +157,8 @@ export function useFixedReturnHasDeposited(offerId: MaybeRef<bigint>, lender: Ma
  * extract one Map entry — see RoundView.vue.
  */
 export function useFixedReturnMyLenderPosition(offerId: MaybeRef<bigint>) {
-  const session = useSession()
-  const lender = computed(() => session.address as Address | undefined)
+  const userSession = useUserSession()
+  const lender = computed(() => userSession.address as Address | undefined)
   const allocation = useFixedReturnLenderAllocation(offerId, lender as MaybeRef<Address>)
   const deposited = useFixedReturnLenderDeposits(offerId, lender as MaybeRef<Address>)
   return { allocation, deposited }
@@ -352,8 +352,8 @@ export function useFixedReturnOfferLenders(
  */
 export function useFixedReturnMyLenderPositions() {
   const fixedReturnAddress = useFixedReturnAddress()
-  const session = useSession()
-  const lenderAddress = computed(() => session.address as Address | undefined)
+  const userSession = useUserSession()
+  const lenderAddress = computed(() => userSession.address as Address | undefined)
   const { data: allOffers } = useFixedReturnAllOffers()
 
   async function fetchMyLenderPositions(): Promise<Map<number, FixedReturnLenderPositionResult>> {

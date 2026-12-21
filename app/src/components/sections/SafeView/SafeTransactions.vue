@@ -107,14 +107,14 @@ import TablePagination from '@/components/ui/TablePagination.vue'
 import { log } from '@/lib/logging'
 import { useChainId } from '@wagmi/vue'
 import { usePagination } from '@/composables/usePagination'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 interface Props {
   address: Address
 }
 
 const props = defineProps<Props>()
-const session = useSession()
+const userSession = useUserSession()
 const selectedStatus = ref<SafeTransactionFilterValue>('needs-action')
 const showDetailsModal = ref(false)
 const selectedTransactionForDetails = ref<SafeTransaction | null>(null)
@@ -145,9 +145,9 @@ const executingTransactions = ref<Set<string>>(new Set())
 const currentSafeNonce = computed(() => safeInfo.value?.nonce ?? 0)
 
 const isConnectedUserOwner = computed(() => {
-  if (!session.address || !safeInfo.value?.owners?.length) return false
+  if (!userSession.address || !safeInfo.value?.owners?.length) return false
   return safeInfo.value.owners.some(
-    (owner) => owner.toLowerCase() === session.address?.toLowerCase()
+    (owner) => owner.toLowerCase() === userSession.address?.toLowerCase()
   )
 })
 
@@ -173,7 +173,7 @@ const transactionRows = computed<SafeTransactionQueueRow[]>(() =>
   buildSafeTransactionQueueRows({
     ...getConflictContext(),
     isSigner: isConnectedUserOwner.value,
-    connectedAddress: session.address,
+    connectedAddress: userSession.address,
     isTransactionLoading
   })
 )

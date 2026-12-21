@@ -24,11 +24,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
-const { address } = useSession()
+const { address } = useUserSession()
 const router = useRouter()
 
 const team = computed(() => teamStore.currentTeamMeta.data)

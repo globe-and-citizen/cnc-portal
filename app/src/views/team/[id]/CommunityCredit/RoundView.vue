@@ -97,16 +97,16 @@ import { useCommunityCreditStore } from '@/stores'
 import { useErc20BalanceOf } from '@/composables/erc20/reads'
 import { useFundFixedReturnRepayment } from '@/composables/bank/writes'
 import { useQueryClient } from '@tanstack/vue-query'
-import { useSession } from '@/composables/useSession'
 import { useToast } from '@nuxt/ui/composables'
 import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
+import { useUserSession } from '@/composables/useUserSession'
 
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const queryClient = useQueryClient()
 const store = useCommunityCreditStore()
-const session = useSession()
+const userSession = useUserSession()
 const { resolveUser } = useTransactionPresentation()
 const teamId = computed(() => String(route.params.id))
 const roundId = computed(() => String(route.params.roundId))
@@ -150,7 +150,7 @@ const round = computed<CreditRound | undefined>(() => {
       offerLenderToCreditLender(
         lender,
         (address) => resolveUser(address).name,
-        session.address,
+        userSession.address,
         base
       )
     )
@@ -178,7 +178,7 @@ const treasuryBalanceUnits = computed(() =>
 const isRepayable = computed(() => !!round.value && isRepayableRoundStatus(round.value.status))
 const canRepayViaBank = computed(() => {
   const owner = bankOwner.value
-  const userAddress = session.address
+  const userAddress = userSession.address
   return (
     typeof owner === 'string' &&
     isAddress(owner) &&

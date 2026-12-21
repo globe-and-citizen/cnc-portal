@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises } from '@vue/test-utils'
 
-vi.unmock('@/composables/useSession')
+vi.unmock('@/composables/useUserSession')
 
 vi.mock('@/router', () => ({
   default: { push: vi.fn() }
@@ -28,7 +28,7 @@ import {
 import { mockLog, smartUseMutation, useMutationFn } from '@/tests/mocks'
 import { mockToast } from '@/tests/mocks/store.mock'
 import router from '@/router'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 const mockRouterPush = vi.mocked(router.push)
 const ADDRESS = '0x1234567890123456789012345678901234567890'
@@ -71,7 +71,7 @@ const disconnectedReturn = {
 describe('useSiweMutation', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    useSession().clearSession()
+    useUserSession().clearSession()
     useMutationFn.mockImplementation(smartUseMutation)
     mockRouterPush.mockResolvedValue(undefined)
     vi.mocked(wagmiCore.getConnection).mockReturnValue(connectedReturn)

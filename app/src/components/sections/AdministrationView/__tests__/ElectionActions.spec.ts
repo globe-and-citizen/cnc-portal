@@ -3,8 +3,8 @@ import { computed, ref } from 'vue'
 import ElectionActions from '../ElectionActions.vue'
 import { mount } from '@vue/test-utils'
 import { useRouter } from 'vue-router'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 // Mock composables module and provide a mutable mock function
 const mockUseBoDElections = vi.fn()
@@ -44,7 +44,9 @@ describe('ElectionActions', () => {
     vi.mocked(useTeamStore).mockReturnValue({ currentTeamId: '1' } as ReturnType<
       typeof useTeamStore
     >)
-    vi.mocked(useSession).mockReturnValue({ address: '0xowner' } as ReturnType<typeof useSession>)
+    vi.mocked(useUserSession).mockReturnValue({ address: '0xowner' } as ReturnType<
+      typeof useUserSession
+    >)
     vi.mocked(useRouter).mockReturnValue({
       push: vi.fn(),
       currentRoute: { value: { fullPath: '/' } }

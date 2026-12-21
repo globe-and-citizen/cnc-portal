@@ -116,7 +116,7 @@ import { useErc20Allowance } from '@/composables/erc20/reads'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useSafeSendTransaction } from '@/composables/transactions/useSafeSendTransaction'
 import { useSaveTransactionMemo } from '@/composables/accounting/useSaveTransactionMemo'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 import { z } from 'zod'
 
 const queryClient = useQueryClient()
@@ -164,11 +164,11 @@ const submitError = ref<string | null>(null)
 
 // Stores
 const currencyStore = useCurrencyStore()
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 
 // Reactive state for balances
-const { data: balance, isLoading } = useContractBalance(session.address)
+const { data: balance, isLoading } = useContractBalance(userSession.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 // Native token deposit using safe transaction handler
@@ -197,7 +197,7 @@ const selectedTokenAddress = computed<Address>(
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  session.address,
+  userSession.address,
   props.bankAddress
 )
 

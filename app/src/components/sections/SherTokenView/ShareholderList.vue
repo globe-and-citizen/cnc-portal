@@ -86,9 +86,9 @@ import UserIdentity from '@/components/ui/UserIdentity.vue'
 import { formatStakePercentageFromSupply } from '@/utils/investors/mintAllocation'
 import { log } from '@/lib/logging'
 import { useInvestorHasRole } from '@/composables/investor/permissions'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 type ShareholderInfo = {
   shareholder: Address
@@ -102,9 +102,9 @@ const mintIndividualModal = ref({
 const selectedShareholder = ref<Address | null>(null)
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
-const currentAccount = computed(() => session.address as Address | undefined)
+const currentAccount = computed(() => userSession.address as Address | undefined)
 const minterRole = useInvestorHasRole(MINTER_ROLE, currentAccount)
 const canMint = computed(() => minterRole.data.value === true)
 

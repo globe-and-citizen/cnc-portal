@@ -5,7 +5,7 @@ import {
   mockCashRemunerationWrites,
   mockExpenseAccountWrites,
   mockTeamStore,
-  mockUserStore,
+  mockUserSession,
   mockWagmiCore,
   useQueryClientFn
 } from '@/tests/mocks'
@@ -44,7 +44,7 @@ describe('useCashOutAll', () => {
       setQueryData: vi.fn(),
       removeQueries: vi.fn()
     })
-    mockUserStore.address = RECIPIENT
+    mockUserSession.address = RECIPIENT
     mockTeamStore.getContractAddressByType = vi.fn((type) =>
       type === 'Bank' ? BANK_ADDRESS : '0x2222222222222222222222222222222222222222'
     )

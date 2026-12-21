@@ -9,7 +9,7 @@ import {
   mockUseChainId,
   mockUseContractBalance,
   mockUseReadContract,
-  mockUserStore,
+  mockUserSession,
   useQueryClientFn
 } from '@/tests/mocks'
 import { NETWORK } from '@/constant'
@@ -77,7 +77,7 @@ describe('TransferModal', () => {
   }
 
   const mountComponent = () => {
-    mockUseReadContract.data.value = mockUserStore.address
+    mockUseReadContract.data.value = mockUserSession.address
     setBalances()
 
     return mount(TransferModal, {
@@ -120,7 +120,7 @@ describe('TransferModal', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     createQueryClient()
-    mockUseReadContract.data.value = mockUserStore.address
+    mockUseReadContract.data.value = mockUserSession.address
     mockBodIsBodAction.isBodAction.value = false
     mockBodAddAction.isPending.value = false
     mockBodAddAction.isSuccess.value = false

@@ -1,6 +1,6 @@
 import type { AxiosAdapter, AxiosError } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockUserStore } from '@/tests/mocks'
+import { mockUserSession } from '@/tests/mocks'
 
 const sentryMocks = vi.hoisted(() => ({
   captureException: vi.fn(),
@@ -127,16 +127,16 @@ describe('apiClient retry interceptor', () => {
   ])(
     'handles $status for $url with token replacement: $changed',
     async ({ url, status, changed, clearsSession }) => {
-      mockUserStore.token = 'current-token'
+      mockUserSession.token = 'current-token'
       setupAuthInterceptor()
       apiClient.defaults.adapter = (config) => {
         expect(config.headers.get('Authorization')).toBe('Bearer current-token')
-        if (changed) mockUserStore.token = 'new-token'
+        if (changed) mockUserSession.token = 'new-token'
         return Promise.reject(Object.assign(new Error('Rejected'), fakeError(status), { config }))
       }
 
       await expect(apiClient.get(url)).rejects.toMatchObject({ response: { status } })
-      expect(mockUserStore.clearSession).toHaveBeenCalledTimes(clearsSession ? 1 : 0)
+      expect(mockUserSession.clearSession).toHaveBeenCalledTimes(clearsSession ? 1 : 0)
     }
   )
 })

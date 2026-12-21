@@ -7,7 +7,7 @@
           <UButton
             color="success"
             :disabled="
-              isWriteDisabled || !(session.address === contractOwnerAddress || isBodAction())
+              isWriteDisabled || !(userSession.address === contractOwnerAddress || isBodAction())
             "
             data-test="approve-users-button"
             @click="
@@ -95,9 +95,9 @@ import { log } from '@/lib/logging'
 import { useCreateExpenseMutation } from '@/queries/expense.queries'
 import { useExpenseAccountSupportedTokens } from '@/composables/expenseAccount/reads'
 import { useRoute } from 'vue-router'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const confirmationModal = ref(false)
 const approveErrorMessage = ref('')
@@ -110,7 +110,7 @@ const approveMemo = ref('')
 
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 const route = useRoute()
 const chainId = useChainId()
@@ -137,7 +137,7 @@ const {
 
 const approveMemberTooltip = computed(() => {
   if (archivedTooltip.value) return archivedTooltip.value
-  if (!(session.address === contractOwnerAddress.value || isBodAction())) {
+  if (!(userSession.address === contractOwnerAddress.value || isBodAction())) {
     return 'Only the contract owner can grant approvals'
   }
   return undefined

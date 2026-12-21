@@ -28,18 +28,18 @@ import ElectionCandidateCard from './ElectionCandidateCard.vue'
 import type { User } from '@/types'
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { log } from '@/lib/logging'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const props = defineProps<{ electionId: bigint }>()
 const teamStore = useTeamStore()
 const toast = useToast()
 const electionId = computed(() => props.electionId)
 
-const session = useSession()
+const userSession = useUserSession()
 const { candidateList, voteCount, electionStatus, winners } = useBoDElections(electionId)
-const voter = computed(() => session.address as Address | undefined)
+const voter = computed(() => userSession.address as Address | undefined)
 const { data: candidateVoteCounts, error: errorCandidateVoteCounts } =
   useElectionsGetCandidateVoteCounts(electionId, candidateList)
 const { data: hasVoted, error: errorHasVoted } = useElectionsHasVoted(electionId, voter)

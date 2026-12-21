@@ -85,15 +85,15 @@ import { config } from '@/wagmi.config'
 import { log } from '@/lib/logging'
 import { readContract } from '@wagmi/core'
 import { useReadContract } from '@wagmi/vue'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 const props = defineProps<{ row: TableRow; loading: boolean }>()
 
 defineEmits(['approve-action', 'close'])
 
 const teamStore = useTeamStore()
-const { address: currentAddress } = useSession()
+const { address: currentAddress } = useUserSession()
 const approvals = ref<{ id: string; name: string; address: string; status: string }[]>([])
 
 const bodAddress = computed(() => teamStore.getContractAddressByType('BoardOfDirectors'))

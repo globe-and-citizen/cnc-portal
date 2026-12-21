@@ -125,10 +125,10 @@ import { formatCurrencyShort } from '@/utils/currency/display'
 import { sumFiatValues } from '@/utils/currency/valuation'
 import { useBankOwner } from '@/composables/bank/reads'
 import { useContractBalance } from '@/composables'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const currencyStore = useCurrencyStore()
 const toast = useToast()
 
@@ -151,8 +151,8 @@ const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.balances.some((tokenBalance) => tokenBalance.raw > 0n) ?? false
 
 const isOwner = computed(() => {
-  if (typeof bankOwner.value !== 'string' || !session.address) return false
-  return bankOwner.value.toLowerCase() === session.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userSession.address) return false
+  return bankOwner.value.toLowerCase() === userSession.address.toLowerCase()
 })
 
 const balancesFiat = computed(() => ({

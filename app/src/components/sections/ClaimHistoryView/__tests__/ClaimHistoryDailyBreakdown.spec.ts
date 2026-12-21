@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockUserStore, mockWeeklyClaimData } from '@/tests/mocks'
+import { mockUserSession, mockWeeklyClaimData } from '@/tests/mocks'
 import ClaimHistoryDailyBreakdown from '@/components/sections/ClaimHistoryView/ClaimHistoryDailyBreakdown.vue'
 import { createTestingPinia } from '@pinia/testing'
 import dayjs from 'dayjs'
@@ -105,7 +105,7 @@ describe('ClaimHistoryDailyBreakdown', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.address = baseAddress
+    mockUserSession.address = baseAddress
   })
 
   it('renders weekly header and all 7 days', () => {
@@ -147,7 +147,7 @@ describe('ClaimHistoryDailyBreakdown', () => {
     })
     expect(signedWrapper.find('[data-test="claim-actions"]').exists()).toBe(false)
 
-    mockUserStore.address = '0x9999999999999999999999999999999999999999'
+    mockUserSession.address = '0x9999999999999999999999999999999999999999'
     const wrongUserWrapper = createWrapper({ weeklyClaim: createWeeklyClaim() })
     expect(wrongUserWrapper.find('[data-test="claim-actions"]').exists()).toBe(false)
   })
@@ -255,7 +255,7 @@ describe('ClaimHistoryDailyBreakdown', () => {
     const emittedAfter = wrapper.emitted('quick-submit')?.length ?? 0
     expect(emittedAfter).toBe(emittedBefore)
 
-    mockUserStore.address = '0x9999999999999999999999999999999999999999'
+    mockUserSession.address = '0x9999999999999999999999999999999999999999'
     const nonOwnerWrapper = createWrapper({
       weeklyClaim: {
         ...createWeeklyClaim(),

@@ -18,7 +18,8 @@
             :loading="isLoadingSetStatus && signatureToUpdate === row.signature"
             :disabled="
               isWriteDisabled ||
-              (row.sourceGeneration !== 'previous' && !(contractOwnerAddress === session.address))
+              (row.sourceGeneration !== 'previous' &&
+                !(contractOwnerAddress === userSession.address))
             "
             label="Disable"
             @click="
@@ -39,7 +40,8 @@
             :loading="isLoadingSetStatus && signatureToUpdate === row.signature"
             :disabled="
               isWriteDisabled ||
-              (row.sourceGeneration !== 'previous' && !(contractOwnerAddress === session.address))
+              (row.sourceGeneration !== 'previous' &&
+                !(contractOwnerAddress === userSession.address))
             "
             label="Enable"
             @click="
@@ -148,16 +150,16 @@ import { log } from '@/lib/logging'
 import { tokenSymbol } from '@/utils/tokens/metadata'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useReadContract } from '@wagmi/vue'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
 const { resolveUser } = useTransactionPresentation()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 const toast = useToast()
-const session = useSession()
+const userSession = useUserSession()
 const queryClient = useQueryClient()
 function refreshExpenses() {
   queryClient
@@ -230,7 +232,7 @@ const verifyPreviousOwner = async (row: NonNullable<typeof formattedExpenseData.
   if (row.sourceGeneration !== 'previous') return true
   const address = row.data.signedAgainstContractAddress
   if (!address || !isAddress(address)) return false
-  return isExpenseApprovalOwner(address, session.address)
+  return isExpenseApprovalOwner(address, userSession.address)
 }
 
 const deactivateApproval = async (row: NonNullable<typeof formattedExpenseData.value>[number]) => {

@@ -200,15 +200,15 @@ import { teamSafes } from '@/utils/safe/teamSafes'
 import { toSafeHoldingRows } from '@/utils/safe/portfolio'
 import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
 import { useGetSafeBytecodeQuery } from '@/queries/safe.queries'
-import { useSession } from '@/composables/useSession'
 import { useStorage } from '@vueuse/core'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const route = useRoute()
 const router = useRouter()
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const { isWriteDisabled } = useTeamWriteGuard()
 
 const isLoadingSafe = ref(false)
@@ -259,9 +259,9 @@ const canShowSafeSetup = computed(
 
 const canManageSafe = computed(
   () =>
-    !!session.address &&
-    isAddress(session.address) &&
-    teamStore.currentTeam?.ownerAddress.toLowerCase() === session.address.toLowerCase()
+    !!userSession.address &&
+    isAddress(userSession.address) &&
+    teamStore.currentTeam?.ownerAddress.toLowerCase() === userSession.address.toLowerCase()
 )
 const canAddSafe = computed(() => canManageSafe.value && !isWriteDisabled.value)
 

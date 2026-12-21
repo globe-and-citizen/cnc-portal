@@ -157,7 +157,7 @@ import type { TokenId } from '@/constant'
 import { computed } from 'vue'
 import { formatCurrency } from '@/utils/format'
 import { useCurrencyStore } from '@/stores'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 interface Props {
   team: Team
@@ -175,10 +175,10 @@ const emit = defineEmits<{
   toggleFavorite: []
 }>()
 
-const session = useSession()
+const userSession = useUserSession()
 const currencyStore = useCurrencyStore()
 
-const isOwner = computed(() => props.team.ownerAddress === session.address)
+const isOwner = computed(() => props.team.ownerAddress === userSession.address)
 
 // Legacy = an Officer is deployed but on an older contract generation. Gate on
 // the Officer existing so onboarding teams (isMigrated false, no Officer) don't

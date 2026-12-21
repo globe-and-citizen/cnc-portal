@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises, mount } from '@vue/test-utils'
-import { mockBankReads, mockUseContractBalance, mockUserStore } from '@/tests/mocks'
+import { mockBankReads, mockUseContractBalance, mockUserSession } from '@/tests/mocks'
 import type { CashOutRunStep } from '@/composables/cashOut'
 import { ref } from 'vue'
 import { useCurrencyStore } from '@/stores'
@@ -52,7 +52,7 @@ describe('[US-BANK-004] CashOutAllAction', () => {
       localCurrency: { code: 'USD', name: 'US Dollar', symbol: '$' }
     } as unknown as ReturnType<typeof useCurrencyStore>)
     mockBankReads.owner.data.value = OWNER_ADDRESS
-    mockUserStore.address = OWNER_ADDRESS
+    mockUserSession.address = OWNER_ADDRESS
     mockCashOut.steps.value = []
     mockCashOut.isRunning.value = false
     mockCashOut.isComplete.value = false
@@ -60,7 +60,7 @@ describe('[US-BANK-004] CashOutAllAction', () => {
   })
 
   it('[AC-US-BANK-004-03] hides the button when the connected user is not the Bank owner', () => {
-    mockUserStore.address = NON_OWNER
+    mockUserSession.address = NON_OWNER
     expect(createWrapper().find(BUTTON).exists()).toBe(false)
   })
 

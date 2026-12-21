@@ -56,9 +56,9 @@ import { log } from '@/lib/logging'
 import { useBankOwner } from '@/composables/bank/reads'
 import { useBodAddAction } from '@/composables/bod/writes'
 import { useBodIsBodAction } from '@/composables/bod/reads'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 interface Props {
   tokenSymbol?: string
@@ -69,7 +69,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { address: currentAddress } = useSession()
+const { address: currentAddress } = useUserSession()
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 

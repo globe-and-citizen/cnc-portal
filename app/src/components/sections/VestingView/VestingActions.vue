@@ -36,16 +36,16 @@
 import { computed, ref } from 'vue'
 import CreateVesting from '@/components/sections/VestingView/forms/CreateVesting.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 const addVestingModal = ref({ mount: false, show: false })
-const session = useSession()
+const userSession = useUserSession()
 const teamStore = useTeamStore()
 const isOwner = computed(
   () =>
     !!teamStore.currentTeam?.ownerAddress &&
-    teamStore.currentTeam.ownerAddress.toLowerCase() === session.address?.toLowerCase()
+    teamStore.currentTeam.ownerAddress.toLowerCase() === userSession.address?.toLowerCase()
 )
 
 const handleClose = () => {

@@ -79,8 +79,8 @@ import { useChainId } from '@wagmi/vue'
 import { useExpenseAccountOwner } from '@/composables/expenseAccount/reads'
 import { useOwnerWithdrawAllToBank as useExpenseOwnerWithdrawAll } from '@/composables/expenseAccount/writes'
 import { useQueryClient } from '@tanstack/vue-query'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 type WithdrawContractType = Extract<ContractType, 'CashRemunerationEIP712' | 'ExpenseAccountEIP712'>
 
@@ -89,7 +89,7 @@ const props = defineProps<{
 }>()
 
 const teamStore = useTeamStore()
-const session = useSession()
+const userSession = useUserSession()
 const toast = useToast()
 const queryClient = useQueryClient()
 const chainId = useChainId()
@@ -125,8 +125,8 @@ const { isBodAction } = useBodIsBodAction(contractAddress as unknown as Address)
 const bodAddAction = useBodAddAction()
 
 const isOwner = computed(() => {
-  if (typeof ownerAddress.value !== 'string' || !session.address) return false
-  return ownerAddress.value.toLowerCase() === session.address.toLowerCase()
+  if (typeof ownerAddress.value !== 'string' || !userSession.address) return false
+  return ownerAddress.value.toLowerCase() === userSession.address.toLowerCase()
 })
 
 const hasTheRight = computed(() => isOwner.value || isBodAction.value)
@@ -184,7 +184,7 @@ const confirmWithdrawFromModal = async () => {
             functionName: 'ownerWithdrawAllToBank',
             args: []
           }),
-          userAddress: session.address
+          userAddress: userSession.address
         },
         {
           onError: (error) => {

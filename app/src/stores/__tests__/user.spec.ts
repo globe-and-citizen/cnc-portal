@@ -1,68 +1,69 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.unmock('@/composables/useSession')
+vi.unmock('@/composables/useUserSession')
 import { queryClient } from '@/queries/queryClient'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 describe('shared session', () => {
   const address = '0x123456789'
   beforeEach(() => {
-    useSession().clearSession()
+    useUserSession().clearSession()
     localStorage.clear()
   })
   afterEach(() => {
-    useSession().clearSession()
+    useUserSession().clearSession()
     vi.useRealTimers()
   })
 
   it('shares state and requires confirmation for the exact token', () => {
-    const session = useSession()
-    session.setAddress(address)
-    session.setSessionToken('stored-token')
-    expect(useSession().isAuth).toBe(false)
-    expect(session.confirmSession('different-token')).toBe(false)
-    expect(session.confirmSession('stored-token')).toBe(true)
-    expect(useSession().isAuth).toBe(true)
-    session.setSessionToken('new-token')
-    expect(session.isAuth).toBe(false)
+    const userSession = useUserSession()
+    userSession.setAddress(address)
+    expect(localStorage.getItem('userAddress')).toBe(address)
+    userSession.setSessionToken('stored-token')
+    expect(useUserSession().isAuth).toBe(false)
+    expect(userSession.confirmSession('different-token')).toBe(false)
+    expect(userSession.confirmSession('stored-token')).toBe(true)
+    expect(useUserSession().isAuth).toBe(true)
+    userSession.setSessionToken('new-token')
+    expect(userSession.isAuth).toBe(false)
   })
 
   it('clears the session when the confirmed JWT expires', () => {
     vi.useFakeTimers()
     const exp = Math.floor(Date.now() / 1000) + 60
     const token = `header.${btoa(JSON.stringify({ exp })).replace(/=+$/, '')}.signature`
-    const session = useSession()
-    session.setAddress(address)
-    session.setSessionToken(token)
-    expect(session.confirmSession(token)).toBe(true)
+    const userSession = useUserSession()
+    userSession.setAddress(address)
+    userSession.setSessionToken(token)
+    expect(userSession.confirmSession(token)).toBe(true)
     vi.advanceTimersByTime(exp * 1000 - Date.now())
-    expect(session.isAuth).toBe(false)
+    expect(userSession.isAuth).toBe(false)
     expect(localStorage.getItem('authToken')).toBeNull()
-    expect(session.address).toBe('')
+    expect(userSession.address).toBe('')
   })
 
   it('invalidates verification when the address changes', () => {
-    const session = useSession()
-    session.setAddress(address)
-    session.setSessionToken('stored-token')
-    expect(session.confirmSession('stored-token')).toBe(true)
-    session.setAddress('0x987654321')
-    expect(session.isAuth).toBe(false)
+    const userSession = useUserSession()
+    userSession.setAddress(address)
+    userSession.setSessionToken('stored-token')
+    expect(userSession.confirmSession('stored-token')).toBe(true)
+    userSession.setAddress('0x987654321')
+    expect(userSession.isAuth).toBe(false)
   })
 
   it('removes cached data when a session token changes', () => {
-    const session = useSession()
-    session.setSessionToken('old-token')
+    const userSession = useUserSession()
+    userSession.setSessionToken('old-token')
     queryClient.setQueryData(['private-data'], { owner: 'old-user' })
-    session.setSessionToken('new-token')
+    userSession.setSessionToken('new-token')
     expect(queryClient.getQueryData(['private-data'])).toBeUndefined()
   })
 
   it('invalidates a confirmed session when another tab changes its token', () => {
-    const session = useSession()
-    session.setAddress(address)
-    session.setSessionToken('old-token')
-    expect(session.confirmSession('old-token')).toBe(true)
+    const userSession = useUserSession()
+    userSession.setAddress(address)
+    userSession.setSessionToken('old-token')
+    expect(userSession.confirmSession('old-token')).toBe(true)
     localStorage.setItem('authToken', 'new-token')
     window.dispatchEvent(
       new StorageEvent('storage', {
@@ -72,7 +73,7 @@ describe('shared session', () => {
         storageArea: localStorage
       })
     )
-    expect(session.token).toBe('new-token')
-    expect(session.isAuth).toBe(false)
+    expect(userSession.token).toBe('new-token')
+    expect(userSession.isAuth).toBe(false)
   })
 })

@@ -70,12 +70,12 @@ import { computed } from 'vue'
 import { getCurrentUserExpenses } from '@/utils/expenses/model'
 import { tokenSymbol } from '@/utils/tokens/metadata'
 import { useGetExpensesQuery } from '@/queries'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 //#endregion
 
 const teamStore = useTeamStore()
-const currentUserAddress = useSession().address
+const currentUserAddress = useUserSession().address
 
 const { data: newExpenseData, isLoading } = useGetExpensesQuery({
   queryParams: { teamId: computed(() => teamStore.currentTeamId) }

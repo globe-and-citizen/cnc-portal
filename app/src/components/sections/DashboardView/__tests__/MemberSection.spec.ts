@@ -4,9 +4,9 @@ import MemberSection from '../MemberSection.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mount } from '@vue/test-utils'
 import { useQueryClient } from '@tanstack/vue-query'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useToggleWageStatusMutation } from '@/queries/wage.queries'
+import { useUserSession } from '@/composables/useUserSession'
 
 vi.mock('@nuxt/ui/components/Table.vue', () => ({
   default: {
@@ -108,7 +108,7 @@ describe('[US-COMPANIES-005] [US-PAYROLL-001] MemberSection.vue', () => {
     vi.clearAllMocks()
 
     vi.mocked(useTeamStore).mockReturnValue(teamStoreState as never)
-    vi.mocked(useSession).mockReturnValue(userStoreState as never)
+    vi.mocked(useUserSession).mockReturnValue(userStoreState as never)
     vi.mocked(useQueryClient).mockReturnValue({
       invalidateQueries: mockInvalidateQueries
     } as never)
@@ -126,7 +126,7 @@ describe('[US-COMPANIES-005] [US-PAYROLL-001] MemberSection.vue', () => {
   })
 
   it('hides owner-only actions for non-owner users', () => {
-    vi.mocked(useSession).mockReturnValue({ address: '0xNOT_OWNER' } as never)
+    vi.mocked(useUserSession).mockReturnValue({ address: '0xNOT_OWNER' } as never)
     const wrapper = makeWrapper()
     expect(wrapper.find('[data-test="add-member-button"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="column-count"]').text()).toBe('4')

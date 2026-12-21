@@ -5,7 +5,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { ref } from 'vue'
 import { useGetUserQuery } from '@/queries/user.queries'
-import { useSession } from '@/composables/useSession'
+import { useUserSession } from '@/composables/useUserSession'
 
 describe('SidebarLayout.vue', () => {
   let router: ReturnType<typeof createRouter>
@@ -210,7 +210,7 @@ describe('SidebarLayout.vue', () => {
     vi.mocked(useGetUserQuery).mockReturnValueOnce({
       data: ref({ name: '', imageUrl: '' })
     } as never)
-    vi.mocked(useSession).mockReturnValueOnce({
+    vi.mocked(useUserSession).mockReturnValueOnce({
       address: '0xUSER',
       name: '',
       imageUrl: '',

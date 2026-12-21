@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import apiClient from '@/lib/axios'
 import { flushPromises } from '@vue/test-utils'
-import { mockUserStore } from '@/tests/mocks'
+import { mockUserSession } from '@/tests/mocks'
 
 vi.mock('@/views/LoginView.vue', () => ({
   default: { template: '<div>Login</div>' }
@@ -14,7 +14,7 @@ vi.mock('@/views/team/[id]/ShowIndex.vue', () => ({
 describe('Restoring a saved session', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.isAuth = false
+    mockUserSession.isAuth = false
   })
 
   it('[AC-US-AUTH-001-08] waits for verification before entering a protected route', async () => {
@@ -22,9 +22,9 @@ describe('Restoring a saved session', () => {
     const { default: startupRouter } = await import('@/router/index')
     const verification = Promise.withResolvers<{ data: object }>()
     vi.mocked(apiClient.get).mockReturnValueOnce(verification.promise)
-    mockUserStore.token = 'saved-token'
-    mockUserStore.confirmSession.mockImplementationOnce(() => {
-      mockUserStore.isAuth = true
+    mockUserSession.token = 'saved-token'
+    mockUserSession.confirmSession.mockImplementationOnce(() => {
+      mockUserSession.isAuth = true
       return true
     })
 
@@ -36,24 +36,24 @@ describe('Restoring a saved session', () => {
       expect.objectContaining({ headers: { Authorization: 'Bearer saved-token' } })
     )
     expect(startupRouter.currentRoute.value.matched).toHaveLength(0)
-    expect(mockUserStore.confirmSession).not.toHaveBeenCalled()
+    expect(mockUserSession.confirmSession).not.toHaveBeenCalled()
 
     verification.resolve({ data: {} })
     await navigation
-    expect(mockUserStore.confirmSession).toHaveBeenCalledWith('saved-token')
+    expect(mockUserSession.confirmSession).toHaveBeenCalledWith('saved-token')
     expect(startupRouter.currentRoute.value.name).toBe('show-team')
   })
 
   it('redirects to sign-in after verification fails and leaves the saved token available', async () => {
     vi.resetModules()
     const { default: startupRouter } = await import('@/router/index')
-    mockUserStore.token = 'saved-token'
+    mockUserSession.token = 'saved-token'
     vi.mocked(apiClient.get).mockRejectedValueOnce(new Error('Verification unavailable'))
 
     await startupRouter.push('/teams/123')
 
     expect(startupRouter.currentRoute.value.name).toBe('login')
-    expect(mockUserStore.confirmSession).not.toHaveBeenCalled()
-    expect(mockUserStore.clearSession).not.toHaveBeenCalled()
+    expect(mockUserSession.confirmSession).not.toHaveBeenCalled()
+    expect(mockUserSession.clearSession).not.toHaveBeenCalled()
   })
 })

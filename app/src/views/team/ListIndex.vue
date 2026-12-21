@@ -175,18 +175,18 @@ import TeamMetaUpdateModal from '@/components/sections/DashboardView/TeamMetaUpd
 import TeamMetaVisibilityModal from '@/components/sections/DashboardView/TeamMetaVisibilityModal.vue'
 import type { TeamTreasuryDisplay } from '@/utils/teams/treasury'
 import { useGetUserQuery } from '@/queries/user.queries'
-import { useSession } from '@/composables/useSession'
 import { useTeamListTreasuryBalances } from '@/composables/useTeamListTreasuryBalances'
 import { useToast } from '@nuxt/ui/composables'
+import { useUserSession } from '@/composables/useUserSession'
 
 const openModal = ref(false)
 const showHidden = ref(false)
 const showArchived = ref(false)
 
 const route = useRoute()
-const session = useSession()
+const userSession = useUserSession()
 const { data: currentUser } = useGetUserQuery({
-  pathParams: { address: () => session.address || undefined }
+  pathParams: { address: () => userSession.address || undefined }
 })
 
 const {
@@ -195,7 +195,7 @@ const {
   error: teamsError
 } = useGetTeamsQuery({
   queryParams: {
-    userAddress: session.address,
+    userAddress: userSession.address,
     showHidden,
     showArchived
   }

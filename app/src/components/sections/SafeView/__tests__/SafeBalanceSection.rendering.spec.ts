@@ -10,7 +10,7 @@ import {
 import type { Address } from 'viem'
 import SafeBalanceSection from '../SafeBalanceSection.vue'
 import { mockUseSafeBalances } from '@/tests/mocks/safeBalances.mock'
-import { mockUserStore } from '@/tests/mocks/store.mock'
+import { mockUserSession } from '@/tests/mocks/store.mock'
 import { useStorage } from '@vueuse/core'
 
 // Mock @iconify/vue
@@ -185,7 +185,7 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
       currency: mockCurrency
     })
 
-    mockUserStore.address = MOCK_DATA.safeInfo.owners[0]!
+    mockUserSession.address = MOCK_DATA.safeInfo.owners[0]!
 
     vi.mocked(useStorage).mockReturnValue(mockCurrency)
     useQueryClientFn.mockReturnValue({
@@ -300,7 +300,7 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
 
   describe('Transfer Modal', () => {
     it('[AC-US-SAFE-003-04] disables outgoing transfers for a non-signer', async () => {
-      mockUserStore.address = '0x9999999999999999999999999999999999999999'
+      mockUserSession.address = '0x9999999999999999999999999999999999999999'
       wrapper = createWrapper()
 
       const transferButton = wrapper.find('[data-test="transfer-button"]')

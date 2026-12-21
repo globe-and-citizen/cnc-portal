@@ -50,17 +50,17 @@ import cartIcon from '@/assets/cart.svg'
 import { formatUnits } from 'viem'
 import { log } from '@/lib/logging'
 import personIcon from '@/assets/person.svg'
-import { useSession } from '@/composables/useSession'
 import { useTeamStore } from '@/stores'
 import { useToast } from '@nuxt/ui/composables'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
 const toast = useToast()
-const session = useSession()
+const userSession = useUserSession()
 
 const { data: tokenSymbol, error: tokenSymbolError } = useInvestorSymbol()
 const { data: totalSupply, error: totalSupplyError } = useInvestorTotalSupply()
-const { data: tokenBalance, error: tokenBalanceError } = useInvestorBalanceOf(session.address)
+const { data: tokenBalance, error: tokenBalanceError } = useInvestorBalanceOf(userSession.address)
 const { data: shareholders, error: shareholderError } = useInvestorShareholders()
 
 const tokenSymbolText = computed(() =>
