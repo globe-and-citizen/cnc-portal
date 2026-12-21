@@ -295,41 +295,26 @@ describe('Member Controller', () => {
       expect(res.json).toHaveBeenCalledWith({ message: 'Team not found' });
     });
 
-    it('addMembers reports an Error thrown during company lookup', async () => {
-      vi.mocked(prisma.team.findUnique).mockRejectedValueOnce(new Error('findUnique failed'));
+    it.each([new Error('findUnique failed'), 'findUnique failed'])(
+      'addMembers reports an error thrown during company lookup: %s',
+      async (error) => {
+        vi.mocked(prisma.team.findUnique).mockRejectedValueOnce(error);
 
-      const req = {
-        params: { id: 1 },
-        body: fakeMembers,
-      } as unknown as Request;
-      const res = createMockRes();
+        const req = {
+          params: { id: 1 },
+          body: fakeMembers,
+        } as unknown as Request;
+        const res = createMockRes();
 
-      await addMembers(req, res);
+        await addMembers(req, res);
 
-      expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({
-        message: 'Internal server error has occured',
-        error: '',
-      });
-    });
-
-    it('addMembers reports a non-Error thrown during company lookup', async () => {
-      vi.mocked(prisma.team.findUnique).mockRejectedValueOnce('findUnique failed');
-
-      const req = {
-        params: { id: 1 },
-        body: fakeMembers,
-      } as unknown as Request;
-      const res = createMockRes();
-
-      await addMembers(req, res);
-
-      expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({
-        message: 'Internal server error has occured',
-        error: '',
-      });
-    });
+        expect(res.status).toHaveBeenCalledWith(500);
+        expect(res.json).toHaveBeenCalledWith({
+          message: 'Internal server error has occured',
+          error: '',
+        });
+      }
+    );
 
     it('deleteMember returns not found when the company is unavailable', async () => {
       vi.mocked(prisma.team.findUnique).mockResolvedValueOnce(null);
@@ -345,74 +330,45 @@ describe('Member Controller', () => {
       expect(res.json).toHaveBeenCalledWith({ message: 'Team not found' });
     });
 
-    it('deleteMember reports an Error thrown while deleting membership data', async () => {
-      vi.mocked(prisma.team.findUnique).mockResolvedValueOnce(mockResolvedTeam as any);
-      vi.mocked(prisma.memberTeamsData.delete).mockRejectedValueOnce(new Error('delete failed'));
+    it.each([new Error('delete failed'), 'delete failed'])(
+      'deleteMember reports an error thrown while deleting membership data: %s',
+      async (error) => {
+        vi.mocked(prisma.team.findUnique).mockResolvedValueOnce(mockResolvedTeam as any);
+        vi.mocked(prisma.memberTeamsData.delete).mockRejectedValueOnce(error);
 
-      const req = {
-        params: { id: 1, memberAddress: '0x2222222222222222222222222222222222222222' },
-      } as unknown as Request;
-      const res = createMockRes();
+        const req = {
+          params: { id: 1, memberAddress: '0x2222222222222222222222222222222222222222' },
+        } as unknown as Request;
+        const res = createMockRes();
 
-      await deleteMember(req, res);
+        await deleteMember(req, res);
 
-      expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({
-        message: 'Internal server error has occured',
-        error: '',
-      });
-    });
+        expect(res.status).toHaveBeenCalledWith(500);
+        expect(res.json).toHaveBeenCalledWith({
+          message: 'Internal server error has occured',
+          error: '',
+        });
+      }
+    );
 
-    it('deleteMember reports a non-Error thrown while deleting membership data', async () => {
-      vi.mocked(prisma.team.findUnique).mockResolvedValueOnce(mockResolvedTeam as any);
-      vi.mocked(prisma.memberTeamsData.delete).mockRejectedValueOnce('delete failed');
+    it.each([new Error('team lookup failed'), 'team lookup failed'])(
+      'deleteMember reports an error thrown during company lookup: %s',
+      async (error) => {
+        vi.mocked(prisma.team.findUnique).mockRejectedValueOnce(error);
 
-      const req = {
-        params: { id: 1, memberAddress: '0x2222222222222222222222222222222222222222' },
-      } as unknown as Request;
-      const res = createMockRes();
+        const req = {
+          params: { id: 1, memberAddress: '0x2222222222222222222222222222222222222222' },
+        } as unknown as Request;
+        const res = createMockRes();
 
-      await deleteMember(req, res);
+        await deleteMember(req, res);
 
-      expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({
-        message: 'Internal server error has occured',
-        error: '',
-      });
-    });
-
-    it('deleteMember reports an Error thrown during company lookup', async () => {
-      vi.mocked(prisma.team.findUnique).mockRejectedValueOnce(new Error('team lookup failed'));
-
-      const req = {
-        params: { id: 1, memberAddress: '0x2222222222222222222222222222222222222222' },
-      } as unknown as Request;
-      const res = createMockRes();
-
-      await deleteMember(req, res);
-
-      expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({
-        message: 'Internal server error has occured',
-        error: '',
-      });
-    });
-
-    it('deleteMember reports a non-Error thrown during company lookup', async () => {
-      vi.mocked(prisma.team.findUnique).mockRejectedValueOnce('team lookup failed');
-
-      const req = {
-        params: { id: 1, memberAddress: '0x2222222222222222222222222222222222222222' },
-      } as unknown as Request;
-      const res = createMockRes();
-
-      await deleteMember(req, res);
-
-      expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({
-        message: 'Internal server error has occured',
-        error: '',
-      });
-    });
+        expect(res.status).toHaveBeenCalledWith(500);
+        expect(res.json).toHaveBeenCalledWith({
+          message: 'Internal server error has occured',
+          error: '',
+        });
+      }
+    );
   });
 });
