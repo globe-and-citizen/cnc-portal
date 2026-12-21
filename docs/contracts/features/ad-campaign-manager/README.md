@@ -35,7 +35,7 @@ recovery; no contract invariant is changed by that client policy.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `9401e6c6a096904b77792ff55bf268059ad06e9f`
+**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
 
 - [Campaign manager setup form](../../../../app/src/components/sections/ContractManagementView/forms/DeployCampaignManagerForm.vue)
 - [Campaign Manager deployment mutation](../../../../app/src/composables/useContractFunctions.ts)

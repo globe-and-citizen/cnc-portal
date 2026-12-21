@@ -50,6 +50,7 @@ sequenceDiagram
 - Private keys never leave the wallet.
 - Protected backend routes validate the bearer token before authorization middleware runs.
 - The dashboard admits only persisted administrators after authentication.
+- The portal stores the authenticated address under `userAddress`. Sessions with only the previous address key require sign-in again.
 - On portal startup, the router waits for the backend to verify the saved bearer token before admitting a protected route. The verification
   response is not cacheable. The application shell displays a neutral status while waiting and mounts protected navigation and content only
   for the verified session.
@@ -77,13 +78,13 @@ sequenceDiagram
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `1fb45838b0bd02eefe6bd16b895fd9080330c874`
+**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
 
 - [Client lock screen](../../../app/src/components/layout/LockScreen.vue), [application shell](../../../app/src/App.vue), and
   [client startup guard](../../../app/src/router/index.ts)
 - [Token verification request](../../../app/src/api/auth.api.ts), [API invalidation](../../../app/src/lib/axios.ts), and
   [portal bootstrap](../../../app/src/main.ts)
-- [Client session composable](../../../app/src/composables/useSession.ts) and
+- [Client session composable](../../../app/src/composables/useUserSession.ts) and
   [session tests](../../../app/src/stores/__tests__/user.spec.ts)
 - [Client SIWE orchestration](../../../app/src/composables/useSiwe.ts)
 - [Client login page](../../../app/src/views/LoginView.vue)
