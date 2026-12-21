@@ -90,13 +90,13 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
+**Implementation evidence reviewed against:** `9401e6c6a096904b77792ff55bf268059ad06e9f`
 
 - [Navigation profile entry](../../../app/src/components/layout/NavBar.vue) and
   [sidebar profile entry](../../../app/src/components/ui/SidebarLayout.vue)
 - [Profile form](../../../app/src/components/forms/EditUserForm.vue) and
   [profile-image upload](../../../app/src/components/forms/ProfileImageUpload.vue)
-- [User update mutation](../../../app/src/queries/user.queries.ts) and
+- [User profile query and update mutation](../../../app/src/queries/user.queries.ts) and
   [single-file upload mutation](../../../app/src/queries/file.queries.ts)
 - [User API controller](../../../backend/src/controllers/userController.ts)
 - [User request schema](../../../backend/src/validation/schemas/user.ts) and
@@ -106,7 +106,8 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 ### Test-suite ownership
 
-- [Profile form tests](../../../app/src/components/forms/__tests__/EditUserForm.spec.ts),
+- [Profile browser test with a simulated backend](../../../app/test/e2e/profile-session.spec.ts),
+  [profile form tests](../../../app/src/components/forms/__tests__/EditUserForm.spec.ts),
   [profile API tests](../../../app/src/api/__tests__/user.api.spec.ts), and
   [profile-image upload tests](../../../app/src/components/forms/__tests__/ProfileImageUpload.spec.ts)
 - [Profile navigation tests](../../../app/src/components/layout/__tests__/NavBar.spec.ts),

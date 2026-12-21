@@ -611,7 +611,7 @@ policy is preserved. This display rule does not change share issuance, dividend 
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `ce5ca3138c82d8af4ef68f5d3c32cfd1a08080a8`
+**Implementation evidence reviewed against:** `9401e6c6a096904b77792ff55bf268059ad06e9f`
 
 - [`DistributeMintAction.vue`](../../../app/src/components/sections/SherTokenView/InvestorActions/DistributeMintAction.vue)
 - [`DistributeMintForm.vue`](../../../app/src/components/sections/SherTokenView/forms/DistributeMintForm.vue)

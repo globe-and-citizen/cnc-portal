@@ -232,15 +232,15 @@ market query.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `4b49886c8e8e3b059846ca43b18fd712947c5c47`
+**Implementation evidence reviewed against:** `9401e6c6a096904b77792ff55bf268059ad06e9f`
 
 - [`action.queries.ts`](../../../app/src/queries/action.queries.ts)
 - [`expense.queries.ts`](../../../app/src/queries/expense.queries.ts)
 - [`investorMigration.queries.ts`](../../../app/src/queries/investorMigration.queries.ts)
 - [`notification.queries.ts`](../../../app/src/queries/notification.queries.ts)
 
-- [Query barrel](../../../app/src/queries/index.ts), [query factory](../../../app/src/queries/queryFactory.ts),
-  [factory tests](../../../app/src/queries/__tests__/queryFactory.spec.ts), and
+- [Client store exports](../../../app/src/stores/index.ts) and [Query barrel](../../../app/src/queries/index.ts),
+  [query factory](../../../app/src/queries/queryFactory.ts), [factory tests](../../../app/src/queries/__tests__/queryFactory.spec.ts), and
   [single-file upload query](../../../app/src/queries/file.queries.ts)
 - [Profile image consumer](../../../app/src/components/forms/ProfileImageUpload.vue) and
   [pure upload/query tests](../../../app/src/queries/__tests__/file.queries.spec.ts)

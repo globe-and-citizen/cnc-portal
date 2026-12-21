@@ -54,7 +54,8 @@ sequenceDiagram
   response is not cacheable. The application shell displays a neutral status while waiting and mounts protected navigation and content only
   for the verified session.
 - Verification lives in memory and is bound to the exact token. The client schedules session expiry from the confirmed JWT's expiry claim.
-  Logout, expiry, or a protected API response rejecting the current token clears the local session and returns to login.
+  Logout, expiry, or a protected API response rejecting the current token clears the local session and returns to login. A token change
+  clears cached queries so a later session does not reuse another session’s data. The profile is read from the user query.
 
 ## Failure Behaviour
 
@@ -76,13 +77,14 @@ sequenceDiagram
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
+**Implementation evidence reviewed against:** `9401e6c6a096904b77792ff55bf268059ad06e9f`
 
 - [Client lock screen](../../../app/src/components/layout/LockScreen.vue), [application shell](../../../app/src/App.vue), and
   [client startup guard](../../../app/src/router/index.ts)
 - [Token verification request](../../../app/src/api/auth.api.ts), [API invalidation](../../../app/src/lib/axios.ts), and
   [portal bootstrap](../../../app/src/main.ts)
-- [Client session store](../../../app/src/stores/user.ts) and [session-store tests](../../../app/src/stores/__tests__/user.spec.ts)
+- [Client session composable](../../../app/src/composables/useSession.ts) and
+  [session tests](../../../app/src/stores/__tests__/user.spec.ts)
 - [Client SIWE orchestration](../../../app/src/composables/useSiwe.ts)
 - [Client login page](../../../app/src/views/LoginView.vue)
 - [Client SIWE tests](../../../app/src/composables/__tests__/useSiwe.spec.ts)
