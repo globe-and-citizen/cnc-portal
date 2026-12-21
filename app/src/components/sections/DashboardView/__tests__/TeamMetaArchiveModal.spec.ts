@@ -65,19 +65,6 @@ describe('[US-COMPANIES-006] TeamMetaArchiveModal.vue', () => {
     expect(wrapper.text()).toContain('Archive')
   })
 
-  it('does not run unarchive when company id is missing', async () => {
-    vi.mocked(useTeamStore).mockReturnValueOnce({
-      currentTeamId: null,
-      currentTeamMeta: { data: teamProps({ isArchived: true }) }
-    } as never)
-
-    const wrapper = mountModal(teamProps({ isArchived: true }))
-    await openModal(wrapper)
-    await wrapper.find('[data-test="archive-team-button"]').trigger('click')
-
-    expect(mutateSpy).not.toHaveBeenCalled()
-  })
-
   it('shows unarchive copy when company is archived', async () => {
     const wrapper = mountModal(teamProps({ isArchived: true }))
     expect(wrapper.text()).toContain('Unarchive')
@@ -85,50 +72,37 @@ describe('[US-COMPANIES-006] TeamMetaArchiveModal.vue', () => {
     expect(wrapper.text()).toContain('unarchive')
   })
 
-  it('archives company on confirm', async () => {
+  it.each([false, true])('updates the isArchived state when it is %s', async (current) => {
     mutateSpy.mockImplementationOnce((_payload, options) => {
       options?.onSuccess?.()
     })
 
-    const wrapper = mountModal(teamProps({ isArchived: false }))
+    const wrapper = mountModal(teamProps({ isArchived: current }))
     await openModal(wrapper)
     await wrapper.find('[data-test="archive-team-button"]').trigger('click')
 
     expect(mutateSpy).toHaveBeenCalledWith(
-      { pathParams: { id: '7' }, body: { isArchived: true } },
+      { pathParams: { id: '7' }, body: { isArchived: !current } },
       expect.any(Object)
     )
     expect(resetSpy).toHaveBeenCalled()
   })
 
-  it('unarchives company on confirm', async () => {
-    mutateSpy.mockImplementationOnce((_payload, options) => {
-      options?.onSuccess?.()
-    })
+  it.each([false, true])(
+    'does not mutate when the company id is missing and isArchived is %s',
+    async (current) => {
+      vi.mocked(useTeamStore).mockReturnValueOnce({
+        currentTeamId: null,
+        currentTeamMeta: { data: teamProps({ isArchived: current }) }
+      } as never)
 
-    const wrapper = mountModal(teamProps({ isArchived: true }))
-    await openModal(wrapper)
-    await wrapper.find('[data-test="archive-team-button"]').trigger('click')
+      const wrapper = mountModal(teamProps({ isArchived: current }))
+      await openModal(wrapper)
+      await wrapper.find('[data-test="archive-team-button"]').trigger('click')
 
-    expect(mutateSpy).toHaveBeenCalledWith(
-      { pathParams: { id: '7' }, body: { isArchived: false } },
-      expect.any(Object)
-    )
-    expect(resetSpy).toHaveBeenCalled()
-  })
-
-  it('does not mutate when company id is missing', async () => {
-    vi.mocked(useTeamStore).mockReturnValueOnce({
-      currentTeamId: null,
-      currentTeamMeta: { data: teamProps() }
-    } as never)
-
-    const wrapper = mountModal(teamProps())
-    await openModal(wrapper)
-    await wrapper.find('[data-test="archive-team-button"]').trigger('click')
-
-    expect(mutateSpy).not.toHaveBeenCalled()
-  })
+      expect(mutateSpy).not.toHaveBeenCalled()
+    }
+  )
 
   it('renders mutation error in the body', async () => {
     vi.mocked(useUpdateTeamMutation).mockReturnValueOnce({

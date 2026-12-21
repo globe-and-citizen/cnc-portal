@@ -36,7 +36,7 @@
           :loading="teamIsUpdating"
           :disabled="teamIsUpdating"
           :label="companyIsShown ? 'Hide' : 'Show'"
-          @click="companyIsShown ? hideTeam() : showTeam()"
+          @click="setHidden(companyIsShown)"
         />
         <UButton color="primary" variant="outline" label="Cancel" @click="open = false" />
       </div>
@@ -86,29 +86,17 @@ function getRequiredTeamId(): string | null {
   return String(teamId)
 }
 
-function hideTeam() {
+function setHidden(hidden: boolean) {
   const teamId = getRequiredTeamId()
   if (!teamId) return
   updateTeamMutate(
-    { pathParams: { id: teamId }, body: { isHidden: true } },
+    { pathParams: { id: teamId }, body: { isHidden: hidden } },
     {
       onSuccess: () => {
-        toast.add({ title: 'Company hidden successfully', color: 'success' })
-        open.value = false
-        reset()
-      }
-    }
-  )
-}
-
-function showTeam() {
-  const teamId = getRequiredTeamId()
-  if (!teamId) return
-  updateTeamMutate(
-    { pathParams: { id: teamId }, body: { isHidden: false } },
-    {
-      onSuccess: () => {
-        toast.add({ title: 'Company is visible again', color: 'success' })
+        toast.add({
+          title: hidden ? 'Company hidden successfully' : 'Company is visible again',
+          color: 'success'
+        })
         open.value = false
         reset()
       }
