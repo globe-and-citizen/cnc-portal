@@ -85,7 +85,7 @@ sequenceDiagram
 - [Token verification request](../../../app/src/api/auth.api.ts), [API invalidation](../../../app/src/lib/axios.ts), and
   [portal bootstrap](../../../app/src/main.ts)
 - [Client session composable](../../../app/src/composables/useUserSession.ts) and
-  [session tests](../../../app/src/stores/__tests__/user.spec.ts)
+  [session tests](../../../app/src/composables/__tests__/useUserSession.spec.ts)
 - [Client SIWE orchestration](../../../app/src/composables/useSiwe.ts)
 - [Client login page](../../../app/src/views/LoginView.vue)
 - [Client SIWE tests](../../../app/src/composables/__tests__/useSiwe.spec.ts)

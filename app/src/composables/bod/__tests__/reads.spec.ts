@@ -78,8 +78,8 @@ describe('BOD Contract Reads', () => {
   })
 
   it('reacts when the connected Board member address becomes available after setup', () => {
-    const userStore = reactive({ ...mockUserSession, address: '' })
-    vi.mocked(useUserSession).mockReturnValue(userStore)
+    const userSession = reactive({ ...mockUserSession, address: '' })
+    vi.mocked(useUserSession).mockReturnValue(userSession)
     const membershipRead = createContractReadMock(true)
     const ownerRead = createContractReadMock<Address | undefined>(MOCK_DATA.bodAddress)
     mockTeamStore.getContractAddressByType = vi.fn(() => MOCK_DATA.bodAddress)
@@ -91,7 +91,7 @@ describe('BOD Contract Reads', () => {
     expect(membershipConfig?.query?.enabled.value).toBe(false)
     expect(membershipConfig?.args.value).toEqual([''])
 
-    userStore.address = MOCK_DATA.memberAddress
+    userSession.address = MOCK_DATA.memberAddress
     expect(membershipConfig?.query?.enabled.value).toBe(true)
     expect(membershipConfig?.args.value).toEqual([MOCK_DATA.memberAddress])
 

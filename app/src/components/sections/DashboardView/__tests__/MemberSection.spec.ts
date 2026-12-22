@@ -81,7 +81,7 @@ const teamStoreState = {
   }
 }
 
-const userStoreState = {
+const userSessionState = {
   address: '0xOWNER'
 }
 
@@ -108,7 +108,7 @@ describe('[US-COMPANIES-005] [US-PAYROLL-001] MemberSection.vue', () => {
     vi.clearAllMocks()
 
     vi.mocked(useTeamStore).mockReturnValue(teamStoreState as never)
-    vi.mocked(useUserSession).mockReturnValue(userStoreState as never)
+    vi.mocked(useUserSession).mockReturnValue(userSessionState as never)
     vi.mocked(useQueryClient).mockReturnValue({
       invalidateQueries: mockInvalidateQueries
     } as never)

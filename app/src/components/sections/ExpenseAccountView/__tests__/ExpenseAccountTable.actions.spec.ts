@@ -126,7 +126,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
   }
 
   beforeEach(() => {
-    // Make contractOwnerAddress match userDataStore.address so the
+    // Make contractOwnerAddress match the user session address so the
     // Enable/Disable action buttons aren't disabled.
     mockUseReadContract.data.value = mockUserSession.address
     mockUseReadContract.error.value = null

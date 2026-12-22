@@ -359,8 +359,8 @@ describe('TeamCard', () => {
     })
   })
 
-  describe('Store wiring', () => {
-    it('re-reads ownership from the user store rather than caching it', () => {
+  describe('User session wiring', () => {
+    it('reads ownership from the current user session', () => {
       mockUserSession.address = OUTSIDER
 
       expect(mountCard().text()).toContain('Employee')

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockRouterReplace, mockTeamData, mockTeamsData } from '@/tests/mocks'
+import { mockRouterReplace, mockTeamData, mockTeamsData, mockUserData } from '@/tests/mocks'
 import ListIndex from '@/views/team/ListIndex.vue'
 import type { Team } from '@/types'
 import { createMockQueryResponse } from '@/tests/mocks/query.mock'
@@ -291,8 +291,7 @@ describe('[US-COMPANIES-003] ListIndex - Team List View', () => {
       await wrapper.vm.$nextTick()
 
       const emptyState = wrapper.find('[data-test="empty-state"]')
-      // The component uses userDataStore.name, which is mocked by createTestingPinia
-      expect(emptyState.exists()).toBe(true)
+      expect(emptyState.text()).toContain(mockUserData.name)
     })
   })
 

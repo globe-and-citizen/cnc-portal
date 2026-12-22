@@ -63,12 +63,17 @@ persists them in Postgres keyed by `(teamId, offerId)`. Everything else a user s
 
 ## 4. Roles
 
-Derived, never toggled:
+Ownership is derived rather than toggled. The current [Community Credit store](../../../app/src/stores/communityCredit.ts) reads the address
+from `userSession` and compares it with the on-chain owner without regard to casing:
 
 ```ts
-isOwner = userStore.address === FixedReturn.owner(); // stores/communityCredit.ts:88
-isLender = !isOwner;
+const isOwner =
+  !!userSession.address &&
+  !!ownerQuery.data.value &&
+  userSession.address.toLowerCase() === ownerQuery.data.value.toLowerCase()
 ```
+
+This example reflects the current naming and comparison; the rest of this analysis remains a snapshot of the original review.
 
 The issuer is also a member, so they can lend to their own rounds — but on a restricted round they need a whitelist allocation like anybody
 else, owner included. Both `CreditRoundCard` and `RoundView` hide the Lend action when `lenderAllocation == 0`, rather than showing a button
