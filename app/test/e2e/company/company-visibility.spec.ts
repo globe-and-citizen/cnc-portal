@@ -120,7 +120,7 @@ test.describe('Company list visibility', { tag: TAGS }, () => {
    * - [AC-US-COMPANIES-003-06]
    */
   test(
-    'lists a hidden and archived company only when both filters are on',
+    'includes a hidden and archived company whenever the hidden filter is on',
     { tag: '@US-COMPANIES-003' },
     async ({ page }) => {
       await signInToCompanies(page, { archived: true, hiddenBy: ['owner'] })
@@ -128,10 +128,10 @@ test.describe('Company list visibility', { tag: TAGS }, () => {
       await expect(teamCard(page)).toContainText('Archived')
       await showHidden(page).click()
       await expect(teamCard(page)).toHaveCount(0)
-      await showHidden(page).click()
-      await expect(teamCard(page)).toBeVisible()
       await showArchived(page).click()
       await expect(teamCard(page)).toHaveCount(0)
+      await showHidden(page).click()
+      await expect(teamCard(page)).toBeVisible()
       await showArchived(page).click()
       await expect(teamCard(page)).toBeVisible()
     }

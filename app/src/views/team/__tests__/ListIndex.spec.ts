@@ -5,6 +5,7 @@ import type { Team } from '@/types'
 import { createMockQueryResponse } from '@/tests/mocks/query.mock'
 import { createTestingPinia } from '@pinia/testing'
 import { mount } from '@vue/test-utils'
+import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 // Import after mocks are defined
@@ -27,11 +28,10 @@ describe('[US-COMPANIES-003] ListIndex - Team List View', () => {
   const createWrapper = (
     teamsData: Team[] = mockTeamsData,
     isLoading = false,
-    error: Error | null = null
+    error: Error | null = null,
+    query = createMockQueryResponse(teamsData, isLoading, error)
   ) => {
-    vi.mocked(useGetTeamsQuery).mockReturnValueOnce(
-      createMockQueryResponse(teamsData, isLoading, error)
-    )
+    vi.mocked(useGetTeamsQuery).mockReturnValueOnce(query)
 
     return mount(ListIndex, {
       global: {
@@ -273,6 +273,8 @@ describe('[US-COMPANIES-003] ListIndex - Team List View', () => {
 
       const addTeamBtn = wrapper.find('[data-test="add-team"]')
       expect(addTeamBtn.exists()).toBe(true)
+      await addTeamBtn.trigger('click')
+      expect(wrapper.find('[data-test="close-wage-modal-button"]').exists()).toBe(true)
     })
   })
 
@@ -291,21 +293,28 @@ describe('[US-COMPANIES-003] ListIndex - Team List View', () => {
       await wrapper.vm.$nextTick()
 
       const emptyState = wrapper.find('[data-test="empty-state"]')
-      expect(emptyState.text()).toContain(mockUserData.name)
+      expect(emptyState.find('strong').text()).toBe(mockUserData.name)
     })
   })
 
   describe('Edge Cases', () => {
     it('handles loading state that transitions to success', async () => {
-      const wrapper = createWrapper([], true)
+      const data = ref<Team[]>([])
+      const isPending = ref(true)
+      const wrapper = createWrapper([], true, null, {
+        ...createMockQueryResponse([], true),
+        data,
+        isPending
+      })
       await wrapper.vm.$nextTick()
 
       expect(wrapper.find('[data-test="loader"]').exists()).toBe(true)
 
-      // Simulate data loaded
-      await wrapper.setData({}) // Force re-render
-      vi.mocked(useGetTeamsQuery).mockReturnValue(createMockQueryResponse(mockTeamsData, false))
+      data.value = mockTeamsData
+      isPending.value = false
       await wrapper.vm.$nextTick()
+      expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
+      expect(wrapper.findAll('[data-test^="team-card-"]')).toHaveLength(mockTeamsData.length)
     })
 
     it('remains rendered when team data is null', async () => {

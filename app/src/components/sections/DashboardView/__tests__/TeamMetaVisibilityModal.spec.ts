@@ -57,19 +57,6 @@ describe('[US-COMPANIES-007] TeamMetaVisibilityModal.vue', () => {
     expect(wrapper.text()).toContain('Visibility Co')
   })
 
-  it('does not run show when company id is missing', async () => {
-    vi.mocked(useTeamStore).mockReturnValueOnce({
-      currentTeamId: null,
-      currentTeamMeta: { data: teamProps({ isHidden: true }) }
-    } as never)
-
-    const wrapper = mountModal(teamProps({ isHidden: true }))
-    await openModal(wrapper)
-    await wrapper.find('[data-test="visibility-team-button"]').trigger('click')
-
-    expect(mutateSpy).not.toHaveBeenCalled()
-  })
-
   it('shows show copy when company is hidden', async () => {
     const wrapper = mountModal(teamProps({ isHidden: true }))
     expect(wrapper.text()).toContain('Show')
@@ -85,50 +72,37 @@ describe('[US-COMPANIES-007] TeamMetaVisibilityModal.vue', () => {
     expect(wrapper.text()).toContain('Hide')
   })
 
-  it('hides company on confirm', async () => {
+  it.each([false, true])('updates the isHidden state when it is %s', async (current) => {
     mutateSpy.mockImplementationOnce((_payload, options) => {
       options?.onSuccess?.()
     })
 
-    const wrapper = mountModal(teamProps({ isHidden: false }))
+    const wrapper = mountModal(teamProps({ isHidden: current }))
     await openModal(wrapper)
     await wrapper.find('[data-test="visibility-team-button"]').trigger('click')
 
     expect(mutateSpy).toHaveBeenCalledWith(
-      { pathParams: { id: '8' }, body: { isHidden: true } },
+      { pathParams: { id: '8' }, body: { isHidden: !current } },
       expect.any(Object)
     )
     expect(resetSpy).toHaveBeenCalled()
   })
 
-  it('shows company on confirm when hidden', async () => {
-    mutateSpy.mockImplementationOnce((_payload, options) => {
-      options?.onSuccess?.()
-    })
+  it.each([false, true])(
+    'does not mutate when the company id is missing and isHidden is %s',
+    async (current) => {
+      vi.mocked(useTeamStore).mockReturnValueOnce({
+        currentTeamId: null,
+        currentTeamMeta: { data: teamProps({ isHidden: current }) }
+      } as never)
 
-    const wrapper = mountModal(teamProps({ isHidden: true }))
-    await openModal(wrapper)
-    await wrapper.find('[data-test="visibility-team-button"]').trigger('click')
+      const wrapper = mountModal(teamProps({ isHidden: current }))
+      await openModal(wrapper)
+      await wrapper.find('[data-test="visibility-team-button"]').trigger('click')
 
-    expect(mutateSpy).toHaveBeenCalledWith(
-      { pathParams: { id: '8' }, body: { isHidden: false } },
-      expect.any(Object)
-    )
-    expect(resetSpy).toHaveBeenCalled()
-  })
-
-  it('does not mutate when company id is missing', async () => {
-    vi.mocked(useTeamStore).mockReturnValueOnce({
-      currentTeamId: null,
-      currentTeamMeta: { data: teamProps() }
-    } as never)
-
-    const wrapper = mountModal(teamProps({ isHidden: false }))
-    await openModal(wrapper)
-    await wrapper.find('[data-test="visibility-team-button"]').trigger('click')
-
-    expect(mutateSpy).not.toHaveBeenCalled()
-  })
+      expect(mutateSpy).not.toHaveBeenCalled()
+    }
+  )
 
   it('renders mutation error in the body', async () => {
     vi.mocked(useUpdateTeamMutation).mockReturnValueOnce({

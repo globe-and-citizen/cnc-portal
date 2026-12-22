@@ -118,7 +118,8 @@ function listTeams(
   const teams: Team[] = []
   if (api.team) {
     const team = forCaller(api, api.team, caller)
-    if ((!team.isArchived || showArchived) && (!team.isHidden || showHidden)) teams.push(team)
+    // Hidden companies are included by showHidden even when also archived.
+    if (team.isHidden ? showHidden : !team.isArchived || showArchived) teams.push(team)
   }
   if (withSibling) teams.push(siblingTeam())
   return json(teams)
