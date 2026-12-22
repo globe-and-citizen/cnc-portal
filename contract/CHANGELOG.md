@@ -30,6 +30,13 @@ Each entry should answer:
 
 ## Investor
 
+### Investor 2.1.0 — unreleased
+
+- What: complete dividend rounds when a payment to one shareholder fails, and let that shareholder claim the unpaid share.
+- Storage: appended 2 slots (taken from `__gap`).
+- Shipped via: pending upgrade in place.
+- Networks: not deployed.
+
 ### Investor 2.0.1 — unreleased
 
 - What: transfer ownership together with the required administrator and minter roles while preserving technical minters.

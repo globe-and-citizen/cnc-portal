@@ -15,7 +15,7 @@ describe('Compiled release version gate', () => {
         ExpenseAccountEIP712: '2.0.2',
         FeeCollector: '2.0.0',
         FixedReturn: '3.0.0',
-        Investor: '2.0.1',
+        Investor: '2.1.0',
         Proposals: '2.0.0',
         SafeDepositRouter: '2.0.0',
         Vesting: '2.0.0'

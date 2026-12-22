@@ -49,7 +49,7 @@ describe('InvestorV201UpgradeModule', function () {
 
     expect(await beacon.implementation()).to.equal(await v201Implementation.getAddress())
     expect(await beacon.implementation()).to.not.equal(await initialImplementation.getAddress())
-    expect(await proxy.version()).to.equal('2.0.1')
+    expect(await proxy.version()).to.equal('2.1.0')
     expect(await proxy.owner()).to.equal(investorOwner.address)
     expect(await proxy.name()).to.equal('Acme Shares')
     expect(await proxy.symbol()).to.equal('ACME')
