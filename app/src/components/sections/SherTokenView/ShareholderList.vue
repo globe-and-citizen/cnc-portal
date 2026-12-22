@@ -80,14 +80,15 @@ import {
   useInvestorSymbol,
   useInvestorTotalSupply
 } from '@/composables/investor/reads'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { MINTER_ROLE } from '@/queries/investorPermissions.queries'
 import MintForm from '@/components/sections/SherTokenView/forms/MintForm.vue'
 import UserIdentity from '@/components/ui/UserIdentity.vue'
 import { formatStakePercentageFromSupply } from '@/utils/investors/mintAllocation'
 import { log } from '@/lib/logging'
 import { useInvestorHasRole } from '@/composables/investor/permissions'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 type ShareholderInfo = {
   shareholder: Address
@@ -101,9 +102,9 @@ const mintIndividualModal = ref({
 const selectedShareholder = ref<Address | null>(null)
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
-const currentAccount = computed(() => userStore.address as Address | undefined)
+const currentAccount = computed(() => userSession.address as Address | undefined)
 const minterRole = useInvestorHasRole(MINTER_ROLE, currentAccount)
 const canMint = computed(() => minterRole.data.value === true)
 

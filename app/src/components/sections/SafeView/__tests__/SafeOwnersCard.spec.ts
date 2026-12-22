@@ -1,10 +1,11 @@
 import { type VueWrapper, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import type { Address } from 'viem'
 import SafeOwnersCard from '../SafeOwnersCard.vue'
 import { useChainIdFn } from '@/tests/mocks'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 // Mock @iconify/vue FIRST
 vi.mock('@iconify/vue', () => ({
@@ -145,9 +146,9 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
       currentTeam: MOCK_DATA.team,
       currentTeamMeta: { data: { safeAddress: MOCK_DATA.safeAddress } }
     } as ReturnType<typeof useTeamStore>)
-    vi.mocked(useUserDataStore).mockReturnValue({
+    vi.mocked(useUserSession).mockReturnValue({
       address: ''
-    } as ReturnType<typeof useUserDataStore>)
+    } as ReturnType<typeof useUserSession>)
 
     // Reset reactive values
     mockSafeInfoData.value = null
@@ -223,9 +224,9 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
      * - [AC-US-SAFE-004-08]
      */
     it('disables signer management when the connected wallet is not a Safe owner', async () => {
-      vi.mocked(useUserDataStore).mockReturnValue({
+      vi.mocked(useUserSession).mockReturnValue({
         address: '0x9999999999999999999999999999999999999999'
-      } as ReturnType<typeof useUserDataStore>)
+      } as ReturnType<typeof useUserSession>)
       mockSafeInfoData.value = MOCK_DATA.safeInfo
       wrapper = createWrapper()
       await nextTick()
@@ -239,8 +240,8 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
     vi.mocked(useTeamStore).mockReturnValue({
       currentTeam: { ...MOCK_DATA.team, members: [{ name: 'Alice', address: MOCK_DATA.owners[0] }] }
     } as ReturnType<typeof useTeamStore>)
-    vi.mocked(useUserDataStore).mockReturnValue({ address: MOCK_DATA.owners[0] } as ReturnType<
-      typeof useUserDataStore
+    vi.mocked(useUserSession).mockReturnValue({ address: MOCK_DATA.owners[0] } as ReturnType<
+      typeof useUserSession
     >)
     wrapper = createWrapper()
     expect(mockuseGetSafeInfoQuery.mock.lastCall![0].pathParams.safeAddress.value).toBe(

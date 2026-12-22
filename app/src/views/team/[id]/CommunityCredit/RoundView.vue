@@ -74,7 +74,6 @@ import {
   invalidateAfterRepay
 } from '@/composables/fixedReturn/invalidation'
 import { useBankAddress, useBankOwner, useBankPaused } from '@/composables/bank/reads'
-import { useCommunityCreditStore, useUserDataStore } from '@/stores'
 import {
   useFixedReturnAcceptPartialFunding,
   useFixedReturnRefundLenders
@@ -94,18 +93,20 @@ import type { RepaymentPanelState } from '@/components/sections/CommunityCreditV
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { decimalsForFixedReturnToken } from '@/utils/communityCredit/offer'
 import { isRepayableRoundStatus } from '@/utils/communityCredit/roundStatus'
+import { useCommunityCreditStore } from '@/stores'
 import { useErc20BalanceOf } from '@/composables/erc20/reads'
 import { useFundFixedReturnRepayment } from '@/composables/bank/writes'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useToast } from '@nuxt/ui/composables'
 import { useTransactionPresentation } from '@/composables/transactions/useTransactionPresentation'
+import { useUserSession } from '@/composables/useUserSession'
 
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const queryClient = useQueryClient()
 const store = useCommunityCreditStore()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const { resolveUser } = useTransactionPresentation()
 const teamId = computed(() => String(route.params.id))
 const roundId = computed(() => String(route.params.roundId))
@@ -149,7 +150,7 @@ const round = computed<CreditRound | undefined>(() => {
       offerLenderToCreditLender(
         lender,
         (address) => resolveUser(address).name,
-        userStore.address,
+        userSession.address,
         base
       )
     )
@@ -177,7 +178,7 @@ const treasuryBalanceUnits = computed(() =>
 const isRepayable = computed(() => !!round.value && isRepayableRoundStatus(round.value.status))
 const canRepayViaBank = computed(() => {
   const owner = bankOwner.value
-  const userAddress = userStore.address
+  const userAddress = userSession.address
   return (
     typeof owner === 'string' &&
     isAddress(owner) &&

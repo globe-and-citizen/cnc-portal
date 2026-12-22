@@ -1,6 +1,7 @@
 import { SwitchChainError, UserRejectedRequestError } from 'viem'
 import { connect, getConnection, signMessage, switchChain } from '@wagmi/core'
 import { getUser, getUserNonce } from '@/api/user.api'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { AxiosError } from 'axios'
 import { NETWORK } from '@/constant'
 import { SiweMessage } from 'siwe'
@@ -8,9 +9,9 @@ import { config } from '@/wagmi.config'
 import { log } from '@/lib/logging'
 import router from '@/router'
 import { siweAuth } from '@/api/auth.api'
-import { useMutation } from '@tanstack/vue-query'
 import { useToast } from '@nuxt/ui/composables'
-import { useUserDataStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
+import { userKeys } from '@/queries/user.queries'
 
 // The wagmi config narrows chainId to a union of its configured chain ids.
 type AppChainId = (typeof config)['chains'][number]['id']
@@ -85,7 +86,8 @@ async function tagRejection<T>(
  */
 export function useSiweMutation() {
   const toast = useToast()
-  const userDataStore = useUserDataStore()
+  const userSession = useUserSession()
+  const queryClient = useQueryClient()
   const isTerminalProfileFailure = (err: unknown) => {
     if (!(err instanceof AxiosError)) return false
 
@@ -95,7 +97,7 @@ export function useSiweMutation() {
       url.includes('user') &&
       status !== undefined &&
       TERMINAL_PROFILE_FAILURE_STATUSES.has(status) &&
-      err.config?.headers.get('Authorization') === `Bearer ${userDataStore.token}`
+      err.config?.headers.get('Authorization') === `Bearer ${userSession.token}`
     )
   }
 
@@ -140,21 +142,17 @@ export function useSiweMutation() {
       const signature = await tagRejection(signMessage(config, { message }), SignatureRejectedError)
 
       const { accessToken } = await siweAuth({ message, signature })
-      userDataStore.setSessionToken(accessToken)
+      userSession.setSessionToken(accessToken)
 
       const user = await getUser(address, accessToken)
       return { user, accessToken }
     },
     onSuccess: ({ user, accessToken }) => {
-      if (userDataStore.token !== accessToken) return
+      if (userSession.token !== accessToken) return
 
-      userDataStore.setUserData(
-        user.name || '',
-        user.address || '',
-        user.nonce || '',
-        user.imageUrl || ''
-      )
-      if (userDataStore.confirmSession(accessToken)) {
+      userSession.setAddress(user.address || '')
+      if (userSession.confirmSession(accessToken)) {
+        queryClient.setQueryData(userKeys.detail(user.address), user)
         router.push('/teams').catch((error) => log.error('Failed to navigate after sign-in', error))
       }
     },
@@ -165,7 +163,7 @@ export function useSiweMutation() {
       // Transport failures and transient server errors remain recoverable and
       // must not reset the user's wallet session.
       if (isTerminalProfileFailure(err)) {
-        userDataStore.clearUserData()
+        userSession.clearSession()
       }
 
       // 1. User-rejected prompts — each step has its own subclass.

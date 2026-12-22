@@ -67,7 +67,6 @@ import { type Address, encodeFunctionData } from 'viem'
 import { cashRemunerationEip712Abi, expenseAccountEip712Abi } from '@/artifacts/abi/generated'
 import { computed, ref, watch } from 'vue'
 import { contractBalanceKeys, useContractBalance } from '@/composables'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import type { ContractKey } from '@/utils/errors/contractCatalog.types'
 import type { ContractType } from '@/types'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
@@ -80,6 +79,8 @@ import { useChainId } from '@wagmi/vue'
 import { useExpenseAccountOwner } from '@/composables/expenseAccount/reads'
 import { useOwnerWithdrawAllToBank as useExpenseOwnerWithdrawAll } from '@/composables/expenseAccount/writes'
 import { useQueryClient } from '@tanstack/vue-query'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 type WithdrawContractType = Extract<ContractType, 'CashRemunerationEIP712' | 'ExpenseAccountEIP712'>
 
@@ -88,7 +89,7 @@ const props = defineProps<{
 }>()
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const toast = useToast()
 const queryClient = useQueryClient()
 const chainId = useChainId()
@@ -124,8 +125,8 @@ const { isBodAction } = useBodIsBodAction(contractAddress as unknown as Address)
 const bodAddAction = useBodAddAction()
 
 const isOwner = computed(() => {
-  if (typeof ownerAddress.value !== 'string' || !userStore.address) return false
-  return ownerAddress.value.toLowerCase() === userStore.address.toLowerCase()
+  if (typeof ownerAddress.value !== 'string' || !userSession.address) return false
+  return ownerAddress.value.toLowerCase() === userSession.address.toLowerCase()
 })
 
 const hasTheRight = computed(() => isOwner.value || isBodAction.value)
@@ -183,7 +184,7 @@ const confirmWithdrawFromModal = async () => {
             functionName: 'ownerWithdrawAllToBank',
             args: []
           }),
-          userAddress: userStore.address
+          userAddress: userSession.address
         },
         {
           onError: (error) => {

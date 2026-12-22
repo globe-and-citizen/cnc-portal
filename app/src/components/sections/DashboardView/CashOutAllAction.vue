@@ -118,16 +118,17 @@
 <script setup lang="ts">
 import { buildCashOutPlan, useCashOutAll } from '@/composables/cashOut'
 import { computed, ref } from 'vue'
-import { useCurrencyStore, useTeamStore, useUserDataStore } from '@/stores'
+import { useCurrencyStore, useTeamStore } from '@/stores'
 import CashOutStepList from '@/components/ui/CashOutStepList.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import { formatCurrencyShort } from '@/utils/currency/display'
 import { sumFiatValues } from '@/utils/currency/valuation'
 import { useBankOwner } from '@/composables/bank/reads'
 import { useContractBalance } from '@/composables'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const currencyStore = useCurrencyStore()
 const toast = useToast()
 
@@ -150,8 +151,8 @@ const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.balances.some((tokenBalance) => tokenBalance.raw > 0n) ?? false
 
 const isOwner = computed(() => {
-  if (typeof bankOwner.value !== 'string' || !userStore.address) return false
-  return bankOwner.value.toLowerCase() === userStore.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userSession.address) return false
+  return bankOwner.value.toLowerCase() === userSession.address.toLowerCase()
 })
 
 const balancesFiat = computed(() => ({

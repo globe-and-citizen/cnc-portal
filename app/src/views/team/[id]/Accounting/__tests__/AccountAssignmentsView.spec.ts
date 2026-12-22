@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockTeamData, mockToast, mockUserStore, renderWithProviders } from '@/tests/mocks'
+import { mockTeamData, mockToast, mockUserSession, renderWithProviders } from '@/tests/mocks'
 import AccountAssignmentsView from '../AccountAssignmentsView.vue'
 import DatePicker from '@/components/ui/DatePicker.vue'
 import type { JournalAccountAssignmentRecord } from '@/types/journal-account-assignment'
@@ -89,7 +89,7 @@ beforeEach(() => {
   state.saving!.value = false
   state.removing!.value = false
   NETWORK.blockExplorerUrl = 'https://explorer.example/'
-  mockUserStore.address = mockTeamData.ownerAddress!
+  mockUserSession.address = mockTeamData.ownerAddress!
   const source = withdrawal()
   state.journal!.value = applyJournalAccountAssignments(
     finalizeJournal([
@@ -195,7 +195,7 @@ describe('Journal account assignment owner workflow', () => {
   })
 
   it('[AC-US-ACCT-006-09] shows saved decisions without editing controls to a non-owner', () => {
-    mockUserStore.address = '0x2222222222222222222222222222222222222222'
+    mockUserSession.address = '0x2222222222222222222222222222222222222222'
     const view = render()
     expect(view.find('[data-test="ledger-account-assignment-trigger"]').exists()).toBe(false)
     expect(view.text()).toContain('Interest Expense — Pay loan interest')

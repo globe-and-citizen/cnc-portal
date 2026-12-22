@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockTeamStore, mockUserStore } from '@/tests/mocks'
+import { mockTeamStore, mockUserSession } from '@/tests/mocks'
 import VestingActionReviewModal from '@/components/sections/VestingView/VestingActionReviewModal.vue'
 import VestingFlow from '@/components/sections/VestingView/VestingFlow.vue'
 import type { VestingSchedule } from '@/types/vesting'
@@ -7,7 +7,7 @@ import VestingScheduleList from '@/components/sections/VestingView/VestingSchedu
 import { createTestingPinia } from '@pinia/testing'
 import { mount } from '@vue/test-utils'
 
-const MEMBER = mockUserStore.address
+const MEMBER = mockUserSession.address
 const schedule: VestingSchedule = {
   member: MEMBER,
   index: 3n,
@@ -39,7 +39,7 @@ const mountComponent = (overrides: Record<string, unknown> = {}) =>
 describe('VestingFlow.vue', () => {
   beforeEach(() => {
     mockTeamStore.currentTeam = { ...mockTeamStore.currentTeam, ownerAddress: MEMBER }
-    mockUserStore.address = MEMBER
+    mockUserSession.address = MEMBER
   })
 
   it('passes visible schedules and permissions to the responsive list', () => {

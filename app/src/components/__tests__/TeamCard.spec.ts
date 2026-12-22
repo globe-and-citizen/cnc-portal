@@ -1,6 +1,6 @@
 import { RouterLinkStub, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeCurrencyStoreMock, mockUserStore } from '@/tests/mocks'
+import { makeCurrencyStoreMock, mockUserSession } from '@/tests/mocks'
 import type { Address } from 'viem'
 import type { Team } from '@/types'
 import TeamCard from '@/components/sections/TeamView/TeamCard.vue'
@@ -359,9 +359,9 @@ describe('TeamCard', () => {
     })
   })
 
-  describe('Store wiring', () => {
-    it('re-reads ownership from the user store rather than caching it', () => {
-      mockUserStore.address = OUTSIDER
+  describe('User session wiring', () => {
+    it('reads ownership from the current user session', () => {
+      mockUserSession.address = OUTSIDER
 
       expect(mountCard().text()).toContain('Employee')
     })

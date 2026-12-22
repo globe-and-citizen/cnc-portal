@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockRouterPush, setMockRoute } from '@/tests/mocks/router.mock'
-import { mockTeamStore, mockUserStore } from '@/tests/mocks/store.mock'
+import { mockTeamStore, mockUserSession } from '@/tests/mocks/store.mock'
 import TeamSelectMenu from '@/components/layout/TeamSelectMenu.vue'
 import { createMockQueryResponse } from '@/tests/mocks/query.mock'
 import { mockTeamData } from '@/tests/mocks/index'
@@ -48,7 +48,7 @@ describe('TeamSelectMenu', () => {
     })
 
     it('marks the team as Owner when the user owns it', () => {
-      mockUserStore.address = mockTeamData.ownerAddress
+      mockUserSession.address = mockTeamData.ownerAddress
       expect(mountMenu().find('[data-test="team-option-1"]').text()).toContain('Owner')
     })
 

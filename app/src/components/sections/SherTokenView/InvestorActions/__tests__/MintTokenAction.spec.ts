@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockInvestorPermissions, mockTeamStore, mockUserStore } from '@/tests/mocks'
+import { mockInvestorPermissions, mockTeamStore, mockUserSession } from '@/tests/mocks'
 import MintTokenAction from '../MintTokenAction.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mount } from '@vue/test-utils'
@@ -33,7 +33,7 @@ describe('MintTokenAction.vue', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.address = '0x0000000000000000000000000000000000000001'
+    mockUserSession.address = '0x0000000000000000000000000000000000000001'
     mockInvestorPermissions.hasRole.data.value = true
     mockInvestorPermissions.hasRole.isLoading.value = false
     mockTeamStore.currentTeamMeta.data.isArchived = false

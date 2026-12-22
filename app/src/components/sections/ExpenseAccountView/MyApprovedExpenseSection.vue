@@ -65,16 +65,17 @@
 //#region Imports
 import { formatDateTime, fromUnix } from '@/utils/format'
 import { getCustomFrequency, getFrequencyType } from '@/utils/expenses/model'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import TransferAction from './TransferAction.vue'
 import { computed } from 'vue'
 import { getCurrentUserExpenses } from '@/utils/expenses/model'
 import { tokenSymbol } from '@/utils/tokens/metadata'
 import { useGetExpensesQuery } from '@/queries'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 //#endregion
 
 const teamStore = useTeamStore()
-const currentUserAddress = useUserDataStore().address
+const currentUserAddress = useUserSession().address
 
 const { data: newExpenseData, isLoading } = useGetExpensesQuery({
   queryParams: { teamId: computed(() => teamStore.currentTeamId) }

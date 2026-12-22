@@ -25,10 +25,10 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTeamStore } from '@/stores'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
-const { address } = useUserDataStore()
+const { address } = useUserSession()
 const router = useRouter()
 
 const team = computed(() => teamStore.currentTeamMeta.data)

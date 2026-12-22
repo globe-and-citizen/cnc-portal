@@ -72,31 +72,31 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy      | Current Evidence   | Status          |
-| ---------------------- | ------------------- | ------------------ | --------------- |
-| `AC-US-PROFILE-001-01` | `PS-API-INTEGRATED` | Frontend           | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-01` | `PS-BACKEND`        | Frontend           | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-02` | `PS-API-INTEGRATED` | Frontend           | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-03` | `PS-FRONTEND`       | Frontend           | ✅ Met          |
-| `AC-US-PROFILE-001-04` | `PS-FRONTEND`       | Frontend + Backend | ✅ Met          |
-| `AC-US-PROFILE-001-04` | `PS-BACKEND`        | Frontend + Backend | ✅ Met          |
-| `AC-US-PROFILE-001-05` | `PS-FRONTEND`       | Frontend           | ✅ Met          |
-| `AC-US-PROFILE-001-06` | `PS-FRONTEND`       | None linked        | ❌ Missing      |
-| `AC-US-PROFILE-001-07` | `PS-BROWSER`        | Frontend           | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-08` | `PS-FRONTEND`       | Frontend           | ✅ Met          |
-| `AC-US-PROFILE-001-09` | `PS-BACKEND`        | Backend            | ✅ Met          |
+| Acceptance Criterion   | Proof Strategy      | Current Evidence          | Status          |
+| ---------------------- | ------------------- | ------------------------- | --------------- |
+| `AC-US-PROFILE-001-01` | `PS-API-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-01` | `PS-BACKEND`        | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-02` | `PS-API-INTEGRATED` | Frontend                  | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-03` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
+| `AC-US-PROFILE-001-04` | `PS-FRONTEND`       | Frontend + Backend        | ✅ Met          |
+| `AC-US-PROFILE-001-04` | `PS-BACKEND`        | Frontend + Backend        | ✅ Met          |
+| `AC-US-PROFILE-001-05` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
+| `AC-US-PROFILE-001-06` | `PS-FRONTEND`       | None linked               | ❌ Missing      |
+| `AC-US-PROFILE-001-07` | `PS-BROWSER`        | Frontend                  | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-08` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
+| `AC-US-PROFILE-001-09` | `PS-BACKEND`        | Backend                   | ✅ Met          |
 
 **Dependencies:** An authenticated portal user and the user-profile API
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `34390a1917809b2a99246209e2789be6f45babf4`
+**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
 
 - [Navigation profile entry](../../../app/src/components/layout/NavBar.vue) and
   [sidebar profile entry](../../../app/src/components/ui/SidebarLayout.vue)
 - [Profile form](../../../app/src/components/forms/EditUserForm.vue) and
   [profile-image upload](../../../app/src/components/forms/ProfileImageUpload.vue)
-- [User update mutation](../../../app/src/queries/user.queries.ts) and
+- [User profile query and update mutation](../../../app/src/queries/user.queries.ts) and
   [single-file upload mutation](../../../app/src/queries/file.queries.ts)
 - [User API controller](../../../backend/src/controllers/userController.ts)
 - [User request schema](../../../backend/src/validation/schemas/user.ts) and
@@ -106,7 +106,8 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 ### Test-suite ownership
 
-- [Profile form tests](../../../app/src/components/forms/__tests__/EditUserForm.spec.ts),
+- [Profile browser test with a simulated backend](../../../app/test/e2e/profile-session.spec.ts),
+  [profile form tests](../../../app/src/components/forms/__tests__/EditUserForm.spec.ts),
   [profile API tests](../../../app/src/api/__tests__/user.api.spec.ts), and
   [profile-image upload tests](../../../app/src/components/forms/__tests__/ProfileImageUpload.spec.ts)
 - [Profile navigation tests](../../../app/src/components/layout/__tests__/NavBar.spec.ts),

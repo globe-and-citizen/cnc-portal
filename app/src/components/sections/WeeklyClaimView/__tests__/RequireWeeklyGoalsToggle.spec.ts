@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
-import { mockTeamData, mockUserStore } from '@/tests/mocks'
+import { mockTeamData, mockUserSession } from '@/tests/mocks'
 import RequireWeeklyGoalsToggle from '../RequireWeeklyGoalsToggle.vue'
 import { mount } from '@vue/test-utils'
 import { useTeamStore } from '@/stores'
@@ -32,7 +32,7 @@ const findSwitch = (wrapper: ReturnType<typeof mountToggle>) => wrapper.findComp
 describe('[AC-US-PAYROLL-015-01] RequireWeeklyGoalsToggle', () => {
   beforeEach(() => {
     mutateSpy.mockClear()
-    mockUserStore.address = OWNER
+    mockUserSession.address = OWNER
     vi.mocked(useUpdateTeamMutation).mockReturnValue({
       mutate: mutateSpy,
       isPending: ref(false)
@@ -40,7 +40,7 @@ describe('[AC-US-PAYROLL-015-01] RequireWeeklyGoalsToggle', () => {
   })
 
   it('is hidden from a member who is not the owner', () => {
-    mockUserStore.address = MEMBER
+    mockUserSession.address = MEMBER
 
     const wrapper = mountToggle()
 

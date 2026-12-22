@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import {
   mockBlockTimestamp,
   mockFixedReturnReads,
-  mockUserStore,
+  mockUserSession,
   mockWagmiCore,
   useQueryFn
 } from '@/tests/mocks'
@@ -258,7 +258,7 @@ describe('Community Credit store (contract-backed)', () => {
   it('derives ownership from the connected wallet', () => {
     const store = useCommunityCreditStore()
     expect(store.isOwner).toBe(false)
-    ownerData.value = mockUserStore.address
+    ownerData.value = mockUserSession.address
     expect(store.isOwner).toBe(true)
   })
 
@@ -272,10 +272,10 @@ describe('Community Credit store (contract-backed)', () => {
   })
 
   it('builds the owner read with the fixed return contract address', async () => {
-    mockWagmiCore.readContract.mockResolvedValue(mockUserStore.address)
+    mockWagmiCore.readContract.mockResolvedValue(mockUserSession.address)
     useCommunityCreditStore()
 
-    await expect(getOwnerQueryOptions().queryFn()).resolves.toBe(mockUserStore.address)
+    await expect(getOwnerQueryOptions().queryFn()).resolves.toBe(mockUserSession.address)
     expect(mockWagmiCore.readContract).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({

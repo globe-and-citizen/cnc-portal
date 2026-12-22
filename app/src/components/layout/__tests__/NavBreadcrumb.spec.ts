@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { mockTeamStore, mockUserStore } from '@/tests/mocks/store.mock'
+import { mockTeamStore, mockUserSession } from '@/tests/mocks/store.mock'
 import NavBreadcrumb from '@/components/layout/NavBreadcrumb.vue'
 import { mockTeamData } from '@/tests/mocks/index'
 import { mount } from '@vue/test-utils'
@@ -25,7 +25,7 @@ describe('NavBreadcrumb', () => {
 
   it('shows Companies / Team [role] / Page inside a team', () => {
     // Default mock route: params.id = '1', meta.name = 'Team View'.
-    // mockUserStore.address differs from mockTeamData.ownerAddress → Employee.
+    // mockUserSession.address differs from mockTeamData.ownerAddress → Employee.
     const text = mountBreadcrumb().text()
     expect(text).toContain('Companies')
     expect(text).toContain(mockTeamData.name) // 'Test Team'
@@ -40,7 +40,7 @@ describe('NavBreadcrumb', () => {
   })
 
   it('marks the user as Owner when they own the team', () => {
-    mockUserStore.address = mockTeamData.ownerAddress
+    mockUserSession.address = mockTeamData.ownerAddress
     expect(mountBreadcrumb().text()).toContain('Owner')
   })
 

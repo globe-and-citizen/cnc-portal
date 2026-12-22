@@ -3,7 +3,7 @@ import {
   mockTeamData,
   mockTeamStore,
   mockToast,
-  mockUserStore,
+  mockUserSession,
   renderWithProviders
 } from '@/tests/mocks'
 import LedgerMemoCell from '../LedgerMemoCell.vue'
@@ -53,12 +53,12 @@ const memoInput = (cell: MemoCell) => cell.get('textarea[data-test="ledger-memo-
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mockUserStore.address = SENDER
+  mockUserSession.address = SENDER
 })
 
 describe('LedgerMemoCell', () => {
   it('[AC-US-ACCT-011-08] shows another member a read-only memo', () => {
-    mockUserStore.address = OTHER_MEMBER
+    mockUserSession.address = OTHER_MEMBER
     const cell = render({ memo: 'Invoice #142', target: target('Invoice #142') })
 
     expect(cell.get('[data-test="ledger-memo-text"]').text()).toBe('Invoice #142')
@@ -66,7 +66,7 @@ describe('LedgerMemoCell', () => {
   })
 
   it('[AC-US-ACCT-011-08] shows another member nothing when there is no memo', () => {
-    mockUserStore.address = OTHER_MEMBER
+    mockUserSession.address = OTHER_MEMBER
     const cell = render({ target: target() })
     expect(cell.text()).toBe('')
   })
@@ -77,7 +77,7 @@ describe('LedgerMemoCell', () => {
   })
 
   it('[AC-US-ACCT-011-04] offers the owner to edit any memo', () => {
-    mockUserStore.address = mockTeamData.ownerAddress!
+    mockUserSession.address = mockTeamData.ownerAddress!
     const cell = render({ memo: 'Invoice #142', target: target('Invoice #142') })
     expect(cell.find('[data-test="ledger-memo-edit"]').exists()).toBe(true)
   })
@@ -121,7 +121,7 @@ describe('LedgerMemoCell', () => {
   })
 
   it('shows a memo without a known sender read-only to a member', () => {
-    mockUserStore.address = OTHER_MEMBER
+    mockUserSession.address = OTHER_MEMBER
     const cell = render({ memo: 'Invoice #142', target: { txHash: TX } })
 
     expect(cell.get('[data-test="ledger-memo-text"]').text()).toBe('Invoice #142')

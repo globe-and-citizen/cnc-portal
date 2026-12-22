@@ -1,5 +1,5 @@
 import { START_LOCATION, createRouter, createWebHistory } from 'vue-router'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 import { validateToken } from '@/api/auth.api'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -204,12 +204,12 @@ const router = createRouter({
 let startupCheck: Promise<void> | undefined
 
 router.beforeEach(async (to, from) => {
-  const userStore = useUserDataStore()
-  const token = userStore.token
-  if (from === START_LOCATION && !userStore.isAuth && token && userStore.address) {
+  const userSession = useUserSession()
+  const token = userSession.token
+  if (from === START_LOCATION && !userSession.isAuth && token && userSession.address) {
     startupCheck ??= validateToken(token).then(
       () => {
-        userStore.confirmSession(token)
+        userSession.confirmSession(token)
       },
       () => {
         // The API interceptor clears rejected credentials. A transport failure
@@ -219,8 +219,8 @@ router.beforeEach(async (to, from) => {
     await startupCheck
   }
 
-  if (!userStore.isAuth && to.name !== 'login') return { name: 'login' }
-  if (userStore.isAuth && to.name === 'login') return { name: 'teams' }
+  if (!userSession.isAuth && to.name !== 'login') return { name: 'login' }
+  if (userSession.isAuth && to.name === 'login') return { name: 'teams' }
 })
 
 export default router
