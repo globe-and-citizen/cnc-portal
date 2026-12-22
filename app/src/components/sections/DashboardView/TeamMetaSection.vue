@@ -49,10 +49,10 @@ import TeamMetaUpdateModal from './TeamMetaUpdateModal.vue'
 import TeamMetaVisibilityModal from './TeamMetaVisibilityModal.vue'
 import { computed } from 'vue'
 import { useTeamStore } from '@/stores'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
 const currentTeam = computed(() => teamStore.currentTeamMeta.data)
-const { address } = useUserDataStore()
+const { address } = useUserSession()
 const isOwner = computed(() => currentTeam.value?.ownerAddress === address)
 </script>

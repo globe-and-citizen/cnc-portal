@@ -230,6 +230,7 @@ vi.mock('@/queries/expense.queries', async (importOriginal) => ({
  * Mock User Queries (user.queries.ts)
  */
 vi.mock('@/queries/user.queries', () => ({
+  userKeys: { detail: (address: string) => ['users', 'detail', { address }] },
   useGetUserQuery: vi.fn(queryMocks.useGetUserQuery),
   useGetUserNonceQuery: vi.fn(queryMocks.useGetUserNonceQuery),
   useUpdateUserMutation: vi.fn(queryMocks.useUpdateUserMutation),

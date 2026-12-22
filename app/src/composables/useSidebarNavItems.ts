@@ -2,7 +2,7 @@ import { type ComputedRef, computed } from 'vue'
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { useRoute } from 'vue-router'
 import { useTeamStore } from '@/stores/teamStore'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 
 /**
  * Builds the sidebar navigation as two groups:
@@ -28,7 +28,7 @@ import { useUserDataStore } from '@/stores/user'
  */
 export function useSidebarNavItems(): ComputedRef<NavigationMenuItem[][]> {
   const route = useRoute()
-  const userStore = useUserDataStore()
+  const userSession = useUserSession()
   const teamStore = useTeamStore()
 
   /**
@@ -130,13 +130,14 @@ export function useSidebarNavItems(): ComputedRef<NavigationMenuItem[][]> {
             },
             {
               label:
-                route.name === 'payroll-history' && route.params.memberAddress !== userStore.address
+                route.name === 'payroll-history' &&
+                route.params.memberAddress !== userSession.address
                   ? 'Member Payroll History'
                   : 'My Payroll History',
               active: route.name === 'payroll-history',
               to: {
                 name: 'payroll-history',
-                params: { id: teamStore.currentTeamId || '1', memberAddress: userStore.address }
+                params: { id: teamStore.currentTeamId || '1', memberAddress: userSession.address }
               }
             },
             {

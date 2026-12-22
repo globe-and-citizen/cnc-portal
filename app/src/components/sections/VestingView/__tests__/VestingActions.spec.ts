@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockTeamStore, mockUserStore } from '@/tests/mocks'
+import { mockTeamStore, mockUserSession } from '@/tests/mocks'
 import CreateVesting from '@/components/sections/VestingView/forms/CreateVesting.vue'
 import VestingActions from '@/components/sections/VestingView/VestingActions.vue'
 import { createTestingPinia } from '@pinia/testing'
@@ -15,7 +15,7 @@ describe('[US-VESTING-001] VestingActions.vue', () => {
     mockTeamStore.currentTeam = {
       ...mockTeamStore.currentTeam,
       id: 1,
-      ownerAddress: mockUserStore.address
+      ownerAddress: mockUserSession.address
     }
     mockTeamStore.currentTeamId = '1'
   })
@@ -23,7 +23,7 @@ describe('[US-VESTING-001] VestingActions.vue', () => {
   it('shows schedule creation only to the team owner', () => {
     expect(mountComponent().find('[data-test="createAddVesting"]').exists()).toBe(true)
 
-    mockUserStore.address = '0x0000000000000000000000000000000000000002'
+    mockUserSession.address = '0x0000000000000000000000000000000000000002'
     expect(mountComponent().find('[data-test="createAddVesting"]').exists()).toBe(false)
   })
 

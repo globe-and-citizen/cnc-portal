@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 import { mockLog, mockUseChainId } from '@/tests/mocks'
 import RemoveOwnerButton from '../RemoveOwnerButton.vue'
-import { mockUserStore } from '@/tests/mocks/store.mock'
+import { mockUserSession } from '@/tests/mocks/store.mock'
 import { mount } from '@vue/test-utils'
 
 const { mockIsPending, mockUpdateOwnersMutate } = vi.hoisted(() => ({
@@ -54,7 +54,7 @@ describe('[US-SAFE-004] RemoveOwnerButton', () => {
     vi.clearAllMocks()
     mockUseChainId.value = 137
     mockIsPending.value = false
-    mockUserStore.address = '0x1111111111111111111111111111111111111111'
+    mockUserSession.address = '0x1111111111111111111111111111111111111111'
     mockUpdateOwnersMutate.mockImplementation(() => undefined)
   })
 

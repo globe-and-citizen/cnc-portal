@@ -5,7 +5,7 @@ import { mount } from '@vue/test-utils'
 import { useGetExpensesQuery } from '@/queries/expense.queries'
 import { zeroAddress } from 'viem'
 
-// mockUserStore.address — the address treated as the current user.
+// mockUserSession.address — the address treated as the current user.
 const CURRENT_USER = '0x0000000000000000000000000000000000000001'
 
 const expense = (over: Record<string, unknown> = {}, data: Record<string, unknown> = {}) => ({

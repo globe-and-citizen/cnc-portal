@@ -16,18 +16,19 @@
 </template>
 
 <script setup lang="ts">
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { computed } from 'vue'
+import { useTeamStore } from '@/stores'
 import { useToast } from '@nuxt/ui/composables'
 import { useUpdateTeamMutation } from '@/queries/team.queries'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const toast = useToast()
 const { mutate: updateTeam, isPending } = useUpdateTeamMutation()
 
 const currentTeam = computed(() => teamStore.currentTeamMeta.data)
-const isOwner = computed(() => currentTeam.value?.ownerAddress === userStore.address)
+const isOwner = computed(() => currentTeam.value?.ownerAddress === userSession.address)
 const isArchived = computed(() => currentTeam.value?.isArchived ?? false)
 const requireWeeklyGoals = computed(() => currentTeam.value?.requireWeeklyGoals ?? false)
 

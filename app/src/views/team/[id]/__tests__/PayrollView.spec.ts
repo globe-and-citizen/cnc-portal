@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mockTeamStore, mockUserStore } from '@/tests/mocks'
+import { mockTeamStore, mockUserSession } from '@/tests/mocks'
 import PayrollView from '../Accounts/PayrollView.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mockUseContractBalance } from '@/tests/mocks/composables.mock'
@@ -41,7 +41,7 @@ describe('[US-PAYROLL-008] [US-PAYROLL-013] PayrollView.vue', () => {
   })
 
   it('[AC-US-PAYROLL-013-05] shows the account position to a member without owner permissions', () => {
-    mockUserStore.address = '0x9999999999999999999999999999999999999999'
+    mockUserSession.address = '0x9999999999999999999999999999999999999999'
 
     const wrapper = createComponent()
 

@@ -6,7 +6,7 @@ import {
   mockInvestorWrites,
   mockTeamStore,
   mockToast,
-  mockUserStore
+  mockUserSession
 } from '@/tests/mocks'
 import { reactive, ref } from 'vue'
 import type { Address } from 'viem'
@@ -86,7 +86,7 @@ const CheckboxStub = {
 describe('InvestorPermissionsSection', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.address = owner
+    mockUserSession.address = owner
     const team = reactive({
       ...mockTeamStore.currentTeam,
       isArchived: false,

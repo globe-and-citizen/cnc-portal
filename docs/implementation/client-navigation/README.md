@@ -29,7 +29,7 @@ flowchart LR
   app --> sidebar[Sidebar layout]
   router --> navigation[Sidebar navigation composable]
   team[Team store] --> navigation
-  user[User store] --> navigation
+  user[Session composable] --> navigation
   navigation --> sidebar
 ```
 
@@ -66,7 +66,7 @@ observer with no side effect; removing that inert observer does not replace or a
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
+**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
 
 - [`NavBreadcrumb.vue`](../../../app/src/components/layout/NavBreadcrumb.vue)
 - [`NotificationDropdown.vue`](../../../app/src/components/layout/NotificationDropdown.vue)

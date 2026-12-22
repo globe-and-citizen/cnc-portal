@@ -45,7 +45,6 @@ import {
 } from './cashRemunerationEip712'
 import { computed, ref, watch } from 'vue'
 import { useChainId, useReadContract, useSignTypedData } from '@wagmi/vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { TEAM_ARCHIVED_TOOLTIP } from '@/composables/useTeamWriteGuard'
 import { USDC_ADDRESS } from '@/constant'
 import type { WeeklyClaim } from '@/types'
@@ -56,9 +55,11 @@ import dayjs from 'dayjs'
 import { log } from '@/lib/logging'
 import { readContract } from '@wagmi/core'
 import { useEnableClaim } from '@/composables/cashRemuneration/writes'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 import { useToast } from '@nuxt/ui/composables'
 import { useUpdateWeeklyClaimMutation } from '@/queries'
+import { useUserSession } from '@/composables/useUserSession'
 
 const props = defineProps<{
   weeklyClaim: WeeklyClaim
@@ -72,7 +73,7 @@ const emit = defineEmits(['close'])
 // Stores
 const teamStore = useTeamStore()
 const toast = useToast()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 
 // Computed values
 const cashRemunerationAddress = computed(() =>
@@ -95,7 +96,7 @@ const { data: cashRemunerationOwner, error: cashRemunerationOwnerError } = useRe
   abi: cashRemunerationEip712Abi
 })
 
-const isCashRemunerationOwner = computed(() => cashRemunerationOwner.value === userStore.address)
+const isCashRemunerationOwner = computed(() => cashRemunerationOwner.value === userSession.address)
 
 // Block sign actions while the team is on the previous Officer generation
 // (issue #1825). A new signature would be bound to the new contract typehash

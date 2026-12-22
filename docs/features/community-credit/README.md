@@ -449,7 +449,7 @@ funding, claimability, event completeness and Accounting posting policies retain
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
+**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
 
 - [`CreditRoundCard.vue`](../../../app/src/components/sections/CommunityCreditView/CreditRoundCard.vue)
 - [`CreditRoundGauge.vue`](../../../app/src/components/sections/CommunityCreditView/CreditRoundGauge.vue)

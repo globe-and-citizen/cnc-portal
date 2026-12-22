@@ -16,7 +16,7 @@ import { nextTick } from 'vue'
  * through navigation but don't contain testable logic.
  */
 
-import { mockUserStore } from '@/tests/mocks'
+import { mockUserSession } from '@/tests/mocks'
 
 // Mock all dynamic imports before importing router
 vi.mock('@/views/HomeView.vue', () => ({
@@ -116,7 +116,7 @@ import router from '@/router/index'
 describe('Router Configuration', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
-    mockUserStore.isAuth = false
+    mockUserSession.isAuth = false
     // Push to login first to reset router state
     await router.push('/login')
     await nextTick()
@@ -212,7 +212,7 @@ describe('Router Configuration', () => {
     })
 
     it('loads components dynamically when routes are accessed', async () => {
-      mockUserStore.isAuth = true // Set authenticated for this test
+      mockUserSession.isAuth = true // Set authenticated for this test
 
       // Test home route component loading
       await router.push('/')
@@ -235,7 +235,7 @@ describe('Router Configuration', () => {
     })
 
     it('redirects /accounting to the summary page and loads each accounting view', async () => {
-      mockUserStore.isAuth = true
+      mockUserSession.isAuth = true
 
       await router.push('/teams/123/accounting')
       await nextTick()
@@ -270,7 +270,7 @@ describe('Router Configuration', () => {
   describe('Navigation Guards', () => {
     describe('Authentication Guard', () => {
       it('redirects to login when not authenticated and accessing protected routes', async () => {
-        mockUserStore.isAuth = false
+        mockUserSession.isAuth = false
 
         // Test accessing home when not authenticated
         await router.push('/')
@@ -278,21 +278,21 @@ describe('Router Configuration', () => {
       })
 
       it('redirects to login when accessing teams without authentication', async () => {
-        mockUserStore.isAuth = false
+        mockUserSession.isAuth = false
 
         await router.push('/teams')
         expect(router.currentRoute.value.name).toBe('login')
       })
 
       it('redirects to login when accessing team detail without authentication', async () => {
-        mockUserStore.isAuth = false
+        mockUserSession.isAuth = false
 
         await router.push('/teams/123')
         expect(router.currentRoute.value.name).toBe('login')
       })
 
       it('redirects to login when accessing nested team routes without authentication', async () => {
-        mockUserStore.isAuth = false
+        mockUserSession.isAuth = false
 
         await router.push('/teams/123/cash-remunerations')
         expect(router.currentRoute.value.name).toBe('login')
@@ -305,7 +305,7 @@ describe('Router Configuration', () => {
       })
 
       it('allows access to protected routes when authenticated', async () => {
-        mockUserStore.isAuth = true
+        mockUserSession.isAuth = true
 
         await router.push('/')
         expect(router.currentRoute.value.name).toBe('teams')
@@ -318,7 +318,7 @@ describe('Router Configuration', () => {
       })
 
       it('redirects to home when accessing login while authenticated', async () => {
-        mockUserStore.isAuth = true
+        mockUserSession.isAuth = true
 
         // Navigate to home first, then try to go to login
         await router.push('/')
@@ -330,14 +330,14 @@ describe('Router Configuration', () => {
       })
 
       it('allows access to login when not authenticated', async () => {
-        mockUserStore.isAuth = false
+        mockUserSession.isAuth = false
 
         await router.push('/login')
         expect(router.currentRoute.value.name).toBe('login')
       })
 
       it('handles route navigation with parameters', async () => {
-        mockUserStore.isAuth = true
+        mockUserSession.isAuth = true
 
         // Test with team ID
         await router.push('/teams/abc123')
@@ -355,17 +355,17 @@ describe('Router Configuration', () => {
     describe('Session state', () => {
       it('reacts to authentication state changes', async () => {
         // Start unauthenticated
-        mockUserStore.isAuth = false
+        mockUserSession.isAuth = false
         await router.push('/')
         expect(router.currentRoute.value.name).toBe('login')
 
         // Simulate authentication
-        mockUserStore.isAuth = true
+        mockUserSession.isAuth = true
         await router.push('/')
         expect(router.currentRoute.value.name).toBe('teams')
 
         // Simulate logout
-        mockUserStore.isAuth = false
+        mockUserSession.isAuth = false
         await router.push('/teams/123')
         expect(router.currentRoute.value.name).toBe('login')
       })

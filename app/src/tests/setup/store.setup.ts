@@ -1,12 +1,12 @@
 import * as mocks from '@/tests/mocks/store.mock'
 import { beforeEach, vi } from 'vitest'
 
-// Restore the shared user-store mock to its defaults before every test so that
-// per-spec mutations (e.g. `mockUserStore.address = '0x…'`) never leak across
+// Restore the shared user-session mock to its defaults before every test so that
+// per-spec mutations (e.g. `mockUserSession.address = '0x…'`) never leak across
 // tests. The mock below returns the SAME object reference on every call, so a
 // mutation made before mounting is reliably visible to the component.
 beforeEach(() => {
-  mocks.resetUserStoreMock()
+  mocks.resetUserSessionMock()
   mocks.resetTeamStoreMock()
   mocks.mockToast.add.mockClear()
 })
@@ -17,11 +17,11 @@ beforeEach(() => {
 // Mocking the barrel as well risks duplicate `vi.mock` declarations whose
 // resolution order is non-deterministic.
 
-vi.mock('@/stores/user', async (importOriginal) => {
+vi.mock('@/composables/useUserSession', async (importOriginal) => {
   const actual: object = await importOriginal()
   return {
     ...actual,
-    useUserDataStore: vi.fn(() => mocks.mockUserStore)
+    useUserSession: vi.fn(() => mocks.mockUserSession)
   }
 })
 

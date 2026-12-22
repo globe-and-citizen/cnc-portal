@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { mockTeamData, mockTeamStore, mockToast, mockUserStore } from '@/tests/mocks'
+import { mockTeamData, mockTeamStore, mockToast, mockUserSession } from '@/tests/mocks'
 import SafeImportCard from '../SafeImportCard.vue'
 import { ref } from 'vue'
 
@@ -45,7 +45,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
     mockInspection.isPending.value = false
     mockCreateContract.error.value = undefined
     mockCreateContract.isPending.value = false
-    mockUserStore.address = mockTeamData.ownerAddress
+    mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
 
     mockInspection.mutate.mockImplementation(
@@ -119,7 +119,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
   })
 
   it('allows a non-owner to inspect but not import a Safe', async () => {
-    mockUserStore.address = '0x0000000000000000000000000000000000000099'
+    mockUserSession.address = '0x0000000000000000000000000000000000000099'
     const wrapper = mountCard()
     await wrapper.find('[data-test="safe-import-address-input"]').setValue(SAFE_ADDRESS)
 

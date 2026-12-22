@@ -5,7 +5,7 @@ import { defineComponent, nextTick, ref } from 'vue'
 import { makeTokenBalance, mockUseContractBalance, useQueryClientFn } from '@/tests/mocks'
 import type { Address } from 'viem'
 import SafeBalanceSection from '../SafeBalanceSection.vue'
-import { mockUserStore } from '@/tests/mocks/store.mock'
+import { mockUserSession } from '@/tests/mocks/store.mock'
 import { useStorage } from '@vueuse/core'
 
 const {
@@ -143,7 +143,7 @@ describe('[US-SAFE-003] SafeBalanceSection transfers', () => {
       refetch: vi.fn()
     })
 
-    mockUserStore.address = MOCK_DATA.safeInfo.owners[0]!
+    mockUserSession.address = MOCK_DATA.safeInfo.owners[0]!
 
     mockUseChainId.mockReturnValue(ref(137))
     mockUseTeamStore.mockReturnValue({

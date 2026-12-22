@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { mockBodAddAction, mockBodApproveAction, mockToast, mockUserStore } from '@/tests/mocks'
+import { mockBodAddAction, mockBodApproveAction, mockToast, mockUserSession } from '@/tests/mocks'
 import { mockInvalidateQueries, useQueryClientFn } from '@/tests/mocks/composables.mock'
 import type { FormattedBodActions } from '@/utils/contracts/bodActions'
 import ManagedContractActionDialogs from '../ManagedContractActionDialogs.vue'
@@ -155,7 +155,7 @@ describe('ManagedContractActionDialogs.vue', () => {
       removeQueries: vi.fn()
     })
 
-    mockUserStore.address = '0x0000000000000000000000000000000000000001'
+    mockUserSession.address = '0x0000000000000000000000000000000000000001'
     mockBodAddAction.isSuccess.value = false
     mockBodAddAction.isPending.value = false
     mockBodApproveAction.isPending.value = false
@@ -189,7 +189,7 @@ describe('ManagedContractActionDialogs.vue', () => {
   })
 
   it('[AC-US-CONTRACT-002-01] executes a direct ownership transfer for the selected owner', async () => {
-    const wrapper = mountComponent({ owner: mockUserStore.address }, { open: 'transfer' })
+    const wrapper = mountComponent({ owner: mockUserSession.address }, { open: 'transfer' })
 
     await wrapper.find('[data-test="emit-transfer"]').trigger('click')
 
@@ -230,7 +230,7 @@ describe('ManagedContractActionDialogs.vue', () => {
   })
 
   it('[AC-US-CONTRACT-002-10] logs a direct ownership-transfer error without closing the selected modal', async () => {
-    const wrapper = mountComponent({ owner: mockUserStore.address }, { open: 'transfer' })
+    const wrapper = mountComponent({ owner: mockUserSession.address }, { open: 'transfer' })
 
     await wrapper.find('[data-test="emit-transfer"]').trigger('click')
     mutationByFn.transferOwnership.error.value = new Error('reverted')
@@ -281,7 +281,7 @@ describe('ManagedContractActionDialogs.vue', () => {
     mutationByFn.transferOwnership.mutate.mockImplementationOnce(
       (_variables: unknown, options?: MutateOpts) => options?.onSuccess?.()
     )
-    const wrapper = mountComponent({ owner: mockUserStore.address }, { open: 'transfer' })
+    const wrapper = mountComponent({ owner: mockUserSession.address }, { open: 'transfer' })
 
     await wrapper.find('[data-test="emit-transfer"]').trigger('click')
     await flushPromises()
