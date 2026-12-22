@@ -586,6 +586,8 @@ the redeployment and migration-root commit. Shareholder Management exposes the m
 
 ## Known Gaps
 
+- From Investor `2.1.0`, a dividend payment that fails is kept for the shareholder to claim. The transaction history lists the failed
+  payment, but the portal does not yet show the balance still owed, offer a claim action, or record the unpaid amount in Accounting.
 - Investor native receipts and direct ERC-20 holdings at Investor/Router are not completely discovered by the mint/dividend/router-deposit
   feeds. Auxiliary account identity and Router recovery correlation remain unimplemented (`AC-US-SHER-003-09–11`).
 
@@ -611,7 +613,7 @@ policy is preserved. This display rule does not change share issuance, dividend 
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
+**Implementation evidence reviewed against:** `429f743f8c789836eeb0bca323530f9b493ba2e4`
 
 - [`DistributeMintAction.vue`](../../../app/src/components/sections/SherTokenView/InvestorActions/DistributeMintAction.vue)
 - [`DistributeMintForm.vue`](../../../app/src/components/sections/SherTokenView/forms/DistributeMintForm.vue)

@@ -2,7 +2,7 @@
 
 **Responsibility:** Maintain the current share-token register, control issuance, distribute funded dividends, and receive shareholder
 migration claims. **Contract:** [`Investor.sol`](../../../../contract/contracts/Investor/Investor.sol) **Upgradeable:** Yes (Beacon)
-**Current implementation version:** `2.0.1` **Last verified:** 2026-09-27
+**Current implementation version:** `2.1.0` **Last verified:** 2026-12-22
 
 This document describes the current Investor line. [`InvestorV1`](../investor-v1/README.md) remains a historical contract reference and does
 not own current Investor behaviour.
@@ -48,21 +48,31 @@ The currently configured technical minting relationships are:
 - Transfers, minting, and burning are blocked while Investor is paused.
 - Shareholders are tracked from non-zero balances through the ERC-20 update hook.
 - Dividend distribution is Bank-only and remains frozen while a committed shareholder migration is incomplete.
+- A dividend payment that fails does not stop the round. Investor keeps the unpaid amount, emits `DividendPaymentFailed`, and pays the other
+  shareholders. Each native payment in a round may use at most 50,000 gas, so one recipient cannot use up the round's gas.
+- `getUnpaidDividend(token, shareholder)` returns the amount owed. `claimUnpaidDividend(token)` pays it to the caller only, and emits
+  `DividendPaid`. The native token is `address(0)`. A former shareholder can still claim.
+- Money already owed is reserved: an ERC-20 round must be funded on top of it. Claims are blocked while Investor is paused.
+- An address that can never receive the asset or call `claimUnpaidDividend` cannot collect; the money stays in Investor.
+- One transaction still pays every shareholder, so a very large shareholder register can exceed the block gas limit.
 - Role-holder enumeration is reconstructed from `RoleGranted` and `RoleRevoked` events and verified against current `hasRole` reads because
   OpenZeppelin AccessControl is not enumerable.
 
 ## Upgrade Boundary
 
-Version `2.0.1` changes logic only and adds no storage. Production upgrade validation must still pass against the deployed baseline before
-an implementation upgrade is proposed. This change does not update upgrade baselines and does not deploy or upgrade a live proxy.
+Version `2.1.0` adds two storage mappings, taken from the reserved storage gap. After it is deployed, do not return to `2.0.1` while money
+is owed: the older version cannot pay claims. Production upgrade validation must still pass against the deployed baseline before an
+implementation upgrade is proposed. This change does not update upgrade baselines and does not deploy or upgrade a live proxy.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `afed113648736c861fb19c4319333717f14221c3`
+**Implementation evidence reviewed against:** `429f743f8c789836eeb0bca323530f9b493ba2e4`
 
 - [Current Investor implementation](../../../../contract/contracts/Investor/Investor.sol)
 - [Officer permission setup](../../../../contract/contracts/Officer.sol)
-- [Investor authority tests](../../../../contract/test/Investor.spec.ts)
+- [Investor authority and dividend tests](../../../../contract/test/Investor.spec.ts), with the
+  [failing-recipient mock](../../../../contract/contracts/mocks/MockDividendRecipient.sol)
+- [Dividend tests through Bank](../../../../contract/test/BankDividends.spec.ts)
 - [Officer deployment tests](../../../../contract/test/Officer.spec.ts)
 - [Generated client ABI](../../../../app/src/artifacts/abi/generated.ts)
 - [Investor permission query](../../../../app/src/queries/investorPermissions.queries.ts)

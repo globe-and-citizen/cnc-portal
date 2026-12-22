@@ -285,7 +285,8 @@ Each team deploys their own set of contract instances:
 ### 1. Dividend Distribution Flow
 
 Distribution is **push-based**: a single transaction by the owner funds InvestorV1, which immediately sends each shareholder their
-proportional share. There is no claim step.
+proportional share. If one payment fails, [Investor](./features/investor/README.md#operational-rules) `2.1.0` keeps that amount for the
+shareholder to claim; InvestorV1, shown below, reverts the whole distribution.
 
 **ETH Dividends**:
 
@@ -566,7 +567,7 @@ So that I can benefit from company profits
 Acceptance Criteria:
 - ✓ Dividends distributed proportionally to holdings
 - ✓ Support ETH and ERC20 token dividends
-- ✓ Dividends pushed directly to shareholders in one transaction (no claim step)
+- ✓ Dividends pushed directly to shareholders in one transaction; from Investor 2.1.0, a failed payment can be claimed later
 - ✓ Last shareholder receives remainder to ensure lossless distribution
 ```
 
@@ -862,8 +863,9 @@ Events for historical data, storage for current state:
 // Store only current state (e.g., shareholder set in InvestorV1)
 EnumerableSet.AddressSet private shareholders;
 
-// Historical record via events — no on-chain dividend balance storage needed
-// because distribution is push-based (Bank pushes → InvestorV1 emits per-shareholder events)
+// Historical record via events — InvestorV1 needs no on-chain dividend balance storage
+// because distribution is push-based (Bank pushes → InvestorV1 emits per-shareholder events).
+// Investor 2.1.0 stores only the amounts of failed payments, until they are claimed.
 event DividendPaid(address indexed shareholder, address indexed token, uint256 amount);
 event DividendDistributed(address indexed distributor, address indexed token, uint256 totalAmount, uint256 shareholderCount);
 ```
@@ -973,7 +975,8 @@ require(initializerData.length > 0, "Missing initializer");
 2. Officer does not have InvestorV1 deployed (address resolves to zero)
 3. InvestorV1 has no shareholders (totalSupply == 0)
 4. For ERC20: Bank token balance transferred but InvestorV1 balance check fails (race condition)
-5. One shareholder transfer fails, reverting the entire distribution
+5. InvestorV1, or Investor before `2.1.0`: one shareholder transfer fails, reverting the entire distribution
+6. Investor `2.1.0`: one shareholder payment failed; check for `DividendPaymentFailed`, and that shareholder can call `claimUnpaidDividend`
 
 **Solutions**:
 

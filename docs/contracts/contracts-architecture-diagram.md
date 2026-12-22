@@ -216,7 +216,9 @@ sequenceDiagram
 
 ## Data Flow: Dividend Distribution
 
-Distribution is **push-based** — one owner transaction immediately distributes to all shareholders. There is no claim step.
+Distribution is **push-based** — one owner transaction immediately distributes to all shareholders. If one payment fails,
+[Investor](./features/investor/README.md#operational-rules) `2.1.0` keeps that amount for the shareholder to claim; InvestorV1, shown below,
+reverts the whole distribution.
 
 ```mermaid
 sequenceDiagram
