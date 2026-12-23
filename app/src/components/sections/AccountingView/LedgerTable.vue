@@ -70,21 +70,18 @@
     </template>
 
     <template #activity-cell="{ row: { original: row } }">
-      <LedgerActivityCell
+      <div
         v-if="!row.isTotal && (row.isFirst || activityHasContent(row.activity))"
-        :activity="row.activity"
-        :destination="row.destination"
-        :linkable="!!routeFor(row.destination)"
-        @open="open(row.destination)"
-      />
-    </template>
-
-    <template #memo-cell="{ row: { original: row } }">
-      <LedgerMemoCell
-        v-if="row.isFirst && !row.isTotal && (row.memo || row.memoTarget)"
-        :memo="row.memo"
-        :target="row.memoTarget"
-      />
+        class="flex flex-col items-start gap-1"
+      >
+        <LedgerActivityCell
+          :activity="row.activity"
+          :destination="row.destination"
+          :linkable="!!routeFor(row.destination)"
+          @open="open(row.destination)"
+        />
+        <LedgerMemoCell v-if="row.memo && isColumnVisible('memo')" :memo="row.memo" />
+      </div>
     </template>
 
     <template #account-cell="{ row: { original: row } }">
@@ -173,10 +170,11 @@
 
 <script setup lang="ts">
 import {
-  LEDGER_COLUMNS,
   LEDGER_COLUMN_WIDTHS,
+  LEDGER_TABLE_COLUMNS,
   type LedgerColumnKey,
-  type LedgerMovements
+  type LedgerMovements,
+  type LedgerTableColumnKey
 } from '@/utils/accounting/ledgerColumns'
 import LedgerActivityCell from './LedgerActivityCell.vue'
 import LedgerColumnHeader from './LedgerColumnHeader.vue'
@@ -214,7 +212,7 @@ const emit = defineEmits<{
 
 type LedgerTableRow = LedgerRow & { isTotal: boolean }
 
-type ResizableColumnKey = LedgerColumnKey | 'balance'
+type ResizableColumnKey = LedgerTableColumnKey | 'balance'
 
 interface ColumnSize {
   size: number
@@ -228,7 +226,6 @@ const COLUMN_SIZES: Record<ResizableColumnKey, ColumnSize> = {
   transaction: { size: LEDGER_COLUMN_WIDTHS.transaction, minSize: 130, maxSize: 320 },
   txHash: { size: LEDGER_COLUMN_WIDTHS.txHash, minSize: 140, maxSize: 480 },
   activity: { size: LEDGER_COLUMN_WIDTHS.activity, minSize: 180, maxSize: 640 },
-  memo: { size: LEDGER_COLUMN_WIDTHS.memo, minSize: 140, maxSize: 640 },
   account: { size: LEDGER_COLUMN_WIDTHS.account, minSize: 140, maxSize: 420 },
   currency: { size: LEDGER_COLUMN_WIDTHS.currency, minSize: 80, maxSize: 180 },
   quantity: { size: LEDGER_COLUMN_WIDTHS.quantity, minSize: 90, maxSize: 240 },
@@ -239,7 +236,7 @@ const COLUMN_SIZES: Record<ResizableColumnKey, ColumnSize> = {
 }
 
 const NUMERIC_COLUMNS = new Set<ResizableColumnKey>(['quantity', 'rate', 'dr', 'cr', 'balance'])
-const RESIZABLE_HEADERS = [...LEDGER_COLUMNS, { value: 'balance' as const, label: 'Balance' }]
+const RESIZABLE_HEADERS = [...LEDGER_TABLE_COLUMNS, { value: 'balance' as const, label: 'Balance' }]
 
 // "Where did this happen?" — resolved once for the table, so each Activity cell
 // only has to say whether it is clickable.
@@ -258,6 +255,10 @@ function activityHasContent(activity: LedgerRow['activity']): boolean {
 function transactionExplorerUrl(txHash: string): string | undefined {
   if (!NETWORK.blockExplorerUrl) return undefined
   return `${NETWORK.blockExplorerUrl.replace(/\/$/, '')}/tx/${txHash}`
+}
+
+function isColumnVisible(column: LedgerColumnKey): boolean {
+  return props.visibleColumns?.includes(column) ?? true
 }
 
 function isNumericColumn(column: ResizableColumnKey): boolean {
@@ -323,13 +324,12 @@ const tableRows = computed<LedgerTableRow[]>(() => [
 
 // Data columns bind to a row field (accessorKey); slot-only columns use an id.
 // Every column also has a `<key>-cell` template, so the key drives both.
-const COLUMN_DEFS: Record<LedgerColumnKey, TableColumn<LedgerTableRow>> = {
+const COLUMN_DEFS: Record<LedgerTableColumnKey, TableColumn<LedgerTableRow>> = {
   date: resizableColumn({ accessorKey: 'date', header: 'Date' }, 'date'),
   action: resizableColumn({ id: 'action', header: 'Action' }, 'action'),
   transaction: resizableColumn({ id: 'transaction', header: 'Transaction' }, 'transaction'),
   txHash: resizableColumn({ accessorKey: 'txHash', header: 'Tx hash' }, 'txHash'),
   activity: resizableColumn({ id: 'activity', header: 'Activity' }, 'activity'),
-  memo: resizableColumn({ id: 'memo', header: 'Memo' }, 'memo'),
   account: resizableColumn({ accessorKey: 'account', header: 'Account' }, 'account'),
   dr: resizableColumn({ accessorKey: 'dr', header: 'Debit' }, 'dr'),
   cr: resizableColumn({ accessorKey: 'cr', header: 'Credit' }, 'cr'),
@@ -344,8 +344,7 @@ const COLUMN_DEFS: Record<LedgerColumnKey, TableColumn<LedgerTableRow>> = {
 const BALANCE_COLUMN = resizableColumn({ accessorKey: 'balance', header: 'Balance' }, 'balance')
 
 const columns = computed<TableColumn<LedgerTableRow>[]>(() => {
-  const visible = props.visibleColumns ?? LEDGER_COLUMNS.map((column) => column.value)
-  const shown = LEDGER_COLUMNS.filter((column) => visible.includes(column.value)).map(
+  const shown = LEDGER_TABLE_COLUMNS.filter((column) => isColumnVisible(column.value)).map(
     (column) => COLUMN_DEFS[column.value]
   )
   return props.showBalance ? [...shown, BALANCE_COLUMN] : shown

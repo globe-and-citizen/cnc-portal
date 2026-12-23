@@ -70,17 +70,13 @@
     </UFormField>
 
     <!-- Memo -->
-    <UFormField
-      label="Memo"
-      name="memo"
-      required
-      :hint="`${String(formData.memo).length} / ${DAILY_CLAIM_MEMO_MAX_LENGTH}`"
-    >
+    <UFormField label="Memo" name="memo" required>
       <UTextarea
         v-model="formData.memo"
         :placeholder="isEdit ? 'I worked on...' : 'I worked on the ....'"
         class="w-full"
         :rows="3"
+        :maxlength="DAILY_CLAIM_MEMO_MAX_LENGTH"
         data-test="memo-input"
       />
     </UFormField>

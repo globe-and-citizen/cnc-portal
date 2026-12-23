@@ -46,20 +46,3 @@ export const useUpsertTransactionMemoMutation = createMutationHook<
   endpoint: 'accounting/transaction-memo',
   invalidateKeys: [transactionMemoKeys.all]
 })
-
-export interface DeleteTransactionMemoParams {
-  queryParams: {
-    teamId: string | number
-    txHash: string
-  }
-}
-
-/** Remove the memo of one transaction. */
-export const useDeleteTransactionMemoMutation = createMutationHook<
-  { success: boolean },
-  DeleteTransactionMemoParams
->({
-  method: 'DELETE',
-  endpoint: 'accounting/transaction-memo',
-  invalidateKeys: [transactionMemoKeys.all]
-})

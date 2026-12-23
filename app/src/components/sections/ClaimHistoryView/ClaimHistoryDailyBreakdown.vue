@@ -17,8 +17,8 @@
         :role="canQuickSubmitDay(entry) ? 'button' : undefined"
         :tabindex="canQuickSubmitDay(entry) ? 0 : undefined"
         @click="onDayRowClick(entry)"
-        @keydown.enter.prevent="onDayRowClick(entry)"
-        @keydown.space.prevent="onDayRowClick(entry)"
+        @keydown.enter.self.prevent="onDayRowClick(entry)"
+        @keydown.space.self.prevent="onDayRowClick(entry)"
       >
         <div class="flex min-w-30 items-center gap-2">
           <span
@@ -42,9 +42,7 @@
           <div v-for="claim in entry.claims" :key="claim.id" class="space-y-2">
             <!-- Memo above -->
             <div class="flex items-center justify-between gap-3">
-              <div class="flex-1">
-                <p class="font-medium text-gray-700">{{ claim.memo }}</p>
-              </div>
+              <ClaimMemoContent :memo="claim.memo" class="min-w-0 flex-1" />
               <ClaimActions
                 v-if="canModifyClaims"
                 :claim="claim"
@@ -88,6 +86,7 @@
 import type { Claim, WeeklyClaim } from '@/types'
 import type { Address } from 'viem'
 import ClaimActions from '@/components/sections/ClaimHistoryView/ClaimActions.vue'
+import ClaimMemoContent from '@/components/sections/ClaimHistoryView/ClaimMemoContent.vue'
 import ExpandableFileGallery from '@/components/sections/CashRemunerationView/Form/ExpandableFileGallery.vue'
 import { Icon } from '@iconify/vue'
 import { Icon as IconifyIcon } from '@iconify/vue'

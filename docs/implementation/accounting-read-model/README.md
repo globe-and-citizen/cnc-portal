@@ -241,9 +241,9 @@ page saves its selected date under a key containing the team id.
 The route provider annotates that journal with the company's
 [transaction memos](../../features/accounting/README.md#us-acct-011-annotate-a-transaction-with-a-memo): `applyTransactionMemos` attaches
 each saved memo to the entries of its lowercase transaction hash as `transactionMemo` and never changes a line. The journal presenter puts
-the memo, and the memo target editable by the sender or owner, on the entry's first ledger row only; the General Ledger, drill-downs and
-both exports read that row value. Saved General Ledger and drill-down column choices use new storage keys so the Memo column appears once
-for every user.
+the memo on the entry's first ledger row only. The General Ledger and drill-downs show it read-only as a line of the Activity column, while
+both exports give it a Memo column of its own; the Memo choice in the column selector governs both. Saved General Ledger and drill-down
+column choices use new storage keys so the memos appear once for every user.
 
 ### Source Mapping Boundaries
 
@@ -762,7 +762,7 @@ because deposits and company-pocket transfers are not manual assignment targets.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
+**Implementation evidence reviewed against:** `79fe81dd2b4f2b4eaacc04dd0ddb2b13896e8ff9`
 
 - [`LedgerAccountAssignmentCell.vue`](../../../app/src/components/sections/AccountingView/LedgerAccountAssignmentCell.vue)
 - [`useActivityDestination.ts`](../../../app/src/composables/accounting/useActivityDestination.ts)

@@ -100,7 +100,7 @@ Runs of at least three consecutive missing criteria use inclusive ranges with fu
 | US-PAYROLL-009 | ✅ Integrated | ⚠️ 4/8          | `AC-US-PAYROLL-009-01`–`AC-US-PAYROLL-009-04`                                                  |
 | US-PAYROLL-010 | ✅ Integrated | ⚠️ 14/18        | `AC-US-PAYROLL-010-01`–`AC-US-PAYROLL-010-04`                                                  |
 | US-PAYROLL-011 | ✅ Integrated | ⚠️ 11/12        | `AC-US-PAYROLL-011-01`                                                                         |
-| US-PAYROLL-012 | ✅ Integrated | ✅ 13/13        | —                                                                                              |
+| US-PAYROLL-012 | ✅ Integrated | ✅ 14/14        | —                                                                                              |
 | US-PAYROLL-013 | ✅ Integrated | ⚠️ 6/7 met      | `AC-US-PAYROLL-013-07`                                                                         |
 | US-PAYROLL-014 | 🚧 Partial    | ⚠️ 1/8          | `AC-US-PAYROLL-014-01`–`AC-US-PAYROLL-014-05`, `AC-US-PAYROLL-014-07`, `AC-US-PAYROLL-014-08`  |
 | US-PAYROLL-015 | Not required  | ✅ 4/4          | —                                                                                              |
@@ -876,6 +876,7 @@ into Investor Equity.
 
 - [x] `AC-US-PAYROLL-012-01` A member can review each weekly claim's status, total duration, token amounts, daily breakdown, goals, and
       attachments.
+- [x] `AC-US-PAYROLL-012-14` The daily breakdown folds a claim memo longer than three lines until the member selects "Read more".
 - [x] `AC-US-PAYROLL-012-02` Company-wide payroll history provides each claim's member, week, duration, rates, computed amounts, status, and
       valid transitions.
 - [x] `AC-US-PAYROLL-012-03` A company member can select another current member to review that member's claim history. The selector and
@@ -916,6 +917,7 @@ into Investor Equity.
 | `AC-US-PAYROLL-012-11` | `PS-BACKEND`               | Backend          | ✅ Met |
 | `AC-US-PAYROLL-012-12` | `PS-BACKEND`               | Backend          | ✅ Met |
 | `AC-US-PAYROLL-012-13` | `PS-BACKEND`               | Backend          | ✅ Met |
+| `AC-US-PAYROLL-012-14` | `PS-FRONTEND`              | Frontend         | ✅ Met |
 
 **Dependencies:** US-PAYROLL-005
 
@@ -1134,7 +1136,7 @@ notice, not to wage or claim persistence. No payroll posting or signature rule c
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `4bef8f450b6f87a33c2eef03dae4c73f058746a1`
+**Implementation evidence reviewed against:** `79fe81dd2b4f2b4eaacc04dd0ddb2b13896e8ff9`
 
 - [`CashRemunerationTotalBalance.vue`](../../../app/src/components/sections/CashRemunerationView/CashRemunerationTotalBalance.vue)
 - [`DeleteClaimConfirmation.vue`](../../../app/src/components/sections/CashRemunerationView/DeleteClaimConfirmation.vue)
@@ -1168,6 +1170,7 @@ notice, not to wage or claim persistence. No payroll posting or signature rule c
 - [Claim submission flow](../../../app/src/components/sections/CashRemunerationView/SubmitClaims.vue)
 - [Claim editing flow](../../../app/src/components/sections/CashRemunerationView/EditClaims.vue)
 - [Claim history daily breakdown](../../../app/src/components/sections/ClaimHistoryView/ClaimHistoryDailyBreakdown.vue)
+- [Claim memo in the daily breakdown](../../../app/src/components/sections/ClaimHistoryView/ClaimMemoContent.vue)
 - [Claim history claim actions](../../../app/src/components/sections/ClaimHistoryView/ClaimActions.vue)
 - [Claim history member selector](../../../app/src/components/sections/ClaimHistoryView/ClaimHistoryMemberHeader.vue)
 - [Daily claim form rules](../../../app/src/utils/claims/form.ts)

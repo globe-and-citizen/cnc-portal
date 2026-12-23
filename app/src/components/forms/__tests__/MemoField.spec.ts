@@ -25,10 +25,10 @@ describe('MemoField', () => {
     expect(field.text()).not.toContain('not on the blockchain')
   })
 
-  it('counts the typed characters against the 500-character limit', () => {
+  it('stops the typing at 500 characters without showing a counter', () => {
     const field = render({ modelValue: 'Figma seat' })
 
-    expect(field.text()).toContain('10 / 500')
+    expect(field.text()).not.toContain('/ 500')
     expect(field.get('textarea[data-test="memo-input"]').attributes('maxlength')).toBe('500')
   })
 
