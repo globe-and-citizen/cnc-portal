@@ -7,7 +7,6 @@ import {
 } from '@/tests/mocks/composables.mock'
 import {
   transactionMemoKeys,
-  useDeleteTransactionMemoMutation,
   useGetTransactionMemosQuery,
   useUpsertTransactionMemoMutation
 } from '../transactionMemo.queries'
@@ -103,19 +102,5 @@ describe('useUpsertTransactionMemoMutation', () => {
     expect(apiClient.put).toHaveBeenCalledWith(ENDPOINT, body, undefined)
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: transactionMemoKeys.all })
     expect(saved).toEqual(memoRecord)
-  })
-})
-
-describe('useDeleteTransactionMemoMutation', () => {
-  it('removes the memo of the transaction and refreshes every memo list', async () => {
-    vi.mocked(apiClient.delete).mockResolvedValue({ data: { success: true } })
-
-    await useDeleteTransactionMemoMutation().mutateAsync({ queryParams: { teamId: 7, txHash: TX } })
-
-    expect(apiClient.delete).toHaveBeenCalledWith(
-      ENDPOINT,
-      expect.objectContaining({ params: { teamId: 7, txHash: TX } })
-    )
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: transactionMemoKeys.all })
   })
 })

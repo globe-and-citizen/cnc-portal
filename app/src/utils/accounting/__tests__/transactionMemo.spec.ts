@@ -1,8 +1,8 @@
-import { acceptsTransactionMemo, applyTransactionMemos, ledgerMemoOf } from '../transactionMemo'
 import { describe, expect, it } from 'vitest'
 import type { JournalEntry } from '../types'
 import type { LedgerColumnKey } from '../ledgerColumns'
 import type { TransactionMemoRecord } from '@/types/transaction-memo'
+import { applyTransactionMemos } from '../transactionMemo'
 import { finalizeJournal } from './assembleAccounting'
 import { generalLedgerPdfTable } from '@/lib/accounting/generalLedgerPdfTable'
 import { generalLedgerSheetRows } from '@/lib/accounting/generalLedgerSheet'
@@ -68,18 +68,6 @@ const journal = (): JournalEntry[] => finalizeJournal([deposit, payment, withdra
 const entryOf = (entries: JournalEntry[], txHash: string) =>
   entries.find((entry) => entry.txHash === txHash)!
 
-describe('acceptsTransactionMemo', () => {
-  it('[AC-US-ACCT-011-04] accepts a Bank deposit and an Expense Account payment', () => {
-    const entries = journal()
-    expect(acceptsTransactionMemo(entryOf(entries, DEPOSIT_TX))).toBe(true)
-    expect(acceptsTransactionMemo(entryOf(entries, PAYMENT_TX))).toBe(true)
-  })
-
-  it('refuses other operations, such as a Bank withdrawal', () => {
-    expect(acceptsTransactionMemo(entryOf(journal(), WITHDRAWAL_TX))).toBe(false)
-  })
-})
-
 describe('applyTransactionMemos', () => {
   it('[AC-US-ACCT-011-06] attaches a memo to the entry of its hash, whatever the case', () => {
     const annotated = applyTransactionMemos(journal(), [
@@ -115,33 +103,12 @@ describe('applyTransactionMemos', () => {
   })
 })
 
-describe('ledgerMemoOf', () => {
-  it('[AC-US-ACCT-011-04] names the sender of an eligible entry as its memo writer', () => {
-    const [annotated] = applyTransactionMemos(
-      [entryOf(journal(), PAYMENT_TX)],
-      [memoRecord(PAYMENT_TX, 'Figma seat')]
-    )
-    expect(ledgerMemoOf(annotated)).toEqual({
-      memo: 'Figma seat',
-      memoTarget: { txHash: PAYMENT_TX, senderAddress: SPENDER }
-    })
-  })
-
-  it('shows a memo on an ineligible entry without offering to edit it', () => {
-    const [annotated] = applyTransactionMemos(
-      [entryOf(journal(), WITHDRAWAL_TX)],
-      [memoRecord(WITHDRAWAL_TX, 'Written through the API')]
-    )
-    expect(ledgerMemoOf(annotated)).toEqual({ memo: 'Written through the API' })
-  })
-
+describe('General Ledger memo row', () => {
   it('[AC-US-ACCT-011-03] puts the memo on the first ledger row of its entry only', () => {
     const annotated = applyTransactionMemos(journal(), [memoRecord(DEPOSIT_TX, 'Invoice #142')])
     const rows = journalLedgerRows([entryOf(annotated, DEPOSIT_TX)])
 
     expect(rows.map((row) => row.memo)).toEqual(['Invoice #142', undefined])
-    expect(rows[0].memoTarget?.txHash).toBe(DEPOSIT_TX)
-    expect(rows[1].memoTarget).toBeUndefined()
   })
 })
 

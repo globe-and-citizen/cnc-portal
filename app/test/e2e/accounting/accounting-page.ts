@@ -59,13 +59,13 @@ export async function readLedger(page: Page): Promise<LedgerView> {
         action: cells[1] ?? '',
         transaction: cells[2] ?? '',
         txHash: element.querySelector('[data-test="ledger-tx-hash"]')?.getAttribute('title') ?? '',
-        activity: cells[4] ?? '',
-        account: cells[6] ?? '',
-        currency: cells[7] ?? '',
-        quantity: cells[8] ?? '',
-        rate: cells[9] ?? '',
-        dr: cells[10] ?? '',
-        cr: cells[11] ?? ''
+        activity: element.querySelector('[data-test^="activity-"]')?.textContent?.trim() ?? '',
+        account: cells[5] ?? '',
+        currency: cells[6] ?? '',
+        quantity: cells[7] ?? '',
+        rate: cells[8] ?? '',
+        dr: cells[9] ?? '',
+        cr: cells[10] ?? ''
       }
     })
   )

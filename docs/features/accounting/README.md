@@ -1045,9 +1045,8 @@ participating stories.
       transaction is confirmed.
 - [x] `AC-US-ACCT-011-02` A member can write an optional memo while spending from the Expense Account, and it is saved with the payment once
       the transaction is confirmed.
-- [x] `AC-US-ACCT-011-03` The General Ledger and account drill-downs show each memo once, on the journal entry of its transaction.
-- [x] `AC-US-ACCT-011-04` The member who sent a deposit or payment, and the owner, can later add, replace, or remove its memo from
-      Accounting.
+- [x] `AC-US-ACCT-011-03` The General Ledger and account drill-downs show each memo once, under the activity of its transaction.
+- [x] `AC-US-ACCT-011-04` Accounting shows memos read-only: nobody, the owner included, can add, replace, or remove one there.
 - [x] `AC-US-ACCT-011-05` The General Ledger PDF and Excel exports include each memo when the Memo column is selected.
 
 ##### Business Rules
@@ -1055,13 +1054,13 @@ participating stories.
 - [x] `AC-US-ACCT-011-06` The portal stores one memo per company and lowercase transaction hash, at most 500 characters; nothing is written
       on the blockchain.
 - [x] `AC-US-ACCT-011-07` A memo never changes an amount, an account, or a balance.
-- [x] `AC-US-ACCT-011-08` Every company member can read memos; only the transaction sender or the owner can change one, and an archived
-      company rejects changes.
+- [x] `AC-US-ACCT-011-08` Every company member can read memos; the portal accepts a memo change only from the transaction sender or the
+      owner, and an archived company rejects changes.
 
 ##### Edge & Error Cases
 
-- [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member to
-      add the memo from Accounting.
+- [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member
+      that the memo was not saved.
 - [x] `AC-US-ACCT-011-10` An empty or too long memo, a malformed hash, or a transaction unknown to the chain is rejected without changing
       the saved memo.
 
@@ -1073,8 +1072,7 @@ participating stories.
 | `AC-US-ACCT-011-01`  | `PS-FULL-STACK-INTEGRATED` | Frontend           | ⚠️ Insufficient |
 | `AC-US-ACCT-011-02`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
 | `AC-US-ACCT-011-03`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-04`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
-| `AC-US-ACCT-011-04`  | `PS-FRONTEND`              | Frontend + Backend | ✅ Met          |
+| `AC-US-ACCT-011-04`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
 | `AC-US-ACCT-011-05`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
 | `AC-US-ACCT-011-06`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
 | `AC-US-ACCT-011-07`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
@@ -1086,6 +1084,7 @@ participating stories.
 Representative tests: [memo API](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts),
 [journal and export projection](../../../app/src/utils/accounting/__tests__/transactionMemo.spec.ts),
 [ledger memo cell](../../../app/src/components/sections/AccountingView/__tests__/LedgerMemoCell.spec.ts),
+[ledger memo placement](../../../app/src/components/sections/AccountingView/__tests__/LedgerMemoPlacement.spec.ts),
 [memo save after a transaction](../../../app/src/composables/accounting/__tests__/useSaveTransactionMemo.spec.ts),
 [Bank deposit form](../../../app/src/components/sections/BankView/forms/__tests__/DepositBankForm.spec.ts) and
 [Expense Account spend](../../../app/src/components/sections/ExpenseAccountView/__tests__/TransferAction.spec.ts).

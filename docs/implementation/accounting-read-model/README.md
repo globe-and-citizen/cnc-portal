@@ -241,9 +241,9 @@ page saves its selected date under a key containing the team id.
 The route provider annotates that journal with the company's
 [transaction memos](../../features/accounting/README.md#us-acct-011-annotate-a-transaction-with-a-memo): `applyTransactionMemos` attaches
 each saved memo to the entries of its lowercase transaction hash as `transactionMemo` and never changes a line. The journal presenter puts
-the memo, and the memo target editable by the sender or owner, on the entry's first ledger row only; the General Ledger, drill-downs and
-both exports read that row value. Saved General Ledger and drill-down column choices use new storage keys so the Memo column appears once
-for every user.
+the memo on the entry's first ledger row only. The General Ledger and drill-downs show it read-only as a line of the Activity column, while
+both exports give it a Memo column of its own; the Memo choice in the column selector governs both. Saved General Ledger and drill-down
+column choices use new storage keys so the memos appear once for every user.
 
 ### Source Mapping Boundaries
 
