@@ -112,28 +112,28 @@ flowchart LR
   actor9["Safe owner"]
   subgraph module["Module use cases"]
     subgraph groupBANK["Bank"]
-      uc0(["Fund the Bank<br/>US-BANK-001 · 🧪 Validation"])
-      uc1(["Transfer Bank funds<br/>US-BANK-002 · 🧪 Validation"])
-      uc2(["Review the Bank position and history<br/>US-BANK-003 · 🚧 In Progress"])
-      uc3(["Cash out available treasury funds<br/>US-BANK-004 · 🧪 Validation"])
+      uc0(["Fund the Bank<br/>US-ACCOUNTS-BANK-001 · 🧪 Validation"])
+      uc1(["Transfer Bank funds<br/>US-ACCOUNTS-BANK-002 · 🧪 Validation"])
+      uc2(["Review the Bank position and history<br/>US-ACCOUNTS-BANK-003 · 🚧 In Progress"])
+      uc3(["Cash out available treasury funds<br/>US-ACCOUNTS-BANK-004 · 🧪 Validation"])
     end
     subgraph groupEXP["Expense Account"]
-      uc4(["Grant a signed spending approval<br/>US-EXP-001 · 🧪 Validation"])
-      uc5(["Spend from the Expense Account<br/>US-EXP-002 · 🚧 In Progress"])
-      uc6(["Deactivate or reactivate an approval<br/>US-EXP-003 · 🧪 Validation"])
-      uc7(["Review the Expense Account and its history<br/>US-EXP-004 · 🚧 In Progress"])
-      uc8(["Fund the Expense Account<br/>US-EXP-005 · 🚧 In Progress"])
-      uc9(["Return Expense Account funds to Bank<br/>US-EXP-006 · 🚧 In Progress"])
+      uc4(["Grant a signed spending approval<br/>US-ACCOUNTS-EXP-001 · 🧪 Validation"])
+      uc5(["Spend from the Expense Account<br/>US-ACCOUNTS-EXP-002 · 🚧 In Progress"])
+      uc6(["Deactivate or reactivate an approval<br/>US-ACCOUNTS-EXP-003 · 🧪 Validation"])
+      uc7(["Review the Expense Account and its history<br/>US-ACCOUNTS-EXP-004 · 🚧 In Progress"])
+      uc8(["Fund the Expense Account<br/>US-ACCOUNTS-EXP-005 · 🚧 In Progress"])
+      uc9(["Return Expense Account funds to Bank<br/>US-ACCOUNTS-EXP-006 · 🚧 In Progress"])
     end
     subgraph groupSAFE["Safe"]
-      uc10(["Set up and manage the company Safes<br/>US-SAFE-001 · 🧪 Validation"])
-      uc11(["Inspect Safe details<br/>US-SAFE-002 · 🚧 In Progress"])
-      uc12(["Manage Safe funds<br/>US-SAFE-003 · 🧪 Validation"])
-      uc13(["Manage Safe signers and threshold<br/>US-SAFE-004 · 🧪 Validation"])
-      uc14(["Review Safe transactions<br/>US-SAFE-005 · 🧪 Validation"])
-      uc15(["Approve and execute a Safe transaction<br/>US-SAFE-006 · 🧪 Validation"])
-      uc16(["Review the Safe swap P&amp;L<br/>US-SAFE-007 · 🧪 Validation"])
-      uc17(["Review the Safe swaps<br/>US-SAFE-008 · 🧪 Validation"])
+      uc10(["Set up and manage the company Safes<br/>US-ACCOUNTS-SAFE-001 · 🧪 Validation"])
+      uc11(["Inspect Safe details<br/>US-ACCOUNTS-SAFE-002 · 🚧 In Progress"])
+      uc12(["Manage Safe funds<br/>US-ACCOUNTS-SAFE-003 · 🧪 Validation"])
+      uc13(["Manage Safe signers and threshold<br/>US-ACCOUNTS-SAFE-004 · 🧪 Validation"])
+      uc14(["Review Safe transactions<br/>US-ACCOUNTS-SAFE-005 · 🧪 Validation"])
+      uc15(["Approve and execute a Safe transaction<br/>US-ACCOUNTS-SAFE-006 · 🧪 Validation"])
+      uc16(["Review the Safe swap P&amp;L<br/>US-ACCOUNTS-SAFE-007 · 🧪 Validation"])
+      uc17(["Review the Safe swaps<br/>US-ACCOUNTS-SAFE-008 · 🧪 Validation"])
     end
   end
   actor0 --- uc0
