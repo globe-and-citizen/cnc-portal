@@ -9,7 +9,7 @@ import { shallowMount } from '@vue/test-utils'
 
 import { tokenHoldingRows } from '@/utils/tokens/holdings'
 
-describe('[US-BANK-003] BankView', () => {
+describe('[US-ACCOUNTS-BANK-003] BankView', () => {
   let wrapper: VueWrapper
 
   beforeEach(() => {

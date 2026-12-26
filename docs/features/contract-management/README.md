@@ -527,8 +527,8 @@ callbacks, not real wallet transactions or product acceptance.
 - The missing-Campaign-Manager test (`003-05`) does not establish an actionable setup path; the read-failure test (`003-06`) does not
   exercise retry. Recovery `004-09` lacks a marked assertion that prior completed steps stay completed. Redeploy `005-01` does not traverse
   the active-generation entry point, and `005-05` checks a blank name but not a blank symbol.
-- Historic balance recovery overlaps the Bank account result in `AC-US-BANK-004-02`. Contract Management owns initiating recovery; Accounts
-  owns verifying the receiving Bank balance. Their combined evidence must not be counted twice as separate completed transfers.
+- Historic balance recovery overlaps the Bank account result in `AC-US-ACCOUNTS-BANK-004-02`. Contract Management owns initiating recovery;
+  Accounts owns verifying the receiving Bank balance. Their combined evidence must not be counted twice as separate completed transfers.
 - CampaignEventsTable exercises a component that no current product surface imports. That suite remains intentionally unmapped pending
   cleanup or restoration of a reachable journey. Manager-settings draft/confirmation coverage is consolidated in CampaignManagerRatesForm;
   parent lifetime checks exercise the real form with controlled settings reads and shared mutation mocks.

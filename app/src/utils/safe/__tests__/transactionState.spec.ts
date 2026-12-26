@@ -50,11 +50,14 @@ describe('getSafeTransactionState', () => {
     [{ nonce: 2 }, 'invalid'],
     [{ confirmations: [makeConfirmation(signer)] }, 'pending'],
     [{ confirmations: [makeConfirmation(signer), makeConfirmation('0xother')] }, 'ready']
-  ])('[AC-US-SAFE-005-05] classifies the transaction state', (overrides, expectedState) => {
-    const transaction = makeTransaction(overrides)
+  ])(
+    '[AC-US-ACCOUNTS-SAFE-005-05] classifies the transaction state',
+    (overrides, expectedState) => {
+      const transaction = makeTransaction(overrides)
 
-    expect(getSafeTransactionState(transaction, { currentNonce: 3 }).state).toBe(expectedState)
-  })
+      expect(getSafeTransactionState(transaction, { currentNonce: 3 }).state).toBe(expectedState)
+    }
+  )
 
   it('surfaces conflicts before the approval-ready state', () => {
     const transaction = makeTransaction({
@@ -155,7 +158,7 @@ describe('buildSafeTransactionQueueRows', () => {
 })
 
 describe('getSafeTransactionPermissions', () => {
-  it('[AC-US-SAFE-006-04] prevents a connected non-signer from acting', () => {
+  it('[AC-US-ACCOUNTS-SAFE-006-04] prevents a connected non-signer from acting', () => {
     const permissions = getSafeTransactionPermissions(makeTransaction(), {
       state: 'pending',
       isSigner: false,
@@ -166,7 +169,7 @@ describe('getSafeTransactionPermissions', () => {
     expect(permissions.approveHint).toBe('Only a Safe signer can perform this action.')
   })
 
-  it('[AC-US-SAFE-006-05] prevents the connected signer from approving twice', () => {
+  it('[AC-US-ACCOUNTS-SAFE-006-05] prevents the connected signer from approving twice', () => {
     const transaction = makeTransaction({ confirmations: [makeConfirmation(signer)] })
     const permissions = getSafeTransactionPermissions(transaction, {
       state: 'pending',
@@ -179,7 +182,7 @@ describe('getSafeTransactionPermissions', () => {
   })
 
   it.each(['executed', 'invalid'] as const)(
-    '[AC-US-SAFE-006-07] prevents actions on %s transactions',
+    '[AC-US-ACCOUNTS-SAFE-006-07] prevents actions on %s transactions',
     (state) => {
       const permissions = getSafeTransactionPermissions(makeTransaction(), {
         state,

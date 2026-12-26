@@ -4,14 +4,14 @@ import { createMockQueryResponse } from '@/tests/mocks'
 import { mount } from '@vue/test-utils'
 import { useGetExpensesQuery } from '@/queries/expense.queries'
 
-describe('[US-EXP-004] ExpenseAccountTotalApproved', () => {
+describe('[US-ACCOUNTS-EXP-004] ExpenseAccountTotalApproved', () => {
   beforeEach(() => {
     vi.mocked(useGetExpensesQuery).mockReturnValue(createMockQueryResponse([]))
   })
 
   const amountText = () => mount(ExpenseAccountTotalApproved).find('[data-test="amount"]').text()
 
-  it('[AC-US-EXP-004-01] counts distinct approved members for the account summary', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-01] counts distinct approved members for the account summary', () => {
     vi.mocked(useGetExpensesQuery).mockReturnValue(
       createMockQueryResponse([
         { userAddress: '0xAAA' },

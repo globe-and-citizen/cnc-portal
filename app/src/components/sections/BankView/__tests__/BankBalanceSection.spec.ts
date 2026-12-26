@@ -19,7 +19,7 @@ const baseTotal = {
   local: { value: 50500, formatted: '$50.5K' }
 }
 
-describe('[US-BANK-003] BankBalanceSection', () => {
+describe('[US-ACCOUNTS-BANK-003] BankBalanceSection', () => {
   const defaultProps = {
     bankAddress: '0x1234567890123456789012345678901234567890' as Address
   }
@@ -46,7 +46,7 @@ describe('[US-BANK-003] BankBalanceSection', () => {
     mockUseContractBalance.isLoading.value = false
   })
 
-  it('[AC-US-BANK-003-01] renders Bank holdings and their local-currency value', () => {
+  it('[AC-US-ACCOUNTS-BANK-003-01] renders Bank holdings and their local-currency value', () => {
     const wrapper = createWrapper()
 
     expect(wrapper.get('[data-test="bank-total-usd"]').text()).toBe('$50,500.00')
@@ -58,7 +58,7 @@ describe('[US-BANK-003] BankBalanceSection', () => {
     [null, '—'],
     [0, '$0.00']
   ] as const)(
-    '[AC-US-BANK-003-10] distinguishes unavailable fiat value %s from a real zero',
+    '[AC-US-ACCOUNTS-BANK-003-10] distinguishes unavailable fiat value %s from a real zero',
     (value, expected) => {
       mockUseContractBalance.total.value = {
         usd: { value, formatted: expected },

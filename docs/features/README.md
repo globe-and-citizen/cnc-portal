@@ -43,20 +43,20 @@ flowchart LR
 The client inventory follows the [Client Navigation implementation](../implementation/client-navigation/README.md) and the authentication
 entry journey.
 
-| User capability         | Current entry points                                                    | Documentation coverage                                  |
-| ----------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------- |
-| Authentication          | `/login` and wallet session actions                                     | [Canonical stories](./authentication/README.md)         |
-| Profile                 | Profile action in the client navigation                                 | [Canonical stories](./user-profile/README.md)           |
-| Companies and workspace | `/teams`, `/teams/:id`                                                  | [Canonical stories](./companies/README.md)              |
-| Accounts                | Bank, Safe, and Expense Account routes                                  | [Canonical stories](./accounts/README.md)               |
-| Payroll                 | Payroll account, history, company payroll, compensation                 | [Canonical stories](./payroll/README.md)                |
-| Community Credit        | Rounds, new credit calls, and bookmarkable round views                  | [Canonical stories](./community-credit/README.md)       |
-| Accounting              | Summary, income, balance, trial balance, ledger, and account assignment | [Canonical stories](./accounting/README.md)             |
-| Contract Management     | `/teams/:id/contract-management`                                        | [Canonical stories](./contract-management/README.md)    |
-| Shareholder Management  | `/teams/:id/sher-token`                                                 | [Canonical stories](./shareholder-management/README.md) |
-| Board elections         | Board-election overview and election details                            | [Canonical stories](./elections/README.md)              |
-| Vesting                 | `/teams/:id/vesting`                                                    | [Canonical stories](./vesting/README.md)                |
-| Payment Gate            | `/teams/:id/payment-gate`, `/reference`, `/history`                     | [Canonical stories](./payment-gate/README.md)           |
+| Module                                                       | Scope                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| [Authentication](./authentication/README.md)                 | Wallet sign-in, protected entry, and wallet-session recovery.            |
+| [Profile](./user-profile/README.md)                          | User profile identity.                                                   |
+| [Companies and workspace](./companies/README.md)             | Company workspaces, details, and membership.                             |
+| [Accounts](./accounts/README.md)                             | Bank, Safe, and Expense Account operations.                              |
+| [Payroll](./payroll/README.md)                               | Wages, claims, payroll accounts, and compensation.                       |
+| [Community Credit](./community-credit/README.md)             | Credit accounts, calls, lending rounds, and repayments.                  |
+| [Accounting](./accounting/README.md)                         | Company books, financial statements, ledger, and account classification. |
+| [Contract Management](./contract-management/README.md)       | Company contract operations and deployment history.                      |
+| [Shareholder Management](./shareholder-management/README.md) | Investments, shareholdings, dividends, and shareholder migration.        |
+| [Board elections](./elections/README.md)                     | Board elections, voting, and election results.                           |
+| [Vesting](./vesting/README.md)                               | Vesting schedules, progress, and release.                                |
+| [Payment Gate](./payment-gate/README.md)                     | Payment widget configuration, payments, and payment history.             |
 
 <a id="backoffice-features"></a>
 
@@ -65,14 +65,14 @@ entry journey.
 All administrator-dashboard capabilities are grouped under [`docs/features/backoffice/`](./backoffice/README.md). They are not separate
 top-level client modules.
 
-| Administrator capability | Current entry points                        | Documentation coverage                                            |
-| ------------------------ | ------------------------------------------- | ----------------------------------------------------------------- |
-| Overview and statistics  | `/`                                         | [Canonical stories](./backoffice/statistics/README.md)            |
-| Companies operations     | `/teams`, `/teams/:id`                      | [Canonical stories](./backoffice/companies-operations/README.md)  |
-| Micropayments            | `/micropayments`                            | [Canonical stories](./backoffice/micropayments/README.md)         |
-| Polymarket accounting    | `/accounting`                               | [Canonical stories](./backoffice/polymarket-accounting/README.md) |
-| Feature restrictions     | `/features`, `/features/:id`                | [Canonical stories](./backoffice/feature-restrictions/README.md)  |
-| Contract operations      | `/contracts/history`, `/contracts/versions` | [Canonical stories](./backoffice/contract-operations/README.md)   |
+| Module                                                                | Scope                                                                  |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Overview and statistics](./backoffice/statistics/README.md)          | Platform metrics, category statistics, and recent activity.            |
+| [Companies operations](./backoffice/companies-operations/README.md)   | Company profiles, balances, contracts, and Officer generations.        |
+| [Micropayments](./backoffice/micropayments/README.md)                 | FeeCollector deployments, fee policy, recipients, and collected funds. |
+| [Polymarket accounting](./backoffice/polymarket-accounting/README.md) | Wallet statements, activity, and positions.                            |
+| [Feature restrictions](./backoffice/feature-restrictions/README.md)   | Global feature states and company overrides.                           |
+| [Contract operations](./backoffice/contract-operations/README.md)     | Deployment history and Officer version metadata.                       |
 
 ## Excluded from the Product Inventory
 
@@ -128,26 +128,26 @@ accessible.
 
 ### Accounts
 
-| ID              | Feature / default story                                                                                                  | Intended scope | Status         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------- | -------------- |
-| `FEAT-BANK-001` | [Fund the Bank](accounts/README.md#feat-bank-001-fund-the-bank)                                                          | Not assessed   | 🧪 Validation  |
-| `FEAT-BANK-002` | [Transfer Bank funds](accounts/README.md#feat-bank-002-transfer-bank-funds)                                              | Not assessed   | 🧪 Validation  |
-| `FEAT-BANK-003` | [Review the Bank position and history](accounts/README.md#feat-bank-003-review-the-bank-position-and-history)            | Not assessed   | 🚧 In Progress |
-| `FEAT-BANK-004` | [Cash out available treasury funds](accounts/README.md#feat-bank-004-cash-out-available-treasury-funds)                  | Not assessed   | 🧪 Validation  |
-| `FEAT-EXP-001`  | [Grant a signed spending approval](accounts/README.md#feat-exp-001-grant-a-signed-spending-approval)                     | Not assessed   | 🧪 Validation  |
-| `FEAT-EXP-002`  | [Spend from the Expense Account](accounts/README.md#feat-exp-002-spend-from-the-expense-account)                         | Not assessed   | 🚧 In Progress |
-| `FEAT-EXP-003`  | [Deactivate or reactivate an approval](accounts/README.md#feat-exp-003-deactivate-or-reactivate-an-approval)             | Not assessed   | 🧪 Validation  |
-| `FEAT-EXP-004`  | [Review the Expense Account and its history](accounts/README.md#feat-exp-004-review-the-expense-account-and-its-history) | Not assessed   | 🚧 In Progress |
-| `FEAT-EXP-005`  | [Fund the Expense Account](accounts/README.md#feat-exp-005-fund-the-expense-account)                                     | Not assessed   | 🚧 In Progress |
-| `FEAT-EXP-006`  | [Return Expense Account funds to Bank](accounts/README.md#feat-exp-006-return-expense-account-funds-to-bank)             | Not assessed   | 🚧 In Progress |
-| `FEAT-SAFE-001` | [Set up and manage the company Safes](accounts/README.md#feat-safe-001-set-up-and-manage-the-company-safes)              | Not assessed   | 🧪 Validation  |
-| `FEAT-SAFE-002` | [Inspect Safe details](accounts/README.md#feat-safe-002-inspect-safe-details)                                            | Not assessed   | 🚧 In Progress |
-| `FEAT-SAFE-003` | [Manage Safe funds](accounts/README.md#feat-safe-003-manage-safe-funds)                                                  | Not assessed   | 🧪 Validation  |
-| `FEAT-SAFE-004` | [Manage Safe signers and threshold](accounts/README.md#feat-safe-004-manage-safe-signers-and-threshold)                  | Not assessed   | 🧪 Validation  |
-| `FEAT-SAFE-005` | [Review Safe transactions](accounts/README.md#feat-safe-005-review-safe-transactions)                                    | Not assessed   | 🧪 Validation  |
-| `FEAT-SAFE-006` | [Approve and execute a Safe transaction](accounts/README.md#feat-safe-006-approve-and-execute-a-safe-transaction)        | Not assessed   | 🧪 Validation  |
-| `FEAT-SAFE-007` | [Review the Safe swap P&L](accounts/README.md#feat-safe-007-review-the-safe-swap-pl)                                     | Not assessed   | 🧪 Validation  |
-| `FEAT-SAFE-008` | [Review the Safe swaps](accounts/README.md#feat-safe-008-review-the-safe-swaps)                                          | Not assessed   | 🧪 Validation  |
+| ID                       | Feature / default story                                                                                                           | Intended scope | Status         |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | -------------- | -------------- |
+| `FEAT-ACCOUNTS-BANK-001` | [Fund the Bank](accounts/README.md#feat-accounts-bank-001-fund-the-bank)                                                          | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-BANK-002` | [Transfer Bank funds](accounts/README.md#feat-accounts-bank-002-transfer-bank-funds)                                              | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-BANK-003` | [Review the Bank position and history](accounts/README.md#feat-accounts-bank-003-review-the-bank-position-and-history)            | Not assessed   | 🚧 In Progress |
+| `FEAT-ACCOUNTS-BANK-004` | [Cash out available treasury funds](accounts/README.md#feat-accounts-bank-004-cash-out-available-treasury-funds)                  | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-EXP-001`  | [Grant a signed spending approval](accounts/README.md#feat-accounts-exp-001-grant-a-signed-spending-approval)                     | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-EXP-002`  | [Spend from the Expense Account](accounts/README.md#feat-accounts-exp-002-spend-from-the-expense-account)                         | Not assessed   | 🚧 In Progress |
+| `FEAT-ACCOUNTS-EXP-003`  | [Deactivate or reactivate an approval](accounts/README.md#feat-accounts-exp-003-deactivate-or-reactivate-an-approval)             | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-EXP-004`  | [Review the Expense Account and its history](accounts/README.md#feat-accounts-exp-004-review-the-expense-account-and-its-history) | Not assessed   | 🚧 In Progress |
+| `FEAT-ACCOUNTS-EXP-005`  | [Fund the Expense Account](accounts/README.md#feat-accounts-exp-005-fund-the-expense-account)                                     | Not assessed   | 🚧 In Progress |
+| `FEAT-ACCOUNTS-EXP-006`  | [Return Expense Account funds to Bank](accounts/README.md#feat-accounts-exp-006-return-expense-account-funds-to-bank)             | Not assessed   | 🚧 In Progress |
+| `FEAT-ACCOUNTS-SAFE-001` | [Set up and manage the company Safes](accounts/README.md#feat-accounts-safe-001-set-up-and-manage-the-company-safes)              | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-SAFE-002` | [Inspect Safe details](accounts/README.md#feat-accounts-safe-002-inspect-safe-details)                                            | Not assessed   | 🚧 In Progress |
+| `FEAT-ACCOUNTS-SAFE-003` | [Manage Safe funds](accounts/README.md#feat-accounts-safe-003-manage-safe-funds)                                                  | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-SAFE-004` | [Manage Safe signers and threshold](accounts/README.md#feat-accounts-safe-004-manage-safe-signers-and-threshold)                  | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-SAFE-005` | [Review Safe transactions](accounts/README.md#feat-accounts-safe-005-review-safe-transactions)                                    | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-SAFE-006` | [Approve and execute a Safe transaction](accounts/README.md#feat-accounts-safe-006-approve-and-execute-a-safe-transaction)        | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-SAFE-007` | [Review the Safe swap P&L](accounts/README.md#feat-accounts-safe-007-review-the-safe-swap-pl)                                     | Not assessed   | 🧪 Validation  |
+| `FEAT-ACCOUNTS-SAFE-008` | [Review the Safe swaps](accounts/README.md#feat-accounts-safe-008-review-the-safe-swaps)                                          | Not assessed   | 🧪 Validation  |
 
 ### Authentication
 

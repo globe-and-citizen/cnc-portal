@@ -10,7 +10,7 @@ const defaultProps = {
   emptyDescription: 'Everything is complete for now.'
 }
 
-describe('[US-SAFE-005] SafeTransactionFeedback', () => {
+describe('[US-ACCOUNTS-SAFE-005] SafeTransactionFeedback', () => {
   it('identifies a provider rate limit instead of blaming the connection', () => {
     const wrapper = mount(SafeTransactionFeedback, {
       props: { ...defaultProps, hasError: true, error: { response: { status: 429 } } }
@@ -21,8 +21,8 @@ describe('[US-SAFE-005] SafeTransactionFeedback', () => {
   })
   /**
    * Covers:
-   * - [AC-US-SAFE-005-08]
-   * - [AC-US-SAFE-005-09]
+   * - [AC-US-ACCOUNTS-SAFE-005-08]
+   * - [AC-US-ACCOUNTS-SAFE-005-09]
    */
   it('distinguishes a transaction read failure and offers a retry', async () => {
     const wrapper = mount(SafeTransactionFeedback, {
@@ -37,7 +37,7 @@ describe('[US-SAFE-005] SafeTransactionFeedback', () => {
     expect(wrapper.emitted('retry')).toHaveLength(1)
   })
 
-  it('[AC-US-SAFE-005-07] shows an empty result for the selected transaction scope', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-005-07] shows an empty result for the selected transaction scope', async () => {
     const wrapper = mount(SafeTransactionFeedback, {
       props: { ...defaultProps, isEmpty: true }
     })

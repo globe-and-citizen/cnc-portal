@@ -65,7 +65,7 @@ describe('useCashOutAll', () => {
     )
   })
 
-  it('[AC-US-BANK-004-01] consolidates the source accounts before draining the Bank', async () => {
+  it('[AC-US-ACCOUNTS-BANK-004-01] consolidates the source accounts before draining the Bank', async () => {
     const flow = useCashOutAll()
     await flow.start(fullPlan())
 
@@ -94,7 +94,7 @@ describe('useCashOutAll', () => {
     expect(filter.predicate({ queryKey: ['unrelated-query'] })).toBe(false)
   })
 
-  it('[AC-US-BANK-004-01] forwards every held Bank asset to the connected owner', async () => {
+  it('[AC-US-ACCOUNTS-BANK-004-01] forwards every held Bank asset to the connected owner', async () => {
     const flow = useCashOutAll()
     await flow.start(fullPlan())
 
@@ -106,7 +106,7 @@ describe('useCashOutAll', () => {
     })
   })
 
-  it('[AC-US-BANK-004-04] skips Bank assets that have a zero balance', async () => {
+  it('[AC-US-ACCOUNTS-BANK-004-04] skips Bank assets that have a zero balance', async () => {
     mockWagmiCore.getBalance.mockResolvedValue(nativeBalance(0n))
     mockWagmiCore.readContract.mockImplementation(
       (_config: unknown, parameters: { functionName?: string }) =>
@@ -127,7 +127,7 @@ describe('useCashOutAll', () => {
     expect(flow.isComplete.value).toBe(true)
   })
 
-  it('[AC-US-BANK-004-06] stops on a failing step, marks it failed and leaves the rest pending', async () => {
+  it('[AC-US-ACCOUNTS-BANK-004-06] stops on a failing step, marks it failed and leaves the rest pending', async () => {
     mockExpenseAccountWrites.ownerWithdrawAllToBank.mutateAsync.mockRejectedValueOnce(
       new Error('RPC node unavailable')
     )
@@ -141,7 +141,7 @@ describe('useCashOutAll', () => {
     expect(invalidateQueries).not.toHaveBeenCalled()
   })
 
-  it('[AC-US-BANK-004-07] shows a friendly message when the wallet rejects the request', async () => {
+  it('[AC-US-ACCOUNTS-BANK-004-07] shows a friendly message when the wallet rejects the request', async () => {
     mockCashRemunerationWrites.ownerWithdrawAllToBank.mutateAsync.mockRejectedValueOnce(
       new BaseError('rejected', { cause: new UserRejectedRequestError(new Error('rejected')) })
     )
@@ -171,7 +171,7 @@ describe('useCashOutAll', () => {
     expect(mockExpenseAccountWrites.ownerWithdrawAllToBank.mutateAsync).toHaveBeenCalledTimes(2)
   })
 
-  it('[AC-US-BANK-004-08] does nothing for an empty plan', async () => {
+  it('[AC-US-ACCOUNTS-BANK-004-08] does nothing for an empty plan', async () => {
     const flow = useCashOutAll()
     await flow.start([])
 
@@ -215,7 +215,7 @@ describe('useCashOutAll', () => {
       expect(vi.mocked(useTransferToken).mock.calls[0][0]).toHaveProperty('value', LEGACY_BANK)
     })
 
-    it('[AC-US-BANK-004-02] forwards a historic Bank generation to the current Bank', async () => {
+    it('[AC-US-ACCOUNTS-BANK-004-02] forwards a historic Bank generation to the current Bank', async () => {
       await legacyFlow().start(fullPlan())
 
       expect(mockWagmiCore.getBalance).toHaveBeenCalledWith(expect.anything(), {

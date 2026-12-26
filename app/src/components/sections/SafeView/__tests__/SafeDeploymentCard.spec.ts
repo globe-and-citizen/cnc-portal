@@ -59,7 +59,7 @@ describe('SafeDeploymentCard', () => {
     )
   })
 
-  it('[AC-US-SAFE-001-04] disables deployment for a non-owner', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-04] disables deployment for a non-owner', () => {
     mockUserSession.address = '0x0000000000000000000000000000000000000099'
     mockTeamStore.currentTeam = { ...mockTeamData, ownerAddress: mockTeamData.ownerAddress }
 
@@ -96,7 +96,7 @@ describe('SafeDeploymentCard', () => {
     expect(wrapper.text()).toContain(mockTeamData.ownerAddress)
   })
 
-  it('[AC-US-SAFE-001-03] registers the deployed Safe and exposes it to the parent flow', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-03] registers the deployed Safe and exposes it to the parent flow', async () => {
     mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
 
@@ -125,7 +125,7 @@ describe('SafeDeploymentCard', () => {
     expect(wrapper.emitted('safeDeployed')).toEqual([[SAFE_ADDRESS]])
   })
 
-  it('[AC-US-SAFE-001-10] keeps the Safe registration pending and allows retrying when registration fails', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-10] keeps the Safe registration pending and allows retrying when registration fails', async () => {
     mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
     mockCreateContractMutation.mutate.mockImplementation(

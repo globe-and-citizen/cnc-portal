@@ -88,14 +88,14 @@ describe('ExpenseMonthSpent', () => {
     expect(delta(createWrapper()).exists()).toBe(false)
   })
 
-  // Covers: AC-US-EXP-004-12
-  it('[AC-US-EXP-004-12] shows the percentage increase from the previous month', () => {
+  // Covers: AC-US-ACCOUNTS-EXP-004-12
+  it('[AC-US-ACCOUNTS-EXP-004-12] shows the percentage increase from the previous month', () => {
     setSpend([200], [100])
     expect(delta(createWrapper()).text()).toContain('+ 100.0%')
   })
 
-  // Covers: AC-US-EXP-004-12
-  it('[AC-US-EXP-004-12] shows the percentage decrease from the previous month', () => {
+  // Covers: AC-US-ACCOUNTS-EXP-004-12
+  it('[AC-US-ACCOUNTS-EXP-004-12] shows the percentage decrease from the previous month', () => {
     setSpend([60], [120])
     expect(delta(createWrapper()).text()).toContain('- 50.0%')
   })

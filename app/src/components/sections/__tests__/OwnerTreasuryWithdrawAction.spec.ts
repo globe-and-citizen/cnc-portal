@@ -127,7 +127,7 @@ describe('OwnerTreasuryWithdrawAction', () => {
     expect(wrapper.get(OBLIGATION_WARNING).text()).toContain('other token balances may remain')
   })
 
-  it('[AC-US-EXP-006-06] warns that spending approvals may remain unfunded', async () => {
+  it('[AC-US-ACCOUNTS-EXP-006-06] warns that spending approvals may remain unfunded', async () => {
     const wrapper = createWrapper('ExpenseAccountEIP712')
     await openModal(wrapper)
     expect(wrapper.get(OBLIGATION_WARNING).text()).toContain('spending approvals')
@@ -167,7 +167,7 @@ describe('OwnerTreasuryWithdrawAction', () => {
     expect(mockCashRemunerationWrites.ownerWithdrawAllToBank.mutateAsync).not.toHaveBeenCalled()
   })
 
-  it('[AC-US-EXP-006-03] routes ExpenseAccountEIP712 withdrawals through BOD action creation', async () => {
+  it('[AC-US-ACCOUNTS-EXP-006-03] routes ExpenseAccountEIP712 withdrawals through BOD action creation', async () => {
     mockBodIsBodAction.isBodAction.value = true
     mockUserSession.address = NON_OWNER_ADDRESS
 

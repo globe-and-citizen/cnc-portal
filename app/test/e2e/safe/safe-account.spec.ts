@@ -32,15 +32,15 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-SAFE-002-01]
-   * - [AC-US-SAFE-002-02]
-   * - [AC-US-SAFE-002-04]
-   * - [AC-US-SAFE-003-04]
-   * - [AC-US-SAFE-003-05]
+   * - [AC-US-ACCOUNTS-SAFE-002-01]
+   * - [AC-US-ACCOUNTS-SAFE-002-02]
+   * - [AC-US-ACCOUNTS-SAFE-002-04]
+   * - [AC-US-ACCOUNTS-SAFE-003-04]
+   * - [AC-US-ACCOUNTS-SAFE-003-05]
    */
   test(
     'lets a company member inspect a real Safe and its incoming transfers without signer permission',
-    { tag: ['@US-SAFE-002', '@US-SAFE-003'] },
+    { tag: ['@US-ACCOUNTS-SAFE-002', '@US-ACCOUNTS-SAFE-003'] },
     async ({ page }) => {
       await sendNative(fixture.safe, '1')
       await sendToken(fixture.usdc, fixture.safe, '2')
@@ -62,13 +62,13 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-SAFE-001-02]
-   * - [AC-US-SAFE-001-03]
-   * - [AC-US-SAFE-001-06]
+   * - [AC-US-ACCOUNTS-SAFE-001-02]
+   * - [AC-US-ACCOUNTS-SAFE-001-03]
+   * - [AC-US-ACCOUNTS-SAFE-001-06]
    */
   test(
     'lets the company owner inspect and import an existing Safe without changing it',
-    { tag: '@US-SAFE-001' },
+    { tag: '@US-ACCOUNTS-SAFE-001' },
     async ({ page }) => {
       await sendNative(fixture.safe, '1')
       await sendToken(fixture.usdc, fixture.safe, '2')
@@ -91,8 +91,8 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
   )
 
   test(
-    '[AC-US-SAFE-001-11] blocks Safe setup for an archived company',
-    { tag: '@US-SAFE-001' },
+    '[AC-US-ACCOUNTS-SAFE-001-11] blocks Safe setup for an archived company',
+    { tag: '@US-ACCOUNTS-SAFE-001' },
     async ({ page }) => {
       await exerciseArchivedSafeSetup(page, fixture)
     }
@@ -100,13 +100,13 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-SAFE-002-06]
-   * - [AC-US-SAFE-002-07]
-   * - [AC-US-SAFE-002-08]
+   * - [AC-US-ACCOUNTS-SAFE-002-06]
+   * - [AC-US-ACCOUNTS-SAFE-002-07]
+   * - [AC-US-ACCOUNTS-SAFE-002-08]
    */
   test(
     'keeps unaffected Safe details visible and retries a failed information read',
-    { tag: '@US-SAFE-002' },
+    { tag: '@US-ACCOUNTS-SAFE-002' },
     async ({ page }) => {
       await exerciseSafeInfoRecovery(page, fixture)
     }
@@ -114,13 +114,13 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-SAFE-002-03]
-   * - [AC-US-SAFE-003-01]
-   * - [AC-US-SAFE-003-03]
+   * - [AC-US-ACCOUNTS-SAFE-002-03]
+   * - [AC-US-ACCOUNTS-SAFE-003-01]
+   * - [AC-US-ACCOUNTS-SAFE-003-03]
    */
   test(
     'lets the Safe owner deposit native and ERC-20 assets and refreshes its holdings',
-    { tag: '@US-SAFE-003' },
+    { tag: '@US-ACCOUNTS-SAFE-003' },
     async ({ page }) => {
       await openSafeAccount(page, fixture)
 
@@ -150,8 +150,8 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
   )
 
   test(
-    '[AC-US-SAFE-003-09] blocks Safe deposits and transfer proposals when the team is archived',
-    { tag: '@US-SAFE-003' },
+    '[AC-US-ACCOUNTS-SAFE-003-09] blocks Safe deposits and transfer proposals when the team is archived',
+    { tag: '@US-ACCOUNTS-SAFE-003' },
     async ({ page }) => {
       await openSafeAccount(page, fixture, { archived: true })
 
@@ -162,14 +162,14 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-SAFE-003-02]
-   * - [AC-US-SAFE-003-03]
-   * - [AC-US-SAFE-003-06]
-   * - [AC-US-SAFE-003-08]
+   * - [AC-US-ACCOUNTS-SAFE-003-02]
+   * - [AC-US-ACCOUNTS-SAFE-003-03]
+   * - [AC-US-ACCOUNTS-SAFE-003-06]
+   * - [AC-US-ACCOUNTS-SAFE-003-08]
    */
   test(
     'lets a sole Safe owner execute an outgoing transfer and refresh the balance',
-    { tag: '@US-SAFE-003' },
+    { tag: '@US-ACCOUNTS-SAFE-003' },
     async ({ page }) => {
       await sendNative(fixture.safe, '0.5')
       const memberBefore = await nativeBalance(E2E_MEMBER)
@@ -198,8 +198,8 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
   )
 
   test(
-    '[AC-US-SAFE-003-07] keeps a below-threshold transfer pending without moving funds',
-    { tag: '@US-SAFE-003' },
+    '[AC-US-ACCOUNTS-SAFE-003-07] keeps a below-threshold transfer pending without moving funds',
+    { tag: '@US-ACCOUNTS-SAFE-003' },
     async ({ page }) => {
       await sendNative(fixture.multisigSafe, '0.5')
       await exercisePendingSafeTransfer(page, fixture)
@@ -208,14 +208,14 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-SAFE-004-01]
-   * - [AC-US-SAFE-004-02]
-   * - [AC-US-SAFE-004-03]
-   * - [AC-US-SAFE-004-04]
+   * - [AC-US-ACCOUNTS-SAFE-004-01]
+   * - [AC-US-ACCOUNTS-SAFE-004-02]
+   * - [AC-US-ACCOUNTS-SAFE-004-03]
+   * - [AC-US-ACCOUNTS-SAFE-004-04]
    */
   test(
     'lets a Safe owner add and remove a signer, then change the threshold on-chain',
-    { tag: '@US-SAFE-004' },
+    { tag: '@US-ACCOUNTS-SAFE-004' },
     async ({ page }) => {
       await openSafeAccount(page, fixture)
 
@@ -256,8 +256,8 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
   )
 
   test(
-    '[AC-US-SAFE-004-09] preserves Safe control when a signer change is rejected',
-    { tag: '@US-SAFE-004' },
+    '[AC-US-ACCOUNTS-SAFE-004-09] preserves Safe control when a signer change is rejected',
+    { tag: '@US-ACCOUNTS-SAFE-004' },
     async ({ page }) => {
       await exerciseRejectedSafeControlChange(page, fixture)
     }
@@ -265,14 +265,14 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-SAFE-005-01]
-   * - [AC-US-SAFE-005-02]
-   * - [AC-US-SAFE-005-03]
-   * - [AC-US-SAFE-005-04]
+   * - [AC-US-ACCOUNTS-SAFE-005-01]
+   * - [AC-US-ACCOUNTS-SAFE-005-02]
+   * - [AC-US-ACCOUNTS-SAFE-005-03]
+   * - [AC-US-ACCOUNTS-SAFE-005-04]
    */
   test(
     'lets a company member review, filter, and inspect every Safe transaction state',
-    { tag: '@US-SAFE-005' },
+    { tag: '@US-ACCOUNTS-SAFE-005' },
     async ({ page }) => {
       const pending = transaction(fixture.safe, {
         safeTxHash: `0x${'b'.repeat(64)}`,
@@ -321,16 +321,16 @@ test.describe('Safe Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-SAFE-006-01]
-   * - [AC-US-SAFE-006-02]
-   * - [AC-US-SAFE-006-03]
-   * - [AC-US-SAFE-006-06]
-   * - [AC-US-SAFE-006-09]
-   * - [AC-US-SAFE-006-10]
+   * - [AC-US-ACCOUNTS-SAFE-006-01]
+   * - [AC-US-ACCOUNTS-SAFE-006-02]
+   * - [AC-US-ACCOUNTS-SAFE-006-03]
+   * - [AC-US-ACCOUNTS-SAFE-006-06]
+   * - [AC-US-ACCOUNTS-SAFE-006-09]
+   * - [AC-US-ACCOUNTS-SAFE-006-10]
    */
   test(
     'collects a second signer approval and executes the real Safe transaction',
-    { tag: '@US-SAFE-006' },
+    { tag: '@US-ACCOUNTS-SAFE-006' },
     async ({ page }) => {
       await exerciseSafeApprovalAndExecution(page, fixture)
     }

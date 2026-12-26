@@ -7,7 +7,7 @@ import {
 } from '../writes'
 import { mockBankWrites } from '@/tests/mocks'
 
-describe('[US-BANK-001] [US-BANK-002] Bank Contract Writes', () => {
+describe('[US-ACCOUNTS-BANK-001] [US-ACCOUNTS-BANK-002] Bank Contract Writes', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })

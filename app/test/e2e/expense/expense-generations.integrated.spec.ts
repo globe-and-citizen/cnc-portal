@@ -24,14 +24,14 @@ interface ExpenseApprovalRecord {
 }
 
 test.describe(
-  '[US-EXP-004] Integrated Expense approval generations',
-  { tag: ['@US-EXP-004', '@integrated'] },
+  '[US-ACCOUNTS-EXP-004] Integrated Expense approval generations',
+  { tag: ['@US-ACCOUNTS-EXP-004', '@integrated'] },
   () => {
     test.setTimeout(360_000)
 
     /**
      * Covers:
-     * - [AC-US-EXP-004-14]
+     * - [AC-US-ACCOUNTS-EXP-004-14]
      * - [AC-US-AUTH-004-01]
      * - [AC-US-AUTH-004-03]
      * - [AC-US-AUTH-004-04]

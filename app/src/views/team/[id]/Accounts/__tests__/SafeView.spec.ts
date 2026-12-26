@@ -24,13 +24,13 @@ vi.mock('@/queries/safe.queries', () => ({
   })
 }))
 
-describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
+describe('[US-ACCOUNTS-SAFE-001] [US-ACCOUNTS-SAFE-002] SafeView.vue', () => {
   beforeEach(() => {
     safeQueries.bytecode.value = undefined
     safeQueries.isLoading.value = false
   })
 
-  it('[AC-US-SAFE-002-11] replaces the Safe sections with one notice when no contract exists at the address', () => {
+  it('[AC-US-ACCOUNTS-SAFE-002-11] replaces the Safe sections with one notice when no contract exists at the address', () => {
     mockTeamStore.getContractAddressByType.mockReturnValue(
       '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
     )
@@ -62,7 +62,7 @@ describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
     wrapper.unmount()
   })
 
-  it('[AC-US-SAFE-001-12] offers the team owner a new Safe on the missing Safe notice', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-12] offers the team owner a new Safe on the missing Safe notice', () => {
     mockTeamStore.getContractAddressByType.mockReturnValue(
       '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
     )
@@ -78,7 +78,7 @@ describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
     wrapper.unmount()
   })
 
-  it('[AC-US-SAFE-001-14] shows a member who is not the owner the missing Safe notice without a new Safe action', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-14] shows a member who is not the owner the missing Safe notice without a new Safe action', () => {
     mockTeamStore.getContractAddressByType.mockReturnValue(
       '0xBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
     )
@@ -146,7 +146,7 @@ describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
       wrapper.unmount()
     })
 
-    it('[AC-US-SAFE-001-19] offers a new Safe in the Safe history and leaves the deposit router setting to the SHER Token page', () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-19] offers a new Safe in the Safe history and leaves the deposit router setting to the SHER Token page', () => {
       safeQueries.bytecode.value = '0x6080'
       const wrapper = mount(SafeView, { global: { stubs } })
 
@@ -238,7 +238,7 @@ describe('[US-SAFE-001] [US-SAFE-002] SafeView.vue', () => {
     expect(wrapper.find('[data-test="safe-loading-state"]').exists()).toBe(false)
   })
 
-  it('[AC-US-SAFE-002-05] uses the registered Safe address for wallet reporting', () => {
+  it('[AC-US-ACCOUNTS-SAFE-002-05] uses the registered Safe address for wallet reporting', () => {
     mockUseContractBalance.balances.value = [
       makeTokenBalance({ token: { name: 'Polygon', symbol: 'POL' }, amount: 0, usdPrice: 0.2 })
     ]

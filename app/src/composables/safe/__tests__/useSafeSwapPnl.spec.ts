@@ -69,7 +69,7 @@ const swapLegs = [
   })
 ]
 
-describe('[US-SAFE-007] useSafeSwapPnl', () => {
+describe('[US-ACCOUNTS-SAFE-007] useSafeSwapPnl', () => {
   afterEach(() => vi.restoreAllMocks())
 
   beforeEach(() => {
@@ -88,7 +88,7 @@ describe('[US-SAFE-007] useSafeSwapPnl', () => {
     expect(requests.orders).toEqual(['0xswap'])
   })
 
-  it('[AC-US-SAFE-007-03] tracks every movement of the swapped tokens and requests the quotes it needs', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-03] tracks every movement of the swapped tokens and requests the quotes it needs', () => {
     const costBasis = vi.spyOn(swapValuation, 'buildSafeCostBasis')
     const payment = leg({
       transactionHash: '0xpayment',
@@ -213,7 +213,7 @@ describe('[US-SAFE-007] useSafeSwapPnl', () => {
     expect(requests.orders).toEqual([])
   })
 
-  it('[AC-US-SAFE-007-02] filters swap transactions while retaining the original transfer objects', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-02] filters swap transactions while retaining the original transfer objects', () => {
     const costBasis = vi.spyOn(swapValuation, 'buildSafeCostBasis')
     const sent = Object.freeze({
       ...swapLegs[1],

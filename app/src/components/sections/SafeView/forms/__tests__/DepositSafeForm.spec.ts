@@ -12,7 +12,7 @@ import DepositSafeForm from '@/components/sections/SafeView/forms/DepositSafeFor
 import { createTestingPinia } from '@pinia/testing'
 import { nextTick } from 'vue'
 
-describe('[US-SAFE-003] DepositSafeForm.vue', () => {
+describe('[US-ACCOUNTS-SAFE-003] DepositSafeForm.vue', () => {
   const defaultProps = {
     safeAddress: '0xsafeaddress000000000000000000000000' as Address
   }
@@ -98,7 +98,7 @@ describe('[US-SAFE-003] DepositSafeForm.vue', () => {
   })
 
   describe('Native Token Deposit', () => {
-    it('[AC-US-SAFE-003-01] confirms a native-token deposit into the Safe', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-003-01] confirms a native-token deposit into the Safe', async () => {
       mockTransactionFunctions.mockMutateAsync.mockResolvedValueOnce({
         hash: '0xnativetx',
         receipt: { status: 'success' }
@@ -139,7 +139,7 @@ describe('[US-SAFE-003] DepositSafeForm.vue', () => {
   })
 
   describe('ERC20 Token Deposit - With Sufficient Allowance', () => {
-    it('[AC-US-SAFE-003-01] confirms an ERC-20 deposit into the Safe', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-003-01] confirms an ERC-20 deposit into the Safe', async () => {
       mockERC20Reads.allowance.data.value = 1000000n
       mockERC20Writes.transfer.mutateAsync.mockResolvedValueOnce({ hash: '0xtransfertx' })
 

@@ -117,6 +117,87 @@ test('parses multiple stories beneath a distinct feature heading', () => {
   ])
 })
 
+test('parses submodule stories and closes each story at the next feature', () => {
+  const document = feature(`# Accounts
+
+## Status Overview
+
+| User Story | Feature | Actor | Status | Intended Scope |
+| --- | --- | --- | --- | --- |
+| US-ACCOUNTS-BANK-001 | Fund Bank | Member | 🧪 Validation | Not assessed |
+| US-ACCOUNTS-EXP-001 | Grant approval | Owner | 🧪 Validation | Not assessed |
+
+## Test Coverage Overview
+
+| User Story | Main Journey | Coverage Target | Gaps |
+| --- | --- | --- | --- |
+| US-ACCOUNTS-BANK-001 | ⬜ Planned | ❌ 0/1 met | AC-US-ACCOUNTS-BANK-001-01 |
+| US-ACCOUNTS-EXP-001 | ⬜ Planned | ❌ 0/1 met | AC-US-ACCOUNTS-EXP-001-01 |
+
+## Proof Strategy Reference
+
+| Strategy | Proof Obligation | Required Evidence | Proof Rationale |
+| --- | --- | --- | --- |
+| \`PS-API\` | Backend rule | Backend | The API owns the result. |
+
+## Submodule: Bank
+
+### FEAT-ACCOUNTS-BANK-001: Fund Bank
+
+#### US-ACCOUNTS-BANK-001: Fund Bank
+
+##### Acceptance Criteria
+
+###### Happy Path
+
+- [x] \`AC-US-ACCOUNTS-BANK-001-01\` A deposit is credited.
+
+##### Test Coverage
+
+| Acceptance Criterion | Proof Strategy | Current Evidence | Status |
+| --- | --- | --- | --- |
+| \`AC-US-ACCOUNTS-BANK-001-01\` | \`PS-API\` | None linked | ❌ Missing |
+
+### FEAT-ACCOUNTS-BANK-002: Feature without a story
+
+##### Acceptance Criteria
+
+- [x] \`AC-US-ACCOUNTS-BANK-001-02\` This is outside the preceding story.
+
+##### Test Coverage
+
+| \`AC-US-ACCOUNTS-BANK-001-02\` | \`PS-API\` | None linked | ❌ Missing |
+
+## Submodule: Expense Account
+
+### FEAT-ACCOUNTS-EXP-001: Grant Approval
+
+#### US-ACCOUNTS-EXP-001: Grant Approval
+
+##### Acceptance Criteria
+
+###### Business Rules
+
+- [x] \`AC-US-ACCOUNTS-EXP-001-01\` An approval is granted.
+
+##### Test Coverage
+
+| Acceptance Criterion | Proof Strategy | Current Evidence | Status |
+| --- | --- | --- | --- |
+| \`AC-US-ACCOUNTS-EXP-001-01\` | \`PS-API\` | None linked | ❌ Missing |
+`)
+  const expected = ['AC-US-ACCOUNTS-BANK-001-01', 'AC-US-ACCOUNTS-EXP-001-01']
+  assert.deepEqual(
+    parseAcceptanceCriteria(document).map(({ id }) => id),
+    expected
+  )
+  assert.deepEqual(
+    parseAcceptanceCoverageRows(document).map(({ id }) => id),
+    expected
+  )
+  assert.deepEqual(validateFeatureCoverageStructure([document]), [])
+})
+
 test('requires the validated coverage structure for every assessable story', () => {
   const complete = feature(`# Example — User Stories
 

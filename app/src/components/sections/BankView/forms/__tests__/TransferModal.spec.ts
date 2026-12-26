@@ -179,7 +179,7 @@ describe('TransferModal', () => {
     expect(wrapper.find('[data-test="transfer-button"]').attributes('disabled')).toBeUndefined()
   })
 
-  it('[AC-US-BANK-002-11] blocks transfers for an archived company', async () => {
+  it('[AC-US-ACCOUNTS-BANK-002-11] blocks transfers for an archived company', async () => {
     mockTeamStore.currentTeamMeta = {
       isPending: false,
       data: { ...mockTeamStore.currentTeam, isArchived: true }
@@ -221,7 +221,7 @@ describe('TransferModal', () => {
     expect(wrapper.find('[data-test="transfer-form-stub"]').exists()).toBe(true)
   })
 
-  it('[AC-US-BANK-002-08] excludes SHER from Bank transfer choices', async () => {
+  it('[AC-US-ACCOUNTS-BANK-002-08] excludes SHER from Bank transfer choices', async () => {
     wrapper = mountComponent()
     setBalances([
       makeTokenBalance({
@@ -263,7 +263,7 @@ describe('TransferModal', () => {
     }
   )
 
-  it('[AC-US-BANK-002-02] uses the Board action path when Board mode is enabled', async () => {
+  it('[AC-US-ACCOUNTS-BANK-002-02] uses the Board action path when Board mode is enabled', async () => {
     wrapper = mountComponent()
     mockBodIsBodAction.isBodAction.value = true
     await openModal(wrapper)
@@ -279,7 +279,7 @@ describe('TransferModal', () => {
     expect(mockBankWrites.transferToken.mutate).not.toHaveBeenCalled()
   })
 
-  it('[AC-US-BANK-002-01] handles a direct token transfer and refreshes the balance', async () => {
+  it('[AC-US-ACCOUNTS-BANK-002-01] handles a direct token transfer and refreshes the balance', async () => {
     const { invalidateQueries } = createQueryClient()
     wrapper = mountComponent()
     await openModal(wrapper)
