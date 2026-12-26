@@ -1,8 +1,9 @@
 import { posix } from 'node:path'
 import ts from 'typescript'
 
-const STORY_HEADING = /^(#{2,3}) (US-[A-Z0-9-]+):\s+/
-const SECTION_HEADING = /^(#{3,4}) (.+)$/
+const STORY_HEADING = /^(#{2,4}) (US-[A-Z0-9-]+):\s+/
+const SECTION_HEADING = /^(#{3,5}) (.+)$/
+const MARKDOWN_HEADING = /^(#{1,6}) /
 const CRITERION = /^- \[([ xX])\] (?:`(AC-US-[A-Z0-9-]+-\d{2,})`\s+)?(.+)$/
 const ACCEPTANCE_ID_REFERENCE = /\[(AC-US-[A-Z0-9-]+-\d{2,})\]/g
 const TRACEABILITY_ID_REFERENCE = /\[((?:AC-)?US-[A-Z0-9-]+)\]/g
@@ -58,7 +59,8 @@ export function parseAcceptanceCriteria(document) {
       continue
     }
 
-    if (line.startsWith('## ')) {
+    const heading = line.match(MARKDOWN_HEADING)
+    if (heading && heading[1].length < sectionDepth) {
       storyId = null
       inAcceptanceCriteria = false
       continue
@@ -137,7 +139,8 @@ export function parseAcceptanceCoverageRows(document) {
       continue
     }
 
-    if (line.startsWith('## ')) {
+    const heading = line.match(MARKDOWN_HEADING)
+    if (heading && heading[1].length < sectionDepth) {
       storyId = null
       inTestCoverage = false
       continue
@@ -202,11 +205,13 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
   const errors = []
 
   for (const document of featureDocuments) {
-    const storyMatches = [...document.content.matchAll(/^(#{2,3}) (US-[A-Z0-9-]+):/gm)]
+    const storyMatches = [...document.content.matchAll(/^(#{2,4}) (US-[A-Z0-9-]+):/gm)]
     const storyIds = storyMatches
       .filter((match, index) => {
         const previous = storyMatches[index - 1]
-        return !(match[1] === '###' && previous?.[1] === '##' && previous[2] === match[2])
+        return !(
+          previous && match[1].length === previous[1].length + 1 && previous[2] === match[2]
+        )
       })
       .map((match) => match[2])
     for (const heading of [
