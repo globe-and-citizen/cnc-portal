@@ -76,8 +76,8 @@ const wethExample = history(
 )
 const wethMarket = { on: { [WETH]: { '2026-08-15': 2500 } }, now: { [WETH]: 2400 } }
 
-describe('[US-SAFE-007] computeSafeCostBasis', () => {
-  it('[AC-US-SAFE-007-03] averages the cost of repeated purchases of a token', () => {
+describe('[US-ACCOUNTS-SAFE-007] computeSafeCostBasis', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-03] averages the cost of repeated purchases of a token', () => {
     const basis = compute(wethExample.slice(3), { now: { [WETH]: 2400 } })
 
     expect(position(basis, 'WETH')).toMatchObject({
@@ -88,7 +88,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     })
   })
 
-  it('[AC-US-SAFE-007-04] fixes what left the Safe at its day price and values the rest today', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-04] fixes what left the Safe at its day price and values the rest today', () => {
     const basis = compute(wethExample, wethMarket)
 
     const token = position(basis, 'WETH')
@@ -97,20 +97,20 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     expect(basis.pnlUsd).toBe(250)
   })
 
-  it('[AC-US-SAFE-007-04] keeps the result of a payment whatever the price today', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-04] keeps the result of a payment whatever the price today', () => {
     const later = compute(wethExample, { ...wethMarket, now: { [WETH]: 3000 } })
 
     expect(position(later, 'WETH').history[2].pnlUsd).toBe(100)
     expect(position(later, 'WETH').pnlUsd).toBe(400)
   })
 
-  it('[AC-US-SAFE-007-06] keeps a stablecoin at a $1 average cost, with no result', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-06] keeps a stablecoin at a $1 average cost, with no result', () => {
     const token = position(compute(wethExample, wethMarket), 'USDC')
 
     expect(token).toMatchObject({ quantity: 3400, averageCostUsd: 1, priceUsd: 1, pnlUsd: 0 })
   })
 
-  it('[AC-US-SAFE-007-11] values an exchange from its stablecoin side, else from the side given', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-11] values an exchange from its stablecoin side, else from the side given', () => {
     const basis = compute(
       history(
         deposit('0xdeposit', '2026-05-01', [pol, '1000']),
@@ -128,7 +128,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     expect(position(basis, 'WETH').history[1].pnlUsd).toBe(450)
   })
 
-  it('[AC-US-SAFE-007-10] keeps a reported fee out of the exchange value and the P&L', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-10] keeps a reported fee out of the exchange value and the P&L', () => {
     const basis = compute(
       history(
         deposit('0xdeposit', '2026-10-10', [usdc, '532.94']),
@@ -157,7 +157,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     ])
   })
 
-  it('[AC-US-SAFE-007-08] leaves a token unvalued when a price it needs is missing', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-08] leaves a token unvalued when a price it needs is missing', () => {
     const basis = compute(wethExample, { now: { [WETH]: 2400 } })
 
     expect(position(basis, 'WETH').pnlUsd).toBeNull()
@@ -166,7 +166,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     expect(basis.pnlUsd).toBe(0)
   })
 
-  it('[AC-US-SAFE-007-08] leaves a token unvalued when it leaves more than its history holds', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-08] leaves a token unvalued when it leaves more than its history holds', () => {
     const basis = compute(
       history(swap('0xswap', '2026-06-01', [[usdc, '1000']], [[weth, '0.5']])),
       { now: { [WETH]: 2400 } }
@@ -177,7 +177,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     expect(basis.unvaluedTokens).toEqual(['USDC'])
   })
 
-  it('[AC-US-SAFE-007-12] starts the average cost again once a position is emptied', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-12] starts the average cost again once a position is emptied', () => {
     const basis = compute(
       history(
         deposit('0xdeposit', '2026-05-01', [usdc, '5000']),
@@ -191,7 +191,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     expect(position(basis, 'WETH')).toMatchObject({ averageCostUsd: 3000, pnlUsd: 200 })
   })
 
-  it('[AC-US-SAFE-007-11] shares the cost of several tokens received by their worth on the swap day', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-11] shares the cost of several tokens received by their worth on the swap day', () => {
     const basis = compute(
       history(
         deposit('0xdeposit', '2026-05-01', [usdc, '1000']),
@@ -212,7 +212,7 @@ describe('[US-SAFE-007] computeSafeCostBasis', () => {
     expect(position(basis, 'POL').costUsd).toBeCloseTo(200, 6)
   })
 
-  it('[AC-US-SAFE-007-13] enters the interest a sold token mints at its day price, so the swap result excludes it', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-13] enters the interest a sold token mints at its day price, so the swap result excludes it', () => {
     const interest = {
       ...transfer([weth, '0.001'], true, '0xsale', '2026-07-01'),
       from: zeroAddress

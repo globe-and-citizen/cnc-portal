@@ -32,7 +32,7 @@ const safe = (address: string, activatedAt: string, removedAt: string | null = n
 const statuses = (card: VueWrapper) =>
   card.findAll('[data-test="safe-history-status"]').map((badge) => badge.text())
 
-describe('[US-SAFE-001] SafeHistoryCard', () => {
+describe('[US-ACCOUNTS-SAFE-001] SafeHistoryCard', () => {
   beforeEach(() => {
     mutation = createMockMutationResponse()
     vi.mocked(useUpdateTeamSafeMutation).mockReturnValue(mutation as never)
@@ -52,7 +52,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
 
   afterEach(() => wrapper?.unmount())
 
-  it('[AC-US-SAFE-001-15] lists every Safe of the team with its status', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-15] lists every Safe of the team with its status', () => {
     const card = mountCard(false)
 
     expect(statuses(card)).toEqual(['Default', 'Previous', 'Disabled'])
@@ -68,14 +68,14 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
     expect(card.findAll('[data-test="safe-enable-button"]')).toHaveLength(1)
   })
 
-  it('[AC-US-SAFE-001-14] hides the owner actions when the team is archived', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-14] hides the owner actions when the team is archived', () => {
     mockTeamStore.currentTeamMeta.data.isArchived = true
     const card = mountCard()
 
     expect(card.find('[data-test="safe-default-button"]').exists()).toBe(false)
   })
 
-  it('[AC-US-SAFE-001-16] makes a previous Safe the default after confirmation', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-16] makes a previous Safe the default after confirmation', async () => {
     const card = mountCard()
 
     await card.findAll('[data-test="safe-default-button"]')[0].trigger('click')
@@ -94,7 +94,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
     )
   })
 
-  it('[AC-US-SAFE-001-17] disables the default Safe after confirmation', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-17] disables the default Safe after confirmation', async () => {
     const card = mountCard()
 
     await card.findAll('[data-test="safe-disable-button"]')[0].trigger('click')
@@ -113,7 +113,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
     )
   })
 
-  it('[AC-US-SAFE-001-21] enables a disabled Safe after confirmation', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-21] enables a disabled Safe after confirmation', async () => {
     const card = mountCard()
 
     await card.find('[data-test="safe-enable-button"]').trigger('click')
@@ -132,7 +132,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
     )
   })
 
-  it('[AC-US-SAFE-001-18] warns before a switch when the default Safe still holds tokens', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-18] warns before a switch when the default Safe still holds tokens', async () => {
     mockUseContractBalance.balances.value = [
       makeTokenBalance({ token: { name: 'USD Coin', symbol: 'USDC' }, amount: 12, usdPrice: 1 }),
       makeTokenBalance({ token: { name: 'Polygon', symbol: 'POL' }, amount: 0, usdPrice: 0.2 })
@@ -163,7 +163,7 @@ describe('[US-SAFE-001] SafeHistoryCard', () => {
     expect(card.find('[data-test="safe-held-tokens-warning"]').exists()).toBe(false)
   })
 
-  it('[AC-US-SAFE-001-18] warns when enabling a Safe takes the default back', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-18] warns when enabling a Safe takes the default back', async () => {
     mockUseContractBalance.balances.value = [
       makeTokenBalance({ token: { name: 'USD Coin', symbol: 'USDC' }, amount: 12, usdPrice: 1 })
     ]

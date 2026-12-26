@@ -37,17 +37,17 @@ test.describe('Bank Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-BANK-001-04]
-   * - [AC-US-BANK-001-05]
-   * - [AC-US-BANK-001-09]
-   * - [AC-US-BANK-001-10]
-   * - [AC-US-BANK-003-03]
-   * - [AC-US-BANK-003-06]
-   * - [AC-US-BANK-003-07]
+   * - [AC-US-ACCOUNTS-BANK-001-04]
+   * - [AC-US-ACCOUNTS-BANK-001-05]
+   * - [AC-US-ACCOUNTS-BANK-001-09]
+   * - [AC-US-ACCOUNTS-BANK-001-10]
+   * - [AC-US-ACCOUNTS-BANK-003-03]
+   * - [AC-US-ACCOUNTS-BANK-003-06]
+   * - [AC-US-ACCOUNTS-BANK-003-07]
    */
   test(
     'funds native and ERC-20 balances, enforces deposit rules, and exposes complete history controls',
-    { tag: ['@US-BANK-001', '@US-BANK-003'] },
+    { tag: ['@US-ACCOUNTS-BANK-001', '@US-ACCOUNTS-BANK-003'] },
     async ({ page }) => {
       // A raw ERC-20 transfer without a Bank event must still appear once in history.
       await sendToken(fixture.usdc, fixture.bank, '3')
@@ -140,12 +140,12 @@ test.describe('Bank Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-BANK-002-12]
-   * - [AC-US-BANK-002-13]
+   * - [AC-US-ACCOUNTS-BANK-002-12]
+   * - [AC-US-ACCOUNTS-BANK-002-13]
    */
   test(
     'preserves Bank balances on a failed or rejected transfer',
-    { tag: '@US-BANK-002' },
+    { tag: '@US-ACCOUNTS-BANK-002' },
     async ({ page }) => {
       await sendToken(fixture.usdc, fixture.bank, '5')
       await openBankAccount(page, fixture)
@@ -173,12 +173,12 @@ test.describe('Bank Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-BANK-002-02]
-   * - [AC-US-BANK-002-05]
+   * - [AC-US-ACCOUNTS-BANK-002-02]
+   * - [AC-US-ACCOUNTS-BANK-002-05]
    */
   test(
     'submits a Bank transfer as a Board action without moving funds immediately',
-    { tag: '@US-BANK-002' },
+    { tag: '@US-ACCOUNTS-BANK-002' },
     async ({ page }) => {
       await sendToken(fixture.usdc, fixture.bank, '8')
       await transferBankOwnership(fixture.bank, fixture.board)
@@ -204,13 +204,13 @@ test.describe('Bank Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-BANK-003-03]
-   * - [AC-US-BANK-003-04]
-   * - [AC-US-BANK-003-07]
+   * - [AC-US-ACCOUNTS-BANK-003-03]
+   * - [AC-US-ACCOUNTS-BANK-003-04]
+   * - [AC-US-ACCOUNTS-BANK-003-07]
    */
   test(
     'lets a non-owner member fund and inspect the Bank but not transfer or cash out',
-    { tag: ['@US-BANK-001', '@US-BANK-003'] },
+    { tag: ['@US-ACCOUNTS-BANK-001', '@US-ACCOUNTS-BANK-003'] },
     async ({ page }) => {
       await exerciseMemberBankAccess(page, fixture)
     }
@@ -218,7 +218,7 @@ test.describe('Bank Account', { tag: ['@browser', '@mocked'] }, () => {
 
   test(
     'keeps the Bank history usable when RPC log reads fail',
-    { tag: '@US-BANK-003' },
+    { tag: '@US-ACCOUNTS-BANK-003' },
     async ({ page }) => {
       await page.route(E2E_RPC_ROUTE, failLogReads)
       await openBankAccount(page, fixture)
@@ -232,20 +232,20 @@ test.describe('Bank Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-BANK-004-06]
-   * - [AC-US-BANK-004-07]
+   * - [AC-US-ACCOUNTS-BANK-004-06]
+   * - [AC-US-ACCOUNTS-BANK-004-07]
    */
   test(
     'stops a rejected cash-out, resumes it, and drains source accounts through the Bank',
-    { tag: '@US-BANK-004' },
+    { tag: '@US-ACCOUNTS-BANK-004' },
     async ({ page }) => {
       await exerciseCashOutRecovery(page, fixture)
     }
   )
 
   test(
-    '[AC-US-BANK-004-08] disables an unfunded cash-out run',
-    { tag: '@US-BANK-004' },
+    '[AC-US-ACCOUNTS-BANK-004-08] disables an unfunded cash-out run',
+    { tag: '@US-ACCOUNTS-BANK-004' },
     async ({ page }) => {
       await signInAndOpenTeam(page, fixture)
       await expect(page.locator('[data-test="cash-out-all-button"]')).toBeDisabled({
@@ -256,13 +256,13 @@ test.describe('Bank Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-BANK-001-08]
-   * - [AC-US-BANK-002-11]
-   * - [AC-US-BANK-004-03]
+   * - [AC-US-ACCOUNTS-BANK-001-08]
+   * - [AC-US-ACCOUNTS-BANK-002-11]
+   * - [AC-US-ACCOUNTS-BANK-004-03]
    */
   test(
     'blocks funding, transfers, and cash-out for an archived team',
-    { tag: ['@US-BANK-001', '@US-BANK-002', '@US-BANK-004'] },
+    { tag: ['@US-ACCOUNTS-BANK-001', '@US-ACCOUNTS-BANK-002', '@US-ACCOUNTS-BANK-004'] },
     async ({ page }) => {
       await sendToken(fixture.usdc, fixture.bank, '1')
       await signInAndOpenTeam(page, fixture, { archived: true })

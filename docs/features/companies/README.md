@@ -23,7 +23,7 @@ These acceptance criteria follow the
 - Initial **Officer-contract setup** is separate from company creation. The owner supplies the SHER name and symbol, deploys the Officer
   suite, and registers the resulting Officer generation with the company.
 - The owner may defer Officer setup or Safe setup. Safe deployment and import are documented by
-  [US-SAFE-001](../accounts/README.md#us-safe-001-set-up-and-manage-the-company-safes).
+  [US-ACCOUNTS-SAFE-001](../accounts/README.md#us-accounts-safe-001-set-up-and-manage-the-company-safes).
 - The Company workspace's **Treasury Overview** includes the default Safe's Gateway fiat total, including its other valued token holdings.
   All account contributions use the selected display currency, which defaults to USD. The Safe contribution shares its cached balance query
   and refresh rules with Safe Account. It keeps the numeric display and counts the provider's valued total even when another returned token

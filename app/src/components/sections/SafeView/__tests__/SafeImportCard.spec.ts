@@ -37,7 +37,7 @@ function mountCard(props: Partial<{ teamId: number; teamOwnerAddress: string }> 
   })
 }
 
-describe('[US-SAFE-001] SafeImportCard', () => {
+describe('[US-ACCOUNTS-SAFE-001] SafeImportCard', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockInspection.data.value = undefined
@@ -165,7 +165,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
       }
     })
 
-    it('[AC-US-SAFE-001-13] says the pasted address is already the default Safe and blocks inspect and import', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-13] says the pasted address is already the default Safe and blocks inspect and import', async () => {
       const wrapper = mountCard()
       await wrapper.find('[data-test="safe-import-address-input"]').setValue(DEFAULT_SAFE)
 
@@ -178,7 +178,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
       ).toBeDefined()
     })
 
-    it('[AC-US-SAFE-001-13] points a Safe from the history to its Enable or Default action instead of importing it', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-13] points a Safe from the history to its Enable or Default action instead of importing it', async () => {
       const wrapper = mountCard()
       await wrapper.find('[data-test="safe-import-address-input"]').setValue(REMOVED_SAFE)
 
@@ -188,7 +188,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
       expect(wrapper.find('[data-test="inspect-safe-button"]').attributes('disabled')).toBeDefined()
     })
 
-    it('[AC-US-SAFE-001-13] does not check the Safes of another team, such as the one left for the setup flow', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-13] does not check the Safes of another team, such as the one left for the setup flow', async () => {
       const wrapper = mountCard({ teamId: Number(mockTeamData.id) + 1 })
       await wrapper.find('[data-test="safe-import-address-input"]').setValue(DEFAULT_SAFE)
 
@@ -199,7 +199,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
     })
   })
 
-  it('[AC-US-SAFE-001-13] shows the backend reason when the import is refused', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-13] shows the backend reason when the import is refused', () => {
     mockCreateContract.error.value = Object.assign(
       new Error('Request failed with status code 409'),
       {

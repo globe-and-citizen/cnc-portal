@@ -8,10 +8,11 @@
 
 ## Purpose
 
-A **module** groups related product capabilities and owns their shared product model. A **feature** is an observable capability that lets an
-actor achieve a distinct outcome. A feature uses a `FEAT-*` identifier. Its default user story has a distinct `US-*` identifier and the same
-title; its `AC-US-*` criteria define independently verifiable outcomes. One feature can contain multiple stories. A module can contain
-several features. Reference stories link behaviour owned elsewhere and do not create a duplicate feature contract.
+A **module** groups related product capabilities and owns their shared product model. An optional **submodule** groups related features
+within that module when it makes the functional boundaries clearer. A **feature** is an observable capability that lets an actor achieve a
+distinct outcome. A feature uses a `FEAT-*` identifier. Its default user story has a distinct `US-*` identifier and the same title; its
+`AC-US-*` criteria define independently verifiable outcomes. One feature can contain multiple stories. A module can contain several
+features. Reference stories link behaviour owned elsewhere and do not create a duplicate feature contract.
 
 A module README owns its stories, criteria, coverage and review evidence. It is not an implementation manual or delivery history. Code and
 tests are executable evidence; issues, pull requests and Git preserve active work and history.
@@ -70,8 +71,8 @@ copying criteria. A shared component or contract method alone does not merge dis
 can prove criteria in its initiating and receiving stories without being executed twice. A reporting projection should identify the same
 source operation across feeds so that it does not create duplicate accounting entries.
 
-For a Bank transfer to Expense or Payroll, `US-BANK-002` owns the transfer and its fee. The destination funding story owns the account
-balance and spendability. A direct wallet deposit has no Bank initiation story, so the destination funding story owns that path. The
+For a Bank transfer to Expense or Payroll, `US-ACCOUNTS-BANK-002` owns the transfer and its fee. The destination funding story owns the
+account balance and spendability. A direct wallet deposit has no Bank initiation story, so the destination funding story owns that path. The
 [internal-transfer UC scenarios](../features/accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) record
 these links as a concrete example, with reciprocal references in each participating story.
 
@@ -82,7 +83,8 @@ these links as a concrete example, with reciprocal references in each participat
 - Treat `docs/features/README.md` and `docs/features/backoffice/README.md` as catalogue and navigation entry points, not as substitutes for
   module READMEs.
 - Name the canonical entry point `README.md` with this exact casing.
-- Keep the whole product journey in that README rather than splitting user stories by application layer.
+- Keep the whole product journey in that README rather than splitting user stories by application layer. Functional submodules organize
+  features within the module; they do not require separate directories or documents.
 - Add focused sibling documents only when a rule, API, or operational flow would make the README difficult to review.
 - Link focused documents from the relevant story; do not repeat their detailed content.
 - Link shared architectural behaviour to its implementation owner; do not copy components, invariants, or runtime failure paths into the
@@ -257,8 +259,8 @@ Summarize the module's features and reference stories before the detailed storie
 
 Use stable IDs. Do not reuse or silently renumber an ID after it has been referenced by code, tests, issues, or documentation.
 
-List the status overview rows and detailed `### US-...` sections in ascending stable user-story-ID order. A lifecycle can show the actual
-journey and its branches, but it must not change that documentation order.
+List the status overview rows and detailed user-story sections in the same ascending stable user-story-ID order, including stories nested
+under submodules. A lifecycle can show the actual journey and its branches, but it must not change that documentation order.
 
 The module status overview is the authoritative delivery-state record for each story; the catalogue mirrors it for navigation. It records
 implementation and human-validation progress, not planning priority or estimation. Detailed stories do not repeat their status after the
@@ -355,16 +357,27 @@ outcome, then name every owning layer and the boundary risk explicitly.
 
 ### 5. Features and User Stories
 
-Within a module, use a level-two `FEAT-<MODULE>-<three-digit-number>` heading for each feature. Nest its default story under a level-three
-`US-*` heading with the same title, then its journey, acceptance criteria and evidence. Additional distinct actor goals may use additional
+A module can group related features into optional functional submodules. Add a submodule when it clarifies a meaningful product boundary,
+not solely to impose another level. Provide a short navigation table linking each submodule and its features before the detailed stories.
+Keep the product model, status and coverage overviews at module level, and keep one canonical owner for each feature.
+
+For a feature directly under a module, use a level-two `FEAT-<MODULE>-<three-digit-number>` heading and nest its default story under a
+level-three `US-*` heading. For a feature in a submodule, use a level-two `Submodule: <name>` heading, a level-three
+`FEAT-<MODULE>-<SUBMODULE>-<three-digit-number>` heading and a level-four `US-*` heading. Nest the story's acceptance criteria and coverage
+one level below that story. Use the same title for the feature and its default story. Additional distinct actor goals may use additional
 stories under the same feature. List reference-only stories separately and link to the owning feature rather than duplicating criteria. A
 historical story may still require product review before its feature boundary is final.
 
-For new identifiers, use `US-<MODULE>-<FEATURE>` for a single story and `AC-US-<MODULE>-<FEATURE>-<CRITERION>` for its criteria. When adding
-a second story, migrate the first story and its criteria to numbered story suffixes, map old to new IDs, update known references and
-anchors, and retain unmigrated requirements. Keep existing CNC story and criterion IDs unless such a migration is necessary. Existing
-prefixes and shorter legacy numbers remain valid; for example `US-EL-01` remains under `FEAT-EL-001`. Accounts retains the existing BANK,
-EXP and SAFE prefixes. Never infer product scope or acceptance from an identifier change.
+For a feature in a submodule, derive its single story and acceptance criteria from the complete feature root: for example,
+`FEAT-ACCOUNTS-BANK-001`, `US-ACCOUNTS-BANK-001`, and `AC-US-ACCOUNTS-BANK-001-01`. Without a submodule, use `FEAT-<MODULE>-<FEATURE>`,
+`US-<MODULE>-<FEATURE>`, and `AC-US-<MODULE>-<FEATURE>-<CRITERION>`. Use a three-digit feature number, unique within the complete module and
+submodule prefix, and preserve assigned numbers when regrouping features.
+
+When adding a second story, migrate the first story and its criteria to numbered story suffixes, update known references and anchors, and
+retain unmigrated requirements. When an approved change moves a feature into a submodule, update its derived story and criterion IDs and
+known consumers, including catalogue entries, links, tests and traceability references; check for collisions and report unverifiable
+consumers. Keep existing CNC IDs otherwise. Existing prefixes and shorter legacy numbers remain valid for modules not migrated; for example
+`US-EL-01` remains under `FEAT-EL-001`. Never infer product scope or acceptance from an identifier change.
 
 Put each part of the user-story sentence on its own source line and rendered line.
 
@@ -400,6 +413,34 @@ Put each part of the user-story sentence on its own source line and rendered lin
 - [ ] One observable boundary, invalid-input, unavailable-state, failure, or recovery outcome.
 
 **Dependencies:** US-FEATURE-000 or a named current capability
+```
+
+For a feature grouped in a submodule, use the deeper hierarchy below. The criteria categories use level-six headings:
+
+```markdown
+## Submodule: Bank
+
+### FEAT-ACCOUNTS-BANK-001: Fund the Bank
+
+#### US-ACCOUNTS-BANK-001: Fund the Bank
+
+##### Acceptance Criteria
+
+###### Happy Path
+
+- [ ] `AC-US-ACCOUNTS-BANK-001-01` One observable successful outcome.
+
+###### Business Rules
+
+- [ ] One independently verifiable authorization, limit, or domain rule.
+
+###### Edge & Error Cases
+
+- [ ] One observable boundary, invalid-input, unavailable-state, failure, or recovery outcome.
+
+##### Test Coverage
+
+Record the existing proof strategy and evidence for each criterion.
 ```
 
 `How It Works` is optional. Use it for a multi-step interaction, not to repeat the acceptance criteria.
@@ -570,8 +611,8 @@ This rule applies to every committed documentation file, not only feature README
 
 ## Change Process
 
-1. Establish the feature’s actor, outcome, product intent, intended scope and module. For a current-access claim, verify navigation, linked
-   routes, actions and access guards.
+1. Establish the feature’s actor, outcome, product intent, intended scope, module and optional functional submodule. For a current-access
+   claim, verify navigation, linked routes, actions and access guards.
 2. Inspect the current feature README, product entry points, business rules, tests, and linked contract behaviour.
 3. Define or update the lifecycle and stable story boundaries, then order the status overview and detailed stories by ascending stable ID.
 4. Write atomic and cohesive functional acceptance criteria under `Happy Path`, `Business Rules`, and `Edge & Error Cases`, including
@@ -586,7 +627,8 @@ This rule applies to every committed documentation file, not only feature README
 
 ## Review Checklist
 
-- [ ] The module README groups related features and describes their complete product outcomes.
+- [ ] The module README groups related features, identifies useful functional submodules, and describes complete product outcomes.
+- [ ] Feature, story and criterion IDs reflect their approved module and submodule roots; known consumers and anchors agree.
 - [ ] Current accessibility claims are supported by a user journey; planned scope and unresolved decisions are identified explicitly.
 - [ ] Scope, versions, actors, and system boundaries are explicit.
 - [ ] The lifecycle is internally coherent, while the status overview and detailed stories are ordered by ascending stable user-story ID.

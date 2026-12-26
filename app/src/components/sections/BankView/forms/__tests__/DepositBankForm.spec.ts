@@ -127,7 +127,7 @@ describe('DepositBankForm.vue', () => {
     expect(mockTransactionFunctions.mockMutateAsync).not.toHaveBeenCalled()
   })
 
-  it('[AC-US-BANK-001-01] handles native token deposits successfully and on failure', async () => {
+  it('[AC-US-ACCOUNTS-BANK-001-01] handles native token deposits successfully and on failure', async () => {
     const { invalidateQueries } = createQueryClient()
     const wrapper = createWrapper({ title: 'Deposit Bank Form' })
 
@@ -163,7 +163,7 @@ describe('DepositBankForm.vue', () => {
     expect(wrapper.text()).toContain('Approval')
   })
 
-  it('[AC-US-BANK-001-07] requests approval when allowance is insufficient', async () => {
+  it('[AC-US-ACCOUNTS-BANK-001-07] requests approval when allowance is insufficient', async () => {
     const { invalidateQueries } = createQueryClient()
     mockERC20Reads.allowance.data.value = 0n
     const wrapper = createWrapper()
@@ -182,7 +182,7 @@ describe('DepositBankForm.vue', () => {
     expect(wrapper.emitted('closeModal')).toBeTruthy()
   })
 
-  it('[AC-US-BANK-001-07] skips approval when allowance is sufficient', async () => {
+  it('[AC-US-ACCOUNTS-BANK-001-07] skips approval when allowance is sufficient', async () => {
     mockERC20Reads.allowance.data.value = 1000000n
     const wrapper = createWrapper()
 
@@ -223,7 +223,7 @@ describe('DepositBankForm.vue', () => {
     })
   })
 
-  it('[AC-US-BANK-001-05] rejects a token amount with more than six decimals', async () => {
+  it('[AC-US-ACCOUNTS-BANK-001-05] rejects a token amount with more than six decimals', async () => {
     const wrapper = createWrapper()
 
     await setTokenAmount(wrapper, '0.0000001', 'usdc')
@@ -268,7 +268,7 @@ describe('DepositBankForm.vue', () => {
       })
     })
 
-    it('[AC-US-BANK-001-11] adds the exact transfer fee once Add fee is checked', async () => {
+    it('[AC-US-ACCOUNTS-BANK-001-11] adds the exact transfer fee once Add fee is checked', async () => {
       const wrapper = createWrapper()
 
       await setTokenAmount(wrapper, '20', 'usdc')
@@ -313,7 +313,7 @@ describe('DepositBankForm.vue', () => {
       expect(mockBankWrites.deposit.mutateAsync).not.toHaveBeenCalled()
     })
 
-    it('[AC-US-BANK-001-12] sets Max so the amount plus its fee fits the balance exactly', async () => {
+    it('[AC-US-ACCOUNTS-BANK-001-12] sets Max so the amount plus its fee fits the balance exactly', async () => {
       const wrapper = createWrapper()
       await setTokenAmount(wrapper, '', 'usdc', false)
       await checkAddFee(wrapper)

@@ -13,7 +13,7 @@ const counts: SafeTransactionFilterCounts = {
   invalid: 1
 }
 
-describe('[US-SAFE-005] SafeTransactionStatusFilter', () => {
+describe('[US-ACCOUNTS-SAFE-005] SafeTransactionStatusFilter', () => {
   it('prioritizes transactions that need action by default', () => {
     const wrapper = mount(SafeTransactionStatusFilter, { props: { counts } })
 

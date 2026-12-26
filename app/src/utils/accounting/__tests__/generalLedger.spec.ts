@@ -162,7 +162,7 @@ describe('buildGeneralLedger — catalogue worked example', () => {
     expect(gl2.balanced).toBe(true)
   })
 
-  it('[AC-US-SAFE-001-20] splits each team Safe into its own numbered account', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-20] splits each team Safe into its own numbered account', () => {
     const safeLeg = (id: string, instance: string, amountUsd: number): JournalEntryDraft => ({
       id,
       timestamp: Number(id),

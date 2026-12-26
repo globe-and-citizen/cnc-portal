@@ -36,15 +36,15 @@ const feeCollector = deploymentManifest['FeeCollectorModule#FeeCollector']
 const bankFeeBps = 50n
 
 test.describe(
-  '[US-BANK-002/004/US-EXP-001/002/003/004] Integrated expense allowance',
+  '[US-ACCOUNTS-BANK-002/004/US-ACCOUNTS-EXP-001/002/003/004] Integrated expense allowance',
   {
     tag: [
-      '@US-BANK-002',
-      '@US-BANK-004',
-      '@US-EXP-001',
-      '@US-EXP-002',
-      '@US-EXP-003',
-      '@US-EXP-004',
+      '@US-ACCOUNTS-BANK-002',
+      '@US-ACCOUNTS-BANK-004',
+      '@US-ACCOUNTS-EXP-001',
+      '@US-ACCOUNTS-EXP-002',
+      '@US-ACCOUNTS-EXP-003',
+      '@US-ACCOUNTS-EXP-004',
       '@integrated'
     ]
   },
@@ -53,20 +53,20 @@ test.describe(
 
     /**
      * Covers:
-     * - [AC-US-EXP-001-01]
-     * - [AC-US-EXP-001-02]
-     * - [AC-US-EXP-001-03]
-     * - [AC-US-EXP-002-01]
-     * - [AC-US-EXP-002-02]
-     * - [AC-US-EXP-003-01]
-     * - [AC-US-EXP-003-02]
-     * - [AC-US-EXP-003-03]
-     * - [AC-US-EXP-003-05]
-     * - [AC-US-EXP-004-01]
-     * - [AC-US-EXP-004-02]
-     * - [AC-US-EXP-004-04]
-     * - [AC-US-BANK-002-10]
-     * - [AC-US-BANK-004-01]
+     * - [AC-US-ACCOUNTS-EXP-001-01]
+     * - [AC-US-ACCOUNTS-EXP-001-02]
+     * - [AC-US-ACCOUNTS-EXP-001-03]
+     * - [AC-US-ACCOUNTS-EXP-002-01]
+     * - [AC-US-ACCOUNTS-EXP-002-02]
+     * - [AC-US-ACCOUNTS-EXP-003-01]
+     * - [AC-US-ACCOUNTS-EXP-003-02]
+     * - [AC-US-ACCOUNTS-EXP-003-03]
+     * - [AC-US-ACCOUNTS-EXP-003-05]
+     * - [AC-US-ACCOUNTS-EXP-004-01]
+     * - [AC-US-ACCOUNTS-EXP-004-02]
+     * - [AC-US-ACCOUNTS-EXP-004-04]
+     * - [AC-US-ACCOUNTS-BANK-002-10]
+     * - [AC-US-ACCOUNTS-BANK-004-01]
      */
     test('grants, spends and controls one persisted allowance', async ({ walletPage, page }) => {
       const memberPage = await walletPage(E2E_MEMBER_PRIVATE_KEY)
