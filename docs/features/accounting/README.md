@@ -91,6 +91,41 @@ flowchart LR
     Statements --> Exports
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Company owner"]
+  subgraph module["Module use cases"]
+    uc0(["View the Accounting overview<br/>US-ACCT-001 · 🚧 In Progress"])
+    uc1(["Trace operations in the General Ledger<br/>US-ACCT-002 · 🧪 Validation"])
+    uc2(["Review financial statements<br/>US-ACCT-003 · 🧪 Validation"])
+    uc3(["Export accounting reports<br/>US-ACCT-004 · 🧪 Validation"])
+    uc4(["Review historical contract activity<br/>US-ACCT-005 · 🚧 In Progress"])
+    uc5(["Classify an external withdrawal<br/>US-ACCT-006 · 🧪 Validation"])
+    uc6(["Review direct treasury movements<br/>US-ACCT-007 · 🚧 In Progress"])
+    uc7(["Access synchronized company books<br/>US-ACCT-008 · 🚧 In Progress"])
+    uc8(["Investigate treasury balance differences<br/>US-ACCT-009 · 🚧 In Progress"])
+    uc9(["Classify direct external receipts<br/>US-ACCT-010 · 🚧 In Progress"])
+    uc10(["Annotate a transaction with a memo<br/>US-ACCT-011 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+  actor0 --- uc3
+  actor0 --- uc4
+  actor1 --- uc5
+  actor0 --- uc6
+  actor0 --- uc7
+  actor0 --- uc8
+  actor1 --- uc9
+  actor0 --- uc10
+```
+
 ## Status Overview
 
 | User Story                                                           | Feature                                  | Actor          | Status         | Intended Scope |

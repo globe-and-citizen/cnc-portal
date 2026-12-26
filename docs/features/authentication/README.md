@@ -40,6 +40,26 @@ flowchart TB
   role -->|No| denied[Show access denied]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Portal user"]
+  actor1["Platform administrator"]
+  actor2["Authenticated portal user"]
+  subgraph module["Module use cases"]
+    uc0(["Sign in to the client<br/>US-AUTH-001 · ✅ Done"])
+    uc1(["Sign in to the backoffice<br/>US-AUTH-002 · 🚧 In Progress"])
+    uc2(["Resume after a wallet network change<br/>US-AUTH-004 · ✅ Done"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor2 --- uc2
+```
+
 ## Status Overview
 
 | User Story                                                       | Feature                              | Actor                     | Status         | Intended Scope |

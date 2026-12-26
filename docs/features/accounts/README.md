@@ -70,6 +70,69 @@ flowchart LR
     Expense --> ReviewExpense[Review balances, approvals, and history]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Owner / Board member"]
+  actor2["Bank owner"]
+  actor3["Expense Account owner"]
+  actor4["Approved recipient"]
+  actor5["Company member / recipient"]
+  actor6["Account funder"]
+  actor7["Authorized treasury actor"]
+  actor8["Company owner"]
+  actor9["Safe owner"]
+  subgraph module["Module use cases"]
+    subgraph groupBANK["Bank"]
+      uc0(["Fund the Bank<br/>US-BANK-001 · 🧪 Validation"])
+      uc1(["Transfer Bank funds<br/>US-BANK-002 · 🧪 Validation"])
+      uc2(["Review the Bank position and history<br/>US-BANK-003 · 🚧 In Progress"])
+      uc3(["Cash out available treasury funds<br/>US-BANK-004 · 🧪 Validation"])
+    end
+    subgraph groupEXP["Expense Account"]
+      uc4(["Grant a signed spending approval<br/>US-EXP-001 · 🧪 Validation"])
+      uc5(["Spend from the Expense Account<br/>US-EXP-002 · 🚧 In Progress"])
+      uc6(["Deactivate or reactivate an approval<br/>US-EXP-003 · 🧪 Validation"])
+      uc7(["Review the Expense Account and its history<br/>US-EXP-004 · 🚧 In Progress"])
+      uc8(["Fund the Expense Account<br/>US-EXP-005 · 🚧 In Progress"])
+      uc9(["Return Expense Account funds to Bank<br/>US-EXP-006 · 🚧 In Progress"])
+    end
+    subgraph groupSAFE["Safe"]
+      uc10(["Set up and manage the company Safes<br/>US-SAFE-001 · 🧪 Validation"])
+      uc11(["Inspect Safe details<br/>US-SAFE-002 · 🚧 In Progress"])
+      uc12(["Manage Safe funds<br/>US-SAFE-003 · 🧪 Validation"])
+      uc13(["Manage Safe signers and threshold<br/>US-SAFE-004 · 🧪 Validation"])
+      uc14(["Review Safe transactions<br/>US-SAFE-005 · 🧪 Validation"])
+      uc15(["Approve and execute a Safe transaction<br/>US-SAFE-006 · 🧪 Validation"])
+      uc16(["Review the Safe swap P&amp;L<br/>US-SAFE-007 · 🧪 Validation"])
+      uc17(["Review the Safe swaps<br/>US-SAFE-008 · 🧪 Validation"])
+    end
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor0 --- uc2
+  actor2 --- uc3
+  actor3 --- uc4
+  actor4 --- uc5
+  actor3 --- uc6
+  actor5 --- uc7
+  actor6 --- uc8
+  actor7 --- uc9
+  actor8 --- uc10
+  actor0 --- uc11
+  actor9 --- uc12
+  actor9 --- uc13
+  actor0 --- uc14
+  actor9 --- uc15
+  actor0 --- uc16
+  actor0 --- uc17
+```
+
 ## Status Overview
 
 | User Story                                                           | Feature                                    | Actor                      | Status         | Intended Scope |

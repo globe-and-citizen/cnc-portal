@@ -59,6 +59,53 @@ unchecked.
 6. The member withdraws the signed claim on-chain.
 7. The portal reconciles the stored status with the current contract.
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company owner"]
+  actor1["Account funder"]
+  actor2["Company member"]
+  actor3["Claim owner"]
+  actor4["Cash Remuneration owner"]
+  actor5["Authorized treasury actor"]
+  subgraph module["Module use cases"]
+    uc0(["Set a Member&#x27;s Wage<br/>US-PAYROLL-001 · 🧪 Validation"])
+    uc1(["Pause or Resume a Member&#x27;s Wage<br/>US-PAYROLL-002 · 🧪 Validation"])
+    uc2(["Fund the Payroll Contract<br/>US-PAYROLL-003 · 🚧 In Progress"])
+    uc3(["Set Weekly Goals<br/>US-PAYROLL-004 · 🧪 Validation"])
+    uc4(["Submit a Daily Claim<br/>US-PAYROLL-005 · 🧪 Validation"])
+    uc5(["Edit a Daily Claim<br/>US-PAYROLL-006 · 🧪 Validation"])
+    uc6(["Delete a Daily Claim<br/>US-PAYROLL-007 · 🧪 Validation"])
+    uc7(["Sign a Completed Weekly Claim<br/>US-PAYROLL-008 · 🧪 Validation"])
+    uc8(["Disable or Re-enable a Signed Weekly Claim<br/>US-PAYROLL-009 · 🧪 Validation"])
+    uc9(["Withdraw an Approved Weekly Claim<br/>US-PAYROLL-010 · 🧪 Validation"])
+    uc10(["Reconcile Weekly Claims With the Chain<br/>US-PAYROLL-011 · 🧪 Validation"])
+    uc11(["Review Payroll History<br/>US-PAYROLL-012 · 🧪 Validation"])
+    uc12(["Review the Payroll Account Position<br/>US-PAYROLL-013 · 🚧 In Progress"])
+    uc13(["Return Payroll funds to Bank<br/>US-PAYROLL-014 · 🚧 In Progress"])
+    uc14(["Require Weekly Goals<br/>US-PAYROLL-015 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor1 --- uc2
+  actor2 --- uc3
+  actor2 --- uc4
+  actor3 --- uc5
+  actor3 --- uc6
+  actor4 --- uc7
+  actor4 --- uc8
+  actor3 --- uc9
+  actor2 --- uc10
+  actor2 --- uc11
+  actor2 --- uc12
+  actor5 --- uc13
+  actor0 --- uc14
+```
+
 ## Status Overview
 
 | User Story                                                                   | Feature                                    | Actor                     | Status         | Intended Scope |
