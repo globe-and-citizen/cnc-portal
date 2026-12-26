@@ -60,6 +60,38 @@ flowchart LR
     Open --> Delete[Owner permanently deletes workspace]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company creator"]
+  actor1["Company owner"]
+  actor2["Company member"]
+  subgraph module["Module use cases"]
+    uc0(["Create a company workspace<br/>US-COMPANIES-001 · ✅ Done"])
+    uc1(["Deploy the initial Officer contract suite<br/>US-COMPANIES-002 · ✅ Done"])
+    uc2(["Browse and open my companies<br/>US-COMPANIES-003 · ✅ Done"])
+    uc3(["Update company details<br/>US-COMPANIES-004 · ✅ Done"])
+    uc4(["Manage company members<br/>US-COMPANIES-005 · ✅ Done"])
+    uc5(["Archive or restore a company<br/>US-COMPANIES-006 · ✅ Done"])
+    uc6(["Control my company-list visibility<br/>US-COMPANIES-007 · ✅ Done"])
+    uc7(["Permanently delete a company<br/>US-COMPANIES-008 · ✅ Done"])
+    uc8(["Pin a company in my lists<br/>US-COMPANIES-009 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor2 --- uc2
+  actor1 --- uc3
+  actor1 --- uc4
+  actor1 --- uc5
+  actor2 --- uc6
+  actor1 --- uc7
+  actor2 --- uc8
+```
+
 ## Status Overview
 
 | User Story                                                                      | Feature                                   | Actor           | Status        | Intended Scope |

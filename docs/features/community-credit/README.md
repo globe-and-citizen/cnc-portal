@@ -44,6 +44,30 @@ stateDiagram-v2
 `Stalled` and `Repaid` are portal statuses derived from contract state, time, and repayment totals; the contract does not transition
 automatically when a deadline or maturity date passes.
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Company issuer"]
+  actor2["Current Bank owner"]
+  subgraph module["Module use cases"]
+    uc0(["Inspect the Credit Account<br/>US-CC-001 · 🚧 In Progress"])
+    uc1(["Publish a credit call<br/>US-CC-002 · 🚧 In Progress"])
+    uc2(["Lend to an open round<br/>US-CC-003 · 🚧 In Progress"])
+    uc3(["Resolve a stalled round<br/>US-CC-004 · 🧪 Validation"])
+    uc4(["Repay lenders<br/>US-CC-005 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor0 --- uc2
+  actor1 --- uc3
+  actor2 --- uc4
+```
+
 ## Status Overview
 
 | User Story                                         | Feature                    | Actor              | Status         | Intended Scope |

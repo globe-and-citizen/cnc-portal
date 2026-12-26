@@ -34,6 +34,26 @@ flowchart LR
     Refresh --> Activity
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Access administrator statistics<br/>US-STATS-001 · 🧪 Validation"])
+    uc1(["Review the platform overview and trends<br/>US-STATS-002 · 🚧 In Progress"])
+    uc2(["Explore category statistics<br/>US-STATS-003 · 🚧 In Progress"])
+    uc3(["Review recent platform activity<br/>US-STATS-004 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+  actor0 --- uc3
+```
+
 ## Status Overview
 
 | User Story                                                            | Feature                                 | Actor         | Status         | Intended Scope |

@@ -25,6 +25,33 @@ flowchart TB
   dashboard --> contracts[Contract operations]
 ```
 
+## Use-Case Overview
+
+The administrator participates in these areas; management of fee contracts also requires the relevant owner role. Detailed stories and their
+statuses remain in the module documents linked below.
+
+```mermaid
+flowchart LR
+  admin["Platform administrator"]
+  owner["FeeCollector owner"]
+  subgraph backoffice["Backoffice use cases"]
+    stats(["Review platform statistics"])
+    companies(["Inspect companies"])
+    inspectfees(["Inspect fee deployments"])
+    managefees(["Manage fees and collected funds"])
+    accounting(["Review Polymarket accounting"])
+    restrictions(["Manage feature restrictions"])
+    operations(["Inspect and synchronize contract records"])
+  end
+  admin --- stats
+  admin --- companies
+  admin --- inspectfees
+  admin --- accounting
+  admin --- restrictions
+  admin --- operations
+  owner --- managefees
+```
+
 ## Current Capabilities
 
 | Capability              | User-visible outcome                                                                             | Routes                                      | Documentation                                          |

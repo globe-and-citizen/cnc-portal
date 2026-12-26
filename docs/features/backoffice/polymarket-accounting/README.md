@@ -49,6 +49,28 @@ flowchart LR
     Summary --> Positions[Inspect positions]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Platform administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Access and select a public wallet<br/>US-POLY-ACCOUNTING-001 · 🚧 In Progress"])
+    uc1(["Reconstruct and reconcile a wallet summary<br/>US-POLY-ACCOUNTING-002 · 🚧 In Progress"])
+    uc2(["Review reconstructed financial statements<br/>US-POLY-ACCOUNTING-003 · 🧪 Validation"])
+    uc3(["Investigate and export the activity ledger<br/>US-POLY-ACCOUNTING-004 · 🧪 Validation"])
+    uc4(["Inspect Polymarket positions<br/>US-POLY-ACCOUNTING-005 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+  actor0 --- uc3
+  actor0 --- uc4
+```
+
 ## Status Overview
 
 | User Story                                                                                   | Feature                                    | Actor                  | Status         | Intended Scope |

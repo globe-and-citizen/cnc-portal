@@ -62,6 +62,43 @@ flowchart LR
     Settle --> Dividend
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Bank owner / Board member"]
+  actor2["Investor owner with minter role"]
+  actor3["Safe Deposit Router owner"]
+  actor4["Shareholder"]
+  actor5["Investor owner"]
+  actor6["Company owner"]
+  actor7["Investor administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Invest in the Safe and receive SHER<br/>US-SHER-001 · 🧪 Validation"])
+    uc1(["Distribute dividends to shareholders<br/>US-SHER-002 · 🧪 Validation"])
+    uc2(["Review shareholder position and activity<br/>US-SHER-003 · 🚧 In Progress"])
+    uc3(["Issue SHER to a shareholder<br/>US-SHER-004 · 🚧 In Progress"])
+    uc4(["Configure shareholder investment<br/>US-SHER-005 · 🧪 Validation"])
+    uc5(["Claim a migrated shareholding<br/>US-SHER-006 · 🧪 Validation"])
+    uc6(["Settle and close a shareholder migration<br/>US-SHER-007 · 🧪 Validation"])
+    uc7(["Start a shareholder migration<br/>US-SHER-008 · 🔗 Reference"])
+    uc8(["Manage Investor permissions<br/>US-SHER-009 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor0 --- uc2
+  actor2 --- uc3
+  actor3 --- uc4
+  actor4 --- uc5
+  actor5 --- uc6
+  actor6 --- uc7
+  actor7 --- uc8
+```
+
 ## Status Overview
 
 | User Story                                                           | Feature                                  | Actor                           | Status         | Intended Scope |

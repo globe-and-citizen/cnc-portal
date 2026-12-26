@@ -48,6 +48,31 @@ flowchart LR
     History --> Previous[Review previous Officer generations]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Owner / Board member"]
+  actor2["Authorized company member"]
+  actor3["Company owner"]
+  subgraph module["Module use cases"]
+    uc0(["Review the current contract suite<br/>US-CONTRACT-001 · 🚧 In Progress"])
+    uc1(["Manage current contract operations<br/>US-CONTRACT-002 · 🧪 Validation"])
+    uc2(["Manage advertising campaigns<br/>US-CONTRACT-003 · 🚧 In Progress"])
+    uc3(["Review deployment history<br/>US-CONTRACT-004 · 🚧 In Progress"])
+    uc4(["Redeploy an Officer generation<br/>US-CONTRACT-005 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor2 --- uc2
+  actor0 --- uc3
+  actor3 --- uc4
+```
+
 ## Status Overview
 
 | User Story                                                             | Feature                            | Actor                     | Status         | Intended Scope |
