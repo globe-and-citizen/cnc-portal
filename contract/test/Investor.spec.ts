@@ -383,6 +383,131 @@ describe('Investor — Merkle-pull migration', () => {
     })
   })
 
+  describe('undeliverable dividends', () => {
+    const Mode = { Accept: 0, Reject: 1, BurnGas: 2, ReturnBomb: 3, Reenter: 4 }
+    const NATIVE = '0x0000000000000000000000000000000000000000'
+
+    async function deployRecipient(mode: number) {
+      const recipient = await ethers.deployContract('MockDividendRecipient')
+      await recipient.setMode(mode)
+      return { recipient, address: await recipient.getAddress() }
+    }
+
+    for (const mode of ['Reject', 'BurnGas', 'ReturnBomb'] as const) {
+      it(`pays everyone else when a recipient fails with ${mode}`, async () => {
+        const { address } = await deployRecipient(Mode[mode])
+        await investor.individualMint(address, 1n)
+        await investor.individualMint(addr1.address, 3n)
+
+        const round = investor.connect(bankSigner).distributeNativeDividends(100n, { value: 100n })
+        await expect(round).to.changeEtherBalance(ethers, addr1, 75n)
+        await expect(round)
+          .to.emit(investor, 'DividendPaymentFailed')
+          .withArgs(address, NATIVE, 25n, 'Transfer failed')
+        await expect(round)
+          .to.emit(investor, 'DividendDistributed')
+          .withArgs(bankSigner.address, NATIVE, 100n, 2n)
+        expect(await investor.getUnpaidDividend(NATIVE, address)).to.equal(25n)
+      })
+    }
+
+    it('keeps a round affordable with many hostile recipients', async () => {
+      const holders = []
+      for (let i = 0; i < 40; i++) {
+        const { address } = await deployRecipient(i % 2 ? Mode.BurnGas : Mode.ReturnBomb)
+        holders.push({ shareholder: address, amount: 1n })
+      }
+      await investor.distributeMint([...holders, { shareholder: addr1.address, amount: 40n }])
+
+      const tx = await investor
+        .connect(bankSigner)
+        .distributeNativeDividends(80n, { value: 80n, gasLimit: 5_000_000n })
+      await expect(tx).to.changeEtherBalance(ethers, addr1, 40n)
+    })
+
+    it('credits the last shareholder with the rounding remainder', async () => {
+      const { address } = await deployRecipient(Mode.Reject)
+      await investor.individualMint(addr1.address, 2n)
+      await investor.individualMint(address, 1n)
+      await investor.connect(bankSigner).distributeNativeDividends(100n, { value: 100n })
+      expect(await investor.getUnpaidDividend(NATIVE, address)).to.equal(34n)
+    })
+
+    it('lets the shareholder claim the accumulated amount once', async () => {
+      const { recipient, address } = await deployRecipient(Mode.Reject)
+      const investorAddress = await investor.getAddress()
+      await investor.individualMint(address, 1n)
+      await investor.connect(bankSigner).distributeNativeDividends(10n, { value: 10n })
+      await investor.connect(bankSigner).distributeNativeDividends(5n, { value: 5n })
+
+      await expect(recipient.claim(investorAddress, NATIVE))
+        .to.be.revertedWithCustomError(investor, 'Investor__NativeTransferFailed')
+        .withArgs(address)
+      expect(await investor.getUnpaidDividend(NATIVE, address)).to.equal(15n)
+
+      await recipient.setMode(Mode.Accept)
+      await expect(recipient.claim(investorAddress, NATIVE))
+        .to.emit(investor, 'DividendPaid')
+        .withArgs(address, NATIVE, 15n)
+      expect(await ethers.provider.getBalance(address)).to.equal(15n)
+      expect(await ethers.provider.getBalance(investorAddress)).to.equal(0n)
+      await expect(recipient.claim(investorAddress, NATIVE)).to.be.revertedWithCustomError(
+        investor,
+        'Investor__ZeroAmount'
+      )
+    })
+
+    it('blocks a reentrant claim', async () => {
+      const { recipient, address } = await deployRecipient(Mode.Reject)
+      await investor.individualMint(address, 1n)
+      await investor.connect(bankSigner).distributeNativeDividends(10n, { value: 10n })
+      await recipient.setMode(Mode.Reenter)
+      await expect(
+        recipient.claim(await investor.getAddress(), NATIVE)
+      ).to.be.revertedWithCustomError(investor, 'Investor__NativeTransferFailed')
+      expect(await investor.getUnpaidDividend(NATIVE, address)).to.equal(10n)
+    })
+
+    it('rejects claims from anyone without a credit, and while paused', async () => {
+      const { recipient, address } = await deployRecipient(Mode.Reject)
+      await investor.individualMint(address, 1n)
+      await investor.connect(bankSigner).distributeNativeDividends(10n, { value: 10n })
+      await expect(
+        investor.connect(addr2).claimUnpaidDividend(NATIVE)
+      ).to.be.revertedWithCustomError(investor, 'Investor__ZeroAmount')
+      await recipient.setMode(Mode.Accept)
+      await investor.pause()
+      await expect(
+        recipient.claim(await investor.getAddress(), NATIVE)
+      ).to.be.revertedWithCustomError(investor, 'EnforcedPause')
+    })
+
+    it('credits a blocklisted token holder and reserves the money from later rounds', async () => {
+      const token = await ethers.deployContract('MockBlocklistERC20')
+      const tokenAddress = await token.getAddress()
+      const investorAddress = await investor.getAddress()
+      const fromBank = investor.connect(bankSigner)
+      await investor.individualMint(addr1.address, 1n)
+      await investor.individualMint(addr2.address, 1n)
+      await token.setBlocked(addr1.address, true)
+
+      await token.mint(investorAddress, 10n)
+      await expect(fromBank.distributeTokenDividends(tokenAddress, 10n))
+        .to.emit(investor, 'DividendPaymentFailed')
+        .withArgs(addr1.address, tokenAddress, 5n, 'Transfer failed')
+      expect(await token.balanceOf(addr2.address)).to.equal(5n)
+
+      await expect(fromBank.distributeTokenDividends(tokenAddress, 5n))
+        .to.be.revertedWithCustomError(investor, 'Investor__InsufficientFundedTokenBalance')
+        .withArgs(tokenAddress, 10n, 5n)
+
+      await token.setBlocked(addr1.address, false)
+      await investor.connect(addr1).claimUnpaidDividend(tokenAddress)
+      expect(await token.balanceOf(addr1.address)).to.equal(5n)
+      expect(await token.balanceOf(investorAddress)).to.equal(0n)
+    })
+  })
+
   describe('pausable transfers', () => {
     it('blocks transfers while paused', async () => {
       await investor.setMigrationRoot(tree.root)

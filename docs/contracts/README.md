@@ -69,7 +69,9 @@ InvestorV1.
 - Accept ETH via `receive()` and ERC20 via `depositToken()`
 - Transfer ETH/ERC20 to recipients; protocol fee (basis points) deducted and sent to FeeCollector
 - ERC20 fee only charged for tokens supported by FeeCollector
-- **Push-based dividend distribution** — no claim pattern; funds transfer directly to shareholders in the same transaction
+- **Push-based dividend distribution** — funds transfer directly to shareholders in the same transaction. If one payment fails,
+  [Investor](./features/investor/README.md#operational-rules) `2.1.0` keeps that amount for the shareholder to claim; InvestorV1 reverts the
+  whole distribution
 - Resolves InvestorV1 address dynamically via Officer (no stored investor address)
 - Pausable and reentrancy-protected
 

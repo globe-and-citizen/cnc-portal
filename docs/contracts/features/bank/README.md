@@ -1,7 +1,7 @@
 # Contract: Bank
 
 **Epic Goal:** Hold team treasury funds and distribute dividends proportionally to all shareholders. **Contract File:** `contracts/Bank.sol`
-**Upgradeable:** Yes (Beacon) **Last updated:** 2026-09-12
+**Upgradeable:** Yes (Beacon) **Last updated:** 2026-12-22
 
 ---
 
@@ -28,7 +28,8 @@
   `getTokenBalance`
 - **Access roles:** `onlyOwner` for transfers and dividend distribution
 - **Dependencies:** Officer (dynamic resolution of InvestorV1 and FeeCollector addresses), InvestorV1 (push-based dividend execution)
-- **Pattern:** Push-based dividends — funds go directly to shareholders in the same transaction; no claim pattern
+- **Pattern:** Push-based dividends — funds go directly to shareholders in the same transaction. If one payment fails, Investor `2.1.0`
+  keeps that amount for the shareholder to [claim](../investor/README.md#operational-rules); InvestorV1 reverts the whole distribution
 - **Reference namespace:** `CT-BANK-*` identifies contract capabilities. The canonical portal user stories use `US-BANK-*` in
   [Accounts](../../../features/accounts/README.md). Legacy references to this document's former `US-BANK-001..007` identifiers map by the
   same numeric suffix to `CT-BANK-001..007`.
