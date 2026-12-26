@@ -43,6 +43,24 @@ flowchart LR
     Persist --> Report[Review update report]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Platform administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Inspect the contract deployment registry<br/>US-CONTRACT-OPS-001 · 🧪 Validation"])
+    uc1(["Audit stored Officer-version metadata<br/>US-CONTRACT-OPS-002 · 🚧 In Progress"])
+    uc2(["Synchronize Officer-version metadata<br/>US-CONTRACT-OPS-003 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+```
+
 ## Status Overview
 
 | User Story                                                                           | Feature                                  | Actor                  | Status         | Intended Scope |

@@ -41,6 +41,24 @@ flowchart LR
     Refresh --> List
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Platform administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Access and inspect platform companies<br/>US-TEAM-OPS-001 · ✅ Done"])
+    uc1(["Inspect a company profile<br/>US-TEAM-OPS-002 · ✅ Done"])
+    uc2(["Investigate Officer contracts and balances<br/>US-TEAM-OPS-003 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+```
+
 ## Status Overview
 
 | User Story                                                                     | Feature                                    | Actor                  | Status         | Intended Scope |

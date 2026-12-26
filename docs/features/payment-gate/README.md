@@ -36,6 +36,29 @@ unchecked.
 4. The widget reports the outcome — success or failure, with the facture ID — to the merchant's page through the `onStatus` callback.
 5. Confirmed payments become visible on the merchant's History page, read directly from their Bank contract.
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Merchant"]
+  actor1["Layer8 customer"]
+  subgraph module["Module use cases"]
+    uc0(["Configure the Widget&#x27;s Accepted Token<br/>US-PAYGATE-001 · 🧪 Validation"])
+    uc1(["Embed the Widget on the Merchant&#x27;s Page<br/>US-PAYGATE-002 · 🧪 Validation"])
+    uc2(["Pay Through the Widget<br/>US-PAYGATE-003 · 🚧 In Progress"])
+    uc3(["Review Payment History<br/>US-PAYGATE-004 · 🧪 Validation"])
+    uc4(["Recall a Payment&#x27;s Status by Facture ID<br/>US-PAYGATE-005 · 📝 Draft"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor1 --- uc2
+  actor0 --- uc3
+  actor0 --- uc4
+```
+
 ## Status Overview
 
 | User Story                                                               | Feature                                 | Actor           | Status         | Intended Scope |

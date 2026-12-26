@@ -11,29 +11,58 @@ API, contract, or standalone route does not make something a product feature.
 Documentation coverage is recorded separately from product access. A missing or legacy document does not mean that the corresponding product
 surface is absent, and a document does not prove that the feature has passed human review.
 
+## System Use-Case Overview
+
+This overview groups documented user goals by product area. A connection indicates participation, not unrestricted permission for every
+story. Open each module below for the actors, story statuses and acceptance criteria. It does not establish current access or acceptance.
+
 ```mermaid
 flowchart LR
-  user[Authenticated portal user] --> app[Client app]
-  admin[Platform administrator] --> backoffice[Backoffice dashboard]
-
-  app --> companies[Companies and workspace]
-  app --> profile[Profile]
-  app --> accounts[Accounts]
-  app --> payroll[Payroll]
-  app --> credit[Community Credit]
-  app --> accounting[Accounting]
-  app --> contracts[Contract Management]
-  app --> shareholderManagement[Shareholder Management]
-  app --> governance[Governance]
-  app --> vesting[Vesting]
-  app --> paymentGate[Payment Gate]
-
-  backoffice --> overview[Overview and statistics]
-  backoffice --> companies[Companies operations]
-  backoffice --> fees[Micropayments]
-  backoffice --> polymarket[Polymarket accounting]
-  backoffice --> restrictions[Feature restrictions]
-  backoffice --> contractOps[Contract operations]
+  user["Portal user"]
+  customer["Merchant customer"]
+  admin["Platform administrator"]
+  subgraph product["CNC Portal and CNC Pay"]
+    subgraph client["Client"]
+      auth(["Sign in and manage profile"])
+      company(["Manage companies and members"])
+      account(["Manage accounts and treasury"])
+      payroll(["Manage payroll"])
+      credit(["Manage Community Credit"])
+      accounting(["Review company accounting"])
+      contracts(["Manage company contracts"])
+      shareholders(["Manage shareholding and investments"])
+      election(["Organize elections and vote"])
+      vesting(["Manage vesting"])
+      payment(["Configure and review payments"])
+      pay(["Pay through CNC Pay"])
+    end
+    subgraph backoffice["Backoffice"]
+      stats(["Review platform statistics"])
+      companies(["Inspect companies"])
+      fees(["Inspect and manage fees"])
+      poly(["Review Polymarket accounting"])
+      restrictions(["Manage feature restrictions"])
+      operations(["Inspect contract operations"])
+    end
+  end
+  user --- auth
+  user --- company
+  user --- account
+  user --- payroll
+  user --- credit
+  user --- accounting
+  user --- contracts
+  user --- shareholders
+  user --- election
+  user --- vesting
+  user --- payment
+  customer --- pay
+  admin --- stats
+  admin --- companies
+  admin --- fees
+  admin --- poly
+  admin --- restrictions
+  admin --- operations
 ```
 
 <a id="client-features"></a>

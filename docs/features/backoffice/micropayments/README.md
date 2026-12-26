@@ -45,6 +45,35 @@ flowchart LR
     Legacy --> Inspect
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Platform administrator"]
+  actor1["FeeCollector owner"]
+  subgraph module["Module use cases"]
+    uc0(["Inspect FeeCollector deployments<br/>US-MICROPAYMENTS-001 · 🚧 In Progress"])
+    uc1(["Configure V1 FeeCollector fees<br/>US-MICROPAYMENTS-002 · 🧪 Validation"])
+    uc2(["Manage V1 FeeCollector token support<br/>US-MICROPAYMENTS-003 · 🚧 In Progress"])
+    uc3(["Set the V1 FeeCollector fee beneficiary<br/>US-MICROPAYMENTS-004 · 🧪 Validation"])
+    uc4(["Transfer V1 FeeCollector ownership<br/>US-MICROPAYMENTS-005 · 🧪 Validation"])
+    uc5(["Withdraw V1 FeeCollector funds<br/>US-MICROPAYMENTS-006 · 🧪 Validation"])
+    uc6(["Manage a legacy FeeCollector deployment<br/>US-MICROPAYMENTS-007 · 🧪 Validation"])
+    uc7(["Manage the V2 FeeCollector<br/>US-MICROPAYMENTS-008 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor1 --- uc2
+  actor1 --- uc3
+  actor1 --- uc4
+  actor1 --- uc5
+  actor1 --- uc6
+  actor1 --- uc7
+```
+
 ## Status Overview
 
 | User Story                                                                            | Feature                                 | Actor                  | Status         | Intended Scope |

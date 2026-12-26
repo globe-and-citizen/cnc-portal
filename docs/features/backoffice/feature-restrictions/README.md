@@ -28,6 +28,24 @@ flowchart LR
   detail --> delete[Delete restriction and overrides]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Platform administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Manage global restrictions<br/>US-FLAG-001 · 🧪 Validation"])
+    uc1(["Manage company overrides<br/>US-FLAG-002 · 🚧 In Progress"])
+    uc2(["Remove obsolete restrictions<br/>US-FLAG-003 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+```
+
 ## Status Overview
 
 | User Story                                               | Feature                      | Actor                  | Status         | Intended Scope |

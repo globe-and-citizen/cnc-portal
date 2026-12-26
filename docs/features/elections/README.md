@@ -29,6 +29,42 @@ Only one unpublished election can exist at a time. An ended election still block
 5. The owner publishes results once the election is ready.
 6. The portal shows the elected Board and makes published elections available in history.
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company owner"]
+  actor1["Eligible voter"]
+  actor2["Company member"]
+  subgraph module["Module use cases"]
+    uc0(["Create a board election<br/>US-EL-01 · 🧪 Validation"])
+    uc1(["Cast a vote<br/>US-EL-02 · 🚧 In Progress"])
+    uc2(["Publish election results<br/>US-EL-03 · 🚧 In Progress"])
+    uc3(["Receive an election-created notification<br/>US-EL-04 · 🚧 In Progress"])
+    uc4(["Follow the election schedule<br/>US-EL-05 · 🧪 Validation"])
+    uc5(["Follow election turnout and vote counts<br/>US-EL-06 · 🧪 Validation"])
+    uc6(["View the current Board of Directors<br/>US-EL-07 · 🧪 Validation"])
+    uc7(["Review a published election<br/>US-EL-08 · 🚧 In Progress"])
+    uc8(["Receive a result-published notification<br/>US-EL-09 · 📝 Draft"])
+    uc9(["Understand voter eligibility<br/>US-EL-10 · 🚧 In Progress"])
+    uc10(["Cancel an election<br/>US-EL-11 · 📝 Draft"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor0 --- uc2
+  actor2 --- uc3
+  actor2 --- uc4
+  actor2 --- uc5
+  actor2 --- uc6
+  actor2 --- uc7
+  actor2 --- uc8
+  actor2 --- uc9
+  actor0 --- uc10
+```
+
 ## Status Overview
 
 | User Story                                                     | Feature                                  | Actor          | Status         | Intended Scope |
