@@ -44,7 +44,7 @@ describe('ExpenseAccount (EIP712) - Administrative Tests', () => {
   })
 
   describe('Native Token Management', () => {
-    it('[AC-US-EXP-005-01] credits native tokens sent from a wallet', async () => {
+    it('[AC-US-ACCOUNTS-EXP-005-01] credits native tokens sent from a wallet', async () => {
       const amount = ethers.parseEther('100')
       const tx = await owner.sendTransaction({
         to: await expenseAccount.getAddress(),
@@ -106,7 +106,7 @@ describe('ExpenseAccount (EIP712) - Administrative Tests', () => {
       signatureHash = ethers.keccak256(signature)
     })
 
-    it('[AC-US-EXP-003-01] allows owner to deactivate approval', async () => {
+    it('[AC-US-ACCOUNTS-EXP-003-01] allows owner to deactivate approval', async () => {
       await expect(expenseAccount.deactivateApproval(signatureHash))
         .to.emit(expenseAccount, 'ApprovalDeactivated')
         .withArgs(signatureHash)
@@ -115,7 +115,7 @@ describe('ExpenseAccount (EIP712) - Administrative Tests', () => {
       expect(expenseBalance.state).to.equal(2) // Inactive state
     })
 
-    it('[AC-US-EXP-003-02] allows owner to activate approval', async () => {
+    it('[AC-US-ACCOUNTS-EXP-003-02] allows owner to activate approval', async () => {
       // First deactivate
       await expenseAccount.deactivateApproval(signatureHash)
 
@@ -128,7 +128,7 @@ describe('ExpenseAccount (EIP712) - Administrative Tests', () => {
       expect(expenseBalance.state).to.equal(1) // Active state
     })
 
-    it('[AC-US-EXP-003-04] does not allow non-owners to manage approvals', async () => {
+    it('[AC-US-ACCOUNTS-EXP-003-04] does not allow non-owners to manage approvals', async () => {
       await expect(
         expenseAccount.connect(imposter).deactivateApproval(signatureHash)
       ).to.be.revertedWithCustomError(expenseAccount, 'OwnableUnauthorizedAccount')
@@ -180,7 +180,7 @@ describe('ExpenseAccount (EIP712) - Administrative Tests', () => {
         .approve(await expenseAccount.getAddress(), ethers.parseEther('1000'))
     })
 
-    it('[AC-US-EXP-005-02] credits supported ERC-20 deposits', async () => {
+    it('[AC-US-ACCOUNTS-EXP-005-02] credits supported ERC-20 deposits', async () => {
       const amount = ethers.parseEther('100')
 
       const tx = await expenseAccount
@@ -241,7 +241,7 @@ describe('ExpenseAccount (EIP712) - Administrative Tests', () => {
     })
 
     describe('Token Management Restrictions', () => {
-      it('[AC-US-EXP-005-05] rejects unsupported token deposits', async () => {
+      it('[AC-US-ACCOUNTS-EXP-005-05] rejects unsupported token deposits', async () => {
         const amount = ethers.parseEther('100')
         const unsupportedToken = '0x9876543210987654321098765432109876543210'
 
@@ -250,7 +250,7 @@ describe('ExpenseAccount (EIP712) - Administrative Tests', () => {
         ).to.be.revertedWithCustomError(expenseAccount, 'ExpenseAccountEIP712__TokenNotSupported')
       })
 
-      it('[AC-US-EXP-005-05] rejects zero amount deposits', async () => {
+      it('[AC-US-ACCOUNTS-EXP-005-05] rejects zero amount deposits', async () => {
         await expect(
           expenseAccount.connect(owner).depositToken(await mockUSDT.getAddress(), 0)
         ).to.be.revertedWithCustomError(expenseAccount, 'ExpenseAccountEIP712__ZeroAmount')

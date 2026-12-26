@@ -35,13 +35,13 @@ const REMOVED_SAFE = contract(
 )
 const CONTRACTS = [OLD_SAFE, BANK, REMOVED_SAFE, DEFAULT_SAFE]
 
-describe('[US-SAFE-001] teamSafes', () => {
-  it('[AC-US-SAFE-001-15] lists every Safe, removed ones included, latest activated first', () => {
+describe('[US-ACCOUNTS-SAFE-001] teamSafes', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-15] lists every Safe, removed ones included, latest activated first', () => {
     expect(teamSafes(CONTRACTS)).toEqual([REMOVED_SAFE, DEFAULT_SAFE, OLD_SAFE])
     expect(teamSafes(undefined)).toEqual([])
   })
 
-  it('[AC-US-SAFE-001-17] picks the latest activated Safe that is not removed as the default', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-17] picks the latest activated Safe that is not removed as the default', () => {
     expect(defaultTeamSafe(CONTRACTS)).toBe(DEFAULT_SAFE)
     expect(defaultTeamSafe([BANK, REMOVED_SAFE])).toBeUndefined()
   })

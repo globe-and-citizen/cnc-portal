@@ -477,7 +477,7 @@ describe('contractController', () => {
         expect(prisma.teamContract.create).not.toHaveBeenCalled();
       });
 
-      it('[AC-US-SAFE-001-12] registers another Safe that becomes the default', async () => {
+      it('[AC-US-ACCOUNTS-SAFE-001-12] registers another Safe that becomes the default', async () => {
         vi.mocked(prisma.teamContract.create).mockResolvedValue(buildSafe({ id: 2 }) as never);
 
         const response = await registerSafe();
@@ -489,7 +489,7 @@ describe('contractController', () => {
         });
       });
 
-      it("[AC-US-SAFE-001-13] rejects a Safe already in the team's history", async () => {
+      it("[AC-US-ACCOUNTS-SAFE-001-13] rejects a Safe already in the team's history", async () => {
         vi.mocked(prisma.teamContract.findFirst)
           .mockResolvedValueOnce(buildSafe({ removedAt: new Date() }) as never)
           .mockResolvedValueOnce(buildSafe({ id: 2, address: '0xbb' }) as never);
@@ -501,7 +501,7 @@ describe('contractController', () => {
         expect(prisma.teamContract.create).not.toHaveBeenCalled();
       });
 
-      it('[AC-US-SAFE-001-13] rejects a Safe address assigned to another team', async () => {
+      it('[AC-US-ACCOUNTS-SAFE-001-13] rejects a Safe address assigned to another team', async () => {
         vi.mocked(prisma.teamContract.findFirst).mockResolvedValueOnce(
           buildSafe({ id: 2, teamId: 2 }) as never
         );
@@ -555,7 +555,7 @@ describe('contractController', () => {
         .mockImplementation((args: any) => ({ ...safe, ...args.data }) as never);
     });
 
-    it('[AC-US-SAFE-001-16] makes a Safe of the team its default again', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-16] makes a Safe of the team its default again', async () => {
       const response = await updateSafe('default');
 
       expect(response.status).toBe(200);
@@ -572,7 +572,7 @@ describe('contractController', () => {
       });
     });
 
-    it('[AC-US-SAFE-001-17] disables a Safe while keeping its row', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-17] disables a Safe while keeping its row', async () => {
       const response = await updateSafe('disable');
 
       expect(response.status).toBe(200);
@@ -583,7 +583,7 @@ describe('contractController', () => {
       expect(response.body.removedAt).toBeTruthy();
     });
 
-    it('[AC-US-SAFE-001-21] enables a disabled Safe without changing its activation date', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-21] enables a disabled Safe without changing its activation date', async () => {
       vi.mocked(prisma.teamContract.findFirst).mockResolvedValue({
         ...safe,
         removedAt: new Date('2026-02-01'),
@@ -599,7 +599,7 @@ describe('contractController', () => {
       expect(response.body.removedAt).toBeNull();
     });
 
-    it('[AC-US-SAFE-001-14] returns 403 when the caller is not the team owner', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-14] returns 403 when the caller is not the team owner', async () => {
       vi.mocked(prisma.team.findUnique).mockResolvedValue({ ...mockTeam, ownerAddress: '0x456' });
 
       const response = await updateSafe('default');
@@ -608,7 +608,7 @@ describe('contractController', () => {
       expect(prisma.teamContract.update).not.toHaveBeenCalled();
     });
 
-    it('[AC-US-SAFE-001-14] returns 409 when the team is archived', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-14] returns 409 when the team is archived', async () => {
       vi.mocked(prisma.team.findUnique).mockResolvedValue({ ...mockTeam, isArchived: true });
 
       const response = await updateSafe('disable');

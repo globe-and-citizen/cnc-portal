@@ -86,7 +86,7 @@ test/
     ├── integrated-api.ts                    # local-only SIWE and authenticated setup requests
     ├── login.spec.ts                        # SIWE login flow
     └── bank/
-        ├── bank-account.spec.ts # US-BANK-001..004 browser journeys
+        ├── bank-account.spec.ts # US-ACCOUNTS-BANK-001..004 browser journeys
         ├── bank-chain.ts        # isolated Bank, Board, account, fee, and token deployment
         └── bank-page.ts         # Bank page, API, RPC, wallet, and cash-out test helpers
 ```

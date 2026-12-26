@@ -87,7 +87,7 @@ describe('Safe holdings', () => {
     original.unmount()
   })
 
-  it('[AC-US-SAFE-003-10] renders the exact discovered currency, precision and unavailable valuation', () => {
+  it('[AC-US-ACCOUNTS-SAFE-003-10] renders the exact discovered currency, precision and unavailable valuation', () => {
     mockUseSafeBalances.assets.data.value = [
       {
         asset,

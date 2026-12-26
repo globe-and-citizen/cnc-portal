@@ -140,7 +140,7 @@ describe('TransferAction.vue', () => {
       await flushPromises()
     }
 
-    it('[AC-US-EXP-004-14] keys the balance query on the signed source contract', () => {
+    it('[AC-US-ACCOUNTS-EXP-004-14] keys the balance query on the signed source contract', () => {
       mockTeamStore.getContractAddressByType = vi.fn(() => CURRENT_EXPENSE_ACCOUNT)
       createComponent({
         ...ERC20_BUDGET,
@@ -162,7 +162,7 @@ describe('TransferAction.vue', () => {
       expect(wrapper.find('[data-test="transfer-form"]').exists()).toBe(false)
     })
 
-    it('[AC-US-EXP-002-12] reports a failed balance read instead of an empty dialog', async () => {
+    it('[AC-US-ACCOUNTS-EXP-002-12] reports a failed balance read instead of an empty dialog', async () => {
       contractBalanceState.data.value = { balances: [], total: undefined }
       contractBalanceState.error.value = new Error('rpc down')
 
@@ -296,7 +296,7 @@ describe('TransferAction.vue', () => {
     expect(wrapper.text()).toContain('Failed to verify expense approval signature')
   })
 
-  it('[AC-US-EXP-002-05] rejects a signature that is not owned by the source contract', async () => {
+  it('[AC-US-ACCOUNTS-EXP-002-05] rejects a signature that is not owned by the source contract', async () => {
     vi.mocked(readContract).mockResolvedValueOnce(OWNER_ADDRESS)
     vi.mocked(recoverTypedDataAddress).mockResolvedValueOnce(
       '0x6666666666666666666666666666666666666666'

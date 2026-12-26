@@ -7,6 +7,29 @@
 These acceptance criteria follow the
 [feature documentation review contract](../../platform/feature-specification-guide.md#human-review-contract).
 
+## Submodules and Features
+
+| Submodule       | Feature ID               | Feature                                                                                                         |
+| --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Bank            | `FEAT-ACCOUNTS-BANK-001` | [Fund the Bank](#feat-accounts-bank-001-fund-the-bank)                                                          |
+| Bank            | `FEAT-ACCOUNTS-BANK-002` | [Transfer Bank funds](#feat-accounts-bank-002-transfer-bank-funds)                                              |
+| Bank            | `FEAT-ACCOUNTS-BANK-003` | [Review the Bank position and history](#feat-accounts-bank-003-review-the-bank-position-and-history)            |
+| Bank            | `FEAT-ACCOUNTS-BANK-004` | [Cash out available treasury funds](#feat-accounts-bank-004-cash-out-available-treasury-funds)                  |
+| Expense Account | `FEAT-ACCOUNTS-EXP-001`  | [Grant a signed spending approval](#feat-accounts-exp-001-grant-a-signed-spending-approval)                     |
+| Expense Account | `FEAT-ACCOUNTS-EXP-002`  | [Spend from the Expense Account](#feat-accounts-exp-002-spend-from-the-expense-account)                         |
+| Expense Account | `FEAT-ACCOUNTS-EXP-003`  | [Deactivate or reactivate an approval](#feat-accounts-exp-003-deactivate-or-reactivate-an-approval)             |
+| Expense Account | `FEAT-ACCOUNTS-EXP-004`  | [Review the Expense Account and its history](#feat-accounts-exp-004-review-the-expense-account-and-its-history) |
+| Expense Account | `FEAT-ACCOUNTS-EXP-005`  | [Fund the Expense Account](#feat-accounts-exp-005-fund-the-expense-account)                                     |
+| Expense Account | `FEAT-ACCOUNTS-EXP-006`  | [Return Expense Account funds to Bank](#feat-accounts-exp-006-return-expense-account-funds-to-bank)             |
+| Safe            | `FEAT-ACCOUNTS-SAFE-001` | [Set up and manage the company Safes](#feat-accounts-safe-001-set-up-and-manage-the-company-safes)              |
+| Safe            | `FEAT-ACCOUNTS-SAFE-002` | [Inspect Safe details](#feat-accounts-safe-002-inspect-safe-details)                                            |
+| Safe            | `FEAT-ACCOUNTS-SAFE-003` | [Manage Safe funds](#feat-accounts-safe-003-manage-safe-funds)                                                  |
+| Safe            | `FEAT-ACCOUNTS-SAFE-004` | [Manage Safe signers and threshold](#feat-accounts-safe-004-manage-safe-signers-and-threshold)                  |
+| Safe            | `FEAT-ACCOUNTS-SAFE-005` | [Review Safe transactions](#feat-accounts-safe-005-review-safe-transactions)                                    |
+| Safe            | `FEAT-ACCOUNTS-SAFE-006` | [Approve and execute a Safe transaction](#feat-accounts-safe-006-approve-and-execute-a-safe-transaction)        |
+| Safe            | `FEAT-ACCOUNTS-SAFE-007` | [Review the Safe swap P&L](#feat-accounts-safe-007-review-the-safe-swap-pl)                                     |
+| Safe            | `FEAT-ACCOUNTS-SAFE-008` | [Review the Safe swaps](#feat-accounts-safe-008-review-the-safe-swaps)                                          |
+
 ## Product Model
 
 - **Bank** is the company's primary on-chain treasury. Members can inspect it, while the contract owner or the Board of Directors controls
@@ -72,26 +95,26 @@ flowchart LR
 
 ## Status Overview
 
-| User Story                                                           | Feature                                    | Actor                      | Status         | Intended Scope |
-| -------------------------------------------------------------------- | ------------------------------------------ | -------------------------- | -------------- | -------------- |
-| [US-BANK-001](#us-bank-001-fund-the-bank)                            | Fund the Bank                              | Company member             | 🧪 Validation  | Not assessed   |
-| [US-BANK-002](#us-bank-002-transfer-bank-funds)                      | Transfer Bank funds                        | Owner / Board member       | 🧪 Validation  | Not assessed   |
-| [US-BANK-003](#us-bank-003-review-the-bank-position-and-history)     | Review the Bank position and history       | Company member             | 🚧 In Progress | Not assessed   |
-| [US-BANK-004](#us-bank-004-cash-out-available-treasury-funds)        | Cash out available treasury funds          | Bank owner                 | 🧪 Validation  | Not assessed   |
-| [US-EXP-001](#us-exp-001-grant-a-signed-spending-approval)           | Grant a signed spending approval           | Expense Account owner      | 🧪 Validation  | Not assessed   |
-| [US-EXP-002](#us-exp-002-spend-from-the-expense-account)             | Spend from the Expense Account             | Approved recipient         | 🚧 In Progress | Not assessed   |
-| [US-EXP-003](#us-exp-003-deactivate-or-reactivate-an-approval)       | Deactivate or reactivate an approval       | Expense Account owner      | 🧪 Validation  | Not assessed   |
-| [US-EXP-004](#us-exp-004-review-the-expense-account-and-its-history) | Review the Expense Account and its history | Company member / recipient | 🚧 In Progress | Not assessed   |
-| [US-EXP-005](#us-exp-005-fund-the-expense-account)                   | Fund the Expense Account                   | Account funder             | 🚧 In Progress | Not assessed   |
-| [US-EXP-006](#us-exp-006-return-expense-account-funds-to-bank)       | Return Expense Account funds to Bank       | Authorized treasury actor  | 🚧 In Progress | Not assessed   |
-| [US-SAFE-001](#us-safe-001-set-up-and-manage-the-company-safes)      | Set up and manage the company Safes        | Company owner              | 🧪 Validation  | Not assessed   |
-| [US-SAFE-002](#us-safe-002-inspect-safe-details)                     | Inspect Safe details                       | Company member             | 🚧 In Progress | Not assessed   |
-| [US-SAFE-003](#us-safe-003-manage-safe-funds)                        | Manage Safe funds                          | Safe owner                 | 🧪 Validation  | Not assessed   |
-| [US-SAFE-004](#us-safe-004-manage-safe-signers-and-threshold)        | Manage Safe signers and threshold          | Safe owner                 | 🧪 Validation  | Not assessed   |
-| [US-SAFE-005](#us-safe-005-review-safe-transactions)                 | Review Safe transactions                   | Company member             | 🧪 Validation  | Not assessed   |
-| [US-SAFE-006](#us-safe-006-approve-and-execute-a-safe-transaction)   | Approve and execute a Safe transaction     | Safe owner                 | 🧪 Validation  | Not assessed   |
-| [US-SAFE-007](#us-safe-007-review-the-safe-swap-pl)                  | Review the Safe swap P&L                   | Company member             | 🧪 Validation  | Not assessed   |
-| [US-SAFE-008](#us-safe-008-review-the-safe-swaps)                    | Review the Safe swaps                      | Company member             | 🧪 Validation  | Not assessed   |
+| User Story                                                                             | Feature                                    | Actor                      | Status         | Intended Scope | Submodule       |
+| -------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------- | -------------- | -------------- | --------------- |
+| [US-ACCOUNTS-BANK-001](#us-accounts-bank-001-fund-the-bank)                            | Fund the Bank                              | Company member             | 🧪 Validation  | Not assessed   | Bank            |
+| [US-ACCOUNTS-BANK-002](#us-accounts-bank-002-transfer-bank-funds)                      | Transfer Bank funds                        | Owner / Board member       | 🧪 Validation  | Not assessed   | Bank            |
+| [US-ACCOUNTS-BANK-003](#us-accounts-bank-003-review-the-bank-position-and-history)     | Review the Bank position and history       | Company member             | 🚧 In Progress | Not assessed   | Bank            |
+| [US-ACCOUNTS-BANK-004](#us-accounts-bank-004-cash-out-available-treasury-funds)        | Cash out available treasury funds          | Bank owner                 | 🧪 Validation  | Not assessed   | Bank            |
+| [US-ACCOUNTS-EXP-001](#us-accounts-exp-001-grant-a-signed-spending-approval)           | Grant a signed spending approval           | Expense Account owner      | 🧪 Validation  | Not assessed   | Expense Account |
+| [US-ACCOUNTS-EXP-002](#us-accounts-exp-002-spend-from-the-expense-account)             | Spend from the Expense Account             | Approved recipient         | 🚧 In Progress | Not assessed   | Expense Account |
+| [US-ACCOUNTS-EXP-003](#us-accounts-exp-003-deactivate-or-reactivate-an-approval)       | Deactivate or reactivate an approval       | Expense Account owner      | 🧪 Validation  | Not assessed   | Expense Account |
+| [US-ACCOUNTS-EXP-004](#us-accounts-exp-004-review-the-expense-account-and-its-history) | Review the Expense Account and its history | Company member / recipient | 🚧 In Progress | Not assessed   | Expense Account |
+| [US-ACCOUNTS-EXP-005](#us-accounts-exp-005-fund-the-expense-account)                   | Fund the Expense Account                   | Account funder             | 🚧 In Progress | Not assessed   | Expense Account |
+| [US-ACCOUNTS-EXP-006](#us-accounts-exp-006-return-expense-account-funds-to-bank)       | Return Expense Account funds to Bank       | Authorized treasury actor  | 🚧 In Progress | Not assessed   | Expense Account |
+| [US-ACCOUNTS-SAFE-001](#us-accounts-safe-001-set-up-and-manage-the-company-safes)      | Set up and manage the company Safes        | Company owner              | 🧪 Validation  | Not assessed   | Safe            |
+| [US-ACCOUNTS-SAFE-002](#us-accounts-safe-002-inspect-safe-details)                     | Inspect Safe details                       | Company member             | 🚧 In Progress | Not assessed   | Safe            |
+| [US-ACCOUNTS-SAFE-003](#us-accounts-safe-003-manage-safe-funds)                        | Manage Safe funds                          | Safe owner                 | 🧪 Validation  | Not assessed   | Safe            |
+| [US-ACCOUNTS-SAFE-004](#us-accounts-safe-004-manage-safe-signers-and-threshold)        | Manage Safe signers and threshold          | Safe owner                 | 🧪 Validation  | Not assessed   | Safe            |
+| [US-ACCOUNTS-SAFE-005](#us-accounts-safe-005-review-safe-transactions)                 | Review Safe transactions                   | Company member             | 🧪 Validation  | Not assessed   | Safe            |
+| [US-ACCOUNTS-SAFE-006](#us-accounts-safe-006-approve-and-execute-a-safe-transaction)   | Approve and execute a Safe transaction     | Safe owner                 | 🧪 Validation  | Not assessed   | Safe            |
+| [US-ACCOUNTS-SAFE-007](#us-accounts-safe-007-review-the-safe-swap-pl)                  | Review the Safe swap P&L                   | Company member             | 🧪 Validation  | Not assessed   | Safe            |
+| [US-ACCOUNTS-SAFE-008](#us-accounts-safe-008-review-the-safe-swaps)                    | Review the Safe swaps                      | Company member             | 🧪 Validation  | Not assessed   | Safe            |
 
 ## Test Coverage Overview
 
@@ -104,87 +127,89 @@ mocked browser path for the external Safe Transaction Service boundary.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story  | Main Journey  | Coverage Target | Gaps                                                                              |
-| ----------- | ------------- | --------------- | --------------------------------------------------------------------------------- |
-| US-BANK-001 | ✅ Integrated | ⚠️ 11/12        | `AC-US-BANK-001-03`                                                               |
-| US-BANK-002 | ✅ Integrated | ⚠️ 11/13        | `AC-US-BANK-002-01`, `AC-US-BANK-002-02`                                          |
-| US-BANK-003 | ✅ Integrated | ⚠️ 8/10 met     | `AC-US-BANK-003-08`, `AC-US-BANK-003-09`                                          |
-| US-BANK-004 | 🚧 Partial    | ⚠️ 6/8          | `AC-US-BANK-004-01`, `AC-US-BANK-004-02`                                          |
-| US-EXP-001  | ✅ Integrated | ⚠️ 15/17        | `AC-US-EXP-001-01`, `AC-US-EXP-001-02`                                            |
-| US-EXP-002  | 🚧 Partial    | ⚠️ 12/16        | `AC-US-EXP-002-01`, `AC-US-EXP-002-02`, `AC-US-EXP-002-07`, `AC-US-EXP-002-09`    |
-| US-EXP-003  | ✅ Integrated | ✅ 9/9          | —                                                                                 |
-| US-EXP-004  | ✅ Integrated | ⚠️ 13/14 met    | `AC-US-EXP-004-13`                                                                |
-| US-EXP-005  | 🚧 Partial    | ⚠️ 3/7          | `AC-US-EXP-005-03`, `AC-US-EXP-005-04`, `AC-US-EXP-005-06`, `AC-US-EXP-005-07`    |
-| US-EXP-006  | 🚧 Partial    | ⚠️ 1/8          | `AC-US-EXP-006-01`–`AC-US-EXP-006-05`, `AC-US-EXP-006-07`, `AC-US-EXP-006-08`     |
-| US-SAFE-001 | 🚧 Partial    | ⚠️ 18/21        | `AC-US-SAFE-001-02`, `AC-US-SAFE-001-03`, `AC-US-SAFE-001-06`                     |
-| US-SAFE-002 | 🧪 Mocked     | ⚠️ 8/11 met     | `AC-US-SAFE-002-01`, `AC-US-SAFE-002-02`, `AC-US-SAFE-002-09`                     |
-| US-SAFE-003 | 📋 Planned    | ⚠️ 6/11         | `AC-US-SAFE-003-01`–`AC-US-SAFE-003-03`, `AC-US-SAFE-003-06`, `AC-US-SAFE-003-07` |
-| US-SAFE-004 | 📋 Planned    | ⚠️ 4/9          | `AC-US-SAFE-004-01`–`AC-US-SAFE-004-04`, `AC-US-SAFE-004-07`                      |
-| US-SAFE-005 | 🧪 Mocked     | ✅ 9/9          | —                                                                                 |
-| US-SAFE-006 | 🧪 Mocked     | ✅ 10/10        | —                                                                                 |
-| US-SAFE-007 | 📋 Planned    | ⚠️ 12/13 met    | `AC-US-SAFE-007-01`                                                               |
-| US-SAFE-008 | 🧪 Mocked     | ✅ 6/6          | —                                                                                 |
+| User Story           | Main Journey  | Coverage Target | Gaps                                                                                                                  |
+| -------------------- | ------------- | --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| US-ACCOUNTS-BANK-001 | ✅ Integrated | ⚠️ 11/12        | `AC-US-ACCOUNTS-BANK-001-03`                                                                                          |
+| US-ACCOUNTS-BANK-002 | ✅ Integrated | ⚠️ 11/13        | `AC-US-ACCOUNTS-BANK-002-01`, `AC-US-ACCOUNTS-BANK-002-02`                                                            |
+| US-ACCOUNTS-BANK-003 | ✅ Integrated | ⚠️ 8/10 met     | `AC-US-ACCOUNTS-BANK-003-08`, `AC-US-ACCOUNTS-BANK-003-09`                                                            |
+| US-ACCOUNTS-BANK-004 | 🚧 Partial    | ⚠️ 6/8          | `AC-US-ACCOUNTS-BANK-004-01`, `AC-US-ACCOUNTS-BANK-004-02`                                                            |
+| US-ACCOUNTS-EXP-001  | ✅ Integrated | ⚠️ 15/17        | `AC-US-ACCOUNTS-EXP-001-01`, `AC-US-ACCOUNTS-EXP-001-02`                                                              |
+| US-ACCOUNTS-EXP-002  | 🚧 Partial    | ⚠️ 12/16        | `AC-US-ACCOUNTS-EXP-002-01`, `AC-US-ACCOUNTS-EXP-002-02`, `AC-US-ACCOUNTS-EXP-002-07`, `AC-US-ACCOUNTS-EXP-002-09`    |
+| US-ACCOUNTS-EXP-003  | ✅ Integrated | ✅ 9/9          | —                                                                                                                     |
+| US-ACCOUNTS-EXP-004  | ✅ Integrated | ⚠️ 13/14 met    | `AC-US-ACCOUNTS-EXP-004-13`                                                                                           |
+| US-ACCOUNTS-EXP-005  | 🚧 Partial    | ⚠️ 3/7          | `AC-US-ACCOUNTS-EXP-005-03`, `AC-US-ACCOUNTS-EXP-005-04`, `AC-US-ACCOUNTS-EXP-005-06`, `AC-US-ACCOUNTS-EXP-005-07`    |
+| US-ACCOUNTS-EXP-006  | 🚧 Partial    | ⚠️ 1/8          | `AC-US-ACCOUNTS-EXP-006-01`–`AC-US-ACCOUNTS-EXP-006-05`, `AC-US-ACCOUNTS-EXP-006-07`, `AC-US-ACCOUNTS-EXP-006-08`     |
+| US-ACCOUNTS-SAFE-001 | 🚧 Partial    | ⚠️ 18/21        | `AC-US-ACCOUNTS-SAFE-001-02`, `AC-US-ACCOUNTS-SAFE-001-03`, `AC-US-ACCOUNTS-SAFE-001-06`                              |
+| US-ACCOUNTS-SAFE-002 | 🧪 Mocked     | ⚠️ 8/11 met     | `AC-US-ACCOUNTS-SAFE-002-01`, `AC-US-ACCOUNTS-SAFE-002-02`, `AC-US-ACCOUNTS-SAFE-002-09`                              |
+| US-ACCOUNTS-SAFE-003 | 📋 Planned    | ⚠️ 6/11         | `AC-US-ACCOUNTS-SAFE-003-01`–`AC-US-ACCOUNTS-SAFE-003-03`, `AC-US-ACCOUNTS-SAFE-003-06`, `AC-US-ACCOUNTS-SAFE-003-07` |
+| US-ACCOUNTS-SAFE-004 | 📋 Planned    | ⚠️ 4/9          | `AC-US-ACCOUNTS-SAFE-004-01`–`AC-US-ACCOUNTS-SAFE-004-04`, `AC-US-ACCOUNTS-SAFE-004-07`                               |
+| US-ACCOUNTS-SAFE-005 | 🧪 Mocked     | ✅ 9/9          | —                                                                                                                     |
+| US-ACCOUNTS-SAFE-006 | 🧪 Mocked     | ✅ 10/10        | —                                                                                                                     |
+| US-ACCOUNTS-SAFE-007 | 📋 Planned    | ⚠️ 12/13 met    | `AC-US-ACCOUNTS-SAFE-007-01`                                                                                          |
+| US-ACCOUNTS-SAFE-008 | 🧪 Mocked     | ✅ 6/6          | —                                                                                                                     |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
-## FEAT-BANK-001: Fund the Bank
+## Submodule: Bank
+
+### FEAT-ACCOUNTS-BANK-001: Fund the Bank
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-BANK-001: Fund the Bank
+#### US-ACCOUNTS-BANK-001: Fund the Bank
 
 **As a** company member\
 **I want to** deposit assets into the Bank\
 **So that** the company treasury has funds for its operations
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-BANK-001-01` A member can deposit the native token into the Bank.
-- [x] `AC-US-BANK-001-02` A member can deposit a supported ERC-20 token into the Bank.
-- [x] `AC-US-BANK-001-03` A successful deposit increases the corresponding Bank balance.
+- [x] `AC-US-ACCOUNTS-BANK-001-01` A member can deposit the native token into the Bank.
+- [x] `AC-US-ACCOUNTS-BANK-001-02` A member can deposit a supported ERC-20 token into the Bank.
+- [x] `AC-US-ACCOUNTS-BANK-001-03` A successful deposit increases the corresponding Bank balance.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-BANK-001-04` A deposit amount must be positive and cannot exceed the connected wallet balance.
-- [x] `AC-US-BANK-001-05` An ERC-20 deposit can use no more than six decimal places.
-- [x] `AC-US-BANK-001-06` The Bank accepts only ERC-20 tokens supported by its current configuration. _(contract)_
-- [x] `AC-US-BANK-001-07` An ERC-20 deposit authorizes the Bank only when the existing allowance is insufficient.
-- [x] `AC-US-BANK-001-11` A member can include the Bank transfer fee in a deposit, so a later Bank transfer of the entered amount delivers
-      it exactly, with nothing missing and nothing left over from that deposit. The option starts unchecked, and the fee is added only for
-      assets the Bank charges on transfer.
-- [x] `AC-US-BANK-001-12` When the fee is included, the largest amount a member can select keeps the deposit, fee included, within the
-      wallet balance.
+- [x] `AC-US-ACCOUNTS-BANK-001-04` A deposit amount must be positive and cannot exceed the connected wallet balance.
+- [x] `AC-US-ACCOUNTS-BANK-001-05` An ERC-20 deposit can use no more than six decimal places.
+- [x] `AC-US-ACCOUNTS-BANK-001-06` The Bank accepts only ERC-20 tokens supported by its current configuration. _(contract)_
+- [x] `AC-US-ACCOUNTS-BANK-001-07` An ERC-20 deposit authorizes the Bank only when the existing allowance is insufficient.
+- [x] `AC-US-ACCOUNTS-BANK-001-11` A member can include the Bank transfer fee in a deposit, so a later Bank transfer of the entered amount
+      delivers it exactly, with nothing missing and nothing left over from that deposit. The option starts unchecked, and the fee is added
+      only for assets the Bank charges on transfer.
+- [x] `AC-US-ACCOUNTS-BANK-001-12` When the fee is included, the largest amount a member can select keeps the deposit, fee included, within
+      the wallet balance.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-BANK-001-08` An archived company cannot initiate a deposit.
-- [x] `AC-US-BANK-001-09` Cancelling or rejecting a deposit leaves the Bank balance unchanged.
-- [x] `AC-US-BANK-001-10` A failed deposit leaves the Bank balance unchanged.
+- [x] `AC-US-ACCOUNTS-BANK-001-08` An archived company cannot initiate a deposit.
+- [x] `AC-US-ACCOUNTS-BANK-001-09` Cancelling or rejecting a deposit leaves the Bank balance unchanged.
+- [x] `AC-US-ACCOUNTS-BANK-001-10` A failed deposit leaves the Bank balance unchanged.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence                     | Status          |
-| -------------------- | --------------------- | ------------------------------------ | --------------- |
-| `AC-US-BANK-001-01`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met          |
-| `AC-US-BANK-001-01`  | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met          |
-| `AC-US-BANK-001-02`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-BANK-001-02`  | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-BANK-001-03`  | `PS-CHAIN-INTEGRATED` | Integrated E2E                       | ✅ Met          |
-| `AC-US-BANK-001-03`  | `PS-CONTRACT`         | Integrated E2E                       | ⚠️ Insufficient |
-| `AC-US-BANK-001-04`  | `PS-BROWSER`          | Mocked browser + Contract            | ✅ Met          |
-| `AC-US-BANK-001-04`  | `PS-CONTRACT`         | Mocked browser + Contract            | ✅ Met          |
-| `AC-US-BANK-001-05`  | `PS-BROWSER`          | Mocked browser + Frontend            | ✅ Met          |
-| `AC-US-BANK-001-06`  | `PS-CONTRACT`         | Contract                             | ✅ Met          |
-| `AC-US-BANK-001-07`  | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
-| `AC-US-BANK-001-08`  | `PS-BROWSER`          | Mocked browser                       | ✅ Met          |
-| `AC-US-BANK-001-09`  | `PS-BROWSER`          | Mocked browser                       | ✅ Met          |
-| `AC-US-BANK-001-10`  | `PS-BROWSER`          | Mocked browser                       | ✅ Met          |
-| `AC-US-BANK-001-11`  | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
-| `AC-US-BANK-001-12`  | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
+| Acceptance Criterion         | Proof Strategy        | Current Evidence                     | Status          |
+| ---------------------------- | --------------------- | ------------------------------------ | --------------- |
+| `AC-US-ACCOUNTS-BANK-001-01` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-01` | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-02` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-02` | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-03` | `PS-CHAIN-INTEGRATED` | Integrated E2E                       | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-03` | `PS-CONTRACT`         | Integrated E2E                       | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-001-04` | `PS-BROWSER`          | Mocked browser + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-04` | `PS-CONTRACT`         | Mocked browser + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-05` | `PS-BROWSER`          | Mocked browser + Frontend            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-06` | `PS-CONTRACT`         | Contract                             | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-07` | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-08` | `PS-BROWSER`          | Mocked browser                       | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-09` | `PS-BROWSER`          | Mocked browser                       | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-10` | `PS-BROWSER`          | Mocked browser                       | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-11` | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-12` | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
 
 **Accounting:** An external receipt is booked by [`UC-BANK-02`](../accounting/journal-entry-catalogue.md#uc-bank-02--external-cash-receipt).
 A receipt from another known company pocket is an internal transfer instead.
@@ -196,160 +221,161 @@ A receipt from another known company pocket is an internal transfer instead.
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                                          | This story's responsibility                   | Other participating stories                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| A direct Bank transfer funds another known Bank generation. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Receives the funding in the destination Bank. | [US-BANK-002](#us-bank-002-transfer-bank-funds) — initiates the transfer                                    |
-| Safe funds Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                            | Receives the Bank funding.                    | [US-SAFE-003](#us-safe-003-manage-safe-funds) — initiates the Safe transfer                                 |
-| An approved Expense payout reaches Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                    | Receives the Bank funding.                    | [US-EXP-002](#us-exp-002-spend-from-the-expense-account) — executes the approved payout to a company pocket |
+| Scenario and accounting use case                                                                                                                                          | This story's responsibility                   | Other participating stories                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| A direct Bank transfer funds another known Bank generation. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Receives the funding in the destination Bank. | [US-ACCOUNTS-BANK-002](#us-accounts-bank-002-transfer-bank-funds) — initiates the transfer                                    |
+| Safe funds Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                            | Receives the Bank funding.                    | [US-ACCOUNTS-SAFE-003](#us-accounts-safe-003-manage-safe-funds) — initiates the Safe transfer                                 |
+| An approved Expense payout reaches Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                    | Receives the Bank funding.                    | [US-ACCOUNTS-EXP-002](#us-accounts-exp-002-spend-from-the-expense-account) — executes the approved payout to a company pocket |
 
-#### Direct Movement Scenarios
+##### Direct Movement Scenarios
 
 Target behaviour follows the [direct movement policy](../accounting/direct-movement-policy.md). Each row represents the same evidenced
 movement across the participating stories.
 
-| Scenario                                                                                                                                                                                         | This story owns        | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| External wallet funds Bank without established purpose or facture evidence. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns received funding. | [US-BANK-003](README.md#us-bank-003-review-the-bank-position-and-history) — owns Bank history; [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
+| Scenario                                                                                                                                                                                         | This story owns        | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| External wallet funds Bank without established purpose or facture evidence. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns received funding. | [US-ACCOUNTS-BANK-003](README.md#us-accounts-bank-003-review-the-bank-position-and-history) — owns Bank history; [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
 
-## FEAT-BANK-002: Transfer Bank Funds
+### FEAT-ACCOUNTS-BANK-002: Transfer Bank Funds
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-BANK-002: Transfer Bank Funds
+#### US-ACCOUNTS-BANK-002: Transfer Bank Funds
 
 **As a** Bank owner or Board member\
 **I want to** transfer assets from the Bank\
 **So that** the company can use its treasury for authorized payments
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-BANK-002-01` The Bank owner can transfer a held native or supported ERC-20 balance to a valid recipient.
-- [x] `AC-US-BANK-002-02` A Board member can submit the same transfer as a Board action for approval.
-- [x] `AC-US-BANK-002-03` A successful transfer decreases the Bank balance and delivers the requested net amount to the recipient.
+- [x] `AC-US-ACCOUNTS-BANK-002-01` The Bank owner can transfer a held native or supported ERC-20 balance to a valid recipient.
+- [x] `AC-US-ACCOUNTS-BANK-002-02` A Board member can submit the same transfer as a Board action for approval.
+- [x] `AC-US-ACCOUNTS-BANK-002-03` A successful transfer decreases the Bank balance and delivers the requested net amount to the recipient.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-BANK-002-04` Only the Bank owner can execute a direct transfer. _(contract)_
-- [x] `AC-US-BANK-002-05` A Board-submitted transfer identifies its approval requirement before submission.
-- [x] `AC-US-BANK-002-06` A transfer amount must be positive and cannot exceed the available balance after protocol fees.
-- [x] `AC-US-BANK-002-07` A transfer recipient cannot be the zero address. _(contract)_
-- [x] `AC-US-BANK-002-08` SHER transfers are not available through the Bank transfer journey.
-- [x] `AC-US-BANK-002-09` A native Bank transfer with a positive `BANK` rate pays its calculated fee to its generation's FeeCollector and
-      delivers the net amount to the recipient. _(contract)_
-- [x] `AC-US-BANK-002-10` An ERC-20 Bank transfer with a positive `BANK` rate pays its calculated fee to its generation's FeeCollector only
-      when that token is FeeCollector-supported; otherwise it delivers the full amount to the recipient. _(contract)_
+- [x] `AC-US-ACCOUNTS-BANK-002-04` Only the Bank owner can execute a direct transfer. _(contract)_
+- [x] `AC-US-ACCOUNTS-BANK-002-05` A Board-submitted transfer identifies its approval requirement before submission.
+- [x] `AC-US-ACCOUNTS-BANK-002-06` A transfer amount must be positive and cannot exceed the available balance after protocol fees.
+- [x] `AC-US-ACCOUNTS-BANK-002-07` A transfer recipient cannot be the zero address. _(contract)_
+- [x] `AC-US-ACCOUNTS-BANK-002-08` SHER transfers are not available through the Bank transfer journey.
+- [x] `AC-US-ACCOUNTS-BANK-002-09` A native Bank transfer with a positive `BANK` rate pays its calculated fee to its generation's
+      FeeCollector and delivers the net amount to the recipient. _(contract)_
+- [x] `AC-US-ACCOUNTS-BANK-002-10` An ERC-20 Bank transfer with a positive `BANK` rate pays its calculated fee to its generation's
+      FeeCollector only when that token is FeeCollector-supported; otherwise it delivers the full amount to the recipient. _(contract)_
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-BANK-002-11` An archived company cannot initiate a transfer or Board action.
-- [x] `AC-US-BANK-002-12` A paused Bank rejects outgoing transfers. _(contract)_
-- [x] `AC-US-BANK-002-13` Cancelling, rejecting, or failing a transfer leaves the Bank balance unchanged.
+- [x] `AC-US-ACCOUNTS-BANK-002-11` An archived company cannot initiate a transfer or Board action.
+- [x] `AC-US-ACCOUNTS-BANK-002-12` A paused Bank rejects outgoing transfers. _(contract)_
+- [x] `AC-US-ACCOUNTS-BANK-002-13` Cancelling, rejecting, or failing a transfer leaves the Bank balance unchanged.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence                     | Status          |
-| -------------------- | --------------------- | ------------------------------------ | --------------- |
-| `AC-US-BANK-002-01`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend            | ✅ Met          |
-| `AC-US-BANK-002-01`  | `PS-CONTRACT`         | Integrated E2E + Frontend            | ⚠️ Insufficient |
-| `AC-US-BANK-002-02`  | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend            | ⚠️ Insufficient |
-| `AC-US-BANK-002-02`  | `PS-CONTRACT`         | Mocked browser + Frontend            | ⚠️ Insufficient |
-| `AC-US-BANK-002-03`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met          |
-| `AC-US-BANK-002-03`  | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met          |
-| `AC-US-BANK-002-04`  | `PS-CONTRACT`         | Contract                             | ✅ Met          |
-| `AC-US-BANK-002-05`  | `PS-BROWSER`          | Mocked browser + Frontend            | ✅ Met          |
-| `AC-US-BANK-002-06`  | `PS-FRONTEND`         | Frontend + Contract                  | ✅ Met          |
-| `AC-US-BANK-002-06`  | `PS-CONTRACT`         | Frontend + Contract                  | ✅ Met          |
-| `AC-US-BANK-002-07`  | `PS-CONTRACT`         | Contract                             | ✅ Met          |
-| `AC-US-BANK-002-08`  | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
-| `AC-US-BANK-002-09`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-BANK-002-09`  | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-BANK-002-10`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-BANK-002-10`  | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-BANK-002-11`  | `PS-BROWSER`          | Mocked browser + Frontend            | ✅ Met          |
-| `AC-US-BANK-002-12`  | `PS-CONTRACT`         | Mocked browser + Contract            | ✅ Met          |
-| `AC-US-BANK-002-13`  | `PS-BROWSER`          | Mocked browser                       | ✅ Met          |
+| Acceptance Criterion         | Proof Strategy        | Current Evidence                     | Status          |
+| ---------------------------- | --------------------- | ------------------------------------ | --------------- |
+| `AC-US-ACCOUNTS-BANK-002-01` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-01` | `PS-CONTRACT`         | Integrated E2E + Frontend            | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-002-02` | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend            | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-002-02` | `PS-CONTRACT`         | Mocked browser + Frontend            | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-002-03` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-03` | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-04` | `PS-CONTRACT`         | Contract                             | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-05` | `PS-BROWSER`          | Mocked browser + Frontend            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-06` | `PS-FRONTEND`         | Frontend + Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-06` | `PS-CONTRACT`         | Frontend + Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-07` | `PS-CONTRACT`         | Contract                             | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-08` | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-09` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-09` | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-10` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-10` | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-11` | `PS-BROWSER`          | Mocked browser + Frontend            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-12` | `PS-CONTRACT`         | Mocked browser + Contract            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-13` | `PS-BROWSER`          | Mocked browser                       | ✅ Met          |
 
 **Accounting:** The destination determines the rule: company-pocket funding uses
 [`UC-BANK-03`](../accounting/journal-entry-catalogue.md#uc-bank-03--bank-funds-a-company-pocket), an external payment uses
 [`CASH-OUT`](../accounting/journal-entry-catalogue.md#cash-out--external-bank-or-safe-payment), and any matched protocol fee is attached
 through [`FEE`](../accounting/journal-entry-catalogue.md#fee--transaction-fee-component).
 
-**Dependencies:** US-BANK-001 and the Board action capability for non-owner proposals
+**Dependencies:** US-ACCOUNTS-BANK-001 and the Board action capability for non-owner proposals
 
-**Cross-domain relationship:** A transfer into Expense or Payroll is a handoff to `US-EXP-005` or `US-PAYROLL-003`. This story owns the
-source authorization, transfer amount, and fee; each destination story owns the credited and usable funds.
+**Cross-domain relationship:** A transfer into Expense or Payroll is a handoff to `US-ACCOUNTS-EXP-005` or `US-PAYROLL-003`. This story owns
+the source authorization, transfer amount, and fee; each destination story owns the credited and usable funds.
 
 **Shared accounting scenarios:**
 
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                                                                                   | This story's responsibility                                          | Other participating stories                                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bank funds Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                                                                  | Initiates the transfer and owns Bank authorization, amount, and fee. | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns the credited Payroll balance and payment availability                                                                     |
-| Bank funds the Expense Account. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                                                      | Initiates the transfer and owns Bank authorization, amount, and fee. | [US-EXP-005](#us-exp-005-fund-the-expense-account) — owns the credited Expense balance and spending availability                                                                                                 |
-| Bank funds Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                                                                     | Initiates the transfer and owns the Bank fee.                        | [US-SAFE-003](#us-safe-003-manage-safe-funds) — receives the Safe funding                                                                                                                                        |
-| A direct Bank transfer funds another known Bank generation. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                          | Initiates the transfer.                                              | [US-BANK-001](#us-bank-001-fund-the-bank) — receives the funding in the destination Bank                                                                                                                         |
-| A historical-generation cash-out run forwards Bank funds to the current Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                        | Owns the Bank transfer and fee.                                      | [US-BANK-004](#us-bank-004-cash-out-available-treasury-funds) — orchestrates the forwarding step; [US-BANK-003](#us-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history |
-| A cash-out run makes its final external Bank payment without an established purpose. [UC-TREASURY-003](../accounting/journal-entry-catalogue.md#uc-treasury-003--external-payment-pending-classification)          | Owns the Bank transfer, authorization, amount, and fee.              | [US-BANK-004](#us-bank-004-cash-out-available-treasury-funds) — orchestrates the final payment                                                                                                                   |
-| A cash-out run makes its final external Bank payment with valid operating-expense evidence or classification. [UC-EXPENSE-001](../accounting/journal-entry-catalogue.md#uc-expense-001--operating-expense-payment) | Owns the Bank transfer, authorization, amount, and fee.              | [US-BANK-004](#us-bank-004-cash-out-available-treasury-funds) — orchestrates the final payment                                                                                                                   |
+| Scenario and accounting use case                                                                                                                                                                                   | This story's responsibility                                          | Other participating stories                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bank funds Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                                                                  | Initiates the transfer and owns Bank authorization, amount, and fee. | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns the credited Payroll balance and payment availability                                                                                                         |
+| Bank funds the Expense Account. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                                                      | Initiates the transfer and owns Bank authorization, amount, and fee. | [US-ACCOUNTS-EXP-005](#us-accounts-exp-005-fund-the-expense-account) — owns the credited Expense balance and spending availability                                                                                                                   |
+| Bank funds Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                                                                     | Initiates the transfer and owns the Bank fee.                        | [US-ACCOUNTS-SAFE-003](#us-accounts-safe-003-manage-safe-funds) — receives the Safe funding                                                                                                                                                          |
+| A direct Bank transfer funds another known Bank generation. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                          | Initiates the transfer.                                              | [US-ACCOUNTS-BANK-001](#us-accounts-bank-001-fund-the-bank) — receives the funding in the destination Bank                                                                                                                                           |
+| A historical-generation cash-out run forwards Bank funds to the current Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                        | Owns the Bank transfer and fee.                                      | [US-ACCOUNTS-BANK-004](#us-accounts-bank-004-cash-out-available-treasury-funds) — orchestrates the forwarding step; [US-ACCOUNTS-BANK-003](#us-accounts-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history |
+| A cash-out run makes its final external Bank payment without an established purpose. [UC-TREASURY-003](../accounting/journal-entry-catalogue.md#uc-treasury-003--external-payment-pending-classification)          | Owns the Bank transfer, authorization, amount, and fee.              | [US-ACCOUNTS-BANK-004](#us-accounts-bank-004-cash-out-available-treasury-funds) — orchestrates the final payment                                                                                                                                     |
+| A cash-out run makes its final external Bank payment with valid operating-expense evidence or classification. [UC-EXPENSE-001](../accounting/journal-entry-catalogue.md#uc-expense-001--operating-expense-payment) | Owns the Bank transfer, authorization, amount, and fee.              | [US-ACCOUNTS-BANK-004](#us-accounts-bank-004-cash-out-available-treasury-funds) — orchestrates the final payment                                                                                                                                     |
 
-## FEAT-BANK-003: Review the Bank Position and History
+### FEAT-ACCOUNTS-BANK-003: Review the Bank Position and History
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-BANK-003: Review the Bank Position and History
+#### US-ACCOUNTS-BANK-003: Review the Bank Position and History
 
 **As a** company member\
 **I want to** inspect the Bank's holdings and activity\
 **So that** I can understand the company's treasury position
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-BANK-003-01` A company member can inspect the Bank address, native balance, token holdings, and local-currency value.
-- [x] `AC-US-BANK-003-02` Bank history exposes each transaction's date, type, counterparty, value, and transaction hash when available.
-- [x] `AC-US-BANK-003-03` A company member can filter Bank history by date and transaction type.
-- [ ] `AC-US-BANK-003-09` Bank history includes evidenced direct native movements without a Bank event and exposes their shared Accounting
-      movement reference.
+- [x] `AC-US-ACCOUNTS-BANK-003-01` A company member can inspect the Bank address, native balance, token holdings, and local-currency value.
+- [x] `AC-US-ACCOUNTS-BANK-003-02` Bank history exposes each transaction's date, type, counterparty, value, and transaction hash when
+      available.
+- [x] `AC-US-ACCOUNTS-BANK-003-03` A company member can filter Bank history by date and transaction type.
+- [ ] `AC-US-ACCOUNTS-BANK-003-09` Bank history includes evidenced direct native movements without a Bank event and exposes their shared
+      Accounting movement reference.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-BANK-003-04` Every company member can inspect Bank balances and history regardless of transfer permission.
-- [x] `AC-US-BANK-003-05` Grouped events from one transaction remain attributable to the same transaction hash.
-- [x] `AC-US-BANK-003-06` Bank history surfaces money that arrives at or leaves the Bank by a direct token transfer, even when the Bank
-      emitted no event of its own — for example, the funds swept in when a Community Credit round is funded, or a stablecoin sent straight
-      to a first-generation Bank. A movement a Bank event already records is not shown a second time.
+- [x] `AC-US-ACCOUNTS-BANK-003-04` Every company member can inspect Bank balances and history regardless of transfer permission.
+- [x] `AC-US-ACCOUNTS-BANK-003-05` Grouped events from one transaction remain attributable to the same transaction hash.
+- [x] `AC-US-ACCOUNTS-BANK-003-06` Bank history surfaces money that arrives at or leaves the Bank by a direct token transfer, even when the
+      Bank emitted no event of its own — for example, the funds swept in when a Community Credit round is funded, or a stablecoin sent
+      straight to a first-generation Bank. A movement a Bank event already records is not shown a second time.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-BANK-003-07` A history filter with no matching events returns an empty result.
-- [x] `AC-US-BANK-003-08` A failed history read is distinguishable from a successfully loaded empty history.
-- [x] `AC-US-BANK-003-10` An unavailable current token quote is distinguishable from a real zero: token quantities remain visible, affected
-      fiat values and totals stay unavailable, and a failed quote read offers retry.
+- [x] `AC-US-ACCOUNTS-BANK-003-07` A history filter with no matching events returns an empty result.
+- [x] `AC-US-ACCOUNTS-BANK-003-08` A failed history read is distinguishable from a successfully loaded empty history.
+- [x] `AC-US-ACCOUNTS-BANK-003-10` An unavailable current token quote is distinguishable from a real zero: token quantities remain visible,
+      affected fiat values and totals stay unavailable, and a failed quote read offers retry.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence          | Status          |
-| -------------------- | -------------------------- | ------------------------- | --------------- |
-| `AC-US-BANK-003-01`  | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-BANK-003-02`  | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-BANK-003-03`  | `PS-BROWSER`               | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-BANK-003-04`  | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
-| `AC-US-BANK-003-05`  | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
-| `AC-US-BANK-003-06`  | `PS-FRONTEND`              | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-BANK-003-07`  | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
-| `AC-US-BANK-003-08`  | `PS-BROWSER`               | Frontend                  | ⚠️ Insufficient |
-| `AC-US-BANK-003-10`  | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
-| `AC-US-BANK-003-09`  | `PS-BACKEND`               | None linked               | ❌ Missing      |
-| `AC-US-BANK-003-09`  | `PS-FULL-STACK-INTEGRATED` | None linked               | ❌ Missing      |
+| Acceptance Criterion         | Proof Strategy             | Current Evidence          | Status          |
+| ---------------------------- | -------------------------- | ------------------------- | --------------- |
+| `AC-US-ACCOUNTS-BANK-003-01` | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-003-02` | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-003-03` | `PS-BROWSER`               | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-003-04` | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-003-05` | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-003-06` | `PS-FRONTEND`              | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-003-07` | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-003-08` | `PS-BROWSER`               | Frontend                  | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-003-10` | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-003-09` | `PS-BACKEND`               | None linked               | ❌ Missing      |
+| `AC-US-ACCOUNTS-BANK-003-09` | `PS-FULL-STACK-INTEGRATED` | None linked               | ❌ Missing      |
 
 **Dependencies:** Current Bank contract and an available chain event provider
 
@@ -358,36 +384,36 @@ remain as recorded above.
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                                                            | This story's responsibility                  | Other participating stories                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Expense funds return directly to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                     | Owns the receiving Bank balance and history. | [US-EXP-006](#us-exp-006-return-expense-account-funds-to-bank) — initiates the source-account return                                                                                                                                  |
-| Payroll funds return directly to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                     | Owns the receiving Bank balance and history. | [US-PAYROLL-014](../payroll/README.md#us-payroll-014-return-payroll-funds-to-bank) — initiates the source-account return                                                                                                              |
-| A cash-out run returns Expense funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)              | Owns the receiving Bank balance and history. | [US-BANK-004](#us-bank-004-cash-out-available-treasury-funds) — orchestrates the step and owns sequence recovery; [US-EXP-006](#us-exp-006-return-expense-account-funds-to-bank) — owns the source-account return                     |
-| A cash-out run returns Payroll funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)              | Owns the receiving Bank balance and history. | [US-BANK-004](#us-bank-004-cash-out-available-treasury-funds) — orchestrates the step and owns sequence recovery; [US-PAYROLL-014](../payroll/README.md#us-payroll-014-return-payroll-funds-to-bank) — owns the source-account return |
-| A historical-generation cash-out run forwards Bank funds to the current Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the receiving Bank balance and history. | [US-BANK-004](#us-bank-004-cash-out-available-treasury-funds) — orchestrates the forwarding step; [US-BANK-002](#us-bank-002-transfer-bank-funds) — owns the Bank transfer and fee                                                    |
+| Scenario and accounting use case                                                                                                                                                            | This story's responsibility                  | Other participating stories                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Expense funds return directly to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                     | Owns the receiving Bank balance and history. | [US-ACCOUNTS-EXP-006](#us-accounts-exp-006-return-expense-account-funds-to-bank) — initiates the source-account return                                                                                                                                  |
+| Payroll funds return directly to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                     | Owns the receiving Bank balance and history. | [US-PAYROLL-014](../payroll/README.md#us-payroll-014-return-payroll-funds-to-bank) — initiates the source-account return                                                                                                                                |
+| A cash-out run returns Expense funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)              | Owns the receiving Bank balance and history. | [US-ACCOUNTS-BANK-004](#us-accounts-bank-004-cash-out-available-treasury-funds) — orchestrates the step and owns sequence recovery; [US-ACCOUNTS-EXP-006](#us-accounts-exp-006-return-expense-account-funds-to-bank) — owns the source-account return   |
+| A cash-out run returns Payroll funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)              | Owns the receiving Bank balance and history. | [US-ACCOUNTS-BANK-004](#us-accounts-bank-004-cash-out-available-treasury-funds) — orchestrates the step and owns sequence recovery; [US-PAYROLL-014](../payroll/README.md#us-payroll-014-return-payroll-funds-to-bank) — owns the source-account return |
+| A historical-generation cash-out run forwards Bank funds to the current Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the receiving Bank balance and history. | [US-ACCOUNTS-BANK-004](#us-accounts-bank-004-cash-out-available-treasury-funds) — orchestrates the forwarding step; [US-ACCOUNTS-BANK-002](#us-accounts-bank-002-transfer-bank-funds) — owns the Bank transfer and fee                                  |
 
-#### Direct Movement Scenarios
+##### Direct Movement Scenarios
 
 Target behaviour follows the [direct movement policy](../accounting/direct-movement-policy.md). Each row represents the same evidenced
 movement across the participating stories.
 
-| Scenario                                                                                                                                                                                         | This story owns    | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| External wallet funds Bank without established purpose or facture evidence. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns bank history. | [US-BANK-001](README.md#us-bank-001-fund-the-bank) — owns received funding; [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
+| Scenario                                                                                                                                                                                         | This story owns    | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| External wallet funds Bank without established purpose or facture evidence. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns bank history. | [US-ACCOUNTS-BANK-001](README.md#us-accounts-bank-001-fund-the-bank) — owns received funding; [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
 
-## FEAT-BANK-004: Cash Out Available Treasury Funds
+### FEAT-ACCOUNTS-BANK-004: Cash Out Available Treasury Funds
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-BANK-004: Cash Out Available Treasury Funds
+#### US-ACCOUNTS-BANK-004: Cash Out Available Treasury Funds
 
 **As a** Bank owner\
 **I want to** cash out the company's available treasury funds\
 **So that** I can move them to my connected wallet or the company's current Bank
 
-#### How It Works
+##### How It Works
 
 1. The owner reviews the funded accounts and the destination before confirming the run. Funded-account eligibility comes from raw on-chain
    balances, so a temporarily unavailable fiat valuation does not block withdrawal.
@@ -395,275 +421,280 @@ movement across the participating stories.
 3. The Bank then forwards its native and supported token balances to the destination. A historic generation forwards its available funds to
    the company's current Bank.
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-BANK-004-01` The Bank owner can consolidate available Cash Remuneration and Expense Account funds into the current Bank, then
-      transfer each held native or supported ERC-20 asset to the connected wallet.
-- [x] `AC-US-BANK-004-02` The owner of a historic contract generation can forward its available Bank funds to the company's current Bank,
-      including eligible source-account sweeps.
+- [x] `AC-US-ACCOUNTS-BANK-004-01` The Bank owner can consolidate available Cash Remuneration and Expense Account funds into the current
+      Bank, then transfer each held native or supported ERC-20 asset to the connected wallet.
+- [x] `AC-US-ACCOUNTS-BANK-004-02` The owner of a historic contract generation can forward its available Bank funds to the company's current
+      Bank, including eligible source-account sweeps.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-BANK-004-03` Only the relevant Bank owner can start a cash-out run, and an archived current company cannot start one.
-- [x] `AC-US-BANK-004-04` Each Bank transfer reads balances after the source-account steps, so zero-balance assets do not create
+- [x] `AC-US-ACCOUNTS-BANK-004-03` Only the relevant Bank owner can start a cash-out run, and an archived current company cannot start one.
+- [x] `AC-US-ACCOUNTS-BANK-004-04` Each Bank transfer reads balances after the source-account steps, so zero-balance assets do not create
       transactions.
-- [x] `AC-US-BANK-004-05` Historic generations without source-account withdrawal support can transfer only their Bank balance and identify
-      the funds that remain in their source accounts.
+- [x] `AC-US-ACCOUNTS-BANK-004-05` Historic generations without source-account withdrawal support can transfer only their Bank balance and
+      identify the funds that remain in their source accounts.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-BANK-004-06` A failed step stops the sequence, leaves later steps pending, and lets the owner retry from the failed step.
-- [x] `AC-US-BANK-004-07` Rejecting a wallet request leaves the remaining steps unrun and identifies the rejected step to the owner.
-- [x] `AC-US-BANK-004-08` A cash-out run does not start when no eligible funded account is available.
+- [x] `AC-US-ACCOUNTS-BANK-004-06` A failed step stops the sequence, leaves later steps pending, and lets the owner retry from the failed
+      step.
+- [x] `AC-US-ACCOUNTS-BANK-004-07` Rejecting a wallet request leaves the remaining steps unrun and identifies the rejected step to the
+      owner.
+- [x] `AC-US-ACCOUNTS-BANK-004-08` A cash-out run does not start when no eligible funded account is available.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-BANK-004-01`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-BANK-004-01`  | `PS-CONTRACT`         | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-BANK-004-02`  | `PS-CHAIN-INTEGRATED` | Frontend                  | ⚠️ Insufficient |
-| `AC-US-BANK-004-02`  | `PS-CONTRACT`         | Frontend                  | ⚠️ Insufficient |
-| `AC-US-BANK-004-03`  | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-BANK-004-04`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-BANK-004-05`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-BANK-004-06`  | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-BANK-004-06`  | `PS-FRONTEND`         | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-BANK-004-07`  | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-BANK-004-07`  | `PS-FRONTEND`         | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-BANK-004-08`  | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-BANK-004-08`  | `PS-FRONTEND`         | Mocked browser + Frontend | ✅ Met          |
+| Acceptance Criterion         | Proof Strategy        | Current Evidence          | Status          |
+| ---------------------------- | --------------------- | ------------------------- | --------------- |
+| `AC-US-ACCOUNTS-BANK-004-01` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-01` | `PS-CONTRACT`         | Integrated E2E + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-004-02` | `PS-CHAIN-INTEGRATED` | Frontend                  | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-004-02` | `PS-CONTRACT`         | Frontend                  | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-004-03` | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-04` | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-05` | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-06` | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-06` | `PS-FRONTEND`         | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-07` | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-07` | `PS-FRONTEND`         | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-08` | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-004-08` | `PS-FRONTEND`         | Mocked browser + Frontend | ✅ Met          |
 
 **Accounting:** Source-account sweeps are [`INTERNAL`](../accounting/journal-entry-catalogue.md#internal--other-company-pocket-transfer).
 The final wallet payment is [`CASH-OUT`](../accounting/journal-entry-catalogue.md#cash-out--external-bank-or-safe-payment) with any matched
 [`FEE`](../accounting/journal-entry-catalogue.md#fee--transaction-fee-component).
 
-**Dependencies:** US-BANK-001, US-BANK-002, and the current Cash Remuneration and Expense Account contracts
+**Dependencies:** US-ACCOUNTS-BANK-001, US-ACCOUNTS-BANK-002, and the current Cash Remuneration and Expense Account contracts
 
-**Cross-domain relationship:** This journey orchestrates the direct source-account returns in `US-EXP-006` and `US-PAYROLL-014` before the
-Bank's final wallet transfer. Its retry and partial-failure criteria apply to the sequence as a whole.
+**Cross-domain relationship:** This journey orchestrates the direct source-account returns in `US-ACCOUNTS-EXP-006` and `US-PAYROLL-014`
+before the Bank's final wallet transfer. Its retry and partial-failure criteria apply to the sequence as a whole.
 
 **Shared accounting scenarios:**
 
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                                                                                   | This story's responsibility                       | Other participating stories                                                                                                                                                                                                         |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A cash-out run returns Expense funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                     | Orchestrates the step and owns sequence recovery. | [US-EXP-006](#us-exp-006-return-expense-account-funds-to-bank) — owns the source-account return; [US-BANK-003](#us-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history                     |
-| A cash-out run returns Payroll funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                     | Orchestrates the step and owns sequence recovery. | [US-PAYROLL-014](../payroll/README.md#us-payroll-014-return-payroll-funds-to-bank) — owns the source-account return; [US-BANK-003](#us-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history |
-| A historical-generation cash-out run forwards Bank funds to the current Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                        | Orchestrates the forwarding step.                 | [US-BANK-002](#us-bank-002-transfer-bank-funds) — owns the Bank transfer and fee; [US-BANK-003](#us-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history                                    |
-| A cash-out run makes its final external Bank payment without an established purpose. [UC-TREASURY-003](../accounting/journal-entry-catalogue.md#uc-treasury-003--external-payment-pending-classification)          | Orchestrates the final payment.                   | [US-BANK-002](#us-bank-002-transfer-bank-funds) — owns the Bank transfer, authorization, amount, and fee                                                                                                                            |
-| A cash-out run makes its final external Bank payment with valid operating-expense evidence or classification. [UC-EXPENSE-001](../accounting/journal-entry-catalogue.md#uc-expense-001--operating-expense-payment) | Orchestrates the final payment.                   | [US-BANK-002](#us-bank-002-transfer-bank-funds) — owns the Bank transfer, authorization, amount, and fee                                                                                                                            |
+| Scenario and accounting use case                                                                                                                                                                                   | This story's responsibility                       | Other participating stories                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A cash-out run returns Expense funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                     | Orchestrates the step and owns sequence recovery. | [US-ACCOUNTS-EXP-006](#us-accounts-exp-006-return-expense-account-funds-to-bank) — owns the source-account return; [US-ACCOUNTS-BANK-003](#us-accounts-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history   |
+| A cash-out run returns Payroll funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                     | Orchestrates the step and owns sequence recovery. | [US-PAYROLL-014](../payroll/README.md#us-payroll-014-return-payroll-funds-to-bank) — owns the source-account return; [US-ACCOUNTS-BANK-003](#us-accounts-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history |
+| A historical-generation cash-out run forwards Bank funds to the current Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                        | Orchestrates the forwarding step.                 | [US-ACCOUNTS-BANK-002](#us-accounts-bank-002-transfer-bank-funds) — owns the Bank transfer and fee; [US-ACCOUNTS-BANK-003](#us-accounts-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history                  |
+| A cash-out run makes its final external Bank payment without an established purpose. [UC-TREASURY-003](../accounting/journal-entry-catalogue.md#uc-treasury-003--external-payment-pending-classification)          | Orchestrates the final payment.                   | [US-ACCOUNTS-BANK-002](#us-accounts-bank-002-transfer-bank-funds) — owns the Bank transfer, authorization, amount, and fee                                                                                                                            |
+| A cash-out run makes its final external Bank payment with valid operating-expense evidence or classification. [UC-EXPENSE-001](../accounting/journal-entry-catalogue.md#uc-expense-001--operating-expense-payment) | Orchestrates the final payment.                   | [US-ACCOUNTS-BANK-002](#us-accounts-bank-002-transfer-bank-funds) — owns the Bank transfer, authorization, amount, and fee                                                                                                                            |
 
-## FEAT-EXP-001: Grant a Signed Spending Approval
+## Submodule: Expense Account
+
+### FEAT-ACCOUNTS-EXP-001: Grant a Signed Spending Approval
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-EXP-001: Grant a Signed Spending Approval
+#### US-ACCOUNTS-EXP-001: Grant a Signed Spending Approval
 
 **As an** Expense Account owner\
 **I want to** grant a member a signed spending approval\
 **So that** they can pay authorized expenses without controlling the whole account
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-EXP-001-01` The current Expense Account owner can grant a spending approval to a recipient.
-- [x] `AC-US-EXP-001-02` A valid approval records its recipient, token, amount, schedule, expiry, and signature domain.
-- [x] `AC-US-EXP-001-03` A successfully granted approval becomes available to its recipient and the company.
+- [x] `AC-US-ACCOUNTS-EXP-001-01` The current Expense Account owner can grant a spending approval to a recipient.
+- [x] `AC-US-ACCOUNTS-EXP-001-02` A valid approval records its recipient, token, amount, schedule, expiry, and signature domain.
+- [x] `AC-US-ACCOUNTS-EXP-001-03` A successfully granted approval becomes available to its recipient and the company.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-EXP-001-04` Only the current Expense Account owner can create a valid approval.
-- [x] `AC-US-EXP-001-05` An approval is bound to the current Expense Account contract and active network.
-- [x] `AC-US-EXP-001-06` The persisted approval signer must recover to the connected owner. _(API)_
-- [x] `AC-US-EXP-001-07` The signed Expense Account must match the company's current Expense Account. _(API)_
-- [x] `AC-US-EXP-001-14` A new approval offers the native asset and only product-recognized ERC-20 assets enabled by the current Expense
-      Account contract.
-- [x] `AC-US-EXP-001-16` The owner can add an optional memo explaining an approval; company members see it with the approval, and it never
-      appears in Accounting.
+- [x] `AC-US-ACCOUNTS-EXP-001-04` Only the current Expense Account owner can create a valid approval.
+- [x] `AC-US-ACCOUNTS-EXP-001-05` An approval is bound to the current Expense Account contract and active network.
+- [x] `AC-US-ACCOUNTS-EXP-001-06` The persisted approval signer must recover to the connected owner. _(API)_
+- [x] `AC-US-ACCOUNTS-EXP-001-07` The signed Expense Account must match the company's current Expense Account. _(API)_
+- [x] `AC-US-ACCOUNTS-EXP-001-14` A new approval offers the native asset and only product-recognized ERC-20 assets enabled by the current
+      Expense Account contract.
+- [x] `AC-US-ACCOUNTS-EXP-001-16` The owner can add an optional memo explaining an approval; company members see it with the approval, and
+      it never appears in Accounting.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-EXP-001-08` An archived company cannot grant a spending approval.
-- [x] `AC-US-EXP-001-09` An invalid or mismatched signature is rejected without creating an approval.
-- [x] `AC-US-EXP-001-10` Cancelling or rejecting the signature leaves the recipient's approvals unchanged.
-- [x] `AC-US-EXP-001-11` An approval start date cannot be earlier than the current date.
-- [x] `AC-US-EXP-001-12` An approval end date must be later than its start date.
-- [x] `AC-US-EXP-001-13` A custom-frequency approval requires a positive period length.
-- [x] `AC-US-EXP-001-15` An unavailable token-support read prevents an ERC-20 approval instead of relying on a fixed token list.
-- [x] `AC-US-EXP-001-17` An approval memo longer than 500 characters is rejected without creating the approval.
+- [x] `AC-US-ACCOUNTS-EXP-001-08` An archived company cannot grant a spending approval.
+- [x] `AC-US-ACCOUNTS-EXP-001-09` An invalid or mismatched signature is rejected without creating an approval.
+- [x] `AC-US-ACCOUNTS-EXP-001-10` Cancelling or rejecting the signature leaves the recipient's approvals unchanged.
+- [x] `AC-US-ACCOUNTS-EXP-001-11` An approval start date cannot be earlier than the current date.
+- [x] `AC-US-ACCOUNTS-EXP-001-12` An approval end date must be later than its start date.
+- [x] `AC-US-ACCOUNTS-EXP-001-13` A custom-frequency approval requires a positive period length.
+- [x] `AC-US-ACCOUNTS-EXP-001-15` An unavailable token-support read prevents an ERC-20 approval instead of relying on a fixed token list.
+- [x] `AC-US-ACCOUNTS-EXP-001-17` An approval memo longer than 500 characters is rejected without creating the approval.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy      | Current Evidence         | Status          |
-| -------------------- | ------------------- | ------------------------ | --------------- |
-| `AC-US-EXP-001-01`   | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met          |
-| `AC-US-EXP-001-01`   | `PS-BACKEND`        | Integrated E2E           | ⚠️ Insufficient |
-| `AC-US-EXP-001-02`   | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met          |
-| `AC-US-EXP-001-02`   | `PS-BACKEND`        | Integrated E2E           | ⚠️ Insufficient |
-| `AC-US-EXP-001-03`   | `PS-API-INTEGRATED` | Integrated E2E + Backend | ✅ Met          |
-| `AC-US-EXP-001-03`   | `PS-BACKEND`        | Integrated E2E + Backend | ✅ Met          |
-| `AC-US-EXP-001-04`   | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-EXP-001-05`   | `PS-CONTRACT`       | Contract                 | ✅ Met          |
-| `AC-US-EXP-001-06`   | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-EXP-001-07`   | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-EXP-001-08`   | `PS-BROWSER`        | Mocked browser           | ✅ Met          |
-| `AC-US-EXP-001-09`   | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-EXP-001-10`   | `PS-BROWSER`        | Mocked browser           | ✅ Met          |
-| `AC-US-EXP-001-11`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
-| `AC-US-EXP-001-12`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
-| `AC-US-EXP-001-13`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
-| `AC-US-EXP-001-14`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
-| `AC-US-EXP-001-15`   | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
-| `AC-US-EXP-001-16`   | `PS-BACKEND`        | Frontend + Backend       | ✅ Met          |
-| `AC-US-EXP-001-16`   | `PS-FRONTEND`       | Frontend + Backend       | ✅ Met          |
-| `AC-US-EXP-001-17`   | `PS-BACKEND`        | Backend                  | ✅ Met          |
+| Acceptance Criterion        | Proof Strategy      | Current Evidence         | Status          |
+| --------------------------- | ------------------- | ------------------------ | --------------- |
+| `AC-US-ACCOUNTS-EXP-001-01` | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-01` | `PS-BACKEND`        | Integrated E2E           | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-001-02` | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-02` | `PS-BACKEND`        | Integrated E2E           | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-001-03` | `PS-API-INTEGRATED` | Integrated E2E + Backend | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-03` | `PS-BACKEND`        | Integrated E2E + Backend | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-04` | `PS-BACKEND`        | Backend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-05` | `PS-CONTRACT`       | Contract                 | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-06` | `PS-BACKEND`        | Backend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-07` | `PS-BACKEND`        | Backend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-08` | `PS-BROWSER`        | Mocked browser           | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-09` | `PS-BACKEND`        | Backend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-10` | `PS-BROWSER`        | Mocked browser           | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-11` | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-12` | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-13` | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-14` | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-15` | `PS-FRONTEND`       | Frontend                 | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-16` | `PS-BACKEND`        | Frontend + Backend       | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-16` | `PS-FRONTEND`       | Frontend + Backend       | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-17` | `PS-BACKEND`        | Backend                  | ✅ Met          |
 
 **Accounting:** Creating an approval moves no money and creates no journal entry. A later spend owns the accounting operation.
 
 **Dependencies:** Current Expense Account contract and connected contract owner
 
-## FEAT-EXP-002: Spend From the Expense Account
+### FEAT-ACCOUNTS-EXP-002: Spend From the Expense Account
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-EXP-002: Spend From the Expense Account
+#### US-ACCOUNTS-EXP-002: Spend From the Expense Account
 
 **As an** approved recipient\
 **I want to** spend within my approval\
 **So that** I can pay an authorized expense from the company's funds
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-EXP-002-01` An approved recipient can transfer the authorized token to a valid destination.
-- [x] `AC-US-EXP-002-02` A successful spend decreases both the available approval amount and the Expense Account balance.
-- [x] `AC-US-EXP-002-03` A recurring approval remains available while it has remaining allowance in its active period.
+- [x] `AC-US-ACCOUNTS-EXP-002-01` An approved recipient can transfer the authorized token to a valid destination.
+- [x] `AC-US-ACCOUNTS-EXP-002-02` A successful spend decreases both the available approval amount and the Expense Account balance.
+- [x] `AC-US-ACCOUNTS-EXP-002-03` A recurring approval remains available while it has remaining allowance in its active period.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-EXP-002-04` A spend cannot exceed the lower of the approval remainder and the Expense Account balance.
-- [x] `AC-US-EXP-002-05` A spend must use the approval's recipient, token, contract, network, and recovered owner signature.
-- [x] `AC-US-EXP-002-06` A one-time approval cannot be spent more than once. _(contract)_
-- [ ] `AC-US-EXP-002-07` Every ERC-20 spend, including a one-time approval, requires a supported token. _(contract)_
-- [x] `AC-US-EXP-002-13` A daily approval resets after each 24-hour interval measured from its signed start timestamp. _(contract)_
-- [x] `AC-US-EXP-002-14` A weekly approval resets each Monday at 00:00 UTC, including after a partial first week. _(contract)_
-- [x] `AC-US-EXP-002-15` A monthly approval resets on the first day of each calendar month at 00:00 UTC, including after a partial first
-      month. _(contract)_
-- [x] `AC-US-EXP-002-16` A custom approval resets after each positive signed interval measured from its start timestamp. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-002-04` A spend cannot exceed the lower of the approval remainder and the Expense Account balance.
+- [x] `AC-US-ACCOUNTS-EXP-002-05` A spend must use the approval's recipient, token, contract, network, and recovered owner signature.
+- [x] `AC-US-ACCOUNTS-EXP-002-06` A one-time approval cannot be spent more than once. _(contract)_
+- [ ] `AC-US-ACCOUNTS-EXP-002-07` Every ERC-20 spend, including a one-time approval, requires a supported token. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-002-13` A daily approval resets after each 24-hour interval measured from its signed start timestamp. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-002-14` A weekly approval resets each Monday at 00:00 UTC, including after a partial first week. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-002-15` A monthly approval resets on the first day of each calendar month at 00:00 UTC, including after a partial
+      first month. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-002-16` A custom approval resets after each positive signed interval measured from its start timestamp.
+      _(contract)_
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-EXP-002-08` An archived company cannot initiate a spend.
-- [ ] `AC-US-EXP-002-09` A paused Expense Account rejects spending. _(contract)_
-- [x] `AC-US-EXP-002-10` An expired or exhausted approval rejects spending.
-- [x] `AC-US-EXP-002-11` A mismatched or unverifiable approval rejects spending without changing balances.
-- [x] `AC-US-EXP-002-12` A failed balance read prevents spending until the available amount can be verified.
+- [x] `AC-US-ACCOUNTS-EXP-002-08` An archived company cannot initiate a spend.
+- [ ] `AC-US-ACCOUNTS-EXP-002-09` A paused Expense Account rejects spending. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-002-10` An expired or exhausted approval rejects spending.
+- [x] `AC-US-ACCOUNTS-EXP-002-11` A mismatched or unverifiable approval rejects spending without changing balances.
+- [x] `AC-US-ACCOUNTS-EXP-002-12` A failed balance read prevents spending until the available amount can be verified.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-EXP-002-01`   | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
-| `AC-US-EXP-002-01`   | `PS-CONTRACT`         | Integrated E2E            | ⚠️ Insufficient |
-| `AC-US-EXP-002-02`   | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
-| `AC-US-EXP-002-02`   | `PS-CONTRACT`         | Integrated E2E            | ⚠️ Insufficient |
-| `AC-US-EXP-002-03`   | `PS-CONTRACT`         | Contract                  | ✅ Met          |
-| `AC-US-EXP-002-04`   | `PS-FRONTEND`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-EXP-002-04`   | `PS-CONTRACT`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-EXP-002-05`   | `PS-FRONTEND`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-EXP-002-05`   | `PS-CONTRACT`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-EXP-002-06`   | `PS-CONTRACT`         | Mocked browser + Contract | ✅ Met          |
-| `AC-US-EXP-002-07`   | `PS-CONTRACT`         | None linked               | ❌ Missing      |
-| `AC-US-EXP-002-08`   | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
-| `AC-US-EXP-002-09`   | `PS-CONTRACT`         | None linked               | ❌ Missing      |
-| `AC-US-EXP-002-10`   | `PS-CONTRACT`         | Mocked browser + Contract | ✅ Met          |
-| `AC-US-EXP-002-11`   | `PS-CONTRACT`         | Contract                  | ✅ Met          |
-| `AC-US-EXP-002-12`   | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-EXP-002-13`   | `PS-CONTRACT`         | Contract                  | ✅ Met          |
-| `AC-US-EXP-002-14`   | `PS-CONTRACT`         | Contract                  | ✅ Met          |
-| `AC-US-EXP-002-15`   | `PS-CONTRACT`         | Contract                  | ✅ Met          |
-| `AC-US-EXP-002-16`   | `PS-CONTRACT`         | Contract                  | ✅ Met          |
+| Acceptance Criterion        | Proof Strategy        | Current Evidence          | Status          |
+| --------------------------- | --------------------- | ------------------------- | --------------- |
+| `AC-US-ACCOUNTS-EXP-002-01` | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-01` | `PS-CONTRACT`         | Integrated E2E            | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-002-02` | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-02` | `PS-CONTRACT`         | Integrated E2E            | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-002-03` | `PS-CONTRACT`         | Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-04` | `PS-FRONTEND`         | Frontend + Contract       | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-04` | `PS-CONTRACT`         | Frontend + Contract       | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-05` | `PS-FRONTEND`         | Frontend + Contract       | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-05` | `PS-CONTRACT`         | Frontend + Contract       | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-06` | `PS-CONTRACT`         | Mocked browser + Contract | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-07` | `PS-CONTRACT`         | None linked               | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-002-08` | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-09` | `PS-CONTRACT`         | None linked               | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-002-10` | `PS-CONTRACT`         | Mocked browser + Contract | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-11` | `PS-CONTRACT`         | Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-12` | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-13` | `PS-CONTRACT`         | Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-14` | `PS-CONTRACT`         | Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-15` | `PS-CONTRACT`         | Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-16` | `PS-CONTRACT`         | Contract                  | ✅ Met          |
 
 **Accounting:** An external payout is booked by [`UC-EXP-01`](../accounting/journal-entry-catalogue.md#uc-exp-01--approved-expense-payout);
 a transfer to another known company pocket is
 [`INTERNAL`](../accounting/journal-entry-catalogue.md#internal--other-company-pocket-transfer).
 
-**Dependencies:** US-EXP-001 and US-EXP-005
+**Dependencies:** US-ACCOUNTS-EXP-001 and US-ACCOUNTS-EXP-005
 
 **Shared accounting scenarios:**
 
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                                                   | This story's responsibility                              | Other participating stories                                                                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| An approved Expense payout reaches Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                             | Executes the approved payout to a company pocket.        | [US-BANK-001](#us-bank-001-fund-the-bank) — receives the Bank funding                                                                        |
-| An approved Expense payout reaches Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                          | Executes the approved payout to a company pocket.        | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns the credited Payroll balance and payment availability |
-| An approved Expense payout reaches Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                             | Executes the approved payout to a company pocket.        | [US-SAFE-003](#us-safe-003-manage-safe-funds) — receives the Safe funding                                                                    |
-| An approved Expense payout reaches another known Expense deployment. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Executes the approved payout from the source deployment. | [US-EXP-005](#us-exp-005-fund-the-expense-account) — owns the credited balance and spending availability in the destination deployment       |
+| Scenario and accounting use case                                                                                                                                                   | This story's responsibility                              | Other participating stories                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An approved Expense payout reaches Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                             | Executes the approved payout to a company pocket.        | [US-ACCOUNTS-BANK-001](#us-accounts-bank-001-fund-the-bank) — receives the Bank funding                                                                  |
+| An approved Expense payout reaches Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                          | Executes the approved payout to a company pocket.        | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns the credited Payroll balance and payment availability             |
+| An approved Expense payout reaches Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                             | Executes the approved payout to a company pocket.        | [US-ACCOUNTS-SAFE-003](#us-accounts-safe-003-manage-safe-funds) — receives the Safe funding                                                              |
+| An approved Expense payout reaches another known Expense deployment. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Executes the approved payout from the source deployment. | [US-ACCOUNTS-EXP-005](#us-accounts-exp-005-fund-the-expense-account) — owns the credited balance and spending availability in the destination deployment |
 
-## FEAT-EXP-003: Deactivate or Reactivate an Approval
+### FEAT-ACCOUNTS-EXP-003: Deactivate or Reactivate an Approval
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-EXP-003: Deactivate or Reactivate an Approval
+#### US-ACCOUNTS-EXP-003: Deactivate or Reactivate an Approval
 
 **As an** Expense Account owner\
 **I want to** deactivate or reactivate a spending approval\
 **So that** I can control whether the recipient may continue spending
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-EXP-003-01` The owner of the Expense Account that signed an approval can deactivate it, including after a new generation is
-      deployed.
-- [x] `AC-US-EXP-003-02` The owner of that signing Expense Account can reactivate a disabled approval.
-- [x] `AC-US-EXP-003-03` A successful state change is reflected in the company and recipient approval records.
+- [x] `AC-US-ACCOUNTS-EXP-003-01` The owner of the Expense Account that signed an approval can deactivate it, including after a new
+      generation is deployed.
+- [x] `AC-US-ACCOUNTS-EXP-003-02` The owner of that signing Expense Account can reactivate a disabled approval.
+- [x] `AC-US-ACCOUNTS-EXP-003-03` A successful state change is reflected in the company and recipient approval records.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-EXP-003-04` Only the owner of the approval's signing Expense Account can change its active state.
-- [x] `AC-US-EXP-003-05` A deactivated approval cannot authorize a spend when its deployed Expense Account implementation enforces inactive
-      state (2.0.2 or later). _(contract)_
-- [x] `AC-US-EXP-003-06` Reactivation preserves the approval's original signed limits and expiry.
+- [x] `AC-US-ACCOUNTS-EXP-003-04` Only the owner of the approval's signing Expense Account can change its active state.
+- [x] `AC-US-ACCOUNTS-EXP-003-05` A deactivated approval cannot authorize a spend when its deployed Expense Account implementation enforces
+      inactive state (2.0.2 or later). _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-003-06` Reactivation preserves the approval's original signed limits and expiry.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-EXP-003-07` An archived company cannot deactivate or reactivate an approval.
-- [x] `AC-US-EXP-003-08` A failed state change preserves the approval's prior reported state.
-- [x] `AC-US-EXP-003-09` Expired and exhausted approvals remain unavailable after state synchronization.
+- [x] `AC-US-ACCOUNTS-EXP-003-07` An archived company cannot deactivate or reactivate an approval.
+- [x] `AC-US-ACCOUNTS-EXP-003-08` A failed state change preserves the approval's prior reported state.
+- [x] `AC-US-ACCOUNTS-EXP-003-09` Expired and exhausted approvals remain unavailable after state synchronization.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence                     | Status |
-| -------------------- | --------------------- | ------------------------------------ | ------ |
-| `AC-US-EXP-003-01`   | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met |
-| `AC-US-EXP-003-01`   | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met |
-| `AC-US-EXP-003-02`   | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met |
-| `AC-US-EXP-003-02`   | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met |
-| `AC-US-EXP-003-03`   | `PS-API-INTEGRATED`   | Integrated E2E + Frontend + Backend  | ✅ Met |
-| `AC-US-EXP-003-03`   | `PS-BACKEND`          | Integrated E2E + Frontend + Backend  | ✅ Met |
-| `AC-US-EXP-003-04`   | `PS-BACKEND`          | Backend + Contract                   | ✅ Met |
-| `AC-US-EXP-003-04`   | `PS-CONTRACT`         | Backend + Contract                   | ✅ Met |
-| `AC-US-EXP-003-05`   | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met |
-| `AC-US-EXP-003-06`   | `PS-CONTRACT`         | Contract                             | ✅ Met |
-| `AC-US-EXP-003-07`   | `PS-BROWSER`          | Mocked browser                       | ✅ Met |
-| `AC-US-EXP-003-08`   | `PS-BROWSER`          | Mocked browser                       | ✅ Met |
-| `AC-US-EXP-003-09`   | `PS-FRONTEND`         | Frontend                             | ✅ Met |
+| Acceptance Criterion        | Proof Strategy        | Current Evidence                     | Status |
+| --------------------------- | --------------------- | ------------------------------------ | ------ |
+| `AC-US-ACCOUNTS-EXP-003-01` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-01` | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-02` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-02` | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-03` | `PS-API-INTEGRATED`   | Integrated E2E + Frontend + Backend  | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-03` | `PS-BACKEND`          | Integrated E2E + Frontend + Backend  | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-04` | `PS-BACKEND`          | Backend + Contract                   | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-04` | `PS-CONTRACT`         | Backend + Contract                   | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-05` | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-06` | `PS-CONTRACT`         | Contract                             | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-07` | `PS-BROWSER`          | Mocked browser                       | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-08` | `PS-BROWSER`          | Mocked browser                       | ✅ Met |
+| `AC-US-ACCOUNTS-EXP-003-09` | `PS-FRONTEND`         | Frontend                             | ✅ Met |
 
 Owner activation and deactivation are transactions on the approval's signing Expense Account. The API creates signed approvals and reads
 back their state; it does not accept a direct status update. The retired `PATCH /expense/:id` endpoint returns HTTP 404 for authenticated
@@ -672,36 +703,38 @@ time, so a stale stored terminal status does not override current readback.
 
 **Accounting:** Changing an approval's active state moves no money and creates no journal entry.
 
-**Dependencies:** US-EXP-001
+**Dependencies:** US-ACCOUNTS-EXP-001
 
-## FEAT-EXP-004: Review the Expense Account and Its History
+### FEAT-ACCOUNTS-EXP-004: Review the Expense Account and Its History
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-EXP-004: Review the Expense Account and Its History
+#### US-ACCOUNTS-EXP-004: Review the Expense Account and Its History
 
 **As a** company member or approved recipient\
 **I want to** inspect Expense Account funds, approvals, and activity\
 **So that** I understand what can be spent and what has already happened
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-EXP-004-01` A company member can inspect the Expense Account address, balances, monthly spend, and approved total.
-- [x] `AC-US-EXP-004-02` A recipient can inspect approvals granted to their connected wallet.
-- [x] `AC-US-EXP-004-03` A company member can inspect company approvals and their current enabled, disabled, expired, or exhausted state.
-- [x] `AC-US-EXP-004-04` Expense history exposes transaction dates, types, counterparties, values, and transaction hashes when available.
-- [x] `AC-US-EXP-004-05` A company member can filter Expense history by date and transaction type.
-- [ ] `AC-US-EXP-004-13` Expense history includes direct native-token and ERC-20 movements without an Expense business event, using the same
-      movement evidence as Accounting.
+- [x] `AC-US-ACCOUNTS-EXP-004-01` A company member can inspect the Expense Account address, balances, monthly spend, and approved total.
+- [x] `AC-US-ACCOUNTS-EXP-004-02` A recipient can inspect approvals granted to their connected wallet.
+- [x] `AC-US-ACCOUNTS-EXP-004-03` A company member can inspect company approvals and their current enabled, disabled, expired, or exhausted
+      state.
+- [x] `AC-US-ACCOUNTS-EXP-004-04` Expense history exposes transaction dates, types, counterparties, values, and transaction hashes when
+      available.
+- [x] `AC-US-ACCOUNTS-EXP-004-05` A company member can filter Expense history by date and transaction type.
+- [ ] `AC-US-ACCOUNTS-EXP-004-13` Expense history includes direct native-token and ERC-20 movements without an Expense business event, using
+      the same movement evidence as Accounting.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-EXP-004-06` Approval availability reflects on-chain usage, current time, and active-state synchronization.
-- [x] `AC-US-EXP-004-14` An approval signed on a registered earlier Expense Account on the supported network remains visible with a
+- [x] `AC-US-ACCOUNTS-EXP-004-06` Approval availability reflects on-chain usage, current time, and active-state synchronization.
+- [x] `AC-US-ACCOUNTS-EXP-004-14` An approval signed on a registered earlier Expense Account on the supported network remains visible with a
       previous-version label, source-contract usage and effective availability. The recipient can spend from that source while its
       signature, limits, token support and balance permit. The owner can record deactivation when the source contract enforces it; earlier
       versions that ignore inactive state remain reported as spendable with a warning and an option to move their funds. The owner is
@@ -709,189 +742,193 @@ time, so a stale stored terminal status does not override current readback.
       only while at least one earlier approval is effectively enabled; the older-contracts link remains visible when earlier approvals are
       disabled, expired or exhausted. An approval with missing, wrong-network or unregistered signing provenance remains visible but
       unavailable until its origin can be verified.
-- [x] `AC-US-EXP-004-07` One recipient sees only approvals issued to their connected wallet in their personal approval scope.
-- [x] `AC-US-EXP-004-08` Every company member can inspect the shared Expense Account history.
+- [x] `AC-US-ACCOUNTS-EXP-004-07` One recipient sees only approvals issued to their connected wallet in their personal approval scope.
+- [x] `AC-US-ACCOUNTS-EXP-004-08` Every company member can inspect the shared Expense Account history.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-EXP-004-09` A scope with no approvals or transactions returns an empty result.
-- [x] `AC-US-EXP-004-10` A failed approval read is distinguishable from a successfully loaded empty approval scope.
-- [x] `AC-US-EXP-004-11` A failed transaction read is distinguishable from a successfully loaded empty history.
-- [x] `AC-US-EXP-004-12` When a previous-month baseline exists, the Expense Account summary reports the direction and percentage change in
-      monthly spending without inventing a comparison when no baseline exists.
+- [x] `AC-US-ACCOUNTS-EXP-004-09` A scope with no approvals or transactions returns an empty result.
+- [x] `AC-US-ACCOUNTS-EXP-004-10` A failed approval read is distinguishable from a successfully loaded empty approval scope.
+- [x] `AC-US-ACCOUNTS-EXP-004-11` A failed transaction read is distinguishable from a successfully loaded empty history.
+- [x] `AC-US-ACCOUNTS-EXP-004-12` When a previous-month baseline exists, the Expense Account summary reports the direction and percentage
+      change in monthly spending without inventing a comparison when no baseline exists.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence                    | Status     |
-| -------------------- | -------------------------- | ----------------------------------- | ---------- |
-| `AC-US-EXP-004-01`   | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend           | ✅ Met     |
-| `AC-US-EXP-004-02`   | `PS-CHAIN-INTEGRATED`      | Integrated E2E                      | ✅ Met     |
-| `AC-US-EXP-004-03`   | `PS-BROWSER`               | Mocked browser + Frontend           | ✅ Met     |
-| `AC-US-EXP-004-03`   | `PS-FRONTEND`              | Mocked browser + Frontend           | ✅ Met     |
-| `AC-US-EXP-004-04`   | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend           | ✅ Met     |
-| `AC-US-EXP-004-05`   | `PS-BROWSER`               | Mocked browser                      | ✅ Met     |
-| `AC-US-EXP-004-06`   | `PS-BROWSER`               | Mocked browser + Backend            | ✅ Met     |
-| `AC-US-EXP-004-06`   | `PS-BACKEND`               | Mocked browser + Backend            | ✅ Met     |
-| `AC-US-EXP-004-07`   | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
-| `AC-US-EXP-004-08`   | `PS-BROWSER`               | Mocked browser                      | ✅ Met     |
-| `AC-US-EXP-004-09`   | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
-| `AC-US-EXP-004-10`   | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
-| `AC-US-EXP-004-11`   | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
-| `AC-US-EXP-004-12`   | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
-| `AC-US-EXP-004-13`   | `PS-BACKEND`               | None linked                         | ❌ Missing |
-| `AC-US-EXP-004-13`   | `PS-FULL-STACK-INTEGRATED` | None linked                         | ❌ Missing |
-| `AC-US-EXP-004-14`   | `PS-BACKEND`               | Integrated E2E + Frontend + Backend | ✅ Met     |
-| `AC-US-EXP-004-14`   | `PS-FRONTEND`              | Integrated E2E + Frontend + Backend | ✅ Met     |
-| `AC-US-EXP-004-14`   | `PS-FULL-STACK-INTEGRATED` | Integrated E2E + Frontend + Backend | ✅ Met     |
+| Acceptance Criterion        | Proof Strategy             | Current Evidence                    | Status     |
+| --------------------------- | -------------------------- | ----------------------------------- | ---------- |
+| `AC-US-ACCOUNTS-EXP-004-01` | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend           | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-02` | `PS-CHAIN-INTEGRATED`      | Integrated E2E                      | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-03` | `PS-BROWSER`               | Mocked browser + Frontend           | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-03` | `PS-FRONTEND`              | Mocked browser + Frontend           | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-04` | `PS-CHAIN-INTEGRATED`      | Integrated E2E + Frontend           | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-05` | `PS-BROWSER`               | Mocked browser                      | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-06` | `PS-BROWSER`               | Mocked browser + Backend            | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-06` | `PS-BACKEND`               | Mocked browser + Backend            | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-07` | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-08` | `PS-BROWSER`               | Mocked browser                      | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-09` | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-10` | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-11` | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-12` | `PS-FRONTEND`              | Frontend                            | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-13` | `PS-BACKEND`               | None linked                         | ❌ Missing |
+| `AC-US-ACCOUNTS-EXP-004-13` | `PS-FULL-STACK-INTEGRATED` | None linked                         | ❌ Missing |
+| `AC-US-ACCOUNTS-EXP-004-14` | `PS-BACKEND`               | Integrated E2E + Frontend + Backend | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-14` | `PS-FRONTEND`              | Integrated E2E + Frontend + Backend | ✅ Met     |
+| `AC-US-ACCOUNTS-EXP-004-14` | `PS-FULL-STACK-INTEGRATED` | Integrated E2E + Frontend + Backend | ✅ Met     |
 
 **Dependencies:** Current and registered earlier Expense Account contracts on the supported network, and available API and chain providers
 
-#### Direct Movement Scenarios
+##### Direct Movement Scenarios
 
 Target behaviour follows the [direct movement policy](../accounting/direct-movement-policy.md). Each row represents the same evidenced
 movement across the participating stories.
 
-| Scenario                                                                                                                                                                                 | This story owns                    | Related stories and roles                                                                                                                                                                                                                                                                                                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| External wallet funds Expense without established business purpose. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns expense position and history. | [US-EXP-005](README.md#us-exp-005-fund-the-expense-account) — owns received funding and spending availability; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
+| Scenario                                                                                                                                                                                 | This story owns                    | Related stories and roles                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| External wallet funds Expense without established business purpose. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns expense position and history. | [US-ACCOUNTS-EXP-005](README.md#us-accounts-exp-005-fund-the-expense-account) — owns received funding and spending availability; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
 
-## FEAT-EXP-005: Fund the Expense Account
+### FEAT-ACCOUNTS-EXP-005: Fund the Expense Account
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-EXP-005: Fund the Expense Account
+#### US-ACCOUNTS-EXP-005: Fund the Expense Account
 
 **As an** account funder\
 **I want to** add assets to the company's Expense Account\
 **So that** approved recipients have funds available for expenses
 
 The funder may use a connected wallet directly or an authorized Bank transfer. The initiating Bank permissions, fees, and transfer failure
-rules remain in `US-BANK-002`; this story owns the receiving account's result.
+rules remain in `US-ACCOUNTS-BANK-002`; this story owns the receiving account's result.
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-EXP-005-01` Native currency sent from a wallet to the Expense Account increases its native balance. _(contract)_
-- [x] `AC-US-EXP-005-02` A supported ERC-20 deposited through the Expense Account increases that token's balance. _(contract)_
-- [x] `AC-US-EXP-005-03` A successful Bank transfer to the Expense Account increases the corresponding destination balance by the net amount
-      received.
-- [x] `AC-US-EXP-005-04` A funded balance is available to an otherwise valid spending approval.
+- [x] `AC-US-ACCOUNTS-EXP-005-01` Native currency sent from a wallet to the Expense Account increases its native balance. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-005-02` A supported ERC-20 deposited through the Expense Account increases that token's balance. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-005-03` A successful Bank transfer to the Expense Account increases the corresponding destination balance by the
+      net amount received.
+- [x] `AC-US-ACCOUNTS-EXP-005-04` A funded balance is available to an otherwise valid spending approval.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-EXP-005-05` The Expense Account deposit action rejects a zero amount or an ERC-20 that is not currently supported.
-- [ ] `AC-US-EXP-005-06` A Bank funding action offers an ERC-20 destination only when the receiving Expense Account supports that token.
+- [x] `AC-US-ACCOUNTS-EXP-005-05` The Expense Account deposit action rejects a zero amount or an ERC-20 that is not currently supported.
+- [ ] `AC-US-ACCOUNTS-EXP-005-06` A Bank funding action offers an ERC-20 destination only when the receiving Expense Account supports that
+      token.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [ ] `AC-US-EXP-005-07` An ERC-20 sent directly from a wallet without the Expense deposit action is identifiable in the account's history
-      even when the Expense contract emits no deposit event.
+- [ ] `AC-US-ACCOUNTS-EXP-005-07` An ERC-20 sent directly from a wallet without the Expense deposit action is identifiable in the account's
+      history even when the Expense contract emits no deposit event.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence | Status          |
-| -------------------- | --------------------- | ---------------- | --------------- |
-| `AC-US-EXP-005-01`   | `PS-CONTRACT`         | Contract         | ✅ Met          |
-| `AC-US-EXP-005-02`   | `PS-CONTRACT`         | Contract         | ✅ Met          |
-| `AC-US-EXP-005-03`   | `PS-CHAIN-INTEGRATED` | Integrated E2E   | ✅ Met          |
-| `AC-US-EXP-005-03`   | `PS-CONTRACT`         | Integrated E2E   | ⚠️ Insufficient |
-| `AC-US-EXP-005-04`   | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-EXP-005-04`   | `PS-CONTRACT`         | None linked      | ❌ Missing      |
-| `AC-US-EXP-005-05`   | `PS-CONTRACT`         | Contract         | ✅ Met          |
-| `AC-US-EXP-005-06`   | `PS-FRONTEND`         | None linked      | ❌ Missing      |
-| `AC-US-EXP-005-06`   | `PS-CONTRACT`         | None linked      | ❌ Missing      |
-| `AC-US-EXP-005-07`   | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
+| Acceptance Criterion        | Proof Strategy        | Current Evidence | Status          |
+| --------------------------- | --------------------- | ---------------- | --------------- |
+| `AC-US-ACCOUNTS-EXP-005-01` | `PS-CONTRACT`         | Contract         | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-005-02` | `PS-CONTRACT`         | Contract         | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-005-03` | `PS-CHAIN-INTEGRATED` | Integrated E2E   | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-005-03` | `PS-CONTRACT`         | Integrated E2E   | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-005-04` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-005-04` | `PS-CONTRACT`         | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-005-05` | `PS-CONTRACT`         | Contract         | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-005-06` | `PS-FRONTEND`         | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-005-06` | `PS-CONTRACT`         | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-005-07` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
 
-**Cross-domain relationship:** Transfer handoff from `US-BANK-002` for Bank-origin funding; direct wallet funding has no Bank initiation
-story. [Accounting #2878](https://github.com/globe-and-citizen/cnc-portal/issues/2878) owns direct-movement discovery and reconciliation.
+**Cross-domain relationship:** Transfer handoff from `US-ACCOUNTS-BANK-002` for Bank-origin funding; direct wallet funding has no Bank
+initiation story. [Accounting #2878](https://github.com/globe-and-citizen/cnc-portal/issues/2878) owns direct-movement discovery and
+reconciliation.
 
-**Dependencies:** Current Expense Account contract, connected wallet or `US-BANK-002`, and `US-EXP-001` for approved spending
+**Dependencies:** Current Expense Account contract, connected wallet or `US-ACCOUNTS-BANK-002`, and `US-ACCOUNTS-EXP-001` for approved
+spending
 
 **Shared accounting scenarios:**
 
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                                                   | This story's responsibility                                                        | Other participating stories                                                                                           |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Bank funds the Expense Account. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                      | Owns the credited Expense balance and spending availability.                       | [US-BANK-002](#us-bank-002-transfer-bank-funds) — initiates the transfer and owns Bank authorization, amount, and fee |
-| Safe funds the Expense Account. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                      | Owns the credited Expense balance and spending availability.                       | [US-SAFE-003](#us-safe-003-manage-safe-funds) — initiates the Safe transfer                                           |
-| An approved Expense payout reaches another known Expense deployment. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the credited balance and spending availability in the destination deployment. | [US-EXP-002](#us-exp-002-spend-from-the-expense-account) — executes the approved payout from the source deployment    |
+| Scenario and accounting use case                                                                                                                                                   | This story's responsibility                                                        | Other participating stories                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Bank funds the Expense Account. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                      | Owns the credited Expense balance and spending availability.                       | [US-ACCOUNTS-BANK-002](#us-accounts-bank-002-transfer-bank-funds) — initiates the transfer and owns Bank authorization, amount, and fee |
+| Safe funds the Expense Account. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                      | Owns the credited Expense balance and spending availability.                       | [US-ACCOUNTS-SAFE-003](#us-accounts-safe-003-manage-safe-funds) — initiates the Safe transfer                                           |
+| An approved Expense payout reaches another known Expense deployment. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the credited balance and spending availability in the destination deployment. | [US-ACCOUNTS-EXP-002](#us-accounts-exp-002-spend-from-the-expense-account) — executes the approved payout from the source deployment    |
 
-#### Direct Movement Scenarios
+##### Direct Movement Scenarios
 
 Target behaviour follows the [direct movement policy](../accounting/direct-movement-policy.md). Each row represents the same evidenced
 movement across the participating stories.
 
-| Scenario                                                                                                                                                                                 | This story owns                                  | Related stories and roles                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| External wallet funds Expense without established business purpose. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns received funding and spending availability. | [US-EXP-004](README.md#us-exp-004-review-the-expense-account-and-its-history) — owns Expense position and history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
+| Scenario                                                                                                                                                                                 | This story owns                                  | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| External wallet funds Expense without established business purpose. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns received funding and spending availability. | [US-ACCOUNTS-EXP-004](README.md#us-accounts-exp-004-review-the-expense-account-and-its-history) — owns Expense position and history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
 
-## FEAT-EXP-006: Return Expense Account Funds to Bank
+### FEAT-ACCOUNTS-EXP-006: Return Expense Account Funds to Bank
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-EXP-006: Return Expense Account Funds to Bank
+#### US-ACCOUNTS-EXP-006: Return Expense Account Funds to Bank
 
 **As an** authorized treasury actor\
 **I want to** return available Expense Account funds to Bank\
 **So that** the company can manage unused liquidity in its treasury
 
-This direct account action is distinct from the multi-account `US-BANK-004` cash-out run. A Board member can propose the action, while only
-the Expense Account owner executes the contract write directly or after approved governance. Before moving an earlier generation's funds,
-the owner can deactivate active approvals if that source implementation enforces inactive state. Older implementations may record a
-deactivation without blocking a spend. The return moves funds through that generation's Bank and does not revoke signatures. If the older
-account receives funds again, approvals left active can still authorize spending. A recipient who needs access to the new Expense Account
-needs a fresh approval signed for that contract.
+This direct account action is distinct from the multi-account `US-ACCOUNTS-BANK-004` cash-out run. A Board member can propose the action,
+while only the Expense Account owner executes the contract write directly or after approved governance. Before moving an earlier
+generation's funds, the owner can deactivate active approvals if that source implementation enforces inactive state. Older implementations
+may record a deactivation without blocking a spend. The return moves funds through that generation's Bank and does not revoke signatures. If
+the older account receives funds again, approvals left active can still authorize spending. A recipient who needs access to the new Expense
+Account needs a fresh approval signed for that contract.
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-EXP-006-01` The Expense Account owner can return its native balance to the Bank of the same contract generation.
-- [x] `AC-US-EXP-006-02` The Expense Account owner can return balances of its currently supported ERC-20 assets to that Bank.
-- [x] `AC-US-EXP-006-03` An eligible Board member can submit the same return as a proposal requiring approval.
-- [x] `AC-US-EXP-006-04` A successful return decreases the source balance and increases the destination Bank balance for each moved asset.
+- [x] `AC-US-ACCOUNTS-EXP-006-01` The Expense Account owner can return its native balance to the Bank of the same contract generation.
+- [x] `AC-US-ACCOUNTS-EXP-006-02` The Expense Account owner can return balances of its currently supported ERC-20 assets to that Bank.
+- [x] `AC-US-ACCOUNTS-EXP-006-03` An eligible Board member can submit the same return as a proposal requiring approval.
+- [x] `AC-US-ACCOUNTS-EXP-006-04` A successful return decreases the source balance and increases the destination Bank balance for each moved
+      asset.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-EXP-006-05` Only the Expense Account owner can execute a direct return. _(contract)_
-- [x] `AC-US-EXP-006-06` Before confirmation, the actor is informed that existing spending approvals remain valid but may lack funds after
-      the return, and that older implementations may record deactivation without enforcing it.
+- [x] `AC-US-ACCOUNTS-EXP-006-05` Only the Expense Account owner can execute a direct return. _(contract)_
+- [x] `AC-US-ACCOUNTS-EXP-006-06` Before confirmation, the actor is informed that existing spending approvals remain valid but may lack
+      funds after the return, and that older implementations may record deactivation without enforcing it.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [ ] `AC-US-EXP-006-07` An asset outside the contract's current supported-token set is not reported as returned when its balance remains in
-      the Expense Account.
-- [x] `AC-US-EXP-006-08` Cancelling or rejecting the return leaves the account and Bank balances unchanged.
+- [ ] `AC-US-ACCOUNTS-EXP-006-07` An asset outside the contract's current supported-token set is not reported as returned when its balance
+      remains in the Expense Account.
+- [x] `AC-US-ACCOUNTS-EXP-006-08` Cancelling or rejecting the return leaves the account and Bank balances unchanged.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence | Status          |
-| -------------------- | --------------------- | ---------------- | --------------- |
-| `AC-US-EXP-006-01`   | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-01`   | `PS-CONTRACT`         | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-02`   | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-02`   | `PS-CONTRACT`         | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-03`   | `PS-BROWSER`          | Frontend         | ⚠️ Insufficient |
-| `AC-US-EXP-006-04`   | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-04`   | `PS-CONTRACT`         | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-05`   | `PS-CONTRACT`         | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-06`   | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-EXP-006-07`   | `PS-BROWSER`          | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-07`   | `PS-CONTRACT`         | None linked      | ❌ Missing      |
-| `AC-US-EXP-006-08`   | `PS-BROWSER`          | None linked      | ❌ Missing      |
+| Acceptance Criterion        | Proof Strategy        | Current Evidence | Status          |
+| --------------------------- | --------------------- | ---------------- | --------------- |
+| `AC-US-ACCOUNTS-EXP-006-01` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-01` | `PS-CONTRACT`         | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-02` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-02` | `PS-CONTRACT`         | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-03` | `PS-BROWSER`          | Frontend         | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-006-04` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-04` | `PS-CONTRACT`         | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-05` | `PS-CONTRACT`         | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-06` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-006-07` | `PS-BROWSER`          | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-07` | `PS-CONTRACT`         | None linked      | ❌ Missing      |
+| `AC-US-ACCOUNTS-EXP-006-08` | `PS-BROWSER`          | None linked      | ❌ Missing      |
 
 **Accounting:** A source-account return is an [`INTERNAL`](../accounting/journal-entry-catalogue.md#internal--other-company-pocket-transfer)
 movement, not an operating expense.
 
-**Cross-domain relationship:** `US-BANK-004` may orchestrate this source action as one step of a larger cash-out run. Bank owns its later
-wallet transfer, while this story owns the source-account return.
+**Cross-domain relationship:** `US-ACCOUNTS-BANK-004` may orchestrate this source action as one step of a larger cash-out run. Bank owns its
+later wallet transfer, while this story owns the source-account return.
 
 **Dependencies:** Current or eligible historical Expense Account, its generation's Bank, and a connected authorized wallet
 
@@ -900,217 +937,221 @@ wallet transfer, while this story owns the source-account return.
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                                               | This story's responsibility          | Other participating stories                                                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Expense funds return directly to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)        | Initiates the source-account return. | [US-BANK-003](#us-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history                                                                                                                   |
-| A cash-out run returns Expense funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the source-account return.      | [US-BANK-004](#us-bank-004-cash-out-available-treasury-funds) — orchestrates the step and owns sequence recovery; [US-BANK-003](#us-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history |
+| Scenario and accounting use case                                                                                                                                               | This story's responsibility          | Other participating stories                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Expense funds return directly to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)        | Initiates the source-account return. | [US-ACCOUNTS-BANK-003](#us-accounts-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history                                                                                                                                     |
+| A cash-out run returns Expense funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the source-account return.      | [US-ACCOUNTS-BANK-004](#us-accounts-bank-004-cash-out-available-treasury-funds) — orchestrates the step and owns sequence recovery; [US-ACCOUNTS-BANK-003](#us-accounts-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history |
 
-## FEAT-SAFE-001: Set Up and Manage the Company Safes
+## Submodule: Safe
+
+### FEAT-ACCOUNTS-SAFE-001: Set Up and Manage the Company Safes
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-SAFE-001: Set Up and Manage the Company Safes
+#### US-ACCOUNTS-SAFE-001: Set Up and Manage the Company Safes
 
 **As a** company owner\
 **I want to** deploy or import a Safe, then add another one, switch between them, or disable and enable one\
 **So that** my company always works from the right shared multi-signature wallet without losing any Safe's history
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-SAFE-001-01` A company without a registered Safe can deploy a new Safe.
-- [x] `AC-US-SAFE-001-02` A company without a registered Safe can import an existing Safe from the active network.
-- [x] `AC-US-SAFE-001-03` A newly deployed or imported Safe is registered to the company.
+- [x] `AC-US-ACCOUNTS-SAFE-001-01` A company without a registered Safe can deploy a new Safe.
+- [x] `AC-US-ACCOUNTS-SAFE-001-02` A company without a registered Safe can import an existing Safe from the active network.
+- [x] `AC-US-ACCOUNTS-SAFE-001-03` A newly deployed or imported Safe is registered to the company.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-SAFE-001-04` Only the company owner can deploy, import, or register a Safe for the company.
-- [x] `AC-US-SAFE-001-05` A newly deployed Safe starts with the company owner as its only signer and a threshold of one.
-- [x] `AC-US-SAFE-001-06` Importing a Safe preserves its owners, threshold, assets, and on-chain configuration.
-- [x] `AC-US-SAFE-001-07` An imported address must resolve to a Safe on the active network before registration.
-- [x] `AC-US-SAFE-001-08` Every valid registered Safe address is checksum-normalized before routing, reads, writes, SDK initialization, or
-      transaction-service requests.
+- [x] `AC-US-ACCOUNTS-SAFE-001-04` Only the company owner can deploy, import, or register a Safe for the company.
+- [x] `AC-US-ACCOUNTS-SAFE-001-05` A newly deployed Safe starts with the company owner as its only signer and a threshold of one.
+- [x] `AC-US-ACCOUNTS-SAFE-001-06` Importing a Safe preserves its owners, threshold, assets, and on-chain configuration.
+- [x] `AC-US-ACCOUNTS-SAFE-001-07` An imported address must resolve to a Safe on the active network before registration.
+- [x] `AC-US-ACCOUNTS-SAFE-001-08` Every valid registered Safe address is checksum-normalized before routing, reads, writes, SDK
+      initialization, or transaction-service requests.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-SAFE-001-09` The company owner can continue company creation without setting up a Safe.
-- [x] `AC-US-SAFE-001-10` If registration fails after deployment, the deployed Safe remains available for a registration retry.
-- [x] `AC-US-SAFE-001-11` An archived company cannot deploy, import, or retry Safe registration.
-- [x] `AC-US-SAFE-001-12` A company can deploy or import another Safe, even if its current one has no contract. The new Safe becomes the
-      default; the old one stays in the history.
-- [x] `AC-US-SAFE-001-13` An address already in the company's Safe history, or registered to another company, is refused with its reason.
-- [x] `AC-US-SAFE-001-14` Only the owner can add, switch, disable, or enable a Safe, and not once the company is archived.
-- [x] `AC-US-SAFE-001-15` The owner and members see every Safe the company registered, with its status: default, previous, or disabled.
-- [x] `AC-US-SAFE-001-16` The owner can make a previous or disabled Safe the default again.
-- [x] `AC-US-SAFE-001-17` The owner can disable any Safe, even the last one, without losing its history. The latest remaining Safe becomes
-      the default; with none left, Safe setup starts over.
-- [x] `AC-US-SAFE-001-18` The owner is warned before switching away from, disabling, or enabling a Safe over a default Safe that still holds
-      tokens.
-- [x] `AC-US-SAFE-001-19` The Safe page offers no deposit router action, even when the router targets another Safe; pointing it at the
-      default Safe stays on the SHER Token page.
-- [x] `AC-US-SAFE-001-20` Accounting books each Safe in its own numbered `Cash — Safe` account, a move between two company Safes once as
-      internal, and a router deposit in the Safe that received it.
-- [x] `AC-US-SAFE-001-21` The owner can enable a disabled Safe again. It becomes the default again only if no Safe was made default after
-      it.
+- [x] `AC-US-ACCOUNTS-SAFE-001-09` The company owner can continue company creation without setting up a Safe.
+- [x] `AC-US-ACCOUNTS-SAFE-001-10` If registration fails after deployment, the deployed Safe remains available for a registration retry.
+- [x] `AC-US-ACCOUNTS-SAFE-001-11` An archived company cannot deploy, import, or retry Safe registration.
+- [x] `AC-US-ACCOUNTS-SAFE-001-12` A company can deploy or import another Safe, even if its current one has no contract. The new Safe
+      becomes the default; the old one stays in the history.
+- [x] `AC-US-ACCOUNTS-SAFE-001-13` An address already in the company's Safe history, or registered to another company, is refused with its
+      reason.
+- [x] `AC-US-ACCOUNTS-SAFE-001-14` Only the owner can add, switch, disable, or enable a Safe, and not once the company is archived.
+- [x] `AC-US-ACCOUNTS-SAFE-001-15` The owner and members see every Safe the company registered, with its status: default, previous, or
+      disabled.
+- [x] `AC-US-ACCOUNTS-SAFE-001-16` The owner can make a previous or disabled Safe the default again.
+- [x] `AC-US-ACCOUNTS-SAFE-001-17` The owner can disable any Safe, even the last one, without losing its history. The latest remaining Safe
+      becomes the default; with none left, Safe setup starts over.
+- [x] `AC-US-ACCOUNTS-SAFE-001-18` The owner is warned before switching away from, disabling, or enabling a Safe over a default Safe that
+      still holds tokens.
+- [x] `AC-US-ACCOUNTS-SAFE-001-19` The Safe page offers no deposit router action, even when the router targets another Safe; pointing it at
+      the default Safe stays on the SHER Token page.
+- [x] `AC-US-ACCOUNTS-SAFE-001-20` Accounting books each Safe in its own numbered `Cash — Safe` account, a move between two company Safes
+      once as internal, and a router deposit in the Safe that received it.
+- [x] `AC-US-ACCOUNTS-SAFE-001-21` The owner can enable a disabled Safe again. It becomes the default again only if no Safe was made default
+      after it.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence                           | Status          |
-| -------------------- | --------------------- | ------------------------------------------ | --------------- |
-| `AC-US-SAFE-001-01`  | `PS-CHAIN-INTEGRATED` | Integrated E2E                             | ✅ Met          |
-| `AC-US-SAFE-001-02`  | `PS-CHAIN-INTEGRATED` | Mocked browser                             | ⚠️ Insufficient |
-| `AC-US-SAFE-001-03`  | `PS-API-INTEGRATED`   | Integrated E2E + Mocked browser + Frontend | ✅ Met          |
-| `AC-US-SAFE-001-03`  | `PS-BACKEND`          | Integrated E2E + Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-001-04`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-05`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract                  | ✅ Met          |
-| `AC-US-SAFE-001-05`  | `PS-CONTRACT`         | Integrated E2E + Contract                  | ✅ Met          |
-| `AC-US-SAFE-001-06`  | `PS-CHAIN-INTEGRATED` | Mocked browser                             | ⚠️ Insufficient |
-| `AC-US-SAFE-001-07`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-08`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-09`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-10`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-11`  | `PS-BROWSER`          | Mocked browser                             | ✅ Met          |
-| `AC-US-SAFE-001-12`  | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-12`  | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-13`  | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-13`  | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-14`  | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-14`  | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-15`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-16`  | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-16`  | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-17`  | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-17`  | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-18`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-19`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-20`  | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
-| `AC-US-SAFE-001-21`  | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
-| `AC-US-SAFE-001-21`  | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
+| Acceptance Criterion         | Proof Strategy        | Current Evidence                           | Status          |
+| ---------------------------- | --------------------- | ------------------------------------------ | --------------- |
+| `AC-US-ACCOUNTS-SAFE-001-01` | `PS-CHAIN-INTEGRATED` | Integrated E2E                             | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-02` | `PS-CHAIN-INTEGRATED` | Mocked browser                             | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-001-03` | `PS-API-INTEGRATED`   | Integrated E2E + Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-03` | `PS-BACKEND`          | Integrated E2E + Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-001-04` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-05` | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-05` | `PS-CONTRACT`         | Integrated E2E + Contract                  | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-06` | `PS-CHAIN-INTEGRATED` | Mocked browser                             | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-001-07` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-08` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-09` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-10` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-11` | `PS-BROWSER`          | Mocked browser                             | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-12` | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-12` | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-13` | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-13` | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-14` | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-14` | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-15` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-16` | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-16` | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-17` | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-17` | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-18` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-19` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-20` | `PS-FRONTEND`         | Frontend                                   | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-21` | `PS-FRONTEND`         | Frontend + Backend                         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-21` | `PS-BACKEND`          | Frontend + Backend                         | ✅ Met          |
 
 **Dependencies:** Current company and active network
 
-## FEAT-SAFE-002: Inspect Safe Details
+### FEAT-ACCOUNTS-SAFE-002: Inspect Safe Details
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-SAFE-002: Inspect Safe Details
+#### US-ACCOUNTS-SAFE-002: Inspect Safe Details
 
 **As a** company member\
 **I want to** inspect the Safe's current details\
 **So that** I understand the shared wallet and who controls it
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-SAFE-002-01` A company member can inspect the Safe address, balances, token holdings, owners, and signature threshold.
-- [x] `AC-US-SAFE-002-02` A company member can inspect incoming native-token, ERC-20, and ERC-721 transfers.
-- [x] `AC-US-SAFE-002-03` Safe information refreshes after an account action succeeds.
-- [ ] `AC-US-SAFE-002-09` Safe asset history includes actual outgoing native-token and ERC-20 movements, including movements inside executed
-      multi-action transactions, using the same evidence as Accounting.
+- [x] `AC-US-ACCOUNTS-SAFE-002-01` A company member can inspect the Safe address, balances, token holdings, owners, and signature threshold.
+- [x] `AC-US-ACCOUNTS-SAFE-002-02` A company member can inspect incoming native-token, ERC-20, and ERC-721 transfers.
+- [x] `AC-US-ACCOUNTS-SAFE-002-03` Safe information refreshes after an account action succeeds.
+- [ ] `AC-US-ACCOUNTS-SAFE-002-09` Safe asset history includes actual outgoing native-token and ERC-20 movements, including movements inside
+      executed multi-action transactions, using the same evidence as Accounting.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-SAFE-002-04` Inspecting Safe details does not require Safe signer permission.
-- [x] `AC-US-SAFE-002-05` The company's default Safe identifies the wallet whose balances, owners, and threshold are reported.
+- [x] `AC-US-ACCOUNTS-SAFE-002-04` Inspecting Safe details does not require Safe signer permission.
+- [x] `AC-US-ACCOUNTS-SAFE-002-05` The company's default Safe identifies the wallet whose balances, owners, and threshold are reported.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-SAFE-002-06` A Safe with no incoming transfers returns an empty deposit history.
-- [x] `AC-US-SAFE-002-07` A failed Safe information read is reported without hiding unaffected Safe information.
-- [x] `AC-US-SAFE-002-08` A failed Safe information read can be retried without registering another Safe.
-- [x] `AC-US-SAFE-002-10` While Safe services have not yet indexed a newly deployed Safe, the overview explains the wait instead of
+- [x] `AC-US-ACCOUNTS-SAFE-002-06` A Safe with no incoming transfers returns an empty deposit history.
+- [x] `AC-US-ACCOUNTS-SAFE-002-07` A failed Safe information read is reported without hiding unaffected Safe information.
+- [x] `AC-US-ACCOUNTS-SAFE-002-08` A failed Safe information read can be retried without registering another Safe.
+- [x] `AC-US-ACCOUNTS-SAFE-002-10` While Safe services have not yet indexed a newly deployed Safe, the overview explains the wait instead of
       reporting a failure, without retrying the 404, and its balances and signers load when the user tries again or at the next five-minute
       refresh of the Safe information.
-- [x] `AC-US-SAFE-002-11` When no contract exists at the registered Safe address on the configured network, the Safe page reports that no
-      Safe exists at that address instead of an indexing wait, no longer presents the wallet as active or requests its balances, signers and
-      transactions, including right after a page reload, and the check can be repeated without registering another Safe.
+- [x] `AC-US-ACCOUNTS-SAFE-002-11` When no contract exists at the registered Safe address on the configured network, the Safe page reports
+      that no Safe exists at that address instead of an indexing wait, no longer presents the wallet as active or requests its balances,
+      signers and transactions, including right after a page reload, and the check can be repeated without registering another Safe.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence          | Status          |
-| -------------------- | -------------------------- | ------------------------- | --------------- |
-| `AC-US-SAFE-002-01`  | `PS-CHAIN-INTEGRATED`      | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-002-02`  | `PS-CHAIN-INTEGRATED`      | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-002-03`  | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
-| `AC-US-SAFE-002-04`  | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
-| `AC-US-SAFE-002-05`  | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
-| `AC-US-SAFE-002-06`  | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
-| `AC-US-SAFE-002-07`  | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
-| `AC-US-SAFE-002-08`  | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
-| `AC-US-SAFE-002-09`  | `PS-BACKEND`               | None linked               | ❌ Missing      |
-| `AC-US-SAFE-002-09`  | `PS-FULL-STACK-INTEGRATED` | None linked               | ❌ Missing      |
-| `AC-US-SAFE-002-10`  | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
-| `AC-US-SAFE-002-11`  | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
+| Acceptance Criterion         | Proof Strategy             | Current Evidence          | Status          |
+| ---------------------------- | -------------------------- | ------------------------- | --------------- |
+| `AC-US-ACCOUNTS-SAFE-002-01` | `PS-CHAIN-INTEGRATED`      | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-002-02` | `PS-CHAIN-INTEGRATED`      | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-002-03` | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-002-04` | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-002-05` | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-002-06` | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-002-07` | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-002-08` | `PS-BROWSER`               | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-002-09` | `PS-BACKEND`               | None linked               | ❌ Missing      |
+| `AC-US-ACCOUNTS-SAFE-002-09` | `PS-FULL-STACK-INTEGRATED` | None linked               | ❌ Missing      |
+| `AC-US-ACCOUNTS-SAFE-002-10` | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-002-11` | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
 
-**Dependencies:** US-SAFE-001
+**Dependencies:** US-ACCOUNTS-SAFE-001
 
-#### Direct Movement Scenarios
+##### Direct Movement Scenarios
 
 Target behaviour follows the [direct movement policy](../accounting/direct-movement-policy.md). Each row represents the same evidenced
 movement across the participating stories.
 
-| Scenario                                                                                                                                                                                            | This story owns              | Related stories and roles                                                                                                                                                                                                                                                                                                     |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| External wallet funds Safe without established purpose or investment evidence. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns safe asset history.     | [US-SAFE-003](README.md#us-safe-003-manage-safe-funds) — owns funding; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
-| Owner-authorized Router recovery moves held tokens to the same company Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)          | Owns receiving safe history. | [US-SHER-003](../shareholder-management/README.md#us-sher-003-review-shareholder-position-and-activity) — traces the Router receipt and recovery; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — correlates source and destination without a second receipt or SHER issuance           |
+| Scenario                                                                                                                                                                                            | This story owns              | Related stories and roles                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| External wallet funds Safe without established purpose or investment evidence. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns safe asset history.     | [US-ACCOUNTS-SAFE-003](README.md#us-accounts-safe-003-manage-safe-funds) — owns funding; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
+| Owner-authorized Router recovery moves held tokens to the same company Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)          | Owns receiving safe history. | [US-SHER-003](../shareholder-management/README.md#us-sher-003-review-shareholder-position-and-activity) — traces the Router receipt and recovery; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — correlates source and destination without a second receipt or SHER issuance                             |
 
-## FEAT-SAFE-003: Manage Safe Funds
+### FEAT-ACCOUNTS-SAFE-003: Manage Safe Funds
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-SAFE-003: Manage Safe Funds
+#### US-ACCOUNTS-SAFE-003: Manage Safe Funds
 
 **As a** Safe owner\
 **I want to** deposit and transfer assets through the Safe\
 **So that** the company can fund and use its shared treasury
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-SAFE-003-01` A user can deposit the native token or a supported token into the Safe.
-- [x] `AC-US-SAFE-003-02` A Safe owner can propose a transfer of an asset held by the Safe.
-- [x] `AC-US-SAFE-003-03` A completed transfer refreshes the Safe balances and transaction state.
+- [x] `AC-US-ACCOUNTS-SAFE-003-01` A user can deposit the native token or a supported token into the Safe.
+- [x] `AC-US-ACCOUNTS-SAFE-003-02` A Safe owner can propose a transfer of an asset held by the Safe.
+- [x] `AC-US-ACCOUNTS-SAFE-003-03` A completed transfer refreshes the Safe balances and transaction state.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-SAFE-003-04` Only a current Safe owner can propose an outgoing Safe transfer.
-- [x] `AC-US-SAFE-003-05` Company membership alone does not grant Safe signer permission.
-- [x] `AC-US-SAFE-003-06` An outgoing transfer follows the Safe's current approval threshold.
-- [x] `AC-US-SAFE-003-10` Assets acquired outside CNC retain their contract identity, currency and exact quantity in Safe holdings without
-      expanding CNC payment permissions.
+- [x] `AC-US-ACCOUNTS-SAFE-003-04` Only a current Safe owner can propose an outgoing Safe transfer.
+- [x] `AC-US-ACCOUNTS-SAFE-003-05` Company membership alone does not grant Safe signer permission.
+- [x] `AC-US-ACCOUNTS-SAFE-003-06` An outgoing transfer follows the Safe's current approval threshold.
+- [x] `AC-US-ACCOUNTS-SAFE-003-10` Assets acquired outside CNC retain their contract identity, currency and exact quantity in Safe holdings
+      without expanding CNC payment permissions.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-SAFE-003-07` A proposal below the approval threshold remains pending without moving funds.
-- [x] `AC-US-SAFE-003-08` A rejected or failed proposal leaves Safe balances unchanged.
-- [x] `AC-US-SAFE-003-09` An archived company cannot initiate a Safe deposit or transfer.
-- [x] `AC-US-SAFE-003-11` An unavailable discovered balance or valuation keeps the wallet total explicitly incomplete.
+- [x] `AC-US-ACCOUNTS-SAFE-003-07` A proposal below the approval threshold remains pending without moving funds.
+- [x] `AC-US-ACCOUNTS-SAFE-003-08` A rejected or failed proposal leaves Safe balances unchanged.
+- [x] `AC-US-ACCOUNTS-SAFE-003-09` An archived company cannot initiate a Safe deposit or transfer.
+- [x] `AC-US-ACCOUNTS-SAFE-003-11` An unavailable discovered balance or valuation keeps the wallet total explicitly incomplete.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-SAFE-003-01`  | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-003-02`  | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-003-03`  | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-003-04`  | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-SAFE-003-04`  | `PS-FRONTEND`         | Mocked browser + Frontend | ✅ Met          |
-| `AC-US-SAFE-003-05`  | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
-| `AC-US-SAFE-003-06`  | `PS-CHAIN-INTEGRATED` | Mocked browser            | ⚠️ Insufficient |
-| `AC-US-SAFE-003-07`  | `PS-CHAIN-INTEGRATED` | Mocked browser            | ⚠️ Insufficient |
-| `AC-US-SAFE-003-08`  | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
-| `AC-US-SAFE-003-09`  | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
-| `AC-US-SAFE-003-10`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SAFE-003-11`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| Acceptance Criterion         | Proof Strategy        | Current Evidence          | Status          |
+| ---------------------------- | --------------------- | ------------------------- | --------------- |
+| `AC-US-ACCOUNTS-SAFE-003-01` | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-003-02` | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-003-03` | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-003-04` | `PS-BROWSER`          | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-003-04` | `PS-FRONTEND`         | Mocked browser + Frontend | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-003-05` | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-003-06` | `PS-CHAIN-INTEGRATED` | Mocked browser            | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-003-07` | `PS-CHAIN-INTEGRATED` | Mocked browser            | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-003-08` | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-003-09` | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-003-10` | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-003-11` | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
 
 **Accounting:** A confirmed transfer is classified as
 [`UC-BANK-02`](../accounting/journal-entry-catalogue.md#uc-bank-02--external-cash-receipt),
@@ -1123,7 +1164,7 @@ Bank transfers can incur the Bank's configured protocol fee; Accounting adds a m
 Evidenced external exchanges use [`SAFE-SWAP`](../accounting/journal-entry-catalogue.md#safe-swap--evidenced-safe-asset-exchange); ambiguous
 movements remain incomplete until classified. See the [Safe exchange review script](../accounting/safe-swap-test-script.md).
 
-**Dependencies:** US-SAFE-001 and US-SAFE-006
+**Dependencies:** US-ACCOUNTS-SAFE-001 and US-ACCOUNTS-SAFE-006
 
 **Shared accounting scenarios:**
 
@@ -1132,175 +1173,176 @@ remain as recorded above.
 
 | Scenario and accounting use case                                                                                                                       | This story's responsibility  | Other participating stories                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bank funds Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                         | Receives the Safe funding.   | [US-BANK-002](#us-bank-002-transfer-bank-funds) — initiates the transfer and owns the Bank fee                                               |
-| Safe funds Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                         | Initiates the Safe transfer. | [US-BANK-001](#us-bank-001-fund-the-bank) — receives the Bank funding                                                                        |
+| Bank funds Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                         | Receives the Safe funding.   | [US-ACCOUNTS-BANK-002](#us-accounts-bank-002-transfer-bank-funds) — initiates the transfer and owns the Bank fee                             |
+| Safe funds Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                         | Initiates the Safe transfer. | [US-ACCOUNTS-BANK-001](#us-accounts-bank-001-fund-the-bank) — receives the Bank funding                                                      |
 | Safe funds Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                      | Initiates the Safe transfer. | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns the credited Payroll balance and payment availability |
-| Safe funds the Expense Account. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)          | Initiates the Safe transfer. | [US-EXP-005](#us-exp-005-fund-the-expense-account) — owns the credited Expense balance and spending availability                             |
-| An approved Expense payout reaches Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Receives the Safe funding.   | [US-EXP-002](#us-exp-002-spend-from-the-expense-account) — executes the approved payout to a company pocket                                  |
+| Safe funds the Expense Account. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)          | Initiates the Safe transfer. | [US-ACCOUNTS-EXP-005](#us-accounts-exp-005-fund-the-expense-account) — owns the credited Expense balance and spending availability           |
+| An approved Expense payout reaches Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Receives the Safe funding.   | [US-ACCOUNTS-EXP-002](#us-accounts-exp-002-spend-from-the-expense-account) — executes the approved payout to a company pocket                |
 
-#### Direct Movement Scenarios
+##### Direct Movement Scenarios
 
 Target behaviour follows the [direct movement policy](../accounting/direct-movement-policy.md). Each row represents the same evidenced
 movement across the participating stories.
 
-| Scenario                                                                                                                                                                                            | This story owns | Related stories and roles                                                                                                                                                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| External wallet funds Safe without established purpose or investment evidence. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns funding.   | [US-SAFE-002](README.md#us-safe-002-inspect-safe-details) — owns Safe asset history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
+| Scenario                                                                                                                                                                                            | This story owns | Related stories and roles                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| External wallet funds Safe without established purpose or investment evidence. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns funding.   | [US-ACCOUNTS-SAFE-002](README.md#us-accounts-safe-002-inspect-safe-details) — owns Safe asset history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
 
-## FEAT-SAFE-004: Manage Safe Signers and Threshold
+### FEAT-ACCOUNTS-SAFE-004: Manage Safe Signers and Threshold
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-SAFE-004: Manage Safe Signers and Threshold
+#### US-ACCOUNTS-SAFE-004: Manage Safe Signers and Threshold
 
 **As a** Safe owner\
 **I want to** change the Safe's signers and approval threshold\
 **So that** its control rules match the company's current governance
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-SAFE-004-01` A Safe owner can propose adding a signer.
-- [x] `AC-US-SAFE-004-02` A Safe owner can propose removing a signer.
-- [x] `AC-US-SAFE-004-03` A Safe owner can propose changing the approval threshold.
-- [x] `AC-US-SAFE-004-04` A completed change refreshes the reported owners and threshold.
+- [x] `AC-US-ACCOUNTS-SAFE-004-01` A Safe owner can propose adding a signer.
+- [x] `AC-US-ACCOUNTS-SAFE-004-02` A Safe owner can propose removing a signer.
+- [x] `AC-US-ACCOUNTS-SAFE-004-03` A Safe owner can propose changing the approval threshold.
+- [x] `AC-US-ACCOUNTS-SAFE-004-04` A completed change refreshes the reported owners and threshold.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-SAFE-004-05` Only a current Safe owner can propose signer or threshold changes.
-- [x] `AC-US-SAFE-004-06` Signer and threshold changes follow the Safe's current approval threshold.
-- [x] `AC-US-SAFE-004-07` A signer change cannot leave the Safe with an invalid threshold.
+- [x] `AC-US-ACCOUNTS-SAFE-004-05` Only a current Safe owner can propose signer or threshold changes.
+- [x] `AC-US-ACCOUNTS-SAFE-004-06` Signer and threshold changes follow the Safe's current approval threshold.
+- [x] `AC-US-ACCOUNTS-SAFE-004-07` A signer change cannot leave the Safe with an invalid threshold.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-SAFE-004-08` A user without Safe signer permission cannot propose a control change.
-- [x] `AC-US-SAFE-004-09` A rejected or failed change preserves the current signers and threshold.
+- [x] `AC-US-ACCOUNTS-SAFE-004-08` A user without Safe signer permission cannot propose a control change.
+- [x] `AC-US-ACCOUNTS-SAFE-004-09` A rejected or failed change preserves the current signers and threshold.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-SAFE-004-01`  | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-004-02`  | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-004-03`  | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-SAFE-004-04`  | `PS-CHAIN-INTEGRATED` | Mocked browser            | ⚠️ Insufficient |
-| `AC-US-SAFE-004-05`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SAFE-004-06`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SAFE-004-07`  | `PS-CONTRACT`         | None linked               | ❌ Missing      |
-| `AC-US-SAFE-004-08`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SAFE-004-09`  | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
+| Acceptance Criterion         | Proof Strategy        | Current Evidence          | Status          |
+| ---------------------------- | --------------------- | ------------------------- | --------------- |
+| `AC-US-ACCOUNTS-SAFE-004-01` | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-004-02` | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-004-03` | `PS-CHAIN-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-004-04` | `PS-CHAIN-INTEGRATED` | Mocked browser            | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-004-05` | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-004-06` | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-004-07` | `PS-CONTRACT`         | None linked               | ❌ Missing      |
+| `AC-US-ACCOUNTS-SAFE-004-08` | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-004-09` | `PS-BROWSER`          | Mocked browser            | ✅ Met          |
 
-**Dependencies:** US-SAFE-006
+**Dependencies:** US-ACCOUNTS-SAFE-006
 
-## FEAT-SAFE-005: Review Safe Transactions
+### FEAT-ACCOUNTS-SAFE-005: Review Safe Transactions
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-SAFE-005: Review Safe Transactions
+#### US-ACCOUNTS-SAFE-005: Review Safe Transactions
 
 **As a** company member\
 **I want to** review Safe transactions\
 **So that** I understand pending and completed company actions
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-SAFE-005-01` Safe transactions expose their action, recipient, value, approval progress, status, and last update.
-- [x] `AC-US-SAFE-005-02` A company member can inspect transaction details and the on-chain hash when available.
-- [x] `AC-US-SAFE-005-03` A company member can filter transactions by approval, execution, conflict, and completion state.
+- [x] `AC-US-ACCOUNTS-SAFE-005-01` Safe transactions expose their action, recipient, value, approval progress, status, and last update.
+- [x] `AC-US-ACCOUNTS-SAFE-005-02` A company member can inspect transaction details and the on-chain hash when available.
+- [x] `AC-US-ACCOUNTS-SAFE-005-03` A company member can filter transactions by approval, execution, conflict, and completion state.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-SAFE-005-04` Reviewing transaction details does not require Safe signer permission.
-- [x] `AC-US-SAFE-005-05` Pending approval, ready to execute, conflicting, executed, and invalid transactions remain distinct states.
-- [x] `AC-US-SAFE-005-06` The available next action is derived from the transaction state and the connected signer's approvals.
+- [x] `AC-US-ACCOUNTS-SAFE-005-04` Reviewing transaction details does not require Safe signer permission.
+- [x] `AC-US-ACCOUNTS-SAFE-005-05` Pending approval, ready to execute, conflicting, executed, and invalid transactions remain distinct
+      states.
+- [x] `AC-US-ACCOUNTS-SAFE-005-06` The available next action is derived from the transaction state and the connected signer's approvals.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-SAFE-005-07` A Safe with no matching transactions returns an empty result.
-- [x] `AC-US-SAFE-005-08` A failed transaction read is distinguishable from a successfully loaded empty result.
-- [x] `AC-US-SAFE-005-09` A failed transaction read can be retried without hiding unaffected Safe information.
+- [x] `AC-US-ACCOUNTS-SAFE-005-07` A Safe with no matching transactions returns an empty result.
+- [x] `AC-US-ACCOUNTS-SAFE-005-08` A failed transaction read is distinguishable from a successfully loaded empty result.
+- [x] `AC-US-ACCOUNTS-SAFE-005-09` A failed transaction read can be retried without hiding unaffected Safe information.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy | Current Evidence | Status |
-| -------------------- | -------------- | ---------------- | ------ |
-| `AC-US-SAFE-005-01`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-005-02`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-005-03`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-005-04`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-005-05`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-005-06`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-005-07`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-005-08`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-005-09`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| Acceptance Criterion         | Proof Strategy | Current Evidence | Status |
+| ---------------------------- | -------------- | ---------------- | ------ |
+| `AC-US-ACCOUNTS-SAFE-005-01` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-005-02` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-005-03` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-005-04` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-005-05` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-005-06` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-005-07` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-005-08` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-005-09` | `PS-FRONTEND`  | Frontend         | ✅ Met |
 
-**Dependencies:** US-SAFE-001
+**Dependencies:** US-ACCOUNTS-SAFE-001
 
-## FEAT-SAFE-006: Approve and Execute a Safe Transaction
+### FEAT-ACCOUNTS-SAFE-006: Approve and Execute a Safe Transaction
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-SAFE-006: Approve and Execute a Safe Transaction
+#### US-ACCOUNTS-SAFE-006: Approve and Execute a Safe Transaction
 
 **As a** Safe owner\
 **I want to** approve and execute a Safe transaction\
 **So that** the company can carry out an action after enough signers agree
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-SAFE-006-01` A Safe owner can approve a pending transaction they have not already approved.
-- [x] `AC-US-SAFE-006-02` A Safe owner can execute a transaction after it reaches the required threshold.
-- [x] `AC-US-SAFE-006-03` Execution refreshes the transaction state and affected Safe information.
+- [x] `AC-US-ACCOUNTS-SAFE-006-01` A Safe owner can approve a pending transaction they have not already approved.
+- [x] `AC-US-ACCOUNTS-SAFE-006-02` A Safe owner can execute a transaction after it reaches the required threshold.
+- [x] `AC-US-ACCOUNTS-SAFE-006-03` Execution refreshes the transaction state and affected Safe information.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-SAFE-006-04` Only current Safe owners can approve or execute a Safe transaction.
-- [x] `AC-US-SAFE-006-05` One signer cannot approve the same transaction twice.
-- [x] `AC-US-SAFE-006-06` Approval and execution remain separate actions after the threshold is reached.
-- [x] `AC-US-SAFE-006-07` Executed and stale-nonce transactions cannot be approved or executed again.
+- [x] `AC-US-ACCOUNTS-SAFE-006-04` Only current Safe owners can approve or execute a Safe transaction.
+- [x] `AC-US-ACCOUNTS-SAFE-006-05` One signer cannot approve the same transaction twice.
+- [x] `AC-US-ACCOUNTS-SAFE-006-06` Approval and execution remain separate actions after the threshold is reached.
+- [x] `AC-US-ACCOUNTS-SAFE-006-07` Executed and stale-nonce transactions cannot be approved or executed again.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-SAFE-006-08` Before approving a threshold-reaching transaction or executing a transaction while another valid transaction is
-      pending, the Safe owner sees a warning that names the pending action and can cancel or continue.
-- [x] `AC-US-SAFE-006-09` A rejected or failed approval does not increase the approval count.
-- [x] `AC-US-SAFE-006-10` A rejected or failed execution leaves the transaction unexecuted.
+- [x] `AC-US-ACCOUNTS-SAFE-006-08` Before approving a threshold-reaching transaction or executing a transaction while another valid
+      transaction is pending, the Safe owner sees a warning that names the pending action and can cancel or continue.
+- [x] `AC-US-ACCOUNTS-SAFE-006-09` A rejected or failed approval does not increase the approval count.
+- [x] `AC-US-ACCOUNTS-SAFE-006-10` A rejected or failed execution leaves the transaction unexecuted.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy | Current Evidence | Status |
-| -------------------- | -------------- | ---------------- | ------ |
-| `AC-US-SAFE-006-01`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-006-02`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-006-03`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-006-04`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-006-05`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-006-06`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-006-07`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-006-08`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-006-09`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
-| `AC-US-SAFE-006-10`  | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| Acceptance Criterion         | Proof Strategy | Current Evidence | Status |
+| ---------------------------- | -------------- | ---------------- | ------ |
+| `AC-US-ACCOUNTS-SAFE-006-01` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-02` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-03` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-04` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-05` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-06` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-07` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-08` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-09` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-006-10` | `PS-BROWSER`   | Mocked browser   | ✅ Met |
 
-**Dependencies:** US-SAFE-001
+**Dependencies:** US-ACCOUNTS-SAFE-001
 
-## FEAT-SAFE-007: Review the Safe Swap P&L
+### FEAT-ACCOUNTS-SAFE-007: Review the Safe Swap P&L
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-SAFE-007: Review the Safe Swap P&L
+#### US-ACCOUNTS-SAFE-007: Review the Safe Swap P&L
 
 **As a** company member\
 **I want to** see the profit or loss on the tokens the Safe's swaps touched, and the fees\
@@ -1325,126 +1367,126 @@ against what it gave up, both valued at today's price, with the reported fee lef
 one therefore counts once, and the books' `Swap P&L` equals this P&L as long as no deposit or payment moves a swapped token at a price other
 than its average cost.
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-SAFE-007-01` Once the Safe has swapped, the Wallet overview shows the number of swaps, the P&L in USD and as a percentage of
-      the swaps' value, and the transaction fees.
+- [x] `AC-US-ACCOUNTS-SAFE-007-01` Once the Safe has swapped, the Wallet overview shows the number of swaps, the P&L in USD and as a
+      percentage of the swaps' value, and the transaction fees.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-SAFE-007-02` A swap is a transaction in which the Safe sends fungible assets and receives different ones. Deposits,
+- [x] `AC-US-ACCOUNTS-SAFE-007-02` A swap is a transaction in which the Safe sends fungible assets and receives different ones. Deposits,
       withdrawals, NFTs, transfers to itself, and a refund of the sold asset in the same transaction are not counted as separate trades.
-- [x] `AC-US-SAFE-007-03` Each token a swap gave or received is tracked at its weighted average cost through all its movements in the Safe,
-      including deposits and payments; a deposit enters at the price of its UTC day.
-- [x] `AC-US-SAFE-007-04` What leaves the Safe fixes its result at the price of the day it leaves; what the Safe still holds is valued at
-      its current price from the Safe balances, or today's daily quote.
-- [x] `AC-US-SAFE-007-05` The P&L is the sum of the tokens' results and is marked as a gain or a loss.
-- [x] `AC-US-SAFE-007-06` USD stablecoins are valued at $1 and keep a $1 average cost.
-- [x] `AC-US-SAFE-007-07` Fees come only from the Safe's own fulfilled CoW Protocol orders, valued at the swap day's price; when no swap
-      reports a fee, the fees show as unavailable.
-- [x] `AC-US-SAFE-007-10` A reported fee stays out of the P&L: it is taken out of the exchange's value, and the tokens it consumed leave at
-      their average cost without a result.
-- [x] `AC-US-SAFE-007-11` An exchange is valued on its day by its stablecoin side, or else by the side given; several tokens received share
-      that value by their worth that day.
-- [x] `AC-US-SAFE-007-12` Once a token's position is emptied, its average cost starts again from its next entry.
-- [x] `AC-US-SAFE-007-13` Interest that a token, such as an Aave aToken, mints to the Safe in the transaction that sends it is not part of
-      the swap: it enters the token's position at that day's price and stays out of the P&L.
+- [x] `AC-US-ACCOUNTS-SAFE-007-03` Each token a swap gave or received is tracked at its weighted average cost through all its movements in
+      the Safe, including deposits and payments; a deposit enters at the price of its UTC day.
+- [x] `AC-US-ACCOUNTS-SAFE-007-04` What leaves the Safe fixes its result at the price of the day it leaves; what the Safe still holds is
+      valued at its current price from the Safe balances, or today's daily quote.
+- [x] `AC-US-ACCOUNTS-SAFE-007-05` The P&L is the sum of the tokens' results and is marked as a gain or a loss.
+- [x] `AC-US-ACCOUNTS-SAFE-007-06` USD stablecoins are valued at $1 and keep a $1 average cost.
+- [x] `AC-US-ACCOUNTS-SAFE-007-07` Fees come only from the Safe's own fulfilled CoW Protocol orders, valued at the swap day's price; when no
+      swap reports a fee, the fees show as unavailable.
+- [x] `AC-US-ACCOUNTS-SAFE-007-10` A reported fee stays out of the P&L: it is taken out of the exchange's value, and the tokens it consumed
+      leave at their average cost without a result.
+- [x] `AC-US-ACCOUNTS-SAFE-007-11` An exchange is valued on its day by its stablecoin side, or else by the side given; several tokens
+      received share that value by their worth that day.
+- [x] `AC-US-ACCOUNTS-SAFE-007-12` Once a token's position is emptied, its average cost starts again from its next entry.
+- [x] `AC-US-ACCOUNTS-SAFE-007-13` Interest that a token, such as an Aave aToken, mints to the Safe in the transaction that sends it is not
+      part of the swap: it enters the token's position at that day's price and stays out of the P&L.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-SAFE-007-08` A missing price, or a history in which a token leaves more than it held, leaves that token unvalued; the P&L is
-      marked incomplete and names it instead of counting it as zero.
-- [x] `AC-US-SAFE-007-09` Without a swap, or while the history, balances, or prices are unavailable, the swap figures stay hidden.
+- [x] `AC-US-ACCOUNTS-SAFE-007-08` A missing price, or a history in which a token leaves more than it held, leaves that token unvalued; the
+      P&L is marked incomplete and names it instead of counting it as zero.
+- [x] `AC-US-ACCOUNTS-SAFE-007-09` Without a swap, or while the history, balances, or prices are unavailable, the swap figures stay hidden.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy      | Current Evidence | Status          |
-| -------------------- | ------------------- | ---------------- | --------------- |
-| `AC-US-SAFE-007-01`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-01`  | `PS-API-INTEGRATED` | Frontend         | ⚠️ Insufficient |
-| `AC-US-SAFE-007-02`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-03`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-04`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-05`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-06`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-07`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-08`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-09`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-10`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-11`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-12`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
-| `AC-US-SAFE-007-13`  | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| Acceptance Criterion         | Proof Strategy      | Current Evidence | Status          |
+| ---------------------------- | ------------------- | ---------------- | --------------- |
+| `AC-US-ACCOUNTS-SAFE-007-01` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-01` | `PS-API-INTEGRATED` | Frontend         | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-SAFE-007-02` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-03` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-04` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-05` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-06` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-07` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-08` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-09` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-10` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-11` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-12` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-007-13` | `PS-FRONTEND`       | Frontend         | ✅ Met          |
 
-**Dependencies:** US-SAFE-002
+**Dependencies:** US-ACCOUNTS-SAFE-002
 
-## FEAT-SAFE-008: Review the Safe Swaps
+### FEAT-ACCOUNTS-SAFE-008: Review the Safe Swaps
 
 **Intended scope:** Not assessed
 
 **Specification status:** Not assessed
 
-### US-SAFE-008: Review the Safe Swaps
+#### US-ACCOUNTS-SAFE-008: Review the Safe Swaps
 
 **As a** company member\
 **I want to** see each token the Safe's swaps touched and each swap it made\
 **So that** I can tell which tokens and conversions produced the Safe's swap P&L
 
 At the top of the Activity section, the Safe's swaps are detailed by token and by swap, with the valuation rules of the swap P&L
-(`US-SAFE-007`). For each token, what it held before a swap, the swap, and its fee show where its cost and P&L come from; its deposits and
-payments stay in the Safe's transaction lists below.
+(`US-ACCOUNTS-SAFE-007`). For each token, what it held before a swap, the swap, and its fee show where its cost and P&L come from; its
+deposits and payments stay in the Safe's transaction lists below.
 
-#### Acceptance Criteria
+##### Acceptance Criteria
 
-##### Happy Path
+###### Happy Path
 
-- [x] `AC-US-SAFE-008-01` Each swap shows its date, the tokens given and the tokens received with their quantities, fee excluded, the value
-      of the exchange on its day, the reported fee, and the on-chain transaction.
-- [x] `AC-US-SAFE-008-05` Each token a swap touched shows the quantity the Safe still holds, its average buy price, the cost of what is
-      held, today's price, and its P&L; a token the Safe no longer holds is identified as such and keeps only its P&L.
-- [x] `AC-US-SAFE-008-06` A token's history lists, for each swap, the quantity held just before it, the quantity the swap exchanged, and the
-      quantity its fee took; the exchange and the fee show the token price they were valued at, and the exchange its result. What the Safe
-      still holds is valued at today's price. Deposits and payments are left out of the history.
+- [x] `AC-US-ACCOUNTS-SAFE-008-01` Each swap shows its date, the tokens given and the tokens received with their quantities, fee excluded,
+      the value of the exchange on its day, the reported fee, and the on-chain transaction.
+- [x] `AC-US-ACCOUNTS-SAFE-008-05` Each token a swap touched shows the quantity the Safe still holds, its average buy price, the cost of
+      what is held, today's price, and its P&L; a token the Safe no longer holds is identified as such and keeps only its P&L.
+- [x] `AC-US-ACCOUNTS-SAFE-008-06` A token's history lists, for each swap, the quantity held just before it, the quantity the swap
+      exchanged, and the quantity its fee took; the exchange and the fee show the token price they were valued at, and the exchange its
+      result. What the Safe still holds is valued at today's price. Deposits and payments are left out of the history.
 
-##### Business Rules
+###### Business Rules
 
-- [x] `AC-US-SAFE-008-02` Swaps are listed newest first.
+- [x] `AC-US-ACCOUNTS-SAFE-008-02` Swaps are listed newest first.
 
-##### Edge & Error Cases
+###### Edge & Error Cases
 
-- [x] `AC-US-SAFE-008-03` When a token cannot be valued, its unknown values show as unavailable and the token is named; its P&L is not
-      marked as a gain or a loss.
-- [x] `AC-US-SAFE-008-04` Without a swap the section explains that none exists yet; it shows a loading state while the figures settle and an
-      error when the history or balances cannot be loaded.
+- [x] `AC-US-ACCOUNTS-SAFE-008-03` When a token cannot be valued, its unknown values show as unavailable and the token is named; its P&L is
+      not marked as a gain or a loss.
+- [x] `AC-US-ACCOUNTS-SAFE-008-04` Without a swap the section explains that none exists yet; it shows a loading state while the figures
+      settle and an error when the history or balances cannot be loaded.
 
-#### Test Coverage
+##### Test Coverage
 
-| Acceptance Criterion | Proof Strategy | Current Evidence | Status |
-| -------------------- | -------------- | ---------------- | ------ |
-| `AC-US-SAFE-008-01`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-008-02`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-008-03`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-008-04`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-008-05`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
-| `AC-US-SAFE-008-06`  | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| Acceptance Criterion         | Proof Strategy | Current Evidence | Status |
+| ---------------------------- | -------------- | ---------------- | ------ |
+| `AC-US-ACCOUNTS-SAFE-008-01` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-008-02` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-008-03` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-008-04` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-008-05` | `PS-FRONTEND`  | Frontend         | ✅ Met |
+| `AC-US-ACCOUNTS-SAFE-008-06` | `PS-FRONTEND`  | Frontend         | ✅ Met |
 
-**Dependencies:** US-SAFE-007
+**Dependencies:** US-ACCOUNTS-SAFE-007
 
 ## Known Gaps
 
 - New Bank, Expense, and Safe movement-history criteria require shared direct-movement evidence and eventless movement coverage. Existing
   history criteria and their test references retain their current scope; the new criteria have no representative proof yet.
 
-- A one-time Expense approval can spend an unsupported ERC-20 token held by the contract (`US-EXP-002`).
-- Pausing the Expense Account does not prevent spending (`US-EXP-002`).
+- A one-time Expense approval can spend an unsupported ERC-20 token held by the contract (`US-ACCOUNTS-EXP-002`).
+- Pausing the Expense Account does not prevent spending (`US-ACCOUNTS-EXP-002`).
 - A wallet-origin direct ERC-20 transfer to Expense emits no Expense deposit event and is absent from the current incoming-transfer feed,
-  which reads Bank-origin transfers only (`US-EXP-005`). Accounting discovery is planned in
+  which reads Bank-origin transfers only (`US-ACCOUNTS-EXP-005`). Accounting discovery is planned in
   [#2878](https://github.com/globe-and-citizen/cnc-portal/issues/2878).
 - A Bank transfer can select an asset supported by Bank but not by the destination Expense Account. The Bank contract does not check the
-  recipient's support set (`US-EXP-005`).
+  recipient's support set (`US-ACCOUNTS-EXP-005`).
 - The direct return action does not yet explain how outstanding approvals may become unfunded, and an unsupported ERC-20 balance can remain
-  after the supported-token sweep (`US-EXP-006`).
+  after the supported-token sweep (`US-ACCOUNTS-EXP-006`).
 - The selected approval end date is currently sent as local midnight. The product decision about whether that date includes the whole day
   remains open; the confirmed period-reset rules do not decide this separately signed expiry instant.
 

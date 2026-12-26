@@ -31,7 +31,7 @@ const basis = (overrides: Partial<SafeCostBasis> = {}): SafeCostBasis => ({
   ...overrides
 })
 
-describe('[US-SAFE-007] SafeSwapPnlCard', () => {
+describe('[US-ACCOUNTS-SAFE-007] SafeSwapPnlCard', () => {
   let wrapper: VueWrapper
 
   beforeEach(() => {
@@ -44,7 +44,7 @@ describe('[US-SAFE-007] SafeSwapPnlCard', () => {
   const text = (key: string) => wrapper.get(`[data-test="safe-swap-${key}"]`).text()
   const trend = () => wrapper.get('[data-test="safe-pnl-amount"]').attributes('data-trend')
 
-  it('[AC-US-SAFE-007-01] shows the number of swaps, the P&L, then the fees apart', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-01] shows the number of swaps, the P&L, then the fees apart', () => {
     createWrapper()
 
     expect(mockSwapPnl.address).toHaveBeenCalledWith(SAFE)
@@ -56,7 +56,7 @@ describe('[US-SAFE-007] SafeSwapPnlCard', () => {
     expect(text('fees')).toContain('$3.50')
   })
 
-  it('[AC-US-SAFE-007-05] marks a gain and a loss', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-05] marks a gain and a loss', async () => {
     createWrapper()
     expect(trend()).toBe('gain')
 
@@ -66,21 +66,21 @@ describe('[US-SAFE-007] SafeSwapPnlCard', () => {
     expect(text('pnl-value')).toContain('-$92.18')
   })
 
-  it('[AC-US-SAFE-007-07] shows the fees as unavailable when no swap reports one', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-07] shows the fees as unavailable when no swap reports one', () => {
     mockSwapPnl.costBasis.value = basis({ feesUsd: null })
     createWrapper()
 
     expect(text('fees')).toContain('—')
   })
 
-  it('[AC-US-SAFE-007-08] flags the P&L as incomplete and names the tokens it leaves out', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-08] flags the P&L as incomplete and names the tokens it leaves out', () => {
     mockSwapPnl.costBasis.value = basis({ unvaluedTokens: ['WETH'] })
     createWrapper()
 
     expect(text('unvalued')).toContain('WETH')
   })
 
-  it('[AC-US-SAFE-007-09] stays hidden without a swap or while the figures are unavailable', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-09] stays hidden without a swap or while the figures are unavailable', async () => {
     mockSwapPnl.costBasis.value = basis({ count: 0 })
     createWrapper()
     expect(wrapper.find('[data-test="safe-swap-pnl"]').exists()).toBe(false)

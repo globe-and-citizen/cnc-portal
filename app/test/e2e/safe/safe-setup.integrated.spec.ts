@@ -7,16 +7,16 @@ import { expect, test } from '../fixtures/integrated'
 import { openAccountFromSidebar } from '../e2e-page'
 
 test.describe(
-  '[US-SAFE-001] Integrated Safe setup',
-  { tag: ['@US-SAFE-001', '@integrated'] },
+  '[US-ACCOUNTS-SAFE-001] Integrated Safe setup',
+  { tag: ['@US-ACCOUNTS-SAFE-001', '@integrated'] },
   () => {
     test.setTimeout(240_000)
 
     /**
      * Covers:
-     * - [AC-US-SAFE-001-01]
-     * - [AC-US-SAFE-001-03]
-     * - [AC-US-SAFE-001-05]
+     * - [AC-US-ACCOUNTS-SAFE-001-01]
+     * - [AC-US-ACCOUNTS-SAFE-001-03]
+     * - [AC-US-ACCOUNTS-SAFE-001-05]
      */
     test('deploys and opens the company Safe through the product UI', async ({ page }) => {
       const company = await createOperationalCompany(page)

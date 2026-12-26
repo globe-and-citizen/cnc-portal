@@ -26,24 +26,24 @@ const usdc = deploymentManifest['MockTokens#USDC']
 const feeCollector = deploymentManifest['FeeCollectorModule#FeeCollector']
 
 test.describe(
-  '[US-BANK-001/002/003] Integrated Bank funding',
+  '[US-ACCOUNTS-BANK-001/002/003] Integrated Bank funding',
   {
-    tag: ['@US-BANK-001', '@US-BANK-002', '@US-BANK-003', '@integrated']
+    tag: ['@US-ACCOUNTS-BANK-001', '@US-ACCOUNTS-BANK-002', '@US-ACCOUNTS-BANK-003', '@integrated']
   },
   () => {
     test.setTimeout(240_000)
 
     /**
      * Covers:
-     * - [AC-US-BANK-001-01]
-     * - [AC-US-BANK-001-02]
-     * - [AC-US-BANK-001-03]
-     * - [AC-US-BANK-002-01]
-     * - [AC-US-BANK-002-03]
-     * - [AC-US-BANK-002-09]
-     * - [AC-US-BANK-003-01]
-     * - [AC-US-BANK-003-02]
-     * - [AC-US-EXP-005-03]
+     * - [AC-US-ACCOUNTS-BANK-001-01]
+     * - [AC-US-ACCOUNTS-BANK-001-02]
+     * - [AC-US-ACCOUNTS-BANK-001-03]
+     * - [AC-US-ACCOUNTS-BANK-002-01]
+     * - [AC-US-ACCOUNTS-BANK-002-03]
+     * - [AC-US-ACCOUNTS-BANK-002-09]
+     * - [AC-US-ACCOUNTS-BANK-003-01]
+     * - [AC-US-ACCOUNTS-BANK-003-02]
+     * - [AC-US-ACCOUNTS-EXP-005-03]
      */
     test('funds the company Bank and transfers to the Expense Account', async ({ page }) => {
       const company = await createOperationalCompany(page)

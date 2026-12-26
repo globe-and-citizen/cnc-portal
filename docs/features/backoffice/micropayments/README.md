@@ -539,6 +539,6 @@ human acceptance.
 - [Backoffice Feature Inventory](../README.md)
 - [Product Feature Inventory](../../README.md)
 - [FeeCollector contract documentation](../../../contracts/features/fee-collector/README.md)
-- [Bank transfer journey](../../accounts/README.md#us-bank-002-transfer-bank-funds)
+- [Bank transfer journey](../../accounts/README.md#us-accounts-bank-002-transfer-bank-funds)
 
 _[← Back to feature inventory](../../README.md)_

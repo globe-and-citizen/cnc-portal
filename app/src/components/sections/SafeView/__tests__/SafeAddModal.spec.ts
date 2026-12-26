@@ -15,7 +15,7 @@ function mountModal() {
   return wrapper
 }
 
-describe('[US-SAFE-001] SafeAddModal', () => {
+describe('[US-ACCOUNTS-SAFE-001] SafeAddModal', () => {
   afterEach(() => wrapper?.unmount())
 
   it('renders deploy as the main action and import as the secondary one', () => {
@@ -49,7 +49,7 @@ describe('[US-SAFE-001] SafeAddModal', () => {
     expect(modal.findComponent({ name: 'SafeDeploymentCard' }).exists()).toBe(false)
   })
 
-  it('[AC-US-SAFE-001-12] closes once a card registers the new Safe', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-12] closes once a card registers the new Safe', async () => {
     const modal = mountModal()
     await modal.find('[data-test="safe-add-import-button"]').trigger('click')
 

@@ -59,7 +59,7 @@ const topicFor = (address: Address): Hex => `0x${address.slice(2).padStart(64, '
 describe('deployment account evidence', () => {
   const accounts = knownDeploymentAccounts(contracts)
 
-  it('[AC-US-SAFE-001-20] indexes every deployment-scoped cash family, each Safe included', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-20] indexes every deployment-scoped cash family, each Safe included', () => {
     expect([...accounts.entries()]).toEqual([
       [BANK.toLowerCase(), 'Cash — Bank'],
       [BANK_2.toLowerCase(), 'Cash — Bank'],

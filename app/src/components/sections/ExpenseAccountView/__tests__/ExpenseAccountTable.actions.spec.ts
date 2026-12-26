@@ -92,7 +92,7 @@ const mockApprovals = [
   }
 ]
 
-describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', () => {
+describe('[US-ACCOUNTS-EXP-003] [US-ACCOUNTS-EXP-004] ExpenseAccountTable - Actions and Loading', () => {
   setActivePinia(createPinia())
 
   interface ComponentOptions {
@@ -140,21 +140,21 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
   })
 
   describe('Action Buttons and Loading States', () => {
-    it('[AC-US-EXP-003-01] submits deactivation for an enabled approval', async () => {
+    it('[AC-US-ACCOUNTS-EXP-003-01] submits deactivation for an enabled approval', async () => {
       const wrapper = createComponent()
       await wrapper.find('[data-test="disable-button"]').trigger('click')
       await flushPromises()
       expect(mockExpenseAccountWrites.deactivateApproval.mutate).toHaveBeenCalled()
     })
 
-    it('[AC-US-EXP-003-02] submits reactivation for a disabled approval', async () => {
+    it('[AC-US-ACCOUNTS-EXP-003-02] submits reactivation for a disabled approval', async () => {
       const wrapper = createComponent()
       await wrapper.find('[data-test="enable-button"]').trigger('click')
       await flushPromises()
       expect(mockExpenseAccountWrites.activateApproval.mutate).toHaveBeenCalled()
     })
 
-    it('[AC-US-EXP-003-03] refreshes approval records after deactivation succeeds', async () => {
+    it('[AC-US-ACCOUNTS-EXP-003-03] refreshes approval records after deactivation succeeds', async () => {
       mockExpenseAccountWrites.deactivateApproval.mutate.mockImplementationOnce(
         (_v: unknown, opts?: MutationOpts) => opts?.onSuccess?.()
       )
@@ -220,7 +220,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
   })
 
   describe('Empty and error states', () => {
-    it('[AC-US-EXP-004-09] shows an empty message when there are no approvals', () => {
+    it('[AC-US-ACCOUNTS-EXP-004-09] shows an empty message when there are no approvals', () => {
       vi.mocked(useGetExpensesQuery).mockReturnValue(
         createMockQueryResponse([]) as ReturnType<typeof useGetExpensesQuery>
       )
@@ -229,7 +229,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
       expect(wrapper.find('[data-test="approvals-error"]').exists()).toBe(false)
     })
 
-    it('[AC-US-EXP-004-10] distinguishes an approval read failure from an empty result', () => {
+    it('[AC-US-ACCOUNTS-EXP-004-10] distinguishes an approval read failure from an empty result', () => {
       vi.mocked(useGetExpensesQuery).mockReturnValue(
         createMockQueryResponse([], false, new Error('boom')) as ReturnType<
           typeof useGetExpensesQuery
@@ -239,7 +239,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
       expect(wrapper.find('[data-test="approvals-error"]').exists()).toBe(true)
     })
 
-    it('[AC-US-EXP-004-03] renders the current approval lifecycle state', () => {
+    it('[AC-US-ACCOUNTS-EXP-004-03] renders the current approval lifecycle state', () => {
       vi.mocked(useGetExpensesQuery).mockReturnValue(
         createMockQueryResponse([{ ...mockApprovals[0], status: 'expired' }]) as ReturnType<
           typeof useGetExpensesQuery
@@ -249,7 +249,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
       expect(wrapper.text()).toContain('expired')
     })
 
-    it('[AC-US-EXP-003-09] keeps expired and exhausted approvals unavailable after synchronization', () => {
+    it('[AC-US-ACCOUNTS-EXP-003-09] keeps expired and exhausted approvals unavailable after synchronization', () => {
       vi.mocked(useGetExpensesQuery).mockReturnValue(
         createMockQueryResponse([
           { ...mockApprovals[0], status: 'expired' },
@@ -265,7 +265,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
       expect(wrapper.find('[data-test="disable-button"]').exists()).toBe(false)
     })
 
-    it('[AC-US-EXP-004-14] identifies previous approvals and offers owner retirement', async () => {
+    it('[AC-US-ACCOUNTS-EXP-004-14] identifies previous approvals and offers owner retirement', async () => {
       const oldContract = '0x6666666666666666666666666666666666666666'
       vi.mocked(readContract).mockResolvedValueOnce(mockUserSession.address)
       vi.mocked(useGetExpensesQuery).mockReturnValue(
@@ -296,7 +296,7 @@ describe('[US-EXP-003] [US-EXP-004] ExpenseAccountTable - Actions and Loading', 
       expect(mockExpenseAccountWrites.deactivateApproval.mutate).toHaveBeenCalled()
     })
 
-    it('[AC-US-EXP-004-14] does not offer ineffective Disable on an unsafe previous runtime', () => {
+    it('[AC-US-ACCOUNTS-EXP-004-14] does not offer ineffective Disable on an unsafe previous runtime', () => {
       vi.mocked(useGetExpensesQuery).mockReturnValue(
         createMockQueryResponse([
           {
