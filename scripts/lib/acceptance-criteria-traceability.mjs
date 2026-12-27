@@ -124,11 +124,49 @@ export function parseProofStrategies(document) {
   return strategies
 }
 
+// The transitional registry uses the shared template's separate Strategies section.
+// Existing Proof Strategy Reference rows retain their original interpretation.
+export function parseComposableProofStrategies(document) {
+  const strategies = []
+  let inStrategies = false
+  let header = null
+  for (const [index, line] of document.content.split('\n').entries()) {
+    if (line.startsWith('## ')) {
+      inStrategies = line === '## Strategies'
+      header = null
+      continue
+    }
+    if (!inStrategies || !line.startsWith('|')) continue
+    const cells = line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim())
+    if (cells[0] === 'Strategy') {
+      header = cells
+      continue
+    }
+    const id = cells[0].replaceAll('`', '')
+    if (!id.startsWith('PS-')) continue
+    strategies.push({
+      documentPath: document.path,
+      line: index + 1,
+      id,
+      header,
+      application: cells[1] ?? '',
+      types: (cells[2] ?? '').split(/\s+and\s+/i).map((type) => type.trim()),
+      meaning: cells[3] ?? '',
+      columnCount: cells.length
+    })
+  }
+  return strategies
+}
+
 export function parseAcceptanceCoverageRows(document) {
   const rows = []
   let storyId = null
   let inTestCoverage = false
   let sectionDepth = 3
+  let coverageHeader = null
 
   for (const [index, line] of document.content.split('\n').entries()) {
     const story = line.match(STORY_HEADING)
@@ -149,6 +187,7 @@ export function parseAcceptanceCoverageRows(document) {
     const section = line.match(SECTION_HEADING)
     if (section && section[1].length === sectionDepth) {
       inTestCoverage = storyId !== null && section[2] === 'Test Coverage'
+      coverageHeader = null
       continue
     }
 
@@ -158,10 +197,41 @@ export function parseAcceptanceCoverageRows(document) {
       .split('|')
       .slice(1, -1)
       .map((cell) => cell.trim())
-    if (cells.length !== 4 && cells.length !== 6) continue
-
+    if (cells[0] === 'Acceptance Criterion') {
+      coverageHeader = cells
+      continue
+    }
     const id = cells[0].replaceAll('`', '')
     if (!/^AC-US-[A-Z0-9-]+-\d{2,}$/.test(id)) continue
+
+    if (![4, 5, 6].includes(cells.length) || (coverageHeader?.length === 5 && cells.length !== 5)) {
+      if (coverageHeader?.length === 5) {
+        rows.push({
+          documentPath: document.path,
+          line: index + 1,
+          storyId,
+          id,
+          schema: 'malformed'
+        })
+      }
+      continue
+    }
+
+    if (cells.length === 5) {
+      rows.push({
+        documentPath: document.path,
+        line: index + 1,
+        storyId,
+        id,
+        schema: 'composable',
+        header: coverageHeader,
+        strategyId: cells[1].replaceAll('`', ''),
+        boundary: cells[2],
+        current: cells[3],
+        status: cells[4]
+      })
+      continue
+    }
 
     const responsibilityBased = cells.length === 6
     const strategyId =
@@ -215,6 +285,42 @@ function namedColumns(header, names) {
     columns.set(name, matches[0])
   }
   return columns
+}
+
+function canonicalCoverageGaps(ids) {
+  const sorted = [...ids].sort(
+    (left, right) => Number(left.split('-').at(-1)) - Number(right.split('-').at(-1))
+  )
+  const parts = []
+  for (let index = 0; index < sorted.length;) {
+    let end = index
+    while (
+      end + 1 < sorted.length &&
+      Number(sorted[end + 1].split('-').at(-1)) === Number(sorted[end].split('-').at(-1)) + 1
+    )
+      end++
+    if (end - index >= 2) parts.push(`\`${sorted[index]}\`–\`${sorted[end]}\``)
+    else for (let current = index; current <= end; current++) parts.push(`\`${sorted[current]}\``)
+    index = end + 1
+  }
+  return parts.length ? parts.join(', ') : '—'
+}
+
+function includesCoverageGap(text, id) {
+  const prefix = id.slice(0, id.lastIndexOf('-'))
+  const number = Number(id.slice(id.lastIndexOf('-') + 1))
+  return text.split(',').some((item) => {
+    const match = item
+      .trim()
+      .match(/^`?(AC-US-[A-Z0-9-]+)-(\d{2,})`?(?:–`?(AC-US-[A-Z0-9-]+)-(\d{2,})`?)?$/)
+    return (
+      match &&
+      match[1] === prefix &&
+      (!match[3] || match[3] === prefix) &&
+      number >= Number(match[2]) &&
+      number <= Number(match[4] ?? match[2])
+    )
+  })
 }
 
 export function validateFeatureCoverageStructure(featureDocuments, proofStrategyDocument = null) {
@@ -361,7 +467,13 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
         errors.push(`${document.path} is missing Test Coverage for ${storyId}.`)
         continue
       }
-      if (storyCoverage.some((row) => row.status === '🔎 Unverified')) {
+      if (
+        storyCoverage.some(
+          (row) =>
+            row.status === '🔎 Unverified' ||
+            (row.schema === 'composable' && row.status === '📝 Pending')
+        )
+      ) {
         errors.push(
           `${document.path} must report Not assessed for ${storyId} while required assertions are unverified.`
         )
@@ -387,6 +499,38 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
         errors.push(
           `${document.path} reports ${summary || 'no coverage target'} for ${storyId}; expected ${metCount}/${criterionCount}.`
         )
+      }
+      if (storyCoverage.every((row) => row.schema === 'composable')) {
+        const expectedIcon = metCount === criterionCount ? '✅' : metCount === 0 ? '❌' : '⚠️'
+        if (summary !== `${expectedIcon} ${metCount}/${criterionCount} met`) {
+          errors.push(`${document.path} must use the shared coverage target format for ${storyId}.`)
+        }
+        const expectedGaps = [
+          ...new Set(
+            storyCoverage
+              .filter((row) => ['❌ Missing', '⚠️ Insufficient'].includes(row.status))
+              .map((row) => row.id)
+          )
+        ]
+        const gapText = overviewRows.find((row) => row.id === storyId)?.gaps ?? ''
+        if (gapText !== canonicalCoverageGaps(expectedGaps)) {
+          errors.push(
+            `${document.path} must list the confirmed composable coverage gaps for ${storyId}.`
+          )
+        }
+      } else if (storyCoverage.some((row) => row.schema === 'composable')) {
+        const gapText = overviewRows.find((row) => row.id === storyId)?.gaps ?? ''
+        for (const [id, obligations] of obligationsByCriterion) {
+          if (!obligations.every((row) => row.schema === 'composable')) continue
+          const hasGap = obligations.some((row) =>
+            ['❌ Missing', '⚠️ Insufficient'].includes(row.status)
+          )
+          if (includesCoverageGap(gapText, id) !== hasGap) {
+            errors.push(
+              `${document.path} must report the composable coverage gap consistently for ${id}.`
+            )
+          }
+        }
       }
     }
   }
@@ -701,11 +845,349 @@ function validateProofStrategyDefinitions(strategies, errors) {
   return strategiesById
 }
 
+function validateComposableStrategies(document, legacyStrategies, errors) {
+  const strategies = new Map()
+  const signatures = new Set()
+  const ordering = new Map()
+  if (!document) return strategies
+  for (const strategy of parseComposableProofStrategies(document)) {
+    const location = `${strategy.documentPath}:${strategy.line}`
+    const tokens = strategy.id.split('-')
+    const application = tokens[1]
+    const types = tokens.slice(2)
+    if (
+      tokens[0] !== 'PS' ||
+      strategy.columnCount !== 4 ||
+      !/^[A-Z0-9]+$/.test(application ?? '') ||
+      types.length === 0 ||
+      types.some((type) => !/^[A-Z0-9]+$/.test(type)) ||
+      new Set(types).size !== types.length ||
+      strategy.header?.join('|') !== 'Strategy|Application|Required Test Types|Meaning' ||
+      strategy.application.toUpperCase() !== application ||
+      strategy.types.join('|') !== types.join('|') ||
+      !strategy.meaning
+    ) {
+      errors.push(`${location} has an invalid composable proof strategy ${strategy.id}.`)
+      continue
+    }
+    if (strategies.has(strategy.id) || legacyStrategies?.has(strategy.id)) {
+      errors.push(`${location} duplicates proof strategy ${strategy.id}.`)
+      continue
+    }
+    const signature = `${application}:${[...types].sort().join('|')}`
+    if (signatures.has(signature)) {
+      errors.push(
+        `${location} duplicates a composable strategy with a different type order: ${strategy.id}.`
+      )
+      continue
+    }
+    const candidateOrdering = new Map([...ordering].map(([key, values]) => [key, new Set(values)]))
+    for (let i = 0; i < types.length; i++) {
+      const after = candidateOrdering.get(types[i]) ?? new Set()
+      for (const type of types.slice(i + 1)) after.add(type)
+      candidateOrdering.set(types[i], after)
+    }
+    const hasCycle = (node, visiting = new Set(), visited = new Set()) => {
+      if (visiting.has(node)) return true
+      if (visited.has(node)) return false
+      visiting.add(node)
+      for (const next of candidateOrdering.get(node) ?? []) {
+        if (hasCycle(next, visiting, visited)) return true
+      }
+      visiting.delete(node)
+      visited.add(node)
+      return false
+    }
+    if ([...candidateOrdering.keys()].some((type) => hasCycle(type))) {
+      errors.push(
+        `${location} conflicts with the project's composable test-type order: ${strategy.id}.`
+      )
+      continue
+    }
+    ordering.clear()
+    for (const [type, after] of candidateOrdering) ordering.set(type, after)
+    signatures.add(signature)
+    strategies.set(strategy.id, { ...strategy, types })
+  }
+  return strategies
+}
+
+function parseComposableEvidence(current) {
+  const evidence = new Map()
+  for (const segment of current.split(';')) {
+    const match = segment.trim().match(/^([A-Z0-9]+):\s*(.+)$/)
+    if (!match || evidence.has(match[1])) return null
+    const value = match[2]
+    if (value === 'Not assessed' || value === 'None linked') {
+      evidence.set(match[1], { state: value, references: [] })
+      continue
+    }
+    const references = []
+    for (const part of value.split(' + ')) {
+      const reference = part
+        .trim()
+        .match(/^(\[[^\]]+\]\([^)]+\)|`[^`]+`) \((examined|examined, insufficient|unexamined)\)$/)
+      if (!reference) return null
+      references.push({ reference: reference[1], review: reference[2] })
+    }
+    if (references.length === 0) return null
+    evidence.set(match[1], { state: 'references', references })
+  }
+  return evidence
+}
+
+function representativeCases(document) {
+  const source = ts.createSourceFile(document.path, document.content, ts.ScriptTarget.Latest, true)
+  const cases = []
+  function describeCall(expression) {
+    if (!ts.isPropertyAccessExpression(expression)) return false
+    if (expression.name.text === 'describe')
+      return ts.isIdentifier(expression.expression) && expression.expression.text === 'test'
+    return describeCall(expression.expression)
+  }
+  function skipped(expression) {
+    if (ts.isPropertyAccessExpression(expression)) {
+      return (
+        ['skip', 'todo', 'fixme'].includes(expression.name.text) || skipped(expression.expression)
+      )
+    }
+    if (ts.isCallExpression(expression)) return skipped(expression.expression)
+    return false
+  }
+  function declaredModes(node) {
+    const modes = []
+    for (const argument of node.arguments) {
+      if (!ts.isObjectLiteralExpression(argument)) continue
+      for (const property of argument.properties) {
+        if (!ts.isPropertyAssignment(property) || property.name.getText(source) !== 'tag') continue
+        const values = ts.isArrayLiteralExpression(property.initializer)
+          ? property.initializer.elements
+          : [property.initializer]
+        for (const value of values) {
+          if (ts.isStringLiteral(value) && ['@integrated', '@mocked'].includes(value.text)) {
+            modes.push(value.text)
+          }
+        }
+      }
+    }
+    return modes
+  }
+  function visit(node, inheritedModes = [], inheritedSkip = false) {
+    let modes = inheritedModes
+    let skip = inheritedSkip
+    if (ts.isCallExpression(node) && node.arguments.length > 0) {
+      const direct = baseTestCallName(node.expression)
+      const parameterized =
+        ts.isCallExpression(node.expression) || ts.isTaggedTemplateExpression(node.expression)
+          ? isParameterizedTestFactory(node.expression)
+          : false
+      if (direct || parameterized || describeCall(node.expression)) {
+        modes = [...inheritedModes, ...declaredModes(node)]
+        skip = inheritedSkip || skipped(node.expression)
+      }
+      const title = (direct || parameterized) && staticTitle(node.arguments[0])
+      const body = node.arguments.find(
+        (argument) => ts.isArrowFunction(argument) || ts.isFunctionExpression(argument)
+      )
+      let bodySkips = false
+      function inspectBody(child) {
+        if (ts.isCallExpression(child) && skipped(child.expression)) bodySkips = true
+        ts.forEachChild(child, inspectBody)
+      }
+      if (body) inspectBody(body.body)
+      const hasBody =
+        body && !bodySkips && (!ts.isBlock(body.body) || body.body.statements.length > 0)
+      if (title && hasBody && !skip) {
+        const ids = new Set([...title.matchAll(ACCEPTANCE_ID_REFERENCE)].map((match) => match[1]))
+        const preceding = document.content.slice(0, node.getStart(source))
+        const comment = preceding.match(/\/\*\*(?:(?!\/\*|\*\/)[\s\S])*\*\/\s*$/)?.[0]
+        if (comment && /\bCovers\s*:/.test(comment)) {
+          const covered = [...comment.matchAll(ACCEPTANCE_ID_REFERENCE)].map((match) => match[1])
+          if (new Set(covered).size >= 2) for (const id of covered) ids.add(id)
+        }
+        const mode =
+          modes.includes('@integrated') && !modes.includes('@mocked')
+            ? 'integrated'
+            : modes.includes('@mocked') && !modes.includes('@integrated')
+              ? 'mocked'
+              : 'unclassified'
+        cases.push({
+          title,
+          ids,
+          mode,
+          line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
+        })
+      }
+    }
+    ts.forEachChild(node, (child) => visit(child, modes, skip))
+  }
+  visit(source)
+  return cases
+}
+
+// This checks only the location and explicit attestation. It cannot establish
+// that a test's assertions or declared boundary actually satisfy a criterion.
+function resolveExaminedTestReference(reference, row, testDocuments) {
+  const match = reference.match(/^\[[^\]]+\]\(([^)#]+)#L([1-9]\d*)\)$/)
+  if (!match) return null
+  try {
+    const path = posix.normalize(
+      posix.join(posix.dirname(row.documentPath), decodeURIComponent(match[1]))
+    )
+    if (path.startsWith('../') || path.startsWith('/')) return null
+    const line = Number(match[2])
+    const document = testDocuments.find((candidate) => candidate.path === path)
+    if (!document) return null
+    const cases = representativeCases(document).filter((candidate) => candidate.line === line)
+    if (cases.length !== 1 || !cases[0].ids.has(row.id)) return null
+    return { id: `${path}#L${line}`, document, mode: cases[0].mode, title: cases[0].title }
+  } catch {
+    return null
+  }
+}
+
+function validateComposableCoverageRow(row, strategy, testDocuments, errors) {
+  const location = `${row.documentPath}:${row.line}`
+  const expectedHeader = [
+    'Acceptance Criterion',
+    'Proof Strategy',
+    'Boundary and Rationale',
+    'Current Evidence',
+    'Status'
+  ]
+  if (!row.header || row.header.join('|') !== expectedHeader.join('|')) {
+    errors.push(`${location} must use the five shared proof assessment columns in order.`)
+  }
+  if (!row.boundary) errors.push(`${location} is missing the boundary and rationale for ${row.id}.`)
+  if (!strategy) {
+    errors.push(`${location} references unknown composable proof strategy ${row.strategyId}.`)
+    return
+  }
+  const evidence = parseComposableEvidence(row.current)
+  if (!evidence || [...evidence.keys()].join('|') !== strategy.types.join('|')) {
+    errors.push(
+      `${location} must describe evidence once for every required type of ${strategy.id}.`
+    )
+    return
+  }
+  if (
+    !['✅ Met', '⚠️ Insufficient', '❌ Missing', '🔎 Unverified', '📝 Pending'].includes(row.status)
+  ) {
+    errors.push(`${location} uses unsupported composable assessment status ${row.status}.`)
+    return
+  }
+  if (['🔎 Unverified', '📝 Pending'].includes(row.status)) return
+  const applicationLayers = {
+    FRONTEND: 'frontend',
+    BACKEND: 'backend',
+    CONTRACT: 'contract',
+    DASHBOARD: 'dashboard'
+  }
+  if (
+    !Object.hasOwn(applicationLayers, strategy.application.toUpperCase()) ||
+    strategy.types.some((type) => !['UNIT', 'INTEGRATION', 'E2E'].includes(type))
+  ) {
+    errors.push(
+      `${location} cannot yet verify the application or test type for ${strategy.id}; keep the assessment unverified.`
+    )
+    return
+  }
+  const hasAttestation = (name) => {
+    const match = row.boundary.match(new RegExp(`\\[${name}:\\s*([^\\]]+)\\]`))
+    return Boolean(match && match[1].trim())
+  }
+  if (row.status === '❌ Missing') {
+    if (
+      !hasAttestation('Absence assessed') ||
+      [...evidence.values()].some((entry) => entry.state !== 'None linked')
+    ) {
+      errors.push(
+        `${location} needs an assessed absence scope and no linked evidence to declare ${strategy.id} missing.`
+      )
+    }
+    return
+  }
+  if (row.status === '⚠️ Insufficient') {
+    if (
+      !hasAttestation('Gap assessed') ||
+      ![...evidence.values()].some((entry) => entry.state === 'references')
+    ) {
+      errors.push(
+        `${location} needs examined evidence and an assessed gap to declare ${strategy.id} insufficient.`
+      )
+    }
+  }
+  const usedReferences = new Set()
+  for (const type of strategy.types) {
+    const entry = evidence.get(type)
+    if (row.status === '⚠️ Insufficient' && entry.state === 'None linked') continue
+    if (
+      entry.state !== 'references' ||
+      entry.references.some((ref) => ref.review === 'unexamined')
+    ) {
+      errors.push(
+        `${location} cannot mark ${strategy.id} met without examined evidence for ${type}.`
+      )
+      continue
+    }
+    if (
+      row.status === '✅ Met' &&
+      entry.references.length === 1 &&
+      entry.references[0].review === 'examined, insufficient'
+    ) {
+      errors.push(
+        `${location} cannot mark ${strategy.id} met with only one insufficient reference for ${type}.`
+      )
+      continue
+    }
+    for (const ref of entry.references) {
+      const resolved = resolveExaminedTestReference(ref.reference, row, testDocuments)
+      if (!resolved) {
+        errors.push(
+          `${location} cannot resolve an examined representative test for ${type} and ${row.id}.`
+        )
+      } else if (!['UNIT', 'INTEGRATION', 'E2E'].includes(type)) {
+        errors.push(
+          `${location} cannot yet verify test type ${type}; keep the assessment unverified.`
+        )
+      } else if (['UNIT', 'INTEGRATION'].includes(type) && !resolved.title.includes(`[${type}]`)) {
+        errors.push(`${location} needs an explicit ${type} classification for ${row.id}.`)
+      } else if (
+        ['UNIT', 'INTEGRATION'].includes(type) &&
+        applicationLayers[strategy.application.toUpperCase()] !==
+          classifyTestCoverageLayer(resolved.document.path)
+      ) {
+        errors.push(`${location} cannot verify the application layer for ${type} and ${row.id}.`)
+      } else if (
+        type === 'E2E' &&
+        (classifyTestCoverageLayer(resolved.document.path) !== 'e2e' ||
+          resolved.mode === 'unclassified')
+      ) {
+        errors.push(
+          `${location} cannot validate the E2E boundary for ${row.id}; keep the assessment unverified.`
+        )
+      } else if (
+        type === 'E2E' &&
+        resolved.mode === 'mocked' &&
+        row.status === '✅ Met' &&
+        !hasAttestation('E2E mock accepted')
+      ) {
+        errors.push(`${location} needs an explicit accepted mocked boundary for ${row.id}.`)
+      } else if (usedReferences.has(resolved.id)) {
+        errors.push(`${location} cannot repeat the same test reference for ${strategy.id}.`)
+      } else {
+        usedReferences.add(resolved.id)
+      }
+    }
+  }
+}
+
 function validateAcceptanceCoverageRows({
   featureDocuments,
   proofStrategyDocument,
   criteria,
-  references
+  references,
+  testDocuments
 }) {
   const errors = []
   const criteriaById = new Map(criteria.map((criterion) => [criterion.id, criterion]))
@@ -718,7 +1200,12 @@ function validateAcceptanceCoverageRows({
   const sharedStrategies = proofStrategyDocument
     ? validateProofStrategyDefinitions(parseProofStrategies(proofStrategyDocument), errors)
     : null
-  if (proofStrategyDocument && sharedStrategies.size === 0) {
+  const composableStrategies = validateComposableStrategies(
+    proofStrategyDocument,
+    sharedStrategies,
+    errors
+  )
+  if (proofStrategyDocument && sharedStrategies.size === 0 && composableStrategies.size === 0) {
     errors.push(`${proofStrategyDocument.path} has no proof-strategy definitions.`)
   }
 
@@ -727,6 +1214,17 @@ function validateAcceptanceCoverageRows({
       sharedStrategies ?? validateProofStrategyDefinitions(parseProofStrategies(document), errors)
 
     const rows = parseAcceptanceCoverageRows(document)
+    const schemasByCriterion = new Map()
+    for (const row of rows) {
+      if (row.schema === 'malformed') continue
+      const schemas = schemasByCriterion.get(row.id) ?? new Set()
+      schemas.add(row.schema === 'composable' ? 'composable' : 'legacy')
+      schemasByCriterion.set(row.id, schemas)
+    }
+    for (const [id, schemas] of schemasByCriterion) {
+      if (schemas.size > 1)
+        errors.push(`${document.path} cannot mix legacy and composable assessments for ${id}.`)
+    }
     const coveredStories = new Set(rows.map((row) => row.storyId))
     const rowsById = new Map()
 
@@ -742,6 +1240,10 @@ function validateAcceptanceCoverageRows({
           `${location} declares ${row.id} under ${row.storyId}, but it belongs to ${criterion.storyId}.`
         )
       }
+      if (row.schema === 'malformed') {
+        errors.push(`${location} has a malformed test-coverage row for ${row.id}.`)
+        continue
+      }
       const obligations = rowsById.get(row.id) ?? new Map()
       const assignment = row.strategyId ?? row.expected
       if (obligations.has(assignment)) {
@@ -750,6 +1252,16 @@ function validateAcceptanceCoverageRows({
       }
       obligations.set(assignment, row)
       rowsById.set(row.id, obligations)
+
+      if (row.schema === 'composable') {
+        validateComposableCoverageRow(
+          row,
+          composableStrategies.get(row.strategyId),
+          testDocuments,
+          errors
+        )
+        continue
+      }
 
       if (proofStrategyDocument && !row.strategyId && row.expected !== 'Decision pending') {
         errors.push(`${location} must reference a shared proof strategy for ${row.id}.`)
@@ -894,6 +1406,12 @@ export function validateAcceptanceCriteriaTraceability({
   }
 
   const references = testDocuments.flatMap(acceptanceCriterionReferences)
+  const composableCriteria = new Set(
+    featureDocuments
+      .flatMap(parseAcceptanceCoverageRows)
+      .filter((row) => row.schema === 'composable')
+      .map((row) => row.id)
+  )
 
   for (const comment of testDocuments.flatMap(singleIdCoverageComments)) {
     errors.push(
@@ -907,7 +1425,7 @@ export function validateAcceptanceCriteriaTraceability({
       errors.push(
         `${reference.documentPath} references unknown acceptance criterion ${reference.id}.`
       )
-    } else if (!criterion.checked) {
+    } else if (!criterion.checked && !composableCriteria.has(reference.id)) {
       errors.push(
         `${reference.documentPath} references unchecked acceptance criterion ${reference.id} at ${criterion.documentPath}:${criterion.line}.`
       )
@@ -919,7 +1437,8 @@ export function validateAcceptanceCriteriaTraceability({
       featureDocuments,
       proofStrategyDocument,
       criteria,
-      references
+      references,
+      testDocuments
     })
   )
 
