@@ -15,8 +15,8 @@ This guide specifies CNC-specific documentation, evidence, and test-traceability
 - Order status rows and detailed stories by ascending stable user-story ID, including within submodules. Keep a distinct lifecycle in the
   actual journey order. Preserve existing CNC identifiers and story links unless an authorized migration updates their known consumers.
 - Start with module scope and `Last reviewed`; place the product model, lifecycle, status overview, coverage overview, features and stories,
-  human validation, implementation evidence, and related documentation and known gaps in that order. Record a gap only when verified; omit
-  the section when none is verified.
+  human validation, implementation evidence, and related documentation and known gaps in that order. Record a gap only when verified.
+  Preserve unresolved decisions and questions even when no gap is confirmed; omit a section containing only confirmed gaps when it is empty.
 - Put the story's `As a`, `I want to`, and `So that` clauses on consecutive source and rendered lines. Tag system-side checks with a marker
   such as `_(API)_`, `_(contract)_`, or `_(system)_` when needed and describe the observable outcome.
 - In product documentation call the user-facing workspace a **company**; use _team_ only alongside _company_ to identify a technical model,
@@ -135,7 +135,8 @@ explicitly in the overview and known gaps:
   static inventory with assertion quality or the latest passing test run.
 - `Status` is `✅ Met` when every required proof is present, `⚠️ Insufficient` when some proof exists but a required boundary is absent, or
   `❌ Missing` when no representative proof is linked. Use `🔎 Unverified` when the required static labels are present but the test
-  assertions have not yet been examined against the complete outcome; this does not count as met in the overview.
+  assertions have not yet been examined against the complete outcome. Keep the detailed row and report the story's overview target as
+  `🔎 Not assessed` until the required assertions are reviewed; record any confirmed gaps separately from the unknown evidence.
 - Coverage status records traceability against the planned test boundary, not whether the latest run passed. Keep current execution results
   in CI or the generated local report.
 - Review the representative assertions before counting a direct identifier as proof. If the assertion does not establish the criterion,

@@ -361,6 +361,12 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
         errors.push(`${document.path} is missing Test Coverage for ${storyId}.`)
         continue
       }
+      if (storyCoverage.some((row) => row.status === '🔎 Unverified')) {
+        errors.push(
+          `${document.path} must report Not assessed for ${storyId} while required assertions are unverified.`
+        )
+        continue
+      }
 
       const criterionCount = parseAcceptanceCriteria(document).filter(
         (criterion) => criterion.storyId === storyId

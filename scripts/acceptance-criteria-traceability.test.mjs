@@ -743,6 +743,40 @@ const composableTests = [
   )
 ]
 
+test('requires an unassessed overview when required assertions have not been reviewed', () => {
+  const unreviewed = feature(
+    composableFeature.content
+      .replace(
+        '| `AC-US-EXAMPLE-001-01` | `PS-BACKEND` | Frontend + Backend | ✅ Met |',
+        '| `AC-US-EXAMPLE-001-01` | `PS-BACKEND` | Frontend + Backend | 🔎 Unverified |'
+      )
+      .replace('⚠️ 1/2 met', '❌ 0/2 met')
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([unreviewed], sharedProofStrategies).some((error) =>
+      error.includes(
+        'must report Not assessed for US-EXAMPLE-001 while required assertions are unverified'
+      )
+    )
+  )
+
+  const correctlyUnassessed = feature(
+    unreviewed.content.replace(
+      '| US-EXAMPLE-001 | ⬜ Planned | ❌ 0/2 met | AC-US-EXAMPLE-001-02 |',
+      '| US-EXAMPLE-001 | ⬜ Planned | 🔎 Not assessed | AC-US-EXAMPLE-001-02 is insufficient; other assertions not assessed |'
+    )
+  )
+  assert.deepEqual(
+    validateAcceptanceCriteriaTraceability({
+      featureDocuments: [correctlyUnassessed],
+      proofStrategyDocument: sharedProofStrategies,
+      testDocuments: composableTests,
+      enforceFeatureCoverage: true
+    }).errors,
+    []
+  )
+})
+
 test('composes independent obligations without inferring integrated proof from unit layers', () => {
   const validate = (document, tests = composableTests) =>
     validateAcceptanceCriteriaTraceability({
