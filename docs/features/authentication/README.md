@@ -137,29 +137,29 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence                 | Status        |
-| -------------------- | --------------------- | -------------------------------- | ------------- |
-| `AC-US-AUTH-001-01`  | `PS-FRONTEND-E2E`     | FRONTEND-UNIT-E2E + BACKEND-UNIT | 🔎 Unverified |
-| `AC-US-AUTH-001-01`  | `PS-BACKEND-UNIT`     | FRONTEND-UNIT-E2E + BACKEND-UNIT | 🔎 Unverified |
-| `AC-US-AUTH-001-02`  | `PS-BACKEND-UNIT`     | BACKEND-UNIT                     | 🔎 Unverified |
-| `AC-US-AUTH-001-03`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                    | 🔎 Unverified |
-| `AC-US-AUTH-001-04`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT + BACKEND-UNIT     | ✅ Met        |
-| `AC-US-AUTH-001-04`  | `PS-BACKEND-UNIT`     | FRONTEND-UNIT + BACKEND-UNIT     | 🔎 Unverified |
-| `AC-US-AUTH-001-05`  | `PS-BACKEND-UNIT`     | BACKEND-UNIT                     | 🔎 Unverified |
-| `AC-US-AUTH-001-06`  | `PS-BACKEND-UNIT`     | BACKEND-UNIT                     | ✅ Met        |
-| `AC-US-AUTH-001-07`  | `PS-FRONTEND-E2E`     | FRONTEND-E2E                     | 🔎 Unverified |
-| `AC-US-AUTH-001-08`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT-BROWSER            | 🔎 Unverified |
-| `AC-US-AUTH-001-09`  | `PS-BACKEND-UNIT`     | BACKEND-UNIT                     | 🔎 Unverified |
-| `AC-US-AUTH-001-10`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER                 | ✅ Met        |
-| `AC-US-AUTH-001-11`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER                 | 🔎 Unverified |
-| `AC-US-AUTH-001-12`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER                 | ✅ Met        |
-| `AC-US-AUTH-001-13`  | `PS-FRONTEND-E2E`     | Not assessed                     | 🔎 Unverified |
-| `AC-US-AUTH-001-13`  | `PS-FRONTEND-BROWSER` | Not assessed                     | 🔎 Unverified |
-| `AC-US-AUTH-001-14`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                    | 🔎 Unverified |
-| `AC-US-AUTH-001-15`  | `PS-FRONTEND-BROWSER` | Not assessed                     | 🔎 Unverified |
-| `AC-US-AUTH-001-16`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                    | 🔎 Unverified |
-| `AC-US-AUTH-001-17`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                    | ✅ Met        |
-| `AC-US-AUTH-001-18`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                    | ✅ Met        |
+| Acceptance Criterion | Proof Strategy        | Current Evidence | Status        |
+| -------------------- | --------------------- | ---------------- | ------------- |
+| `AC-US-AUTH-001-01`  | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-01`  | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-02`  | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-03`  | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-04`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-AUTH-001-04`  | `PS-BACKEND-UNIT`     | FRONTEND-UNIT    | 🔎 Unverified |
+| `AC-US-AUTH-001-05`  | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-06`  | `PS-BACKEND-UNIT`     | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-AUTH-001-07`  | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-08`  | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-09`  | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-10`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-AUTH-001-11`  | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-12`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-AUTH-001-13`  | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-13`  | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-14`  | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-15`  | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-16`  | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-001-17`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-AUTH-001-18`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
 
 ## FEAT-AUTH-002: Sign in to the Backoffice
 
@@ -198,26 +198,26 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy      | Current Evidence              | Status        |
-| -------------------- | ------------------- | ----------------------------- | ------------- |
-| `AC-US-AUTH-002-01`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | 🔎 Unverified |
-| `AC-US-AUTH-002-01`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT + DASHBOARD-UNIT | 🔎 Unverified |
-| `AC-US-AUTH-002-02`  | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT                | 🔎 Unverified |
-| `AC-US-AUTH-002-03`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | 🔎 Unverified |
-| `AC-US-AUTH-002-03`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT + DASHBOARD-UNIT | 🔎 Unverified |
-| `AC-US-AUTH-002-04`  | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT                | 🔎 Unverified |
-| `AC-US-AUTH-002-05`  | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT                | ✅ Met        |
-| `AC-US-AUTH-002-06`  | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT                | 🔎 Unverified |
-| `AC-US-AUTH-002-07`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | 🔎 Unverified |
-| `AC-US-AUTH-002-07`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT + DASHBOARD-UNIT | 🔎 Unverified |
-| `AC-US-AUTH-002-08`  | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT                | 🔎 Unverified |
-| `AC-US-AUTH-002-09`  | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT                | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
+| -------------------- | ------------------- | ---------------- | ------------- |
+| `AC-US-AUTH-002-01`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-01`  | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-02`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-03`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-03`  | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-04`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-05`  | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT   | ✅ Met        |
+| `AC-US-AUTH-002-06`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-07`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-07`  | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-08`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-AUTH-002-09`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 The following previous-format assessment remains pending a supported proof-boundary decision.
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
 | -------------------- | ------------------- | ---------------- | ------------- |
-| `AC-US-AUTH-002-10`  | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
+| `AC-US-AUTH-002-10`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 ## FEAT-AUTH-004: Resume after a Wallet Network Change
 
@@ -256,15 +256,15 @@ The following previous-format assessment remains pending a supported proof-bound
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-AUTH-004-01`  | `PS-FRONTEND-BROWSER` | FRONTEND-UNIT-BROWSER-E2E | ✅ Met          |
-| `AC-US-AUTH-004-02`  | `PS-FRONTEND-BROWSER` | FRONTEND-UNIT-BROWSER     | ✅ Met          |
-| `AC-US-AUTH-004-03`  | `PS-FRONTEND-BROWSER` | FRONTEND-UNIT-BROWSER-E2E | ⚠️ Insufficient |
-| `AC-US-AUTH-004-04`  | `PS-FRONTEND-BROWSER` | FRONTEND-UNIT-BROWSER-E2E | ⚠️ Insufficient |
-| `AC-US-AUTH-004-05`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT             | 🔎 Unverified   |
-| `AC-US-AUTH-004-06`  | `PS-FRONTEND-BROWSER` | FRONTEND-UNIT-BROWSER     | 🔎 Unverified   |
-| `AC-US-AUTH-004-07`  | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT             | 🔎 Unverified   |
+| Acceptance Criterion | Proof Strategy        | Current Evidence | Status          |
+| -------------------- | --------------------- | ---------------- | --------------- |
+| `AC-US-AUTH-004-01`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met          |
+| `AC-US-AUTH-004-02`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met          |
+| `AC-US-AUTH-004-03`  | `PS-FRONTEND-BROWSER` | None verified    | ⚠️ Insufficient |
+| `AC-US-AUTH-004-04`  | `PS-FRONTEND-BROWSER` | None verified    | ⚠️ Insufficient |
+| `AC-US-AUTH-004-05`  | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified   |
+| `AC-US-AUTH-004-06`  | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified   |
+| `AC-US-AUTH-004-07`  | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified   |
 
 **Cross-domain relationship:** This is a shared session policy consumed by every authenticated client route, including Accounts, Payroll,
 governance, Contract Management and Safe. Each domain retains its operation, authorization and signature rules. The

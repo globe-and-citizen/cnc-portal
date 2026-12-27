@@ -86,22 +86,22 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy        | Current Evidence                     | Status          |
-| ---------------------- | --------------------- | ------------------------------------ | --------------- |
-| `AC-US-PROFILE-001-01` | `PS-FRONTEND-E2E`     | FRONTEND-UNIT-BROWSER + BACKEND-UNIT | ❌ Missing      |
-| `AC-US-PROFILE-001-01` | `PS-BACKEND-UNIT`     | FRONTEND-UNIT-BROWSER + BACKEND-UNIT | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-01` | `PS-FRONTEND-BROWSER` | FRONTEND-UNIT-BROWSER + BACKEND-UNIT | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-02` | `PS-FRONTEND-E2E`     | FRONTEND-UNIT                        | ❌ Missing      |
-| `AC-US-PROFILE-001-02` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                        | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-03` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                        | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-04` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT + BACKEND-UNIT         | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-04` | `PS-BACKEND-UNIT`     | FRONTEND-UNIT + BACKEND-UNIT         | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-05` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                        | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-06` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                        | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-07` | `PS-FRONTEND-BROWSER` | FRONTEND-UNIT                        | ❌ Missing      |
-| `AC-US-PROFILE-001-07` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                        | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-08` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT                        | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-09` | `PS-BACKEND-UNIT`     | BACKEND-UNIT                         | ⚠️ Insufficient |
+| Acceptance Criterion   | Proof Strategy        | Current Evidence | Status          |
+| ---------------------- | --------------------- | ---------------- | --------------- |
+| `AC-US-PROFILE-001-01` | `PS-FRONTEND-E2E`     | None verified    | ❌ Missing      |
+| `AC-US-PROFILE-001-01` | `PS-BACKEND-UNIT`     | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-01` | `PS-FRONTEND-BROWSER` | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-02` | `PS-FRONTEND-E2E`     | None verified    | ❌ Missing      |
+| `AC-US-PROFILE-001-02` | `PS-FRONTEND-UNIT`    | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-03` | `PS-FRONTEND-UNIT`    | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-04` | `PS-FRONTEND-UNIT`    | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-04` | `PS-BACKEND-UNIT`     | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-05` | `PS-FRONTEND-UNIT`    | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-06` | `PS-FRONTEND-UNIT`    | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-07` | `PS-FRONTEND-BROWSER` | None verified    | ❌ Missing      |
+| `AC-US-PROFILE-001-07` | `PS-FRONTEND-UNIT`    | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-08` | `PS-FRONTEND-UNIT`    | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-09` | `PS-BACKEND-UNIT`     | None verified    | ⚠️ Insufficient |
 
 **Dependencies:** An authenticated portal user and the user-profile API
 

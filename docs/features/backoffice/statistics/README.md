@@ -115,20 +115,20 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
 | -------------------- | ------------------- | ---------------- | ------------- |
-| `AC-US-STATS-001-01` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-01` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-02` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-02` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-03` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-04` | `PS-BACKEND-UNIT`   | BACKEND-UNIT     | 🔎 Unverified |
-| `AC-US-STATS-001-05` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-06` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-06` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-07` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-08` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-09` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-10` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-001-10` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
+| `AC-US-STATS-001-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-01` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-02` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-03` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-04` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-05` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-06` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-06` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-07` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-08` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-09` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-10` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-001-10` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** Dashboard authentication and administrator roles
 
@@ -175,27 +175,27 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
 | -------------------- | ------------------- | ---------------- | ------------- |
-| `AC-US-STATS-002-01` | `PS-DASHBOARD-UNIT` | BACKEND-UNIT     | 🔎 Unverified |
-| `AC-US-STATS-002-01` | `PS-BACKEND-UNIT`   | BACKEND-UNIT     | 🔎 Unverified |
-| `AC-US-STATS-002-02` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-02` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-03` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-03` | `PS-DASHBOARD-E2E`  | None identified  | ❌ Missing    |
-| `AC-US-STATS-002-04` | `PS-DASHBOARD-UNIT` | BACKEND-UNIT     | 🔎 Unverified |
-| `AC-US-STATS-002-04` | `PS-BACKEND-UNIT`   | BACKEND-UNIT     | 🔎 Unverified |
-| `AC-US-STATS-002-05` | `PS-DASHBOARD-E2E`  | None identified  | ❌ Missing    |
-| `AC-US-STATS-002-06` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-07` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-08` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-09` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-09` | `PS-DASHBOARD-E2E`  | None identified  | ❌ Missing    |
-| `AC-US-STATS-002-10` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-11` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-11` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-12` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-13` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-14` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-002-14` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
+| `AC-US-STATS-002-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-01` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-02` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-03` | `PS-DASHBOARD-UNIT` | None verified    | 🔎 Unverified |
+| `AC-US-STATS-002-03` | `PS-DASHBOARD-E2E`  | None verified    | ❌ Missing    |
+| `AC-US-STATS-002-04` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-04` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-05` | `PS-DASHBOARD-E2E`  | None verified    | ❌ Missing    |
+| `AC-US-STATS-002-06` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-07` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-08` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-09` | `PS-DASHBOARD-UNIT` | None verified    | 🔎 Unverified |
+| `AC-US-STATS-002-09` | `PS-DASHBOARD-E2E`  | None verified    | ❌ Missing    |
+| `AC-US-STATS-002-10` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-11` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-11` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-12` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-13` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-14` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-002-14` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-STATS-001 and available database and chain providers
 
@@ -242,27 +242,27 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
 | -------------------- | ------------------- | ---------------- | ------------- |
-| `AC-US-STATS-003-01` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-01` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-02` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-02` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-03` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-03` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-04` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-04` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-05` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-05` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-06` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-07` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-08` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-09` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-10` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-11` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-12` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-13` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-13` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-14` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-003-14` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
+| `AC-US-STATS-003-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-01` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-02` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-03` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-03` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-04` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-04` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-05` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-05` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-06` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-07` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-08` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-09` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-10` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-11` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-12` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-13` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-13` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-14` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-003-14` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-STATS-001 and US-STATS-002
 
@@ -302,19 +302,19 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
 | -------------------- | ------------------- | ---------------- | ------------- |
-| `AC-US-STATS-004-01` | `PS-DASHBOARD-UNIT` | BACKEND-UNIT     | 🔎 Unverified |
-| `AC-US-STATS-004-01` | `PS-BACKEND-UNIT`   | BACKEND-UNIT     | 🔎 Unverified |
-| `AC-US-STATS-004-02` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-02` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-03` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-04` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-05` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-06` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-06` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-07` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-08` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-09` | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-STATS-004-09` | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
+| `AC-US-STATS-004-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-01` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-02` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-03` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-04` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-05` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-06` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-06` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-07` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-08` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-09` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-STATS-004-09` | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-STATS-001
 

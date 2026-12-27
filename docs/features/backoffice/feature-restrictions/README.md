@@ -114,17 +114,17 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
 | -------------------- | ------------------- | ---------------- | ------------- |
-| `AC-US-FLAG-001-04`  | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-FLAG-001-04`  | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
+| `AC-US-FLAG-001-04`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-FLAG-001-04`  | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
 
 | Acceptance Criterion | Proof Strategy    | Current Evidence | Status          |
 | -------------------- | ----------------- | ---------------- | --------------- |
-| `AC-US-FLAG-001-05`  | `PS-BACKEND-UNIT` | None identified  | 🔎 Unverified   |
-| `AC-US-FLAG-001-06`  | `PS-BACKEND-UNIT` | None identified  | 🔎 Unverified   |
-| `AC-US-FLAG-001-07`  | `PS-BACKEND-UNIT` | None identified  | 🔎 Unverified   |
-| `AC-US-FLAG-001-08`  | `PS-BACKEND-UNIT` | BACKEND-UNIT     | ⚠️ Insufficient |
-| `AC-US-FLAG-001-09`  | `PS-BACKEND-UNIT` | BACKEND-UNIT     | ⚠️ Insufficient |
-| `AC-US-FLAG-001-10`  | `PS-BACKEND-UNIT` | None identified  | 🔎 Unverified   |
+| `AC-US-FLAG-001-05`  | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-FLAG-001-06`  | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-FLAG-001-07`  | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-FLAG-001-08`  | `PS-BACKEND-UNIT` | None verified    | ⚠️ Insufficient |
+| `AC-US-FLAG-001-09`  | `PS-BACKEND-UNIT` | None verified    | ⚠️ Insufficient |
+| `AC-US-FLAG-001-10`  | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
 
 ## FEAT-FLAG-002: Manage Company Overrides
 
@@ -165,22 +165,22 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence              | Status          |
 | -------------------- | ------------------- | ----------------------------- | --------------- |
-| `AC-US-FLAG-002-01`  | `PS-DASHBOARD-UNIT` | None identified               | 🔎 Unverified   |
-| `AC-US-FLAG-002-01`  | `PS-BACKEND-UNIT`   | None identified               | 🔎 Unverified   |
+| `AC-US-FLAG-002-01`  | `PS-DASHBOARD-UNIT` | Not assessed                  | 🔎 Unverified   |
+| `AC-US-FLAG-002-01`  | `PS-BACKEND-UNIT`   | Not assessed                  | 🔎 Unverified   |
 | `AC-US-FLAG-002-02`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
 | `AC-US-FLAG-002-02`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
 | `AC-US-FLAG-002-03`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
 | `AC-US-FLAG-002-03`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
-| `AC-US-FLAG-002-04`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ⚠️ Insufficient |
-| `AC-US-FLAG-002-04`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT + DASHBOARD-UNIT | ⚠️ Insufficient |
-| `AC-US-FLAG-002-05`  | `PS-BACKEND-UNIT`   | None identified               | 🔎 Unverified   |
-| `AC-US-FLAG-002-06`  | `PS-BACKEND-UNIT`   | None identified               | 🔎 Unverified   |
+| `AC-US-FLAG-002-04`  | `PS-DASHBOARD-UNIT` | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-04`  | `PS-BACKEND-UNIT`   | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-05`  | `PS-BACKEND-UNIT`   | Not assessed                  | 🔎 Unverified   |
+| `AC-US-FLAG-002-06`  | `PS-BACKEND-UNIT`   | Not assessed                  | 🔎 Unverified   |
 | `AC-US-FLAG-002-07`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT                  | ✅ Met          |
-| `AC-US-FLAG-002-08`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT                  | ⚠️ Insufficient |
-| `AC-US-FLAG-002-09`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT                  | ⚠️ Insufficient |
-| `AC-US-FLAG-002-10`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT                  | ⚠️ Insufficient |
-| `AC-US-FLAG-002-11`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT                  | ⚠️ Insufficient |
-| `AC-US-FLAG-002-12`  | `PS-BACKEND-UNIT`   | None identified               | 🔎 Unverified   |
+| `AC-US-FLAG-002-08`  | `PS-BACKEND-UNIT`   | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-09`  | `PS-BACKEND-UNIT`   | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-10`  | `PS-BACKEND-UNIT`   | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-11`  | `PS-BACKEND-UNIT`   | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-12`  | `PS-BACKEND-UNIT`   | Not assessed                  | 🔎 Unverified   |
 
 ## FEAT-FLAG-003: Remove Obsolete Restrictions
 
@@ -218,21 +218,21 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 | -------------------- | ------------------- | ----------------------------- | --------------- |
 | `AC-US-FLAG-003-01`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
 | `AC-US-FLAG-003-01`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
-| `AC-US-FLAG-003-02`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT                  | 🔎 Unverified   |
-| `AC-US-FLAG-003-02`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT                  | ⚠️ Insufficient |
+| `AC-US-FLAG-003-02`  | `PS-DASHBOARD-UNIT` | None verified                 | 🔎 Unverified   |
+| `AC-US-FLAG-003-02`  | `PS-BACKEND-UNIT`   | None verified                 | ⚠️ Insufficient |
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
 | -------------------- | ------------------- | ---------------- | ------------- |
-| `AC-US-FLAG-003-03`  | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
-| `AC-US-FLAG-003-03`  | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
+| `AC-US-FLAG-003-03`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-FLAG-003-03`  | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
 
 | Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
 | -------------------- | ------------------- | ---------------- | ------------- |
-| `AC-US-FLAG-003-04`  | `PS-DASHBOARD-UNIT` | None identified  | 🔎 Unverified |
+| `AC-US-FLAG-003-04`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-FLAG-003-05`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT     | ✅ Met        |
 | `AC-US-FLAG-003-06`  | `PS-DASHBOARD-UNIT` | BACKEND-UNIT     | 🔎 Unverified |
 | `AC-US-FLAG-003-06`  | `PS-BACKEND-UNIT`   | BACKEND-UNIT     | ✅ Met        |
-| `AC-US-FLAG-003-07`  | `PS-BACKEND-UNIT`   | None identified  | 🔎 Unverified |
+| `AC-US-FLAG-003-07`  | `PS-BACKEND-UNIT`   | Not assessed     | 🔎 Unverified |
 
 ## Known Gaps
 
