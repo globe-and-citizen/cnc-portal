@@ -60,6 +60,16 @@ beforeEach(() => {
 })
 
 describe('contract registry pages', () => {
+  /**
+   * Covers:
+   * - [AC-US-CONTRACT-OPS-001-02]
+   * - [AC-US-CONTRACT-OPS-001-03]
+   * - [AC-US-CONTRACT-OPS-001-04]
+   * - [AC-US-CONTRACT-OPS-001-06]
+   * - [AC-US-CONTRACT-OPS-001-07]
+   * - [AC-US-CONTRACT-OPS-001-08]
+   * - [AC-US-CONTRACT-OPS-001-09]
+   */
   it('renders every registered generation, current badges, proxy types and upgrade owners', async () => {
     expect(mount(ContractIndex).text()).toBe('Contract Pages')
     const registry = useContractRegistry()
@@ -85,6 +95,18 @@ describe('contract registry pages', () => {
     expect(link.find('a').exists()).toBe(false)
   })
 
+  /**
+   * Covers:
+   * - [AC-US-CONTRACT-OPS-002-02]
+   * - [AC-US-CONTRACT-OPS-002-04]
+   * - [AC-US-CONTRACT-OPS-002-05]
+   * - [AC-US-CONTRACT-OPS-002-07]
+   * - [AC-US-CONTRACT-OPS-002-08]
+   * - [AC-US-CONTRACT-OPS-002-09]
+   * - [AC-US-CONTRACT-OPS-003-01]
+   * - [AC-US-CONTRACT-OPS-003-09]
+   * - [AC-US-CONTRACT-OPS-003-10]
+   */
   it('previews archived and current rows, filters changes and compares the confirmed sync result', async () => {
     const row: OfficerVersionAuditRow = { officerId: 1, teamId: 4, teamName: 'Operations', address: first, isCurrent: true, storedVersion: null, detectedVersion: '2.0.1', status: 'update', source: 'onchain' }
     rows.value = [row, { ...row, officerId: 2, address: second, storedVersion: '1.0.0', detectedVersion: '1.0.0', status: 'aligned', source: 'beacon', isCurrent: false }, { ...row, officerId: 3, detectedVersion: null, source: null, status: 'unresolved' }]
