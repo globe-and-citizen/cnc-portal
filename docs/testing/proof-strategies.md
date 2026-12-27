@@ -3,7 +3,30 @@
 This is the canonical registry for `PS-*` identifiers in feature acceptance-criterion coverage tables. A strategy names one independently
 assessable proof obligation. Feature READMEs select IDs from this registry; they do not redefine their meaning locally.
 
+## Application and test-type vocabulary
+
+Applications identify the owner of an obligation: `FRONTEND` is the user-facing application, `BACKEND` the server application, `CONTRACT`
+the on-chain application, and `DASHBOARD` the backoffice application. A layer that merely transports data is not automatically an owner.
+
+Test types follow the stable order `UNIT`, `INTEGRATION`, `E2E`. `UNIT` tests a focused unit, `INTEGRATION` tests collaborating components
+or a boundary, and `E2E` exercises a journey across its declared boundaries. Multiple types in one strategy are all required. An E2E label
+alone does not establish which dependencies are real or mocked: record the required boundary and rationale for each criterion obligation.
+
+## Strategies
+
+The following composable identifiers are supported by the reviewed profile pilot. Add further combinations when a real criterion requires
+them and its proof obligations have been established.
+
+| Strategy           | Application | Required Test Types | Meaning                                                                   |
+| ------------------ | ----------- | ------------------- | ------------------------------------------------------------------------- |
+| `PS-FRONTEND-UNIT` | FRONTEND    | UNIT                | A focused frontend test verifies the frontend-owned criterion obligation. |
+| `PS-BACKEND-UNIT`  | BACKEND     | UNIT                | A focused backend test verifies the backend-owned criterion obligation.   |
+
 ## Proof Strategy Reference
+
+The following historical definitions remain authoritative for existing legacy assessments during the transition. Their meanings and existing
+assignments are unchanged; migrate each obligation only after reviewing its evidence and boundary. The guidance in this section applies to
+legacy strategies and tables.
 
 | Strategy                      | Proof Obligation             | Required Evidence | Proof Rationale                                                                                           |
 | ----------------------------- | ---------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------- |
@@ -37,12 +60,3 @@ has no direct references. Each row's status compares its own required evidence w
 assertion review or a passing-run report; keep a conservative `⚠️ Insufficient` or `🔎 Unverified` status when the linked assertion has not
 established the full obligation. Latest executions belong in CI and test-run records. The
 [CNC Feature Evidence and Traceability](../platform/feature-evidence-and-traceability.md) owns the per-story table format and review rules.
-
-## Strategies
-
-The following composable identifiers are introduced for the profile pilot. Existing IDs remain available during the transition.
-
-| Strategy           | Application | Required Test Types | Meaning                                                                   |
-| ------------------ | ----------- | ------------------- | ------------------------------------------------------------------------- |
-| `PS-FRONTEND-UNIT` | FRONTEND    | UNIT                | A focused frontend test verifies the frontend-owned criterion obligation. |
-| `PS-BACKEND-UNIT`  | BACKEND     | UNIT                | A focused backend test verifies the backend-owned criterion obligation.   |
