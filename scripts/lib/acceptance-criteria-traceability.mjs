@@ -941,7 +941,7 @@ function parseComposableEvidence(current) {
       continue
     }
     const references = []
-    for (const part of value.split(' + ')) {
+    for (const part of value.split(/\s*\+\s*/)) {
       const reference = part
         .trim()
         .match(/^(\[[^\]]+\]\([^)]+\)|`[^`]+`) \((examined|examined, insufficient|unexamined)\)$/)
@@ -1094,7 +1094,17 @@ function validateComposableCoverageRow(row, strategy, testDocuments, errors) {
     errors.push(`${location} uses unsupported composable assessment status ${row.status}.`)
     return
   }
-  if (['🔎 Unverified', '📝 Pending'].includes(row.status)) return
+  const hasAttestation = (name) => {
+    const match = row.boundary.match(new RegExp(`\\[${name}:\\s*([^\\]]+)\\]`))
+    return Boolean(match && match[1].trim())
+  }
+  if (row.status === '📝 Pending') {
+    if (!hasAttestation('Decision pending')) {
+      errors.push(`${location} must name the pending product or proof decision for ${row.id}.`)
+    }
+    return
+  }
+  if (row.status === '🔎 Unverified') return
   const applicationLayers = {
     FRONTEND: 'frontend',
     BACKEND: 'backend',
@@ -1109,10 +1119,6 @@ function validateComposableCoverageRow(row, strategy, testDocuments, errors) {
       `${location} cannot yet verify the application or test type for ${strategy.id}; keep the assessment unverified.`
     )
     return
-  }
-  const hasAttestation = (name) => {
-    const match = row.boundary.match(new RegExp(`\\[${name}:\\s*([^\\]]+)\\]`))
-    return Boolean(match && match[1].trim())
   }
   if (row.status === '❌ Missing') {
     if (

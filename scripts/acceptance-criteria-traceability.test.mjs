@@ -1567,6 +1567,10 @@ test('keeps unverified and pending composable assessments out of numeric overvie
       validateTyped(
         typedFeature({
           status,
+          boundary:
+            status === '📝 Pending'
+              ? '[Decision pending: the proof boundary is undecided.]'
+              : 'Assertions are unreviewed.',
           target: '🔎 Not assessed',
           gaps: 'Evidence remains unassessed.'
         })
@@ -1574,6 +1578,15 @@ test('keeps unverified and pending composable assessments out of numeric overvie
       []
     )
   }
+})
+
+test('requires an explicit unresolved decision for Pending', () => {
+  const document = typedFeature({
+    status: '📝 Pending',
+    target: '🔎 Not assessed',
+    gaps: 'Decision pending.'
+  })
+  assert.ok(validateTyped(document).some((error) => error.includes('must name the pending')))
 })
 
 test('rejects invalid composable registries, duplicate types, rows and missing boundaries', () => {
@@ -1670,6 +1683,13 @@ test('allows reviewed partial references to jointly support an explicit Met atte
   assert.deepEqual(
     validateTyped(
       typedFeature({ evidence: `UNIT: ${unitReference} + ${otherRef}; E2E: ${e2eReference}` }),
+      [unitFile, typedTests[1]]
+    ),
+    []
+  )
+  assert.deepEqual(
+    validateTyped(
+      typedFeature({ evidence: `UNIT: ${unitReference}+${otherRef}; E2E: ${e2eReference}` }),
       [unitFile, typedTests[1]]
     ),
     []
