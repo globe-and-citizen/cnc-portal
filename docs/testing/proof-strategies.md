@@ -36,4 +36,4 @@ satisfy the strategy on the row. Repeat the same complete inventory on every row
 has no direct references. Each row's status compares its own required evidence with that inventory. A static reference is not by itself an
 assertion review or a passing-run report; keep a conservative `⚠️ Insufficient` or `🔎 Unverified` status when the linked assertion has not
 established the full obligation. Latest executions belong in CI and test-run records. The
-[Feature Documentation Guide](../platform/feature-specification-guide.md) owns the per-story table format and review rules.
+[CNC Feature Evidence and Traceability](../platform/feature-evidence-and-traceability.md) owns the per-story table format and review rules.

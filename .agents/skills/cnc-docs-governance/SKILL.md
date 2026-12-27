@@ -9,7 +9,7 @@ Keep each rule in one authoritative place and link to it from the entry points t
 
 Use `w3-feature-documentation` as the primary workflow to create or validate product feature READMEs and stories, with
 `cnc-feature-documentation` for CNC-specific evidence and review requirements. This skill owns the wider documentation architecture and the
-guides that define that feature workflow.
+repository-specific feature guidance.
 
 ## Choose the owner
 
@@ -20,8 +20,8 @@ guides that define that feature workflow.
 - `docs/` holds product and implementation behaviour; code and tests are executable evidence.
 
 When editing feature documentation, read and follow the
-[Feature Documentation Guide](../../../docs/platform/feature-specification-guide.md). It owns the canonical feature structure, story-status
-semantics, and human review contract.
+[Feature Documentation Guide](../../../docs/platform/feature-specification-guide.md), which links to the shared methodology and CNC-specific
+evidence rules.
 
 When editing architectural capability documentation, read and follow the
 [Implementation Documentation Guide](../../../docs/platform/implementation-documentation-guide.md). It owns the product-versus-architecture

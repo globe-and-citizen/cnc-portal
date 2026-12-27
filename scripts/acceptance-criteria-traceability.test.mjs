@@ -84,10 +84,14 @@ test('parses criteria and proof rows nested beneath the default user story', () 
 
 - [ ] \`AC-US-EXAMPLE-001-02\` This is not an acceptance criterion.
 `)
-  assert.deepEqual(parseAcceptanceCriteria(document).map(({ id }) => id), ['AC-US-EXAMPLE-001-01'])
-  assert.deepEqual(parseAcceptanceCoverageRows(document).map(({ id }) => id), [
-    'AC-US-EXAMPLE-001-01'
-  ])
+  assert.deepEqual(
+    parseAcceptanceCriteria(document).map(({ id }) => id),
+    ['AC-US-EXAMPLE-001-01']
+  )
+  assert.deepEqual(
+    parseAcceptanceCoverageRows(document).map(({ id }) => id),
+    ['AC-US-EXAMPLE-001-01']
+  )
 })
 
 test('parses multiple stories beneath a distinct feature heading', () => {
@@ -111,10 +115,10 @@ test('parses multiple stories beneath a distinct feature heading', () => {
 
 - [ ] \`AC-US-EXAMPLE-001-02-01\` The task is updated.
 `)
-  assert.deepEqual(parseAcceptanceCriteria(document).map(({ id }) => id), [
-    'AC-US-EXAMPLE-001-01-01',
-    'AC-US-EXAMPLE-001-02-01'
-  ])
+  assert.deepEqual(
+    parseAcceptanceCriteria(document).map(({ id }) => id),
+    ['AC-US-EXAMPLE-001-01-01', 'AC-US-EXAMPLE-001-02-01']
+  )
 })
 
 test('parses submodule stories and closes each story at the next feature', () => {
@@ -290,6 +294,142 @@ This is owned elsewhere.
     ]),
     ['docs/features/example/README.md repeats Test Coverage Overview; keep one canonical section.']
   )
+})
+
+test('reads status by header and preserves unassessed coverage without weakening assessed stories', () => {
+  const document = feature(`# Example
+
+## Status Overview
+
+| User Story | Feature | Actor | Intended Scope | Status |
+| --- | --- | --- | --- | --- |
+| US-EXAMPLE-001 | Draft | User | Planned | 📝 Draft |
+| US-EXAMPLE-002 | Related | User | Planned | 🔗 Reference |
+| US-EXAMPLE-003 | Unknown | User | Planned | Not assessed |
+| US-EXAMPLE-004 | In progress | User | Planned | 🚧 In Progress |
+
+## Test Coverage Overview
+
+| User Story | Main Journey | Coverage Target | Gaps |
+| --- | --- | --- | --- |
+| US-EXAMPLE-001 | 📝 Draft | 📝 Not assessed | Product decision pending |
+| US-EXAMPLE-003 | Not assessed | 🔎 Not assessed | Not assessed |
+| US-EXAMPLE-004 | Not assessed | Not assessed | Not assessed |
+
+## US-EXAMPLE-001: Draft
+
+### Acceptance Criteria
+
+- [ ] \`AC-US-EXAMPLE-001-01\` A proposed result occurs.
+
+## US-EXAMPLE-002: Related
+
+This story is owned elsewhere.
+
+## US-EXAMPLE-003: Unknown
+
+### Acceptance Criteria
+
+- [ ] \`AC-US-EXAMPLE-003-01\` An outcome occurs.
+
+## US-EXAMPLE-004: In progress
+
+### Acceptance Criteria
+
+- [ ] \`AC-US-EXAMPLE-004-01\` A separate outcome occurs.
+`)
+
+  assert.deepEqual(validateFeatureCoverageStructure([document]), [])
+  const assessed = feature(
+    document.content.replace(
+      '| US-EXAMPLE-004 | Not assessed | Not assessed | Not assessed |',
+      '| US-EXAMPLE-004 | ⬜ Planned | ❌ 0/1 met | AC-US-EXAMPLE-004-01 |'
+    )
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([assessed]).some((error) =>
+      error.includes('missing Test Coverage for US-EXAMPLE-004')
+    )
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([assessed]).some((error) =>
+      error.includes('missing Proof Strategy Reference')
+    )
+  )
+
+  const assessedDraft = feature(
+    document.content.replace(
+      '| US-EXAMPLE-001 | 📝 Draft | 📝 Not assessed | Product decision pending |',
+      '| US-EXAMPLE-001 | ⬜ Planned | ❌ 0/1 met | AC-US-EXAMPLE-001-01 |'
+    )
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([assessedDraft]).some((error) =>
+      error.includes('missing Test Coverage for US-EXAMPLE-001')
+    )
+  )
+
+  const falselyComplete = feature(
+    document.content.replace(
+      '| US-EXAMPLE-004 | Not assessed | Not assessed | Not assessed |',
+      '| US-EXAMPLE-004 | Not assessed | Not assessed | — |'
+    )
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([falselyComplete]).some((error) =>
+      error.includes('cannot report no gaps for US-EXAMPLE-004')
+    )
+  )
+
+  const missingStatus = feature(
+    document.content.replace(
+      '| US-EXAMPLE-004 | In progress | User | Planned | 🚧 In Progress |',
+      '| US-EXAMPLE-004 | In progress | User | Planned |  |'
+    )
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([missingStatus]).some((error) =>
+      error.includes('missing a status for US-EXAMPLE-004')
+    )
+  )
+
+  const missingStatusHeader = feature(
+    document.content.replace('| Intended Scope | Status |', '| Intended Scope | Progress |')
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([missingStatusHeader]).some((error) =>
+      error.includes('must have exactly one User Story and one Status column')
+    )
+  )
+})
+
+test('reads both overview tables by column names and keeps partially unassessed gaps explicit', () => {
+  const document = feature(`# Example
+
+## Status Overview
+
+| Feature | Status | User Story | Actor | Intended Scope |
+| --- | --- | --- | --- | --- |
+| Planned | 🚧 In Progress | [US-EXAMPLE-001](#us-example-001-planned) | User | Planned |
+| Related | 🔗 Reference | US-EXAMPLE-002 | User | Planned |
+
+## Test Coverage Overview
+
+| Gaps | Coverage Target | User Story | Main Journey |
+| --- | --- | --- | --- |
+| AC-US-EXAMPLE-001-01 needs review; other gaps not assessed | 🔎 Not assessed | \`US-EXAMPLE-001\` | Not assessed |
+
+## US-EXAMPLE-001: Planned
+
+### Acceptance Criteria
+
+- [ ] \`AC-US-EXAMPLE-001-01\` An outcome occurs.
+
+## US-EXAMPLE-002: Related
+
+This story is owned elsewhere.
+`)
+  assert.deepEqual(validateFeatureCoverageStructure([document]), [])
 })
 
 test('rejects a single-ID Covers block in favor of the representative test title', () => {
@@ -602,6 +742,40 @@ const composableTests = [
     'backend/src/example/example.test.ts'
   )
 ]
+
+test('requires an unassessed overview when required assertions have not been reviewed', () => {
+  const unreviewed = feature(
+    composableFeature.content
+      .replace(
+        '| `AC-US-EXAMPLE-001-01` | `PS-BACKEND` | Frontend + Backend | ✅ Met |',
+        '| `AC-US-EXAMPLE-001-01` | `PS-BACKEND` | Frontend + Backend | 🔎 Unverified |'
+      )
+      .replace('⚠️ 1/2 met', '❌ 0/2 met')
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([unreviewed], sharedProofStrategies).some((error) =>
+      error.includes(
+        'must report Not assessed for US-EXAMPLE-001 while required assertions are unverified'
+      )
+    )
+  )
+
+  const correctlyUnassessed = feature(
+    unreviewed.content.replace(
+      '| US-EXAMPLE-001 | ⬜ Planned | ❌ 0/2 met | AC-US-EXAMPLE-001-02 |',
+      '| US-EXAMPLE-001 | ⬜ Planned | 🔎 Not assessed | AC-US-EXAMPLE-001-02 is insufficient; other assertions not assessed |'
+    )
+  )
+  assert.deepEqual(
+    validateAcceptanceCriteriaTraceability({
+      featureDocuments: [correctlyUnassessed],
+      proofStrategyDocument: sharedProofStrategies,
+      testDocuments: composableTests,
+      enforceFeatureCoverage: true
+    }).errors,
+    []
+  )
+})
 
 test('composes independent obligations without inferring integrated proof from unit layers', () => {
   const validate = (document, tests = composableTests) =>
@@ -1019,7 +1193,7 @@ test('rejects an ID owned by another story', () => {
   ])
 })
 
-test('rejects duplicate and incomplete story-local sequences', () => {
+test('preserves retired criterion numbers while rejecting duplicate and invalid sequences', () => {
   const result = validateAcceptanceCriteriaTraceability({
     featureDocuments: [
       feature(`## US-EXAMPLE-001: Do Something
@@ -1028,6 +1202,9 @@ test('rejects duplicate and incomplete story-local sequences', () => {
 
 - [x] \`AC-US-EXAMPLE-001-02\` The primary outcome succeeds.
 - [x] \`AC-US-EXAMPLE-001-02\` The secondary outcome succeeds.
+- [ ] \`AC-US-EXAMPLE-001-04\` A later outcome succeeds.
+- [ ] \`AC-US-EXAMPLE-001-00\` An invalid zero sequence.
+- [ ] \`AC-US-EXAMPLE-001-001\` An invalid padded sequence.
 `)
     ],
     testDocuments: []
@@ -1035,8 +1212,23 @@ test('rejects duplicate and incomplete story-local sequences', () => {
 
   assert.deepEqual(result.errors, [
     'docs/features/example/README.md:6 duplicates AC-US-EXAMPLE-001-02, already used at docs/features/example/README.md:5.',
-    'US-EXAMPLE-001 must use each acceptance-criterion sequence from 01 through 01 exactly once; found 02.'
+    'US-EXAMPLE-001 must use positive acceptance-criterion sequence numbers with at least two digits and no redundant leading zeros; invalid: 00, 001.'
   ])
+
+  const afterRetirement = feature(`## US-EXAMPLE-001: Do Something
+
+### Acceptance Criteria
+
+- [x] \`AC-US-EXAMPLE-001-01\` The first result remains.
+- [ ] \`AC-US-EXAMPLE-001-03\` The later result remains after 02 was retired.
+`)
+  assert.deepEqual(
+    validateAcceptanceCriteriaTraceability({
+      featureDocuments: [afterRetirement],
+      testDocuments: []
+    }).errors,
+    []
+  )
 })
 
 test('rejects a test reference to an unknown criterion', () => {
@@ -1066,7 +1258,8 @@ test('rejects a test reference to an unchecked criterion', () => {
 })
 
 test('identifies missing sections, mismatched story order and an invalid overview header', () => {
-  const status = '## Status Overview\n| US-EXAMPLE-001 | Example | User | Ready |'
+  const status =
+    '## Status Overview\n| User Story | Feature | Actor | Status |\n| US-EXAMPLE-001 | Example | User | Ready |'
   const overview =
     '## Test Coverage Overview\n| User Story | Main Journey | Coverage Target | Gaps |\n| US-EXAMPLE-001 | Flow | 0/2 | Missing |'
   const story = validFeature.content
@@ -1190,7 +1383,11 @@ test('preserves evidence layer order and classifies legacy E2E references withou
     ['contract/test/session.ts'],
     ['dashboard/session.spec.ts'],
     ['scripts/session.test.mjs']
-  ].map(([documentPath, e2eMode]) => ({ id: criterion.id, documentPath, e2eMode }))
+  ].map(([documentPath, e2eMode]) => ({
+    id: criterion.id,
+    documentPath,
+    e2eMode
+  }))
   const [summary] = summarizeAcceptanceCriterionCoverage([criterion], references)
   assert.deepEqual(summary.e2eModes.unclassified, ['app/test/e2e/legacy.spec.ts'])
   assert.deepEqual(acceptanceCoverageLabels(summary), [
@@ -1224,15 +1421,21 @@ test('reports incomplete overview tables and ignores malformed strategy and cove
   assert.deepEqual(parseAcceptanceCoverageRows(document), [])
   const errors = validateFeatureCoverageStructure([document])
   assert.ok(errors.some((error) => error.includes('must use User Story, Main Journey')))
-  assert.ok(errors.some((error) => error.includes('must list every owned story once')))
+  assert.ok(
+    errors.some((error) => error.includes('must have exactly one User Story and one Status column'))
+  )
   assert.ok(!errors.some((error) => error.includes('must list every detailed story once')))
   assert.deepEqual(singleIdCoverageComments(testDocument('/** Ordinary API documentation */')), [])
 })
 
 test('reports the expected ratio when an assessable story lacks an overview target', () => {
-  const withoutTarget = feature(composableFeature.content.replace(
-    /^\| US-EXAMPLE-001 \| ⬜ Planned .*$/m, '|'
-  ))
+  const withoutTarget = feature(
+    composableFeature.content.replace(/^\| US-EXAMPLE-001 \| ⬜ Planned .*$/m, '|')
+  )
   const errors = validateFeatureCoverageStructure([withoutTarget], sharedProofStrategies)
-  assert.ok(errors.some(error => error.includes('reports no coverage target for US-EXAMPLE-001; expected 1/2')))
+  assert.ok(
+    errors.some((error) =>
+      error.includes('reports no coverage target for US-EXAMPLE-001; expected 1/2')
+    )
+  )
 })

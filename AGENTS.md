@@ -37,7 +37,10 @@ or grant authority to make product decisions, merge, deploy or record human acce
 ## Repository skills
 
 Install the full W3 Frame collection globally using `npx skills add W3-Frame/agent-skills --skill '*' --global` and select your agents.
-Start a new session if needed. If a shared skill is unavailable, report it and apply the repository instructions and local workflow.
+Start a new session if needed and verify discovery and access to each skill's bundled references. If a shared skill is unavailable, report
+the limitation. For feature documentation, consult the [feature documentation entry point](./docs/platform/feature-specification-guide.md).
+For another shared skill, consult that skill's own source guidance if accessible, together with the applicable repository instructions and
+local workflow. If its guidance cannot be accessed, report the gap without inventing missing rules.
 
 CNC-specific agent workflows are versioned under `.agents/skills/`. Select the workflow that matches the work. For product feature
 documentation, use `w3-feature-documentation` as the primary workflow and apply `cnc-feature-documentation` for CNC-specific evidence and
