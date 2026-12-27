@@ -88,6 +88,36 @@ for its columns, journey labels, targets, gaps, and unassessed states. Refresh t
 change. Keep the CNC evidence distribution, owning `E2E-PATH-*`, detailed test-file mapping, and execution artifacts in the generated
 coverage report, CI, or a test-run record rather than duplicating them in the durable overview.
 
+### Transitional composable assessments
+
+The shared proof-strategy format is being introduced in W3-Frame/agent-skills#32. This repository retains the existing registry and
+four-column AC tables until their obligations are reviewed and migrated. Supporting the new structure does not migrate those assessments or
+change their current statuses, evidence, or coverage ratios.
+
+The transitional validator recognizes the shared five-column assessment and composable strategies defined in a `## Strategies` section of
+the canonical project registry. It checks one evidence entry for each required type, requires an explicit boundary and rationale, and checks
+the story ratio and confirmed gaps against the criterion rows. The `Current Evidence` entry uses one `TYPE: <evidence>` segment per type in
+the strategy, separated by semicolons. Each reference carries `(examined)`, `(examined, insufficient)`, or `(unexamined)`; a type without a
+reference states `None linked` or `Not assessed`. Different test types must not reuse the same test.
+
+For an evaluated row, each referenced test must resolve to a unique, locally tracked representative test title associated with the criterion
+by its title or an adjacent multi-ID `Covers` block. Use a Markdown link to the test file with a `#L<line>` fragment pointing to the test
+declaration; refresh the link when the test moves. Targeted `UNIT` and `INTEGRATION` tests must include the corresponding `[UNIT]` or
+`[INTEGRATION]` marker in the test title and belong to the CNC layer matching the strategy application. E2E references must identify a
+classified test in the E2E suite; a tag in a different suite does not classify that test. Unknown applications or test types, opaque IDs,
+unclassified tests, and unresolved references remain `🔎 Unverified` until a reliable mapping is available.
+
+The following CNC-specific attestations belong in `Boundary and Rationale` when applicable:
+
+- `[E2E mock accepted: <boundary and reason>]` records why a simulated boundary is acceptable for an explicitly `✅ Met` E2E obligation.
+- `[Gap assessed: <scope and reason>]` records the reviewed gap supporting `⚠️ Insufficient`.
+- `[Absence assessed: <scope>]` records the search supporting `❌ Missing`. `None linked` alone never establishes that tests are absent.
+
+These markers and `(examined)` are human declarations checked for structure and consistency; they do not establish that the test type,
+assertions, declared boundary, search scope, test execution or product acceptance are correct. The validator does not infer `✅ Met` from a
+reference or tag; the reviewer explicitly records that the combined examined evidence meets every required obligation. This transitional
+support does not modify legacy validation or claim that existing feature assessments have been migrated.
+
 Before the detailed stories, link to the [shared proof-strategy registry](../testing/proof-strategies.md). It defines each stable `PS-*`
 identifier once, with its proof obligation, required evidence, and rationale. Feature READMEs must not copy or override the registry. An AC
 may reference several IDs when its obligations can fail independently; every ID is required, not an alternative. A frontend and backend
