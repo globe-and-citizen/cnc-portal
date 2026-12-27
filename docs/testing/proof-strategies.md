@@ -37,3 +37,12 @@ has no direct references. Each row's status compares its own required evidence w
 assertion review or a passing-run report; keep a conservative `⚠️ Insufficient` or `🔎 Unverified` status when the linked assertion has not
 established the full obligation. Latest executions belong in CI and test-run records. The
 [CNC Feature Evidence and Traceability](../platform/feature-evidence-and-traceability.md) owns the per-story table format and review rules.
+
+## Strategies
+
+The following composable identifiers are introduced for the profile pilot. Existing IDs remain available during the transition.
+
+| Strategy           | Application | Required Test Types | Meaning                                                                   |
+| ------------------ | ----------- | ------------------- | ------------------------------------------------------------------------- |
+| `PS-FRONTEND-UNIT` | FRONTEND    | UNIT                | A focused frontend test verifies the frontend-owned criterion obligation. |
+| `PS-BACKEND-UNIT`  | BACKEND     | UNIT                | A focused backend test verifies the backend-owned criterion obligation.   |
