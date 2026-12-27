@@ -109,7 +109,7 @@ delays. For failures, assert the user-visible error or the domain error mapped b
 
 Put one canonical acceptance ID in the representative test title when one test proves one criterion. Use a structured `Covers` block only
 when one coherent test proves several criteria. The identifier is traceability metadata; the assertions remain the proof. Follow the
-complete [acceptance traceability contract](../../docs/platform/feature-specification-guide.md#acceptance-criteria-and-traceability).
+complete [acceptance traceability contract](../../docs/platform/feature-specification-guide.md#acceptance-criterion-traceability).
 
 Run the repository-level inventory from the repository root:
 
