@@ -5,13 +5,14 @@ description: Create or update evidence-backed CNC Portal product feature documen
 
 # CNC feature documentation
 
-Use the shared [W3 feature documentation skill](../w3-feature-documentation/SKILL.md) as the primary workflow, including its feature guide.
-Apply this CNC-specific supplement for evidence, traceability and human product review. Create a reviewable product contract from the
-current user journey and its implementation evidence.
+Use the globally installed `w3-feature-documentation` skill as the primary workflow, including its bundled feature guide. Apply this
+CNC-specific supplement for evidence, traceability and human product review. Create a reviewable product contract from the current user
+journey and its implementation evidence.
 
-Before editing, read and follow the [Feature Documentation Guide](../../../docs/platform/feature-specification-guide.md). It is the
-canonical owner of feature eligibility, document structure, story statuses, acceptance semantics, progressive disclosure, and diagram rules.
-Do not duplicate that guide in a feature README.
+Before editing, follow the shared methodology through the
+[Feature Documentation Guide](../../../docs/platform/feature-specification-guide.md) and the
+[CNC evidence and traceability contract](../../../docs/platform/feature-evidence-and-traceability.md). Do not duplicate those rules in a
+feature README.
 
 Apply [Development Relationship Validation](../../../docs/development-guide/relationship-validation.md) to the documented criteria,
 implementation, cross-domain consumers, and proof claims. Record the assessment and completion proposals in the issue/PR; keep each
@@ -76,11 +77,11 @@ requested or required by the active GitHub workflow.
   missing outcomes remain visible.
 - Apply the guide's status and human-review contract exactly. Fully implemented criteria without a completed product review belong in
   `🧪 Validation`, not `✅ Done`.
-- For an active coverage review, use the guide's per-story coverage summary, the shared proof-strategy registry, and compact per-criterion
-  strategy table. Compose its stable `PS-*` IDs from actual owning layers and material boundaries: a backend- or contract-owned rule needs
-  its focused proof even when an integrated journey exists. Derive the complete AC-level current evidence from direct `AC-US-*` references
-  on every strategy row, list insufficient obligations as gaps, and never classify a story as partial solely because a criterion is
-  intentionally covered by a mock or a lower test layer.
+- For an active coverage review, use the CNC evidence contract's per-story coverage summary, the shared proof-strategy registry, and compact
+  per-criterion strategy table. Compose its stable `PS-*` IDs from actual owning layers and material boundaries: a backend- or
+  contract-owned rule needs its focused proof even when an integrated journey exists. Derive the complete AC-level current evidence from
+  direct `AC-US-*` references on every strategy row, list insufficient obligations as gaps, and never classify a story as partial solely
+  because a criterion is intentionally covered by a mock or a lower test layer.
 - Use the generated repository inventory to keep frontend, backend, contract, dashboard, and E2E test files visible. Distinguish direct
   US/AC markers from canonical Implementation Evidence links: the latter maps feature support but does not prove a story or criterion. Keep
   contract- or implementation-owned tests in the technical-only category. Treat an unmapped file as an audit item, not as acceptance
@@ -89,8 +90,8 @@ requested or required by the active GitHub workflow.
   representative evidence. Add an AC only for verified stable user-visible behavior or a business rule, and add a US only for a distinct
   actor goal. Keep implementation details technical, and never document stale or accidental test behavior as product intent.
 - Keep representative test titles declarative and omit `should`. When a test represents one canonical ID, put the most specific ID in the
-  title instead of a comment: prefix the test title for one AC, or the enclosing suite title for one US. Reserve the guide's structured
-  `Covers` block for tests and E2E paths that represent two or more IDs.
+  title instead of a comment: prefix the test title for one AC, or the enclosing suite title for one US. Reserve the CNC evidence contract's
+  structured `Covers` block for tests and E2E paths that represent two or more IDs.
 - Use Mermaid for every diagram. Add a diagram only when it makes a meaningful state, sequence, branch, hierarchy, or boundary easier to
   review.
 - Link focused rules, architecture, contract behaviour, and evidence to their canonical owners instead of copying them into the journey.

@@ -4,8 +4,8 @@
 
 This guide defines how contributors keep project documentation useful, current, and easy to navigate. It complements the
 [documentation freshness policy](./documentation-freshness-policy.md), which owns the automated implementation-evidence gate, and the
-[feature](./feature-specification-guide.md) and [implementation documentation](./implementation-documentation-guide.md) guides, which own
-their document structures.
+[feature](./feature-specification-guide.md) and [implementation documentation](./implementation-documentation-guide.md) entry points, which
+route to their document structures.
 
 ## Find the right owner
 
