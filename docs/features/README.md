@@ -281,9 +281,9 @@ accessible.
 
 ### Profile
 
-| ID                 | Feature / default story                                                                    | Intended scope | Status        |
-| ------------------ | ------------------------------------------------------------------------------------------ | -------------- | ------------- |
-| `FEAT-PROFILE-001` | [Update profile identity](user-profile/README.md#feat-profile-001-update-profile-identity) | Not assessed   | 🧪 Validation |
+| ID                 | Feature / default story                                                                    | Intended scope | Status         |
+| ------------------ | ------------------------------------------------------------------------------------------ | -------------- | -------------- |
+| `FEAT-PROFILE-001` | [Update profile identity](user-profile/README.md#feat-profile-001-update-profile-identity) | Not assessed   | 🚧 In Progress |
 
 ### Vesting
 

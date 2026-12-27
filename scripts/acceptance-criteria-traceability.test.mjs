@@ -1439,3 +1439,713 @@ test('reports the expected ratio when an assessable story lacks an overview targ
     )
   )
 })
+
+const combinedRegistry = feature(
+  `${sharedProofStrategies.content}
+## Strategies
+
+| Strategy | Application | Required Test Types | Meaning |
+| --- | --- | --- | --- |
+| \`PS-BACKEND-UNIT-E2E\` | Backend | UNIT and E2E | Both types must prove the backend obligation. |
+| \`PS-FRONTEND-E2E\` | Frontend | E2E | E2E must prove the client obligation. |
+`,
+  'docs/testing/proof-strategies.md'
+)
+
+const unitTitle = '[AC-US-EXAMPLE-001-01] [UNIT] persists the result'
+const e2eTitle = '[AC-US-EXAMPLE-001-01] confirms the persisted result'
+const unitReference = `[unit test](../../../backend/src/example/example.test.ts#L1) (examined)`
+const e2eReference = `[end-to-end test](../../../app/test/e2e/example.spec.ts#L1) (examined)`
+const typedTests = [
+  testDocument(
+    `test(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) })`,
+    'backend/src/example/example.test.ts'
+  ),
+  testDocument(
+    `test.describe('journey', { tag: '@integrated' }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    'app/test/e2e/example.spec.ts'
+  )
+]
+
+function typedFeature({
+  evidence = `UNIT: ${unitReference}; E2E: ${e2eReference}`,
+  status = '✅ Met',
+  target = '✅ 1/1 met',
+  gaps = '—',
+  boundary = 'The backend rule and real API hand-off are reviewed.'
+} = {}) {
+  return feature(`# Example — User Stories
+
+## Status Overview
+
+| User Story | Title | Actor | Status |
+| --- | --- | --- | --- |
+| US-EXAMPLE-001 | Complete a transaction | User | 🧪 Validation |
+
+## Test Coverage Overview
+
+| User Story | Main Journey | Coverage Target | Gaps |
+| --- | --- | --- | --- |
+| US-EXAMPLE-001 | ✅ Integrated | ${target} | ${gaps} |
+
+[Proof strategies](../../testing/proof-strategies.md)
+
+## US-EXAMPLE-001: Complete a Transaction
+
+### Acceptance Criteria
+
+#### Happy Path
+
+- [x] \`AC-US-EXAMPLE-001-01\` The result is persisted.
+
+### Test Coverage
+
+| Acceptance Criterion | Proof Strategy | Boundary and Rationale | Current Evidence | Status |
+| --- | --- | --- | --- | --- |
+| \`AC-US-EXAMPLE-001-01\` | \`PS-BACKEND-UNIT-E2E\` | ${boundary} | ${evidence} | ${status} |
+`)
+}
+
+function validateTyped(document, tests = typedTests, registry = combinedRegistry) {
+  return validateAcceptanceCriteriaTraceability({
+    featureDocuments: [document],
+    proofStrategyDocument: registry,
+    testDocuments: tests,
+    enforceFeatureCoverage: true
+  }).errors
+}
+
+test('recognizes five-column assessments and accepts a complete explicit human attestation', () => {
+  const document = typedFeature()
+  const [row] = parseAcceptanceCoverageRows(document)
+  assert.equal(row.schema, 'composable')
+  assert.equal(row.boundary, 'The backend rule and real API hand-off are reviewed.')
+  assert.deepEqual(validateTyped(document), [])
+})
+
+test('requires all composable test types and resolvable examined evidence before Met', () => {
+  for (const evidence of [
+    `UNIT: ${unitReference}`,
+    `UNIT: ${unitReference}; E2E: None linked`,
+    `UNIT: ${unitReference}; E2E: Not assessed`,
+    `UNIT: ${unitReference}; E2E: ${e2eReference.replace('(examined)', '(unexamined)')}`,
+    `UNIT: ${unitReference}; E2E: [unknown](../../../app/test/e2e/absent.spec.ts#missing) (examined)`,
+    `UNIT: ${unitReference}; E2E: ${unitReference}`
+  ])
+    assert.notDeepEqual(validateTyped(typedFeature({ evidence })), [])
+
+  assert.deepEqual(
+    validateTyped(
+      typedFeature({
+        evidence: `UNIT: ${unitReference}; E2E: Not assessed`,
+        status: '🔎 Unverified',
+        target: '🔎 Not assessed',
+        gaps: 'The E2E proof is not assessed.'
+      })
+    ),
+    []
+  )
+})
+
+test('fails closed when a mocked E2E boundary cannot be verified from the structured record', () => {
+  const mocked = testDocument(
+    `test.describe('journey', { tag: '@mocked' }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    'app/test/e2e/example.spec.ts'
+  )
+  assert.ok(
+    validateTyped(typedFeature(), [typedTests[0], mocked]).some((error) =>
+      error.includes('explicit accepted mocked boundary')
+    )
+  )
+})
+
+test('keeps unverified and pending composable assessments out of numeric overviews', () => {
+  for (const status of ['🔎 Unverified', '📝 Pending']) {
+    const document = typedFeature({ status })
+    assert.ok(validateTyped(document).some((error) => error.includes('must report Not assessed')))
+    assert.deepEqual(
+      validateTyped(
+        typedFeature({
+          status,
+          boundary:
+            status === '📝 Pending'
+              ? '[Decision pending: the proof boundary is undecided.]'
+              : 'Assertions are unreviewed.',
+          target: '🔎 Not assessed',
+          gaps: 'Evidence remains unassessed.'
+        })
+      ),
+      []
+    )
+  }
+})
+
+test('requires an explicit unresolved decision for Pending', () => {
+  const document = typedFeature({
+    status: '📝 Pending',
+    target: '🔎 Not assessed',
+    gaps: 'Decision pending.'
+  })
+  assert.ok(validateTyped(document).some((error) => error.includes('must name the pending')))
+})
+
+test('rejects invalid composable registries, duplicate types, rows and missing boundaries', () => {
+  const duplicateType = feature(
+    combinedRegistry.content
+      .replaceAll('PS-BACKEND-UNIT-E2E', 'PS-BACKEND-UNIT-UNIT')
+      .replace('UNIT and E2E', 'UNIT and UNIT'),
+    combinedRegistry.path
+  )
+  assert.ok(
+    validateTyped(typedFeature(), typedTests, duplicateType).some((error) =>
+      error.includes('invalid composable proof strategy')
+    )
+  )
+  assert.ok(
+    validateTyped(typedFeature({ boundary: '' })).some((error) =>
+      error.includes('missing the boundary')
+    )
+  )
+  const document = typedFeature()
+  const row = document.content
+    .split('\n')
+    .find((line) => line.startsWith('| `AC-US-EXAMPLE-001-01`'))
+  assert.ok(
+    validateTyped(feature(document.content.replace(row, `${row}\n${row}`))).some((error) =>
+      error.includes('duplicates proof strategy')
+    )
+  )
+  assert.ok(
+    validateTyped(feature(document.content.replace('✅ 1/1 met', '✅ 2/2 met'))).some((error) =>
+      error.includes('expected 1/1')
+    )
+  )
+})
+
+test('accepts Covers immediately adjacent to the represented test but not an unrelated test', () => {
+  const title = 'proves the operation and its audit record'
+  const comment = '/**\n * Covers:\n * - [AC-US-EXAMPLE-001-01]\n * - [AC-US-EXAMPLE-001-02]\n */'
+  const e2e = testDocument(
+    `test.describe('journey', { tag: '@integrated' }, () => { ${comment}\n test(${JSON.stringify(title)}, () => { expect(true).toBe(true) }) })`,
+    'app/test/e2e/example.spec.ts'
+  )
+  const reference = `[end-to-end test](../../../app/test/e2e/example.spec.ts#L6) (examined)`
+  const second = '- [x] `AC-US-EXAMPLE-001-02` The audit record is available.'
+  const document = feature(
+    typedFeature({ evidence: `UNIT: ${unitReference}; E2E: ${reference}` })
+      .content.replace(
+        '- [x] `AC-US-EXAMPLE-001-01` The result is persisted.',
+        `- [x] \`AC-US-EXAMPLE-001-01\` The result is persisted.\n${second}`
+      )
+      .replace('✅ 1/1 met', '🔎 Not assessed')
+      .replace(
+        '✅ Integrated | 🔎 Not assessed | —',
+        '✅ Integrated | 🔎 Not assessed | Another criterion is unassessed.'
+      )
+      .replace(
+        '| `AC-US-EXAMPLE-001-01` | `PS-BACKEND-UNIT-E2E`',
+        '| `AC-US-EXAMPLE-001-02` | `PS-BACKEND-UNIT-E2E` | Audit. | UNIT: Not assessed; E2E: Not assessed | 🔎 Unverified |\n| `AC-US-EXAMPLE-001-01` | `PS-BACKEND-UNIT-E2E`'
+      )
+  )
+  assert.deepEqual(validateTyped(document, [typedTests[0], e2e]), [])
+  const unrelated = testDocument(
+    `test.describe('journey', { tag: '@integrated' }, () => { ${comment}\n test('another test', () => { expect(true).toBe(true) }); test(${JSON.stringify(title)}, () => { expect(true).toBe(true) }) })`,
+    e2e.path
+  )
+  assert.ok(
+    validateTyped(document, [typedTests[0], unrelated]).some((error) =>
+      error.includes('cannot resolve an examined representative test')
+    )
+  )
+})
+
+test('does not count an E2E test as UNIT or infer a mixed-boundary proof from tags alone', () => {
+  const testFile = testDocument(
+    `test.describe('journey', { tag: '@integrated' }, () => {\n test(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) });\n test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) })\n})`,
+    'app/test/e2e/example.spec.ts'
+  )
+  const mistakenUnit = `[unit test](../../../app/test/e2e/example.spec.ts#L2) (examined)`
+  const sameFileE2e = `[end-to-end test](../../../app/test/e2e/example.spec.ts#L3) (examined)`
+  assert.ok(
+    validateTyped(typedFeature({ evidence: `UNIT: ${mistakenUnit}; E2E: ${sameFileE2e}` }), [
+      testFile
+    ]).some((error) => error.includes('cannot verify the application layer'))
+  )
+})
+
+test('allows reviewed partial references to jointly support an explicit Met attestation', () => {
+  const otherTitle = '[AC-US-EXAMPLE-001-01] [UNIT] preserves the audit record'
+  const otherRef = `[additional unit test](../../../backend/src/example/example.test.ts#L2) (examined, insufficient)`
+  const unitFile = testDocument(
+    `test(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) });\ntest(${JSON.stringify(otherTitle)}, () => { expect(true).toBe(true) })`,
+    'backend/src/example/example.test.ts'
+  )
+  assert.deepEqual(
+    validateTyped(
+      typedFeature({ evidence: `UNIT: ${unitReference} + ${otherRef}; E2E: ${e2eReference}` }),
+      [unitFile, typedTests[1]]
+    ),
+    []
+  )
+  assert.deepEqual(
+    validateTyped(
+      typedFeature({ evidence: `UNIT: ${unitReference}+${otherRef}; E2E: ${e2eReference}` }),
+      [unitFile, typedTests[1]]
+    ),
+    []
+  )
+})
+
+test('keeps unsupported composable status assessments fail-closed', () => {
+  for (const status of ['⚠️ Insufficient', '❌ Missing']) {
+    const document = typedFeature({
+      status,
+      target: '🔎 Not assessed',
+      gaps: 'Coverage is not assessed.'
+    })
+    assert.ok(
+      validateTyped(document).some((error) =>
+        error.includes(status === '⚠️ Insufficient' ? 'assessed gap' : 'assessed absence scope')
+      )
+    )
+  }
+})
+
+test('rejects unrelated suite tags, skipped or empty tests, and malformed five-column rows', () => {
+  const ac = 'AC-US-EXAMPLE-001-01'
+  const title = `[${ac}] confirms the persisted result`
+  const reference = `[test](../../../app/test/e2e/example.spec.ts#L1) (examined)`
+  const document = typedFeature({ evidence: `UNIT: ${unitReference}; E2E: ${reference}` })
+  const cases = [
+    `test.describe('other', { tag: '@integrated' }, () => { test('other', () => { expect(true).toBe(true) }) }); test(${JSON.stringify(title)}, () => { expect(true).toBe(true) })`,
+    `test.describe('journey', { tag: '@integrated' }, () => { test.todo(${JSON.stringify(title)}) })`,
+    `test.describe('journey', { tag: '@integrated' }, () => { test(${JSON.stringify(title)}, () => {}) })`,
+    `test.describe('journey', { tag: '@integrated' }, () => { test(${JSON.stringify(title)}, () => { test.skip(); expect(true).toBe(true) }) })`
+  ]
+  for (const content of cases) {
+    const e2e = testDocument(content, 'app/test/e2e/example.spec.ts')
+    assert.notDeepEqual(validateTyped(document, [typedTests[0], e2e]), [])
+  }
+  const malformed = `| \`${ac}\` | \`PS-BACKEND-UNIT-E2E\` | another | boundary | evidence | extra | unknown |`
+  assert.ok(
+    validateTyped(feature(`${document.content}\n${malformed}\n`)).some((error) =>
+      error.includes('malformed test-coverage row')
+    )
+  )
+})
+
+test('rejects conflicting project-wide type order and invalid composable registry rows', () => {
+  const reversed = feature(
+    `${combinedRegistry.content}\n| \`PS-FRONTEND-E2E-UNIT\` | Frontend | E2E and UNIT | Both. |`,
+    combinedRegistry.path
+  )
+  assert.ok(
+    validateTyped(typedFeature(), typedTests, reversed).some((error) =>
+      error.includes('test-type order')
+    )
+  )
+  const invalid = feature(
+    `${combinedRegistry.content}\n| \`PS-FRONTEND-unit\` | Frontend | unit | Lowercase. |`,
+    combinedRegistry.path
+  )
+  assert.ok(
+    validateTyped(typedFeature(), typedTests, invalid).some((error) =>
+      error.includes('invalid composable proof strategy')
+    )
+  )
+})
+
+test('does not allow a single explicitly insufficient reference to claim Met', () => {
+  const incomplete = unitReference.replace('(examined)', '(examined, insufficient)')
+  assert.ok(
+    validateTyped(typedFeature({ evidence: `UNIT: ${incomplete}; E2E: ${e2eReference}` })).some(
+      (error) => error.includes('only one insufficient reference')
+    )
+  )
+})
+
+test('accepts mocked E2E only when the accepted boundary is explicitly attested', () => {
+  const mocked = testDocument(
+    `test.describe('journey', { tag: '@mocked' }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    'app/test/e2e/example.spec.ts'
+  )
+  const document = typedFeature({
+    boundary:
+      'Client result. [E2E mock accepted: the service is intentionally simulated for this client obligation.]'
+  })
+  assert.deepEqual(validateTyped(document, [typedTests[0], mocked]), [])
+  assert.ok(
+    validateTyped(typedFeature(), [typedTests[0], mocked]).some((error) =>
+      error.includes('accepted mocked boundary')
+    )
+  )
+})
+
+test('requires an explicit assessed absence instead of inferring missing tests from None linked', () => {
+  const options = {
+    evidence: 'UNIT: None linked; E2E: None linked',
+    status: '❌ Missing',
+    target: '❌ 0/1 met',
+    gaps: '`AC-US-EXAMPLE-001-01`'
+  }
+  assert.ok(
+    validateTyped(typedFeature(options)).some((error) => error.includes('assessed absence scope'))
+  )
+  assert.deepEqual(
+    validateTyped(
+      typedFeature({
+        ...options,
+        boundary:
+          '[Absence assessed: representative UNIT and E2E tests for this criterion were reviewed.]'
+      })
+    ),
+    []
+  )
+  assert.notDeepEqual(
+    validateTyped(
+      typedFeature({
+        ...options,
+        evidence: 'UNIT: None linked; E2E: Not assessed',
+        boundary: '[Absence assessed: tests checked.]'
+      })
+    ),
+    []
+  )
+})
+
+test('requires examined evidence and an explicitly assessed gap for Insufficient', () => {
+  const options = {
+    evidence: `UNIT: ${unitReference}; E2E: None linked`,
+    status: '⚠️ Insufficient',
+    target: '❌ 0/1 met',
+    gaps: '`AC-US-EXAMPLE-001-01`'
+  }
+  assert.ok(validateTyped(typedFeature(options)).some((error) => error.includes('assessed gap')))
+  assert.deepEqual(
+    validateTyped(
+      typedFeature({
+        ...options,
+        boundary: '[Gap assessed: the real API hand-off lacks an assessed E2E test.]'
+      })
+    ),
+    []
+  )
+  assert.notDeepEqual(
+    validateTyped(
+      typedFeature({
+        ...options,
+        evidence: `UNIT: ${unitReference}; E2E: Not assessed`,
+        boundary: '[Gap assessed: scope reviewed.]'
+      })
+    ),
+    []
+  )
+})
+
+test('requires a verified targeted-test type and the strategy application layer', () => {
+  const integrationTitle = '[AC-US-EXAMPLE-001-01] [INTEGRATION] persists the result'
+  const integrationRef = `[backend test](../../../backend/src/example/example.test.ts#L1) (examined)`
+  const integration = testDocument(
+    `test(${JSON.stringify(integrationTitle)}, () => { expect(true).toBe(true) })`,
+    'backend/src/example/example.test.ts'
+  )
+  assert.ok(
+    validateTyped(typedFeature({ evidence: `UNIT: ${integrationRef}; E2E: ${e2eReference}` }), [
+      integration,
+      typedTests[1]
+    ]).some((error) => error.includes('explicit UNIT classification'))
+  )
+
+  const frontendRef = `[frontend test](../../../app/src/example/example.test.ts#L1) (examined)`
+  const frontend = testDocument(
+    `test(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) })`,
+    'app/src/example/example.test.ts'
+  )
+  assert.ok(
+    validateTyped(typedFeature({ evidence: `UNIT: ${frontendRef}; E2E: ${e2eReference}` }), [
+      frontend,
+      typedTests[1]
+    ]).some((error) => error.includes('application layer'))
+  )
+})
+
+test('allows one E2E test to support distinct applications when each criterion obligation is attested', () => {
+  const document = typedFeature()
+  const row = document.content
+    .split('\n')
+    .find((line) => line.startsWith('| `AC-US-EXAMPLE-001-01`'))
+  const frontendRow = `| \`AC-US-EXAMPLE-001-01\` | \`PS-FRONTEND-E2E\` | Client display through the real hand-off. | E2E: ${e2eReference} | ✅ Met |`
+  assert.deepEqual(
+    validateTyped(feature(document.content.replace(row, `${row}\n${frontendRow}`))),
+    []
+  )
+})
+
+test('does not accept invented application or test-type classification as Met', () => {
+  const registry = feature(
+    `${combinedRegistry.content}\n| \`PS-WORKER-UNIT-E2E\` | Worker | UNIT and E2E | Both. |\n| \`PS-BACKEND-SMOKE-E2E\` | Backend | SMOKE and E2E | Both. |`,
+    combinedRegistry.path
+  )
+  const unknownApp = feature(
+    typedFeature().content.replace('PS-BACKEND-UNIT-E2E', 'PS-WORKER-UNIT-E2E')
+  )
+  assert.ok(
+    validateTyped(unknownApp, typedTests, registry).some((error) =>
+      error.includes('cannot yet verify the application or test type')
+    )
+  )
+  const unknownType = feature(
+    typedFeature({ evidence: `SMOKE: ${unitReference}; E2E: ${e2eReference}` }).content.replace(
+      'PS-BACKEND-UNIT-E2E',
+      'PS-BACKEND-SMOKE-E2E'
+    )
+  )
+  assert.ok(
+    validateTyped(unknownType, typedTests, registry).some((error) =>
+      error.includes('cannot yet verify the application or test type')
+    )
+  )
+})
+
+test('requires canonical numeric targets and the exact confirmed criterion gaps for new assessments', () => {
+  const missing = {
+    evidence: 'UNIT: None linked; E2E: None linked',
+    status: '❌ Missing',
+    target: '❌ 0/1 met',
+    gaps: '`AC-US-EXAMPLE-001-01`',
+    boundary: '[Absence assessed: the representative test scope was reviewed.]'
+  }
+  assert.deepEqual(validateTyped(typedFeature(missing)), [])
+  for (const overrides of [
+    { gaps: '—' },
+    { gaps: '`AC-US-EXAMPLE-001-02`' },
+    { target: '⚠️ 0/1 met' },
+    { target: '❌ 0/1' }
+  ])
+    assert.notDeepEqual(validateTyped(typedFeature({ ...missing, ...overrides })), [])
+  assert.notDeepEqual(validateTyped(typedFeature({ gaps: '`AC-US-EXAMPLE-001-01`' })), [])
+})
+
+test('rejects semantically duplicated strategy IDs with reversed test types', () => {
+  const registry = feature(
+    `${combinedRegistry.content}\n| \`PS-BACKEND-E2E-UNIT\` | Backend | E2E and UNIT | Both. |`,
+    combinedRegistry.path
+  )
+  assert.ok(
+    validateTyped(typedFeature(), typedTests, registry).some((error) =>
+      error.includes('different type order')
+    )
+  )
+})
+
+test('counts one criterion once when the same application has multiple cumulative strategies', () => {
+  const registry = feature(
+    `${combinedRegistry.content}\n| \`PS-BACKEND-UNIT\` | Backend | UNIT | Backend rule. |\n| \`PS-BACKEND-E2E\` | Backend | E2E | Backend journey. |`,
+    combinedRegistry.path
+  )
+  const document = typedFeature()
+  const oldRow = document.content
+    .split('\n')
+    .find((line) => line.startsWith('| `AC-US-EXAMPLE-001-01`'))
+  const rows = [
+    `| \`AC-US-EXAMPLE-001-01\` | \`PS-BACKEND-UNIT\` | Backend validation. | UNIT: ${unitReference} | ✅ Met |`,
+    `| \`AC-US-EXAMPLE-001-01\` | \`PS-BACKEND-E2E\` | Real API hand-off. | E2E: ${e2eReference} | ✅ Met |`
+  ]
+  assert.deepEqual(
+    validateTyped(feature(document.content.replace(oldRow, rows.join('\n'))), typedTests, registry),
+    []
+  )
+  const incomplete = rows[1].replace(
+    `Real API hand-off. | E2E: ${e2eReference} | ✅ Met`,
+    '[Absence assessed: backend E2E scope was reviewed.] | E2E: None linked | ❌ Missing'
+  )
+  const notCovered = feature(
+    document.content
+      .replace(oldRow, [rows[0], incomplete].join('\n'))
+      .replace('✅ 1/1 met | —', '❌ 0/1 met | `AC-US-EXAMPLE-001-01`')
+  )
+  assert.deepEqual(validateTyped(notCovered, typedTests, registry), [])
+})
+
+test('migrates one criterion within a mixed story without duplicating or weakening legacy criteria', () => {
+  const registry = feature(
+    `${combinedRegistry.content}\n| \`PS-BACKEND-UNIT\` | Backend | UNIT | Backend rule. |\n| \`PS-FRONTEND-UNIT\` | Frontend | UNIT | Frontend rule. |`,
+    combinedRegistry.path
+  )
+  const partialTitle = '[AC-US-EXAMPLE-001-02] [UNIT] rejects some invalid inputs'
+  const partialRef = `[backend test](../../../backend/src/example/partial.test.ts#L1) (examined, insufficient)`
+  const partialTest = testDocument(
+    `test(${JSON.stringify(partialTitle)}, () => { expect(true).toBe(true) })`,
+    'backend/src/example/partial.test.ts'
+  )
+  const oldRows = composableFeature.content
+    .split('\n')
+    .filter((line) => line.startsWith('| `AC-US-EXAMPLE-001-02`'))
+  const replacement = [
+    '| Acceptance Criterion | Proof Strategy | Boundary and Rationale | Current Evidence | Status |',
+    '| --- | --- | --- | --- | --- |',
+    `| \`AC-US-EXAMPLE-001-02\` | \`PS-BACKEND-UNIT\` | [Gap assessed: the backend validation remains incomplete.] | UNIT: ${partialRef} | ⚠️ Insufficient |`,
+    '| `AC-US-EXAMPLE-001-02` | `PS-FRONTEND-UNIT` | [Absence assessed: the representative frontend test scope was searched.] | UNIT: None linked | ❌ Missing |'
+  ].join('\n')
+  let text = composableFeature.content.replace(
+    '- [x] `AC-US-EXAMPLE-001-02`',
+    '- [ ] `AC-US-EXAMPLE-001-02`'
+  )
+  text = text.replace(oldRows.join('\n'), replacement)
+  const result = feature(text)
+  assert.deepEqual(validateTyped(result, [...composableTests, partialTest], registry), [])
+  assert.ok(
+    validateTyped(
+      feature(text.replace('AC-US-EXAMPLE-001-02 |', '— |')),
+      [...composableTests, partialTest],
+      registry
+    ).some((error) => error.includes('gap consistently'))
+  )
+  const duplicate = feature(text.replace(replacement, `${oldRows[0]}\n${replacement}`))
+  assert.ok(
+    validateTyped(duplicate, [...composableTests, partialTest], registry).some((error) =>
+      error.includes('cannot mix legacy and composable assessments')
+    )
+  )
+})
+
+test('compresses at least three consecutive confirmed gaps without filling retired IDs', () => {
+  const base = typedFeature({
+    evidence: 'UNIT: None linked; E2E: None linked',
+    status: '❌ Missing',
+    target: '❌ 0/3 met',
+    gaps: '`AC-US-EXAMPLE-001-01`–`AC-US-EXAMPLE-001-03`',
+    boundary: '[Absence assessed: representative test scope was searched.]'
+  })
+  const criterion = '- [x] `AC-US-EXAMPLE-001-01` The result is persisted.'
+  const row = base.content.split('\n').find((line) => line.startsWith('| `AC-US-EXAMPLE-001-01`'))
+  let text = base.content.replace(
+    criterion,
+    [criterion, criterion.replaceAll('-01', '-02'), criterion.replaceAll('-01', '-03')].join('\n')
+  )
+  text = text.replace(
+    row,
+    [row, row.replaceAll('-01', '-02'), row.replaceAll('-01', '-03')].join('\n')
+  )
+  assert.deepEqual(validateTyped(feature(text), []), [])
+  assert.ok(
+    validateTyped(
+      feature(
+        text.replace(
+          '`AC-US-EXAMPLE-001-01`–`AC-US-EXAMPLE-001-03`',
+          '`AC-US-EXAMPLE-001-01`, `AC-US-EXAMPLE-001-02`, `AC-US-EXAMPLE-001-03`'
+        )
+      ),
+      []
+    ).some((error) => error.includes('confirmed composable coverage gaps'))
+  )
+  const retired = text
+    .replaceAll('AC-US-EXAMPLE-001-02', 'AC-US-EXAMPLE-001-04')
+    .replace(
+      '`AC-US-EXAMPLE-001-01`–`AC-US-EXAMPLE-001-03`',
+      '`AC-US-EXAMPLE-001-01`, `AC-US-EXAMPLE-001-03`, `AC-US-EXAMPLE-001-04`'
+    )
+  assert.deepEqual(validateTyped(feature(retired), []), [])
+})
+
+test('requires a clickable line anchor on exactly one representative test declaration', () => {
+  assert.ok(
+    validateTyped(
+      typedFeature({
+        evidence: `UNIT: ${unitReference.replace('#L1', '#L2')}; E2E: ${e2eReference}`
+      })
+    ).some((error) => error.includes('cannot resolve an examined representative test'))
+  )
+  const ambiguous = testDocument(
+    `test(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }); test('another case', () => { expect(true).toBe(true) })`,
+    'backend/src/example/example.test.ts'
+  )
+  assert.ok(
+    validateTyped(typedFeature(), [ambiguous, typedTests[1]]).some((error) =>
+      error.includes('cannot resolve an examined representative test')
+    )
+  )
+})
+
+test('retains confirmed criterion gaps when another composable proof is unassessed', () => {
+  const document = typedFeature({
+    evidence: 'UNIT: None linked; E2E: None linked',
+    status: '❌ Missing',
+    target: '🔎 Not assessed',
+    gaps: 'Not assessed',
+    boundary: '[Absence assessed: the representative scope was reviewed.]'
+  })
+  assert.ok(
+    validateTyped(document, []).some((error) =>
+      error.includes('must retain the confirmed coverage gap')
+    )
+  )
+  const withGap = feature(
+    document.content.replace(
+      '| 🔎 Not assessed | Not assessed |',
+      '| 🔎 Not assessed | `AC-US-EXAMPLE-001-01`, another obligation is unassessed |'
+    )
+  )
+  assert.deepEqual(validateTyped(withGap, []), [])
+  const explanationWithUnknownId = feature(
+    withGap.content.replace(
+      '`AC-US-EXAMPLE-001-01`, another obligation is unassessed',
+      '`AC-US-EXAMPLE-001-01`, review assertions for AC-US-EXAMPLE-001-99.'
+    )
+  )
+  assert.deepEqual(validateTyped(explanationWithUnknownId, []), [])
+  const falseGap = feature(
+    withGap.content.replace(
+      '`AC-US-EXAMPLE-001-01`, another obligation is unassessed',
+      '`AC-US-EXAMPLE-001-01`, `AC-US-EXAMPLE-001-99`, another obligation is unassessed'
+    )
+  )
+  assert.ok(
+    validateTyped(falseGap, []).some((error) => error.includes('unconfirmed coverage gaps'))
+  )
+})
+
+test('does not accept a test inside a skipped, conditional or nested Vitest suite as Met', () => {
+  const cases = [
+    `describe.skip('suite', () => { it(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }) })`,
+    `describe.skipIf(true)('suite', () => { it(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }) })`,
+    `describe.runIf(false)('suite', () => { it(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }) })`,
+    `describe('outer', () => { describe.skip('inner', () => { it(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }) }) })`
+  ]
+  for (const content of cases) {
+    const unit = testDocument(content, 'backend/src/example/example.test.ts')
+    assert.ok(
+      validateTyped(typedFeature(), [unit, typedTests[1]]).some((error) =>
+        error.includes('cannot resolve an examined representative test')
+      )
+    )
+  }
+})
+
+test('rejects one test claimed as different types across strategies for the same criterion', () => {
+  const registry = feature(
+    `${combinedRegistry.content}\n| \`PS-BACKEND-UNIT\` | Backend | UNIT | Backend unit. |\n| \`PS-BACKEND-INTEGRATION\` | Backend | INTEGRATION | Backend integration. |`,
+    combinedRegistry.path
+  )
+  const title = '[AC-US-EXAMPLE-001-01] [UNIT] [INTEGRATION] verifies the result'
+  const sharedTest = testDocument(
+    `test(${JSON.stringify(title)}, () => { expect(true).toBe(true) })`,
+    'backend/src/example/example.test.ts'
+  )
+  const reference = '[test](../../../backend/src/example/example.test.ts#L1) (examined)'
+  const document = typedFeature()
+  const oldRow = document.content
+    .split('\n')
+    .find((line) => line.startsWith('| `AC-US-EXAMPLE-001-01`'))
+  const rows = [
+    `| \`AC-US-EXAMPLE-001-01\` | \`PS-BACKEND-UNIT\` | The unit rule. | UNIT: ${reference} | ✅ Met |`,
+    `| \`AC-US-EXAMPLE-001-01\` | \`PS-BACKEND-INTEGRATION\` | The integration boundary. | INTEGRATION: ${reference} | ✅ Met |`
+  ]
+  const errors = validateTyped(
+    feature(document.content.replace(oldRow, rows.join('\n'))),
+    [sharedTest],
+    registry
+  )
+  assert.ok(errors.some((error) => error.includes('contradictory test-type classifications')))
+  assert.ok(errors.some((error) => error.includes('same test as different types')))
+})
