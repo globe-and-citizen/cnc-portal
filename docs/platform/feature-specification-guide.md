@@ -583,31 +583,11 @@ when detailed rules would otherwise obscure that journey.
 
 ### Table Readability
 
-Use a table when readers need to compare the same short fields across several rows. Keep overview cells to an identifier, a short label, a
-status or count, and a link to the detailed section when needed. If a cell needs several sentences or many linked stories, present those
-relationships under a descriptive heading as prose or a list. A single narrative row usually reads better without a table.
-
-Preserve every stable ID, relationship, and evidence link when moving detail out of a table. Review the rendered layout rather than setting
-a hard source-line limit: Markdown link destinations can make a short visible cell look long in source.
-
-Run `npm run warn:docs-tables` to locate dense tables in tracked Markdown files. It warns once per table when a row has a cell over 120
-visible characters, over 260 visible characters across cells, or more than five links. Link destinations do not count toward visible length.
-The thresholds are review prompts, not formatting rules: inspect the rendered table and decide whether a list or section makes the
-relationships easier to follow. The warning does not fail CI. The CI log contains every finding; it annotates up to ten representative
-tables across different files.
-
-Do not duplicate platform security, testing, deployment, formatting, or architecture standards. Reference their canonical guides.
+Follow the [table readability policy](./documentation-maintenance.md#table-readability), which applies to all project documentation.
 
 ## Diagram Format
 
-This rule applies to every committed documentation file, not only feature READMEs.
-
-- Every diagram must be stored as Mermaid in a fenced `mermaid` block.
-- ASCII art, PlantUML, Draw.io, Graphviz, and image-only diagrams are not accepted alternatives.
-- Screenshots may illustrate a user interface, but they do not replace the Mermaid source for a flow, state model, sequence, hierarchy, or
-  architecture diagram.
-- Text code blocks may show commands, data, or directory layouts; they must not model relationships or flows.
-- When a changed document contains a non-Mermaid diagram in the edited scope, convert it to Mermaid as part of the same change.
+Follow the [diagram format policy](./documentation-maintenance.md#diagram-format), which applies to all committed documentation.
 
 ## Change Process
 

@@ -30,7 +30,7 @@ assessment and recording results and evidence in the PR. Agent instructions do n
 - Treat documentation as part of a behavioural change. Before editing a product, contract or shared-runtime source, identify every canonical
   owner under the [Documentation Freshness Policy](./docs/platform/documentation-freshness-policy.md) and update it in the same PR. CI
   rejects a behavioural change with missing or stale ownership evidence.
-- Use Mermaid for documentation diagrams under the [diagram format rule](./docs/platform/feature-specification-guide.md#diagram-format).
+- Use Mermaid for documentation diagrams under the [diagram format rule](./docs/platform/documentation-maintenance.md#diagram-format).
 - Apply [Development Relationship Validation](./docs/development-guide/relationship-validation.md) at issue scoping, implementation and
   review readiness, independent review, and final validation before merge. Inspect affected consumers even when their files are unchanged;
   record applicability, evidence and completion proposals in the PR. Agents also record the plan in the issue before implementation.
