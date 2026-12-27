@@ -3876,6 +3876,37 @@ export const investorAbi = [
     anonymous: false,
     inputs: [
       {
+        name: 'shareholder',
+        internalType: 'address',
+        type: 'address',
+        indexed: true
+      },
+      {
+        name: 'token',
+        internalType: 'address',
+        type: 'address',
+        indexed: true
+      },
+      {
+        name: 'amount',
+        internalType: 'uint256',
+        type: 'uint256',
+        indexed: false
+      },
+      {
+        name: 'reason',
+        internalType: 'string',
+        type: 'string',
+        indexed: false
+      }
+    ],
+    name: 'DividendPaymentFailed'
+  },
+  {
+    type: 'event',
+    anonymous: false,
+    inputs: [
+      {
         name: 'version',
         internalType: 'uint64',
         type: 'uint64',
@@ -4130,6 +4161,13 @@ export const investorAbi = [
   },
   {
     type: 'function',
+    inputs: [{ name: 'token', internalType: 'address', type: 'address' }],
+    name: 'claimUnpaidDividend',
+    outputs: [],
+    stateMutability: 'nonpayable'
+  },
+  {
+    type: 'function',
     inputs: [],
     name: 'completeMigration',
     outputs: [],
@@ -4219,6 +4257,16 @@ export const investorAbi = [
         ]
       }
     ],
+    stateMutability: 'view'
+  },
+  {
+    type: 'function',
+    inputs: [
+      { name: 'token', internalType: 'address', type: 'address' },
+      { name: 'shareholder', internalType: 'address', type: 'address' }
+    ],
+    name: 'getUnpaidDividend',
+    outputs: [{ name: '', internalType: 'uint256', type: 'uint256' }],
     stateMutability: 'view'
   },
   {
