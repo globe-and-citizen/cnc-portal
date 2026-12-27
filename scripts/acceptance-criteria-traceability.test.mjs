@@ -1560,22 +1560,15 @@ function validateSummary(document, tests = inventoryDocs, registry = application
   }).errors
 }
 
-test('summarizes all directly referenced applications and test types for every proof row', () => {
-  assert.deepEqual(validateSummary(summaryFeature()), [])
-  assert.ok(
-    validateSummary(summaryFeature('BACKEND-UNIT')).some((error) =>
-      error.includes('current reference inventory is FRONTEND-UNIT-E2E + BACKEND-UNIT')
-    )
-  )
+test('accepts reviewed subsets and requires the same evidence on every row', () => {
+  assert.deepEqual(validateSummary(summaryFeature('BACKEND-UNIT', '📝 Pending')), [])
   const differentRow = feature(
-    summaryFeature().content.replace(
-      /FRONTEND-UNIT-E2E \+ BACKEND-UNIT(?= \| 🔎 Unverified \|\n$)/,
+    summaryFeature('Not assessed').content.replace(
+      /Not assessed(?= \| 🔎 Unverified \|\n$)/,
       'BACKEND-UNIT'
     )
   )
-  assert.ok(
-    validateSummary(differentRow).some((error) => error.includes('current reference inventory'))
-  )
+  assert.ok(validateSummary(differentRow).some((error) => error.includes('same reviewed evidence')))
 })
 
 test('does not infer backend or contract E2E ownership from an integrated frontend reference', () => {
@@ -1586,30 +1579,20 @@ test('does not infer backend or contract E2E ownership from an integrated fronte
   })
 })
 
-test('allows explicit unassessed and distinguishes no identified test from unknown browser profiles', () => {
+test('allows Not assessed or None identified even when unreviewed candidates exist', () => {
   assert.deepEqual(validateSummary(summaryFeature('Not assessed')), [])
   assert.deepEqual(validateSummary(summaryFeature('None identified'), []), [])
-  assert.ok(
-    validateSummary(summaryFeature('None identified')).some((error) =>
-      error.includes('current reference inventory')
-    )
-  )
+  assert.deepEqual(validateSummary(summaryFeature('None identified')), [])
   const unknown = testDocument(
     `test('[${summaryAc}] journey', () => {})`,
     'app/test/e2e/unknown.spec.ts'
   )
   assert.deepEqual(validateSummary(summaryFeature('Not assessed'), [unknown]), [])
-  assert.ok(
-    validateSummary(summaryFeature('None identified'), [unknown]).some((error) =>
-      error.includes('inventory is Not assessed')
-    )
-  )
 })
 
-test('does not claim Met or human acceptance from a test association', () => {
-  const document = summaryFeature()
-  const errors = validateSummary(document)
-  assert.deepEqual(errors, [])
+test('does not promote an unreviewed candidate to reviewed evidence', () => {
+  const document = summaryFeature('Not assessed')
+  assert.deepEqual(validateSummary(document), [])
   assert.match(document.content, /🔎 Unverified/)
   assert.doesNotMatch(document.content, /✅ Met/)
 })
@@ -1655,43 +1638,38 @@ test('distinguishes browser acceptance from integrated journeys in the inventory
   )
 })
 
-test('does not make a proof status pass merely from its inventory', () => {
+test('requires Met after all strategy types are explicitly reviewed but permits Pending', () => {
+  const unreviewed = summaryFeature()
+  assert.ok(validateSummary(unreviewed).some((error) => error.includes('must mark')))
+  const pending = summaryFeature('FRONTEND-UNIT-E2E + BACKEND-UNIT', '📝 Pending')
+  assert.deepEqual(validateSummary(pending), [])
   const met = feature(
-    summaryFeature()
-      .content.replaceAll('🔎 Unverified', '✅ Met')
+    unreviewed.content
+      .replaceAll('🔎 Unverified', '✅ Met')
       .replace('🔎 Not assessed | Assertions remain unassessed.', '✅ 1/1 met | —')
   )
   assert.deepEqual(validateSummary(met), [])
-  const unverified = summaryFeature()
-  assert.deepEqual(validateSummary(unverified), [])
-  assert.ok(
-    validateSummary(feature(unverified.content.replaceAll('🔎 Unverified', 'not a status'))).some(
-      (error) => error.includes('unsupported composable assessment status')
-    )
-  )
 })
 
-test('rejects Met with an empty or unassessed inventory', () => {
+test('rejects Met with no reviewed evidence', () => {
   for (const [value, tests] of [
     ['None identified', []],
     ['Not assessed', inventoryDocs]
   ]) {
-    const document = summaryFeature(value, '✅ Met')
     assert.ok(
-      validateSummary(document, tests).some((error) =>
-        error.includes('empty or unassessed inventory')
+      validateSummary(summaryFeature(value, '✅ Met'), tests).some((error) =>
+        error.includes('without all required reviewed evidence')
       )
     )
   }
 })
 
-test('requires an identified application unit test before Met', () => {
-  const frontendOnly = [inventoryDocs[0], inventoryDocs[2]]
-  const document = summaryFeature('FRONTEND-UNIT-E2E', '✅ Met')
+test('requires reviewed application unit evidence before Met', () => {
   assert.ok(
-    validateSummary(document, frontendOnly).some((error) =>
-      error.includes('without identified BACKEND-UNIT')
-    )
+    validateSummary(summaryFeature('FRONTEND-UNIT-E2E', '✅ Met'), [
+      inventoryDocs[0],
+      inventoryDocs[2]
+    ]).some((error) => error.includes('without all required reviewed evidence'))
   )
 })
 
@@ -1702,42 +1680,42 @@ test('does not use a frontend journey to satisfy backend or dashboard E2E', () =
       .replace('🔎 Not assessed | Assertions remain unassessed.', '✅ 1/1 met | —')
   )
   assert.ok(
-    validateSummary(document).some((error) => error.includes('without identified BACKEND-E2E'))
+    validateSummary(document).some((error) =>
+      error.includes('without all required reviewed evidence')
+    )
   )
   const dashboard = feature(document.content.replaceAll('PS-BACKEND-E2E', 'PS-DASHBOARD-E2E'))
   assert.ok(
-    validateSummary(dashboard).some((error) => error.includes('without identified DASHBOARD-E2E'))
-  )
-})
-
-test('keeps a mixed browser and integrated file unassessed rather than claiming Met', () => {
-  const mixed = testDocument(
-    `test.describe('a', { tag: '@integrated' }, () => { test('[${summaryAc}]', () => {}) }); test.describe('b', { tag: '@browser' }, () => {})`,
-    'app/test/e2e/mixed.spec.ts'
-  )
-  const document = summaryFeature('Not assessed', '✅ Met')
-  assert.ok(
-    validateSummary(document, [mixed]).some((error) =>
-      error.includes('empty or unassessed inventory')
+    validateSummary(dashboard).some((error) =>
+      error.includes('without all required reviewed evidence')
     )
   )
 })
 
-test('allows an unresolved proof decision alongside identified evidence for a checked criterion', () => {
+test('keeps an ambiguous browser profile unassessed rather than claiming Met', () => {
+  const mixed = testDocument(`test('[${summaryAc}]', () => {})`, 'app/test/e2e/mixed.spec.ts')
+  assert.ok(
+    validateSummary(summaryFeature('Not assessed', '✅ Met'), [mixed]).some((error) =>
+      error.includes('without all required reviewed evidence')
+    )
+  )
+})
+
+test('allows an unresolved proof decision alongside reviewed evidence for a checked criterion', () => {
   const document = feature(
-    summaryFeature().content.replace(
-      '`PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E + BACKEND-UNIT | 🔎 Unverified',
+    summaryFeature('FRONTEND-UNIT-E2E + BACKEND-UNIT', '📝 Pending').content.replace(
+      '`PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E + BACKEND-UNIT | 📝 Pending',
       'Decision pending | FRONTEND-UNIT-E2E + BACKEND-UNIT | 📝 Pending'
     )
   )
   assert.deepEqual(validateSummary(document), [])
-  const incorrectStatus = feature(
+  const incorrect = feature(
     document.content.replace(
       'Decision pending | FRONTEND-UNIT-E2E + BACKEND-UNIT | 📝 Pending',
       'Decision pending | FRONTEND-UNIT-E2E + BACKEND-UNIT | ✅ Met'
     )
   )
-  assert.ok(validateSummary(incorrectStatus).some((error) => error.includes('must use Pending')))
+  assert.ok(validateSummary(incorrect).some((error) => error.includes('must use Pending')))
 })
 
 test('does not accept a comment, skipped test, or unrelated declaration as Met evidence', () => {
@@ -1757,10 +1735,8 @@ test('does not accept a comment, skipped test, or unrelated declaration as Met e
   for (const content of cases) {
     const invalid = testDocument(content, 'backend/src/example.test.ts')
     assert.ok(
-      validateSummary(document, [inventoryDocs[0], invalid, inventoryDocs[2]]).some(
-        (error) =>
-          error.includes('without identified BACKEND-UNIT') ||
-          error.includes('unassessed inventory')
+      validateSummary(document, [inventoryDocs[0], invalid, inventoryDocs[2]]).some((error) =>
+        error.includes('without an active associated test')
       )
     )
   }
@@ -1852,7 +1828,7 @@ test('does not use a backend unit suite, a skipped E2E, or an unrelated E2E mark
   )
   assert.ok(
     validateSummary(backendE2eFeature('BACKEND-UNIT'), [unit]).some((error) =>
-      error.includes('without identified BACKEND-E2E')
+      error.includes('without all required reviewed evidence')
     )
   )
   for (const content of [
@@ -1863,7 +1839,8 @@ test('does not use a backend unit suite, a skipped E2E, or an unrelated E2E mark
     assert.ok(
       validateSummary(backendE2eFeature(), [suite]).some(
         (error) =>
-          error.includes('without identified BACKEND-E2E') || error.includes('unassessed inventory')
+          error.includes('without all required reviewed evidence') ||
+          error.includes('without an active associated test')
       )
     )
   }
@@ -1900,7 +1877,7 @@ test('requires an E2E test with the same application entry point', () => {
   )
   assert.ok(
     validateSummary(contractFeature, [backend], contractRegistry).some((error) =>
-      error.includes('without identified CONTRACT-E2E')
+      error.includes('without all required reviewed evidence')
     )
   )
   assert.deepEqual(
@@ -1914,7 +1891,7 @@ test('requires an E2E test with the same application entry point', () => {
   const frontend = feature(contractFeature.content.replaceAll('PS-CONTRACT-E2E', 'PS-FRONTEND-E2E'))
   assert.ok(
     validateSummary(frontend, [backend], contractRegistry).some((error) =>
-      error.includes('without identified FRONTEND-E2E')
+      error.includes('without all required reviewed evidence')
     )
   )
 })
@@ -1978,9 +1955,10 @@ test('counts one criterion once while all its application strategies remain cumu
   assert.deepEqual(validateSummary(met), [])
   const oneGap = feature(
     met.content
+      .replaceAll('FRONTEND-UNIT-E2E + BACKEND-UNIT', 'FRONTEND-UNIT-E2E')
       .replace(
-        '`PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E + BACKEND-UNIT | ✅ Met',
-        '`PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E + BACKEND-UNIT | ⚠️ Insufficient'
+        '`PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E | ✅ Met',
+        '`PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E | ❌ Missing'
       )
       .replace('✅ 1/1 met | —', '❌ 0/1 met | `AC-US-EXAMPLE-001-01`')
   )
@@ -2141,8 +2119,8 @@ test('does not treat Mocha this.skip or a skipping setup hook as active E2E evid
     assert.ok(
       validateSummary(document, [suite], contractRegistry).some(
         (error) =>
-          error.includes('unassessed inventory') ||
-          error.includes('without identified CONTRACT-E2E')
+          error.includes('without an active associated test') ||
+          error.includes('without all required reviewed evidence')
       )
     )
   }
@@ -2151,4 +2129,92 @@ test('does not treat Mocha this.skip or a skipping setup hook as active E2E evid
     path
   )
   assert.deepEqual(validateSummary(document, [active], contractRegistry), [])
+})
+
+test('reports only the reviewed subset even when other candidate tests exist', () => {
+  const doc = feature(
+    summaryFeature('BACKEND-UNIT').content.replace(
+      '`PS-BACKEND-UNIT` | BACKEND-UNIT | 🔎 Unverified',
+      '`PS-BACKEND-UNIT` | BACKEND-UNIT | ✅ Met'
+    )
+  )
+  assert.deepEqual(validateSummary(doc), [])
+  const unassessed = summaryFeature('Not assessed')
+  assert.deepEqual(validateSummary(unassessed), [])
+  assert.deepEqual(validateSummary(summaryFeature('None identified', '❌ Missing')), [
+    'docs/features/example/README.md must retain the confirmed coverage gap for AC-US-EXAMPLE-001-01 while coverage is not assessed.'
+  ])
+})
+
+test('rejects reviewed tokens without an active associated test and invalid order', () => {
+  const noBrowser = summaryFeature('FRONTEND-BROWSER', '📝 Pending')
+  assert.ok(
+    validateSummary(noBrowser).some((error) => error.includes('without an active associated test'))
+  )
+  const wrongOrder = summaryFeature('BACKEND-UNIT + FRONTEND-UNIT-E2E', '📝 Pending')
+  assert.ok(validateSummary(wrongOrder).some((error) => error.includes('invalid or unordered')))
+  const repeated = summaryFeature('FRONTEND-UNIT-UNIT', '📝 Pending')
+  assert.ok(validateSummary(repeated).some((error) => error.includes('invalid or unordered')))
+})
+
+test('keeps None verified distinct from unassessed and exhaustive absence', () => {
+  const insufficient = feature(
+    summaryFeature('None verified')
+      .content.replace(
+        '`PS-BACKEND-UNIT` | None verified | 🔎 Unverified',
+        '`PS-BACKEND-UNIT` | None verified | ⚠️ Insufficient'
+      )
+      .replace(
+        'Assertions remain unassessed.',
+        '`AC-US-EXAMPLE-001-01`, another obligation is unassessed.'
+      )
+  )
+  assert.deepEqual(validateSummary(insufficient), [])
+  const unassessedGap = feature(insufficient.content.replaceAll('None verified', 'Not assessed'))
+  assert.ok(
+    validateSummary(unassessedGap).some((error) => error.includes('cannot assert a confirmed gap'))
+  )
+  assert.ok(
+    validateSummary(summaryFeature('None verified', '✅ Met')).some((error) =>
+      error.includes('without all required reviewed evidence')
+    )
+  )
+})
+
+test('accepts inline code around reviewed summaries or individual groups without weakening comparisons', () => {
+  const value = 'FRONTEND-UNIT-E2E + BACKEND-UNIT'
+  for (const formatted of [
+    `\`${value}\``,
+    '`FRONTEND-UNIT-E2E` + `BACKEND-UNIT`',
+    '`FRONTEND-UNIT-E2E` + BACKEND-UNIT'
+  ]) {
+    assert.deepEqual(validateSummary(summaryFeature(formatted, '📝 Pending')), [])
+  }
+  const mixedFormatting = feature(
+    summaryFeature(value, '📝 Pending').content.replace(value, `\`${value}\``)
+  )
+  assert.deepEqual(validateSummary(mixedFormatting), [])
+  assert.ok(
+    validateSummary(summaryFeature('`BACKEND-UNIT` + `FRONTEND-UNIT-E2E`', '📝 Pending')).some(
+      (error) => error.includes('invalid or unordered')
+    )
+  )
+  assert.ok(
+    validateSummary(summaryFeature('`FRONTEND-UNIT`-E2E + BACKEND-UNIT', '📝 Pending')).some(
+      (error) => error.includes('invalid or unordered')
+    )
+  )
+  const different = feature(
+    summaryFeature(value, '📝 Pending').content.replace(value, '`BACKEND-UNIT`')
+  )
+  assert.ok(validateSummary(different).some((error) => error.includes('same reviewed evidence')))
+})
+
+test('accepts code formatting for reviewed absence without allowing a false status', () => {
+  assert.deepEqual(validateSummary(summaryFeature('`None verified`', '📝 Pending')), [])
+  assert.ok(
+    validateSummary(summaryFeature('`Not assessed`', '❌ Missing')).some((error) =>
+      error.includes('cannot assert a confirmed gap')
+    )
+  )
 })

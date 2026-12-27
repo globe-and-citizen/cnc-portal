@@ -100,21 +100,24 @@ After a story's acceptance criteria, use exactly these columns and one row per c
 ```markdown
 | Acceptance Criterion | Proof Strategy | Current Evidence | Status |
 | :------------------- | :------------- | :--------------- | :----- |
-| `AC-US-FEATURE-001-01` | `PS-FRONTEND-UNIT-E2E` | FRONTEND-UNIT-E2E + BACKEND-UNIT | 🔎 Unverified |
-| `AC-US-FEATURE-001-01` | `PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E + BACKEND-UNIT | 🔎 Unverified |
+| `AC-US-FEATURE-001-01` | `PS-FRONTEND-UNIT-E2E` | FRONTEND-UNIT-E2E + BACKEND-UNIT | ✅ Met |
+| `AC-US-FEATURE-001-01` | `PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E + BACKEND-UNIT | ✅ Met |
 ```
 
-`Current Evidence` is the criterion's complete inventory of identified representative tests, grouped as
-`APPLICATION-TYPE[-TYPE...] + APPLICATION-TYPE...`; repeat the same inventory on every strategy row for that criterion. List types that
-exist even when they are not required by the row's strategy. Use `Not assessed` when the inventory or a test's classification is unknown;
-use `None identified` when the search found no representative test. Neither state proves that a test does not exist elsewhere. Locate actual
-representative tests by their criterion ID or adjacent `Covers` declaration. Do not add test-type labels to test titles.
+`Current Evidence` lists only evidence whose actual test assertions and boundaries have been examined and establish the criterion, grouped
+as `APPLICATION-TYPE[-TYPE...] + APPLICATION-TYPE...`. Repeat the same verified evidence on every strategy row for that criterion. A test
+marker identifies a candidate; it does not by itself establish evidence. Do not include unexamined or insufficient tests as verified proof.
+Use `Not assessed` when no evidence has been assessed; `None verified` when tests were examined but no sufficient proof has yet been
+established; and `None identified` only after a sufficiently scoped search and examination found no valid proof. None of these states proves
+that an unsearched test does not exist. Locate candidate tests by their criterion ID or adjacent `Covers` declaration. Do not add test-type
+labels to test titles.
 
 `Status` assesses the strategy's required proof: use `✅ Met` only after its assertions and required real or mocked boundaries are examined
 and established; `⚠️ Insufficient` for confirmed incomplete proof; `❌ Missing` only after a search establishes the absence of the required
-proof; `🔎 Unverified` when assertions or boundaries remain unknown; and `📝 Pending` for an unresolved decision. A marker or an application
-and test-type label is not proof of assertion quality, a passing run, or human acceptance. Record confirmed product or proof gaps in the
-existing Known Gaps section when needed; do not add a proof-boundary table or rationale section.
+proof; `🔎 Unverified` when assertions or boundaries remain unknown; and `📝 Pending` for an unresolved decision. A marker is not proof of
+assertion quality, a passing run, or human acceptance. A listed application and test-type group is the reviewer’s declaration that its
+actual assertions and required boundaries were verified. Record confirmed product or proof gaps in the existing Known Gaps section when
+needed; do not add a proof-boundary table or rationale section.
 
 A story's overview counts each criterion once, even when it has multiple strategies. Keep its coverage unassessed if any required obligation
 remains unknown, and retain confirmed gaps. An E2E strategy names the application where the journey starts: a frontend E2E journey can

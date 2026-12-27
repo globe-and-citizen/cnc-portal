@@ -342,7 +342,9 @@ export function parseAcceptanceCoverageRows(document, proofStrategyDocument = nu
       strategyId &&
       !legacyIds.has(strategyId) &&
       (composableIds.has(strategyId) ||
-        /^(?:[A-Z0-9]+-[A-Z0-9]+|Not assessed|None identified)/.test(cells[2]))
+        /^(?:[A-Z0-9]+-[A-Z0-9]+|Not assessed|None identified|None verified)/.test(
+          normalizeReviewedEvidence(cells[2])
+        ))
     ) {
       rows.push({
         documentPath: document.path,
@@ -1378,10 +1380,72 @@ export function summarizeComposableEvidence(id, references, proofStrategyDocumen
   return { value, unknown: false }
 }
 
+// Current Evidence is a human-reviewed declaration, never an automatically
+// promoted inventory. Static candidates are necessary but cannot prove quality.
+function normalizeReviewedEvidence(value) {
+  const unwrap = (text) => {
+    const match = text.match(/^`([^`]+)`$/)
+    return match ? match[1] : text
+  }
+  return unwrap(value.trim()).split(' + ').map(unwrap).join(' + ')
+}
+
+function validateReviewedEvidence(row, usableReferences, proofStrategyDocument, errors) {
+  const location = `${row.documentPath}:${row.line}`
+  const current = normalizeReviewedEvidence(row.current)
+  if (['Not assessed', 'None identified', 'None verified'].includes(current)) return new Map()
+  const vocabulary = parseApplicationTestTypes(proofStrategyDocument)
+  const order = vocabulary.order ?? []
+  const applications = ['FRONTEND', 'BACKEND', 'CONTRACT', 'DASHBOARD']
+  const allowed = new Map(
+    vocabulary.applications.map((app) => [app.name, new Set(app.types.map((type) => type.name))])
+  )
+  const declared = new Map()
+  let previousApp = -1
+  for (const segment of current.split(' + ')) {
+    const [application, ...types] = segment.split('-')
+    const appIndex = applications.indexOf(application)
+    const indices = types.map((type) => order.indexOf(type))
+    if (
+      appIndex < 0 ||
+      appIndex <= previousApp ||
+      !types.length ||
+      !allowed.has(application) ||
+      types.some((type) => !allowed.get(application).has(type)) ||
+      indices.some((index, i) => index < 0 || (i > 0 && index <= indices[i - 1]))
+    ) {
+      errors.push(`${location} has invalid or unordered reviewed evidence for ${row.id}.`)
+      return null
+    }
+    previousApp = appIndex
+    declared.set(application, new Set(types))
+  }
+  const candidates = new Set()
+  for (const reference of usableReferences) {
+    if (reference.id !== row.id) continue
+    const candidate = summarizeComposableEvidence(row.id, [reference], proofStrategyDocument)
+    if (!candidate.unknown && !['Not assessed', 'None identified'].includes(candidate.value)) {
+      for (const group of candidate.value.split(' + ')) {
+        const [application, ...types] = group.split('-')
+        for (const type of types) candidates.add(`${application}-${type}`)
+      }
+    }
+  }
+  for (const [application, types] of declared) {
+    for (const type of types) {
+      if (!candidates.has(`${application}-${type}`)) {
+        errors.push(
+          `${location} declares reviewed ${application}-${type} evidence without an active associated test for ${row.id}.`
+        )
+      }
+    }
+  }
+  return declared
+}
+
 function validateComposableCoverageRow(
   row,
   strategy,
-  references,
   usableReferences,
   proofStrategyDocument,
   errors
@@ -1400,36 +1464,26 @@ function validateComposableCoverageRow(
   ) {
     errors.push(`${location} uses unsupported composable assessment status ${row.status}.`)
   }
-  const summary = summarizeComposableEvidence(row.id, references, proofStrategyDocument)
-  if (row.current !== 'Not assessed' && row.current !== summary.value) {
+  if (
+    normalizeReviewedEvidence(row.current) === 'Not assessed' &&
+    ['❌ Missing', '⚠️ Insufficient'].includes(row.status)
+  ) {
+    errors.push(`${location} cannot assert a confirmed gap while evidence is Not assessed.`)
+  }
+  const declared = validateReviewedEvidence(row, usableReferences, proofStrategyDocument, errors)
+  if (!declared) return
+  const satisfies = strategy.types.every((type) =>
+    declared.get(strategy.application.toUpperCase())?.has(type)
+  )
+  if (row.status === '✅ Met' && !satisfies) {
     errors.push(
-      `${location} reports ${row.current} for ${row.id}; current reference inventory is ${summary.value}.`
+      `${location} cannot mark ${strategy.id} met without all required reviewed evidence.`
     )
   }
-  if (row.status === '✅ Met') {
-    if (['None identified', 'Not assessed'].includes(row.current) || summary.unknown) {
-      errors.push(
-        `${location} cannot mark ${strategy.id} met with an empty or unassessed inventory.`
-      )
-      return
-    }
-    const usable = summarizeComposableEvidence(row.id, usableReferences, proofStrategyDocument)
-    const observed = new Map(
-      (usable.unknown || usable.value === 'None identified' ? [] : usable.value.split(' + ')).map(
-        (entry) => {
-          const [application, ...types] = entry.split('-')
-          return [application, new Set(types)]
-        }
-      )
+  if (satisfies && !['✅ Met', '📝 Pending'].includes(row.status)) {
+    errors.push(
+      `${location} must mark ${strategy.id} Met when every required type is reviewed, unless the decision is Pending.`
     )
-    for (const type of strategy.types) {
-      const direct = observed.get(strategy.application.toUpperCase())?.has(type)
-      if (!direct) {
-        errors.push(
-          `${location} cannot mark ${strategy.id} met without identified ${strategy.application.toUpperCase()}-${type} evidence.`
-        )
-      }
-    }
   }
 }
 
@@ -1491,6 +1545,7 @@ function validateAcceptanceCoverageRows({
     }
     const coveredStories = new Set(rows.map((row) => row.storyId))
     const rowsById = new Map()
+    const reviewedById = new Map()
 
     for (const row of rows) {
       const location = `${row.documentPath}:${row.line}`
@@ -1517,11 +1572,21 @@ function validateAcceptanceCoverageRows({
       obligations.set(assignment, row)
       rowsById.set(row.id, obligations)
 
+      const isReviewedRow =
+        row.schema === 'composable' ||
+        (row.expected === 'Decision pending' &&
+          proofStrategyDocument &&
+          parseApplicationTestTypes(proofStrategyDocument).applications.length > 0)
+      if (isReviewedRow) {
+        const current = normalizeReviewedEvidence(row.current)
+        if (reviewedById.has(row.id) && reviewedById.get(row.id) !== current) {
+          errors.push(`${location} must repeat the same reviewed evidence for ${row.id}.`)
+        } else reviewedById.set(row.id, current)
+      }
       if (row.schema === 'composable') {
         validateComposableCoverageRow(
           row,
           composableStrategies.get(row.strategyId),
-          references,
           usableReferences,
           proofStrategyDocument,
           errors
@@ -1550,12 +1615,7 @@ function validateAcceptanceCoverageRows({
           if (row.status !== '📝 Pending') {
             errors.push(`${location} must use Pending when the proof decision is unresolved.`)
           }
-          const summary = summarizeComposableEvidence(row.id, references, proofStrategyDocument)
-          if (row.current !== 'Not assessed' && row.current !== summary.value) {
-            errors.push(
-              `${location} reports ${row.current} for ${row.id}; current reference inventory is ${summary.value}.`
-            )
-          }
+          validateReviewedEvidence(row, usableReferences, proofStrategyDocument, errors)
         } else if (
           criterion.checked ||
           row.current !== 'None linked' ||
