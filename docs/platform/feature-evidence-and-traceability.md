@@ -75,56 +75,18 @@ criterion has the expected kind of representative evidence.
 
 ## Discovering Undocumented Behaviour from Tests
 
-Feature-only and technical-only tests are a review queue, not proof that documentation is complete or incomplete. For each test without a
-direct product identifier, inspect its assertions, the exercised implementation, the reachable journey, and the existing criteria:
-
-1. If it proves an existing criterion, attach the ID only to the smallest representative test; do not tag every incidental regression test.
-2. If it exposes a stable user-visible outcome or independently verifiable business rule that is absent from the feature contract, revise
-   the owning criterion or add a new criterion with the next unused stable ID.
-3. Create a new user story only when the behavior represents a distinct actor goal and user-visible benefit, not merely another test case,
-   endpoint, component state, or contract branch.
-4. If the test protects shared runtime or implementation detail, keep it under implementation or contract documentation without creating a
-   product promise.
-5. If the expectation is stale, accidental, unreachable, or inconsistent with the intended journey, investigate the test or implementation
-   instead of documenting it as required behavior.
-
-The generated documentation-review queue includes behavior samples to support this audit. Test titles are discovery hints; only verified
-current behavior and product intent justify changing a canonical US or AC.
+Follow the shared guide's
+[test-discovery process](https://github.com/W3-Frame/agent-skills/blob/develop/skills/w3-feature-documentation/references/evidence-and-traceability.md#using-tests-to-discover-undocumented-behavior).
+The CNC-generated documentation-review queue includes behavior samples, feature-only tests, and technical-only tests to support that review.
+Test titles are discovery hints, not proof of product intent or assertion quality.
 
 ## Test Coverage Overview
 
-Every canonical feature with owned acceptance criteria has a separate table immediately after the status overview. Do not add test state to
-the product `Status` column: delivery, representative automated evidence, E2E scope, and the latest execution result are different facts.
-Reference-only stories without owned criteria remain in the product status overview but do not receive invented criteria or coverage rows.
-Keep draft stories visible in the coverage overview as `📝 Draft` with the missing product or proof-boundary decision; do not assign a
-speculative proof target before the responsible implementation layer is decided.
-
-When a story's coverage has not been assessed, record `Not assessed` as its coverage target and identify unknown evidence or decisions in
-the overview. Do not invent a ratio or per-criterion proof assessment. Story progress and test coverage are separate: coverage may remain
-unassessed even when a story has a known delivery status. Once coverage is assessed, record the applicable proof obligations and complete
-the per-criterion table; `Not assessed` never means that a proof obligation is met or that a test is absent.
-
-```markdown
-| User Story     | Main Journey  | Coverage Target | Gaps |
-| -------------- | ------------- | --------------- | ---- |
-| US-FEATURE-001 | ✅ Integrated | ✅ 5/5 met      | —    |
-```
-
-- `Main Journey` states whether the primary user path is integrated, mocked, planned, blocked, or not required. `Not required` is valid when
-  the story's required proof lives in another layer, including a backoffice capability without a client E2E path. `✅ Integrated` means the
-  browser crosses every boundary required by that path; a seeded, stubbed, or snapshot-provided dependency is not a validated user action.
-- `Coverage Target` counts each criterion once, and only when all of its required proof obligations are met, against the story's complete
-  criterion count. Do not mark a story partial merely because intentionally mocked or layer-specific criteria are not integrated.
-- `Gaps` identifies criteria whose required proof is absent or insufficient. Keep their full `AC-US-*` IDs. For a run of at least three
-  consecutive missing criteria, show an inclusive range with full IDs at both ends, such as `AC-US-FEATURE-001-02`–`AC-US-FEATURE-001-05`.
-  List isolated criteria and shorter runs as individual full IDs, in ascending order. Use `—` when every target is met, and state the
-  unresolved decision directly for a draft story.
-- Store the evidence distribution, owning `E2E-PATH-*`, detailed test-file mapping, latest pass/fail result, and run artifacts in the
-  generated coverage report, CI, or a test-run record rather than duplicating them in this durable summary.
-
-Keep one row per owned story in the same stable-ID order as the status overview and refresh it when representative test references or E2E
-boundaries change. A missing direct test reference is a traceability gap, not proof that the product behaviour is absent. Do not infer a
-passing current run from this table.
+Follow the shared
+[coverage overview contract](https://github.com/W3-Frame/agent-skills/blob/develop/skills/w3-feature-documentation/references/evidence-and-traceability.md#test-coverage-overview)
+for its columns, journey labels, targets, gaps, and unassessed states. Refresh the overview when representative references or E2E boundaries
+change. Keep the CNC evidence distribution, owning `E2E-PATH-*`, detailed test-file mapping, and execution artifacts in the generated
+coverage report, CI, or a test-run record rather than duplicating them in the durable overview.
 
 Before the detailed stories, link to the [shared proof-strategy registry](../testing/proof-strategies.md). It defines each stable `PS-*`
 identifier once, with its proof obligation, required evidence, and rationale. Feature READMEs must not copy or override the registry. An AC
