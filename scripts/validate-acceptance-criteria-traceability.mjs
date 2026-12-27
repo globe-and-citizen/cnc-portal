@@ -4,7 +4,11 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { validateAcceptanceCriteriaTraceability } from './lib/acceptance-criteria-traceability.mjs'
+import {
+  isBackendE2eSuitePath,
+  isContractE2eSuitePath,
+  validateAcceptanceCriteriaTraceability
+} from './lib/acceptance-criteria-traceability.mjs'
 
 const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
@@ -34,7 +38,9 @@ const featurePaths = paths.filter(
 const testPaths = paths.filter(
   (path) =>
     path !== 'scripts/acceptance-criteria-traceability.test.mjs' &&
-    /(?:^|\/)(?:__tests__\/.*|[^/]+\.(?:spec|test))\.[cm]?[jt]sx?$/.test(path)
+    (/(?:^|\/)(?:__tests__\/.*|[^/]+\.(?:spec|test))\.[cm]?[jt]sx?$/.test(path) ||
+      isBackendE2eSuitePath(path) ||
+      isContractE2eSuitePath(path))
 )
 const result = validateAcceptanceCriteriaTraceability({
   featureDocuments: readDocuments(featurePaths),

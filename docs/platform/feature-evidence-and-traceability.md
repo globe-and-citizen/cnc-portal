@@ -88,108 +88,38 @@ for its columns, journey labels, targets, gaps, and unassessed states. Refresh t
 change. Keep the CNC evidence distribution, owning `E2E-PATH-*`, detailed test-file mapping, and execution artifacts in the generated
 coverage report, CI, or a test-run record rather than duplicating them in the durable overview.
 
-### Composable assessments
+### Criterion assessments
 
-Use the applications, type definitions and composition order in the [shared proof-strategy registry](../testing/proof-strategies.md). An
-acceptance criterion can require multiple strategies; every selected type in every assigned strategy is required. CNC's `UNIT` currently
-includes focused and local integration tests across applications pending a project-wide separation assessment. `BROWSER` and integrated
-`E2E` are separate boundaries: a browser test with a simulated required boundary does not establish the integrated obligation.
+Use the applications, allowed test types and composition order in the [shared proof-strategy registry](../testing/proof-strategies.md). Each
+criterion may have multiple strategies, and every type in every assigned strategy is required. `UNIT` temporarily includes both focused and
+local integration tests. Browser acceptance and integrated E2E are distinct; a test with a simulated required boundary does not prove that
+real boundary. A dashboard E2E strategy may be planned even when no corresponding test has been identified.
 
-Use exactly four columns, with one row per criterion and strategy:
+After a story's acceptance criteria, use exactly these columns and one row per criterion and strategy:
 
 ```markdown
 | Acceptance Criterion | Proof Strategy | Current Evidence | Status |
 | :------------------- | :------------- | :--------------- | :----- |
-| `AC-US-FEATURE-001-01` | `PS-FRONTEND-UNIT-BROWSER` | UNIT: Not assessed; BROWSER: Not assessed | 🔎 Unverified |
+| `AC-US-FEATURE-001-01` | `PS-FRONTEND-UNIT-E2E` | FRONTEND-UNIT-E2E + BACKEND-UNIT | 🔎 Unverified |
+| `AC-US-FEATURE-001-01` | `PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E + BACKEND-UNIT | 🔎 Unverified |
 ```
 
-List each required type in `Current Evidence` using `TYPE: <evidence>`, separated by semicolons. For an assessed reference, use a Markdown
-link to a specific tracked test declaration and state whether its assertions are `(examined)`, `(examined, insufficient)` or `(unexamined)`.
-Use `None linked` or `Not assessed` when no specific reference is available. A missing link alone does not establish that no test exists.
+`Current Evidence` is the criterion's complete inventory of identified representative tests, grouped as
+`APPLICATION-TYPE[-TYPE...] + APPLICATION-TYPE...`; repeat the same inventory on every strategy row for that criterion. List types that
+exist even when they are not required by the row's strategy. Use `Not assessed` when the inventory or a test's classification is unknown;
+use `None identified` when the search found no representative test. Neither state proves that a test does not exist elsewhere. Locate actual
+representative tests by their criterion ID or adjacent `Covers` declaration. Do not add test-type labels to test titles.
 
-Immediately below the table, record the actual proof boundary and rationale for each criterion and strategy as a list item:
+`Status` assesses the strategy's required proof: use `✅ Met` only after its assertions and required real or mocked boundaries are examined
+and established; `⚠️ Insufficient` for confirmed incomplete proof; `❌ Missing` only after a search establishes the absence of the required
+proof; `🔎 Unverified` when assertions or boundaries remain unknown; and `📝 Pending` for an unresolved decision. A marker or an application
+and test-type label is not proof of assertion quality, a passing run, or human acceptance. Record confirmed product or proof gaps in the
+existing Known Gaps section when needed; do not add a proof-boundary table or rationale section.
 
-```markdown
-- `AC-US-FEATURE-001-01` / `PS-FRONTEND-UNIT-BROWSER`: Describe the required outcome, real and simulated boundaries, and rationale.
-```
-
-Keep the CNC attestations in this note when applicable:
-
-- `[E2E mock accepted: <boundary and reason>]` explains a simulated external boundary that is acceptable to the assessed E2E obligation.
-- `[Gap assessed: <scope and reason>]` records the reviewed gap supporting `⚠️ Insufficient`.
-- `[Absence assessed: <scope>]` records the search supporting `❌ Missing`.
-- `[Decision pending: <decision>]` names the unresolved decision supporting `📝 Pending`.
-
-A test type is determined by its assertions and actual boundaries, following the registry; do not add `[UNIT]` or other type labels to test
-names. The acceptance ID and any `Covers` declaration remain traceability metadata. Neither a marker, an evidence link nor an attestation
-establishes assertion quality, a passing run or human product acceptance by itself. A test located in one application may prove another
-application's outcome only when its examined assertions and boundaries actually establish that outcome.
-
-### Historical assessments during transition
-
-The following historical format and strategy definitions remain applicable only to criterion rows not yet migrated. Their obligations,
-including real dashboard/API or chain boundaries, remain in force until individually reviewed and migrated. Do not carry a historical
-`✅ Met` forward solely from its label, or convert a historical boundary to a weaker proof because the corresponding test is missing.
-
-Before the detailed stories, link to the [shared proof-strategy registry](../testing/proof-strategies.md). It defines each stable `PS-*`
-identifier once, with its proof obligation, required evidence, and rationale. Feature READMEs must not copy or override the registry. An AC
-may reference several IDs when its obligations can fail independently; every ID is required, not an alternative. A frontend and backend
-unit-test pair never implies an integrated browser/API proof; choose an explicit integrated ID when the hand-off is part of the outcome.
-
-For every non-reference story whose coverage is assessed and proof boundary is defined, add a compact table after its acceptance criteria
-and before its dependencies. Use one row per AC–strategy obligation, including repeated AC IDs when several strategies are required.
-`Current Evidence` is the complete AC-level inventory on every row, while `Status` evaluates only the strategy on that row. An unresolved
-draft may defer its per-criterion proof strategy until its product and implementation boundary are decided; identify that decision
-explicitly in the overview and known gaps:
-
-```markdown
-## Test Coverage
-
-| Acceptance Criterion   | Proof Strategy      | Current Evidence         | Status          |
-| ---------------------- | ------------------- | ------------------------ | --------------- |
-| `AC-US-FEATURE-001-01` | `PS-BACKEND`        | Integrated E2E + Backend | ✅ Met          |
-| `AC-US-FEATURE-001-01` | `PS-API-INTEGRATED` | Integrated E2E + Backend | ✅ Met          |
-| `AC-US-FEATURE-001-02` | `PS-BROWSER`        | Mocked browser           | ✅ Met          |
-| `AC-US-FEATURE-001-02` | `PS-BACKEND`        | Mocked browser           | ⚠️ Insufficient |
-| `AC-US-FEATURE-001-03` | `PS-BACKEND`        | None linked              | ❌ Missing      |
-```
-
-- Identify the code layers that make a decision, enforce a rule, or own a state transition required by the criterion. A layer that only
-  transports data is a participant, not automatically an owner; represent a material hand-off through an integrated strategy instead. If the
-  backend owns an AC rule, authorization decision, or persisted result, include `PS-BACKEND`. If a contract owns an on-chain rule or state
-  transition, include `PS-CONTRACT`. Their focused tests remain mandatory even when an integrated journey also proves the boundary. Do not
-  infer either ownership solely from the presence of an API or chain in the journey.
-- For frontend-owned behavior, select a focused frontend test for an independently failing local rule, a mocked-browser test for a user
-  interaction or controlled error, or integrated E2E when the real API or chain hand-off is essential to the outcome. Do not make frontend
-  tests mandatory for backend-only or contract-only ACs. An integrated test need not be duplicated by a frontend unit test unless a distinct
-  client rule needs targeted proof. Dashboard behavior follows the same distinction with its dashboard strategies.
-- A strategy's `Proof Obligation` identifies one focused rule, browser behavior, or integration boundary. `Required Evidence` states the
-  test type that must directly prove it: `Integrated E2E`, `Mocked browser`, `Frontend`, `Backend`, `Contract`, or `Dashboard`. Several
-  strategy IDs on one AC form a conjunction, not alternatives or an implicit hierarchy of tests.
-- A strategy's `Proof Rationale` names the rule or boundary failure that the required evidence must detect. It explains why that proof level
-  is necessary instead of restating the criterion or merely listing the implementation stack.
-- `Proof Strategy` references one definition from the shared registry. Duplicate AC–strategy pairs and undefined IDs are invalid. All rows
-  for one AC are conjunctive; count that AC as met only when every row is `✅ Met`. For an individual unchecked criterion whose
-  product/proof boundary is still undecided, use `Decision pending` instead, with `None linked` and `📝 Pending`; record the missing
-  decision in Known Gaps and replace this exception once it is settled.
-- `Current Evidence` is derived from direct representative `AC-US-*` references. `Integrated E2E` and `Mocked browser` come from the
-  Playwright suite's `@integrated` or `@mocked` classification. Show **all** linked test types for the AC on every strategy row, even when a
-  type does not satisfy that row's obligation. `None linked` means no representative reference is registered for the AC. Do not confuse this
-  static inventory with assertion quality or the latest passing test run.
-- `Status` is `✅ Met` when every required proof is present, `⚠️ Insufficient` when some proof exists but a required boundary is absent, or
-  `❌ Missing` when no representative proof is linked. Use `🔎 Unverified` when the required static labels are present but the test
-  assertions have not yet been examined against the complete outcome. Keep the detailed row and report the story's overview target as
-  `🔎 Not assessed` until the required assertions are reviewed; record any confirmed gaps separately from the unknown evidence.
-- Coverage status records traceability against the planned test boundary, not whether the latest run passed. Keep current execution results
-  in CI or the generated local report.
-- Review the representative assertions before counting a direct identifier as proof. If the assertion does not establish the criterion,
-  correct its marker or the test; do not use a coverage row to launder a weak reference into `✅ Met`. Until that correction is made,
-  `⚠️ Insufficient` may conservatively override a complete static label match; list the criterion and the assertion gap in the feature's
-  known gaps so the downgrade is auditable. Do not upgrade `🔎 Unverified` to `✅ Met` without that assertion review.
-
-If a criterion contains outcomes that can pass or fail independently, need different responsibility owners, or require different evidence,
-split it before assigning the proof strategy. Keep a transversal criterion intact when its layers jointly produce one cohesive observable
-outcome, then name every owning layer and the boundary risk explicitly.
+A story's overview counts each criterion once, even when it has multiple strategies. Keep its coverage unassessed if any required obligation
+remains unknown, and retain confirmed gaps. An E2E strategy names the application where the journey starts: a frontend E2E journey can
+verify its real backend and contract boundaries; backend and contract E2E strategies represent journeys started directly at those
+application boundaries.
 
 ## Implementation Evidence
 
