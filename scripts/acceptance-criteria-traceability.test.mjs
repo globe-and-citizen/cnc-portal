@@ -1452,7 +1452,7 @@ const combinedRegistry = feature(
   'docs/testing/proof-strategies.md'
 )
 
-const unitTitle = '[AC-US-EXAMPLE-001-01] [UNIT] persists the result'
+const unitTitle = '[AC-US-EXAMPLE-001-01] persists the result'
 const e2eTitle = '[AC-US-EXAMPLE-001-01] confirms the persisted result'
 const unitReference = `[unit test](../../../backend/src/example/example.test.ts#L1) (examined)`
 const e2eReference = `[end-to-end test](../../../app/test/e2e/example.spec.ts#L1) (examined)`
@@ -1506,17 +1506,59 @@ function typedFeature({
 `)
 }
 
+// Historical fixtures use the former five-column draft. Translate them into
+// the current four-column contract, preserving the boundary as adjacent text.
+function currentProofFixture(document) {
+  const output = []
+  let converting = false
+  let details = []
+  const flush = () => {
+    if (details.length) output.push('', ...details)
+    details = []
+    converting = false
+  }
+  for (const line of document.content.split('\n')) {
+    if (
+      line.startsWith(
+        '| Acceptance Criterion | Proof Strategy | Boundary and Rationale | Current Evidence | Status |'
+      )
+    ) {
+      flush()
+      output.push('| Acceptance Criterion | Proof Strategy | Current Evidence | Status |')
+      converting = true
+      continue
+    }
+    if (converting && line.startsWith('|')) {
+      const cells = line
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.trim())
+      if (cells.length === 5 && /^:?-+:?$/.test(cells[0])) {
+        output.push('| --- | --- | --- | --- |')
+      } else if (cells.length === 5 && /^`AC-US-/.test(cells[0])) {
+        output.push(`| ${cells[0]} | ${cells[1]} | ${cells[3]} | ${cells[4]} |`)
+        if (cells[2]) details.push(`- ${cells[0]} / ${cells[1]}: ${cells[2]}`)
+      } else output.push(line)
+      continue
+    }
+    if (converting) flush()
+    output.push(line)
+  }
+  flush()
+  return feature(output.join('\n'), document.path)
+}
+
 function validateTyped(document, tests = typedTests, registry = combinedRegistry) {
   return validateAcceptanceCriteriaTraceability({
-    featureDocuments: [document],
+    featureDocuments: [currentProofFixture(document)],
     proofStrategyDocument: registry,
     testDocuments: tests,
     enforceFeatureCoverage: true
   }).errors
 }
 
-test('recognizes five-column assessments and accepts a complete explicit human attestation', () => {
-  const document = typedFeature()
+test('recognizes four-column assessments and accepts an explicit human attestation', () => {
+  const document = currentProofFixture(typedFeature())
   const [row] = parseAcceptanceCoverageRows(document)
   assert.equal(row.schema, 'composable')
   assert.equal(row.boundary, 'The backend rule and real API hand-off are reviewed.')
@@ -1554,7 +1596,7 @@ test('fails closed when a mocked E2E boundary cannot be verified from the struct
   )
   assert.ok(
     validateTyped(typedFeature(), [typedTests[0], mocked]).some((error) =>
-      error.includes('explicit accepted mocked boundary')
+      error.includes('cannot validate the E2E boundary')
     )
   )
 })
@@ -1674,7 +1716,7 @@ test('does not count an E2E test as UNIT or infer a mixed-boundary proof from ta
 })
 
 test('allows reviewed partial references to jointly support an explicit Met attestation', () => {
-  const otherTitle = '[AC-US-EXAMPLE-001-01] [UNIT] preserves the audit record'
+  const otherTitle = '[AC-US-EXAMPLE-001-01] preserves the audit record'
   const otherRef = `[additional unit test](../../../backend/src/example/example.test.ts#L2) (examined, insufficient)`
   const unitFile = testDocument(
     `test(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) });\ntest(${JSON.stringify(otherTitle)}, () => { expect(true).toBe(true) })`,
@@ -1682,14 +1724,18 @@ test('allows reviewed partial references to jointly support an explicit Met atte
   )
   assert.deepEqual(
     validateTyped(
-      typedFeature({ evidence: `UNIT: ${unitReference} + ${otherRef}; E2E: ${e2eReference}` }),
+      typedFeature({
+        evidence: `UNIT: ${unitReference} + ${otherRef}; E2E: ${e2eReference}`
+      }),
       [unitFile, typedTests[1]]
     ),
     []
   )
   assert.deepEqual(
     validateTyped(
-      typedFeature({ evidence: `UNIT: ${unitReference}+${otherRef}; E2E: ${e2eReference}` }),
+      typedFeature({
+        evidence: `UNIT: ${unitReference}+${otherRef}; E2E: ${e2eReference}`
+      }),
       [unitFile, typedTests[1]]
     ),
     []
@@ -1715,7 +1761,9 @@ test('rejects unrelated suite tags, skipped or empty tests, and malformed five-c
   const ac = 'AC-US-EXAMPLE-001-01'
   const title = `[${ac}] confirms the persisted result`
   const reference = `[test](../../../app/test/e2e/example.spec.ts#L1) (examined)`
-  const document = typedFeature({ evidence: `UNIT: ${unitReference}; E2E: ${reference}` })
+  const document = typedFeature({
+    evidence: `UNIT: ${unitReference}; E2E: ${reference}`
+  })
   const cases = [
     `test.describe('other', { tag: '@integrated' }, () => { test('other', () => { expect(true).toBe(true) }) }); test(${JSON.stringify(title)}, () => { expect(true).toBe(true) })`,
     `test.describe('journey', { tag: '@integrated' }, () => { test.todo(${JSON.stringify(title)}) })`,
@@ -1764,7 +1812,7 @@ test('does not allow a single explicitly insufficient reference to claim Met', (
   )
 })
 
-test('accepts mocked E2E only when the accepted boundary is explicitly attested', () => {
+test('does not treat a mocked browser journey as integrated E2E', () => {
   const mocked = testDocument(
     `test.describe('journey', { tag: '@mocked' }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
     'app/test/e2e/example.spec.ts'
@@ -1773,10 +1821,9 @@ test('accepts mocked E2E only when the accepted boundary is explicitly attested'
     boundary:
       'Client result. [E2E mock accepted: the service is intentionally simulated for this client obligation.]'
   })
-  assert.deepEqual(validateTyped(document, [typedTests[0], mocked]), [])
   assert.ok(
-    validateTyped(typedFeature(), [typedTests[0], mocked]).some((error) =>
-      error.includes('accepted mocked boundary')
+    validateTyped(document, [typedTests[0], mocked]).some((error) =>
+      error.includes('cannot validate the E2E boundary')
     )
   )
 })
@@ -1842,18 +1889,21 @@ test('requires examined evidence and an explicitly assessed gap for Insufficient
   )
 })
 
-test('requires a verified targeted-test type and the strategy application layer', () => {
-  const integrationTitle = '[AC-US-EXAMPLE-001-01] [INTEGRATION] persists the result'
+test('accepts a reviewed classification without a title marker and requires the application layer', () => {
+  const integrationTitle = '[AC-US-EXAMPLE-001-01] persists the result'
   const integrationRef = `[backend test](../../../backend/src/example/example.test.ts#L1) (examined)`
   const integration = testDocument(
     `test(${JSON.stringify(integrationTitle)}, () => { expect(true).toBe(true) })`,
     'backend/src/example/example.test.ts'
   )
-  assert.ok(
-    validateTyped(typedFeature({ evidence: `UNIT: ${integrationRef}; E2E: ${e2eReference}` }), [
-      integration,
-      typedTests[1]
-    ]).some((error) => error.includes('explicit UNIT classification'))
+  assert.deepEqual(
+    validateTyped(
+      typedFeature({
+        evidence: `UNIT: ${integrationRef}; E2E: ${e2eReference}`
+      }),
+      [integration, typedTests[1]]
+    ),
+    []
   )
 
   const frontendRef = `[frontend test](../../../app/src/example/example.test.ts#L1) (examined)`
@@ -1881,7 +1931,7 @@ test('allows one E2E test to support distinct applications when each criterion o
   )
 })
 
-test('does not accept invented application or test-type classification as Met', () => {
+test('does not accept an unknown application classification as Met', () => {
   const registry = feature(
     `${combinedRegistry.content}\n| \`PS-WORKER-UNIT-E2E\` | Worker | UNIT and E2E | Both. |\n| \`PS-BACKEND-SMOKE-E2E\` | Backend | SMOKE and E2E | Both. |`,
     combinedRegistry.path
@@ -1891,17 +1941,6 @@ test('does not accept invented application or test-type classification as Met', 
   )
   assert.ok(
     validateTyped(unknownApp, typedTests, registry).some((error) =>
-      error.includes('cannot yet verify the application or test type')
-    )
-  )
-  const unknownType = feature(
-    typedFeature({ evidence: `SMOKE: ${unitReference}; E2E: ${e2eReference}` }).content.replace(
-      'PS-BACKEND-UNIT-E2E',
-      'PS-BACKEND-SMOKE-E2E'
-    )
-  )
-  assert.ok(
-    validateTyped(unknownType, typedTests, registry).some((error) =>
       error.includes('cannot yet verify the application or test type')
     )
   )
@@ -1972,7 +2011,7 @@ test('migrates one criterion within a mixed story without duplicating or weakeni
     `${combinedRegistry.content}\n| \`PS-BACKEND-UNIT\` | Backend | UNIT | Backend rule. |\n| \`PS-FRONTEND-UNIT\` | Frontend | UNIT | Frontend rule. |`,
     combinedRegistry.path
   )
-  const partialTitle = '[AC-US-EXAMPLE-001-02] [UNIT] rejects some invalid inputs'
+  const partialTitle = '[AC-US-EXAMPLE-001-02] rejects some invalid inputs'
   const partialRef = `[backend test](../../../backend/src/example/partial.test.ts#L1) (examined, insufficient)`
   const partialTest = testDocument(
     `test(${JSON.stringify(partialTitle)}, () => { expect(true).toBe(true) })`,
@@ -2127,7 +2166,7 @@ test('rejects one test claimed as different types across strategies for the same
     `${combinedRegistry.content}\n| \`PS-BACKEND-UNIT\` | Backend | UNIT | Backend unit. |\n| \`PS-BACKEND-INTEGRATION\` | Backend | INTEGRATION | Backend integration. |`,
     combinedRegistry.path
   )
-  const title = '[AC-US-EXAMPLE-001-01] [UNIT] [INTEGRATION] verifies the result'
+  const title = '[AC-US-EXAMPLE-001-01] verifies the result'
   const sharedTest = testDocument(
     `test(${JSON.stringify(title)}, () => { expect(true).toBe(true) })`,
     'backend/src/example/example.test.ts'
@@ -2146,6 +2185,187 @@ test('rejects one test claimed as different types across strategies for the same
     [sharedTest],
     registry
   )
-  assert.ok(errors.some((error) => error.includes('contradictory test-type classifications')))
   assert.ok(errors.some((error) => error.includes('same test as different types')))
+})
+
+const applicationRegistry = feature(
+  `${sharedProofStrategies.content}
+## Applications and test types
+
+Test type order: \`UNIT\`, \`BROWSER\`, \`E2E\`.
+
+### BACKEND
+
+| Test type | Meaning |
+| --- | --- |
+| \`UNIT\` | Focused backend proof. |
+| \`E2E\` | Integrated backend journey. |
+
+### FRONTEND
+
+| Test type | Meaning |
+| --- | --- |
+| \`UNIT\` | Focused frontend proof. |
+| \`BROWSER\` | Browser acceptance proof. |
+| \`E2E\` | Integrated browser journey. |
+
+### DASHBOARD
+
+| Test type | Meaning |
+| --- | --- |
+| \`UNIT\` | Focused dashboard proof. |
+`,
+  'docs/testing/proof-strategies.md'
+)
+
+test('composes registered types from application tables with four coverage columns', () => {
+  assert.deepEqual(validateTyped(typedFeature(), typedTests, applicationRegistry), [])
+  const reversed = feature(
+    typedFeature().content.replaceAll('PS-BACKEND-UNIT-E2E', 'PS-BACKEND-E2E-UNIT')
+  )
+  assert.ok(
+    validateTyped(reversed, typedTests, applicationRegistry).some((error) =>
+      error.includes('unknown composable proof strategy')
+    )
+  )
+  const undeclared = feature(
+    typedFeature().content.replaceAll('PS-BACKEND-UNIT-E2E', 'PS-BACKEND-INTEGRATION')
+  )
+  assert.ok(
+    validateTyped(undeclared, typedTests, applicationRegistry).some((error) =>
+      error.includes('unknown composable proof strategy')
+    )
+  )
+})
+
+test('rejects malformed or conflicting application vocabularies', () => {
+  for (const content of [
+    applicationRegistry.content.replace(
+      '`UNIT` | Focused backend proof.',
+      '`unit` | Focused backend proof.'
+    ),
+    applicationRegistry.content.replace(
+      'Test type order: `UNIT`, `BROWSER`, `E2E`.',
+      'Test type order: `E2E`, `UNIT`, `BROWSER`.'
+    ),
+    applicationRegistry.content.replace(
+      '| `UNIT` | Focused backend proof. |',
+      '| `UNIT` | Focused backend proof. |\n| `UNIT` | Duplicate. |'
+    )
+  ]) {
+    assert.notDeepEqual(
+      validateTyped(typedFeature(), typedTests, feature(content, applicationRegistry.path)),
+      []
+    )
+  }
+})
+
+test('requires adjacent boundary detail and rejects five-column proof assessments', () => {
+  const old = typedFeature()
+  const direct = validateAcceptanceCriteriaTraceability({
+    featureDocuments: [old],
+    proofStrategyDocument: applicationRegistry,
+    testDocuments: typedTests,
+    enforceFeatureCoverage: true
+  }).errors
+  assert.ok(direct.some((error) => error.includes('four shared proof assessment columns')))
+  const current = currentProofFixture(old)
+  const withoutDetail = feature(
+    current.content.replace(/^- `AC-US-EXAMPLE-001-01` \/ `PS-BACKEND-UNIT-E2E`:.*$/m, '')
+  )
+  assert.ok(
+    validateTyped(withoutDetail, typedTests, applicationRegistry).some((error) =>
+      error.includes('missing the boundary')
+    )
+  )
+})
+
+test('separates browser acceptance from integrated E2E', () => {
+  const browser = testDocument(
+    `test.describe('browser', { tag: '@browser' }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    'app/test/e2e/example.spec.ts'
+  )
+  const document = feature(
+    typedFeature({ evidence: `BROWSER: ${e2eReference}` }).content.replaceAll(
+      'PS-BACKEND-UNIT-E2E',
+      'PS-FRONTEND-BROWSER'
+    )
+  )
+  assert.deepEqual(validateTyped(document, [browser], applicationRegistry), [])
+  assert.ok(
+    validateTyped(document, [typedTests[1]], applicationRegistry).some((error) =>
+      error.includes('browser-acceptance boundary')
+    )
+  )
+})
+
+test('reads wrapped boundary details and their status attestations after formatting', () => {
+  const missing = currentProofFixture(
+    typedFeature({
+      evidence: 'UNIT: None linked; E2E: None linked',
+      status: '❌ Missing',
+      target: '❌ 0/1 met',
+      gaps: '`AC-US-EXAMPLE-001-01`',
+      boundary: '[Absence assessed: the relevant backend unit and integrated journey were checked.]'
+    })
+  )
+  const wrapped = feature(
+    missing.content.replace(
+      'the relevant backend unit and integrated journey were checked.',
+      'the relevant backend unit and\n  integrated journey were checked.'
+    )
+  )
+  assert.deepEqual(validateTyped(wrapped, [], applicationRegistry), [])
+})
+
+test('recognizes a statically declared browser profile without a type in the test title', () => {
+  const browser = testDocument(
+    `const TAGS = ['@browser', '@mocked']; test.describe('browser', { tag: TAGS }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    'app/test/e2e/example.spec.ts'
+  )
+  const document = feature(
+    typedFeature({ evidence: `BROWSER: ${e2eReference}` }).content.replaceAll(
+      'PS-BACKEND-UNIT-E2E',
+      'PS-FRONTEND-BROWSER'
+    )
+  )
+  assert.deepEqual(validateTyped(document, [browser], applicationRegistry), [])
+})
+
+test('fails closed when a browser profile tag array is shadowed or mutated', () => {
+  const document = feature(
+    typedFeature({ evidence: `E2E: ${e2eReference}` }).content.replaceAll(
+      'PS-BACKEND-UNIT-E2E',
+      'PS-FRONTEND-E2E'
+    )
+  )
+  const cases = [
+    `const TAGS = ['@integrated']; { const TAGS = ['@mocked']; test.describe('browser', { tag: TAGS }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) }) }`,
+    `const TAGS = ['@integrated']; TAGS.pop(); test.describe('browser', { tag: TAGS }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    `const TAGS = ['@integrated']; const alias = TAGS; alias[0] = '@mocked'; test.describe('browser', { tag: TAGS }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    `const extra = ['@mocked']; test.describe('browser', { tag: ['@integrated', ...extra] }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    `const extra = ['@mocked']; test.describe('outer', { tag: '@integrated' }, () => { test.describe('inner', { tag: ['@integrated', ...extra] }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) }) })`
+  ]
+  for (const content of cases) {
+    const browser = testDocument(content, 'app/test/e2e/example.spec.ts')
+    assert.ok(
+      validateTyped(document, [browser], applicationRegistry).some((error) =>
+        error.includes('cannot validate the E2E boundary')
+      )
+    )
+  }
+})
+
+test('accepts an unambiguous unmodified constant integrated profile', () => {
+  const browser = testDocument(
+    `const TAGS = ['@integrated']; test.describe('journey', { tag: TAGS }, () => { test(${JSON.stringify(e2eTitle)}, () => { expect(true).toBe(true) }) })`,
+    'app/test/e2e/example.spec.ts'
+  )
+  const document = feature(
+    typedFeature({ evidence: `E2E: ${e2eReference}` }).content.replaceAll(
+      'PS-BACKEND-UNIT-E2E',
+      'PS-FRONTEND-E2E'
+    )
+  )
+  assert.deepEqual(validateTyped(document, [browser], applicationRegistry), [])
 })

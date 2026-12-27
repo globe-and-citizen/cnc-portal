@@ -88,36 +88,48 @@ for its columns, journey labels, targets, gaps, and unassessed states. Refresh t
 change. Keep the CNC evidence distribution, owning `E2E-PATH-*`, detailed test-file mapping, and execution artifacts in the generated
 coverage report, CI, or a test-run record rather than duplicating them in the durable overview.
 
-### Transitional composable assessments
+### Composable assessments
 
-The shared proof-strategy format was introduced in W3-Frame/agent-skills#33. This repository retains the existing registry and four-column
-AC tables until their obligations are reviewed and migrated. Supporting the new structure does not migrate those assessments or change their
-current statuses, evidence, or coverage ratios.
+Use the applications, type definitions and composition order in the [shared proof-strategy registry](../testing/proof-strategies.md). An
+acceptance criterion can require multiple strategies; every selected type in every assigned strategy is required. CNC's `UNIT` currently
+includes focused and local integration tests across applications pending a project-wide separation assessment. `BROWSER` and integrated
+`E2E` are separate boundaries: a browser test with a simulated required boundary does not establish the integrated obligation.
 
-The transitional validator recognizes the shared five-column assessment and composable strategies defined in a `## Strategies` section of
-the canonical project registry. It checks one evidence entry for each required type, requires an explicit boundary and rationale, and checks
-the story ratio and confirmed gaps against the criterion rows. The `Current Evidence` entry uses one `TYPE: <evidence>` segment per type in
-the strategy, separated by semicolons. Each reference carries `(examined)`, `(examined, insufficient)`, or `(unexamined)`; a type without a
-reference states `None linked` or `Not assessed`. Different test types must not reuse the same test.
+Use exactly four columns, with one row per criterion and strategy:
 
-For an evaluated row, each referenced test must resolve to a unique, locally tracked representative test title associated with the criterion
-by its title or an adjacent multi-ID `Covers` block. Use a Markdown link to the test file with a `#L<line>` fragment pointing to the test
-declaration; refresh the link when the test moves. Targeted `UNIT` and `INTEGRATION` tests must include the corresponding `[UNIT]` or
-`[INTEGRATION]` marker in the test title and belong to the CNC layer matching the strategy application. E2E references must identify a
-classified test in the E2E suite; a tag in a different suite does not classify that test. Unknown applications or test types, opaque IDs,
-unclassified tests, and unresolved references remain `🔎 Unverified` until a reliable mapping is available.
+```markdown
+| Acceptance Criterion | Proof Strategy | Current Evidence | Status |
+| :------------------- | :------------- | :--------------- | :----- |
+| `AC-US-FEATURE-001-01` | `PS-FRONTEND-UNIT-BROWSER` | UNIT: Not assessed; BROWSER: Not assessed | 🔎 Unverified |
+```
 
-The following CNC-specific attestations belong in `Boundary and Rationale` when applicable:
+List each required type in `Current Evidence` using `TYPE: <evidence>`, separated by semicolons. For an assessed reference, use a Markdown
+link to a specific tracked test declaration and state whether its assertions are `(examined)`, `(examined, insufficient)` or `(unexamined)`.
+Use `None linked` or `Not assessed` when no specific reference is available. A missing link alone does not establish that no test exists.
 
-- `[E2E mock accepted: <boundary and reason>]` records why a simulated boundary is acceptable for an explicitly `✅ Met` E2E obligation.
+Immediately below the table, record the actual proof boundary and rationale for each criterion and strategy as a list item:
+
+```markdown
+- `AC-US-FEATURE-001-01` / `PS-FRONTEND-UNIT-BROWSER`: Describe the required outcome, real and simulated boundaries, and rationale.
+```
+
+Keep the CNC attestations in this note when applicable:
+
+- `[E2E mock accepted: <boundary and reason>]` explains a simulated external boundary that is acceptable to the assessed E2E obligation.
 - `[Gap assessed: <scope and reason>]` records the reviewed gap supporting `⚠️ Insufficient`.
-- `[Absence assessed: <scope>]` records the search supporting `❌ Missing`. `None linked` alone never establishes that tests are absent.
-- `[Decision pending: <decision>]` names the unresolved product or proof decision for `📝 Pending`.
+- `[Absence assessed: <scope>]` records the search supporting `❌ Missing`.
+- `[Decision pending: <decision>]` names the unresolved decision supporting `📝 Pending`.
 
-These markers and `(examined)` are human declarations checked for structure and consistency; they do not establish that the test type,
-assertions, declared boundary, search scope, test execution or product acceptance are correct. The validator does not infer `✅ Met` from a
-reference or tag; the reviewer explicitly records that the combined examined evidence meets every required obligation. This transitional
-support does not modify legacy validation or claim that existing feature assessments have been migrated.
+A test type is determined by its assertions and actual boundaries, following the registry; do not add `[UNIT]` or other type labels to test
+names. The acceptance ID and any `Covers` declaration remain traceability metadata. Neither a marker, an evidence link nor an attestation
+establishes assertion quality, a passing run or human product acceptance by itself. A test located in one application may prove another
+application's outcome only when its examined assertions and boundaries actually establish that outcome.
+
+### Historical assessments during transition
+
+The following historical format and strategy definitions remain applicable only to criterion rows not yet migrated. Their obligations,
+including real dashboard/API or chain boundaries, remain in force until individually reviewed and migrated. Do not carry a historical
+`✅ Met` forward solely from its label, or convert a historical boundary to a weaker proof because the corresponding test is missing.
 
 Before the detailed stories, link to the [shared proof-strategy registry](../testing/proof-strategies.md). It defines each stable `PS-*`
 identifier once, with its proof obligation, required evidence, and rationale. Feature READMEs must not copy or override the registry. An AC

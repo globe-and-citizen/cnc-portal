@@ -1,26 +1,66 @@
 # Shared Proof Strategies
 
-This is the canonical registry for `PS-*` identifiers in feature acceptance-criterion coverage tables. A strategy names one independently
-assessable proof obligation. Feature READMEs select IDs from this registry; they do not redefine their meaning locally.
+The tables list proof types identified for each application. A type can be selected as a requirement even when a particular acceptance
+criterion has no test yet. Selecting a type does not claim that its tests exist for that criterion, pass, or prove it.
 
-## Application and test-type vocabulary
+## Applications and test types
 
-Applications identify the owner of an obligation: `FRONTEND` is the user-facing application, `BACKEND` the server application, `CONTRACT`
-the on-chain application, and `DASHBOARD` the backoffice application. A layer that merely transports data is not automatically an owner.
+Test type order: `UNIT`, `BROWSER`, `E2E`.
 
-Test types follow the stable order `UNIT`, `INTEGRATION`, `E2E`. `UNIT` tests a focused unit, `INTEGRATION` tests collaborating components
-or a boundary, and `E2E` exercises a journey across its declared boundaries. Multiple types in one strategy are all required. An E2E label
-alone does not establish which dependencies are real or mocked: record the required boundary and rationale for each criterion obligation.
+The `UNIT` type temporarily includes both isolated and local integration tests until the planned project-wide assessment establishes a clear
+separation.
 
-## Strategies
+### FRONTEND
 
-The following composable identifiers are supported by the reviewed profile pilot. Add further combinations when a real criterion requires
-them and its proof obligations have been established.
+| Test type | Meaning                                                                                                                                                                                                        |
+| :-------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UNIT`    | Verify a focused frontend unit, component, or local collaboration between frontend units, using the existing local frontend test suite. Record simulated dependencies and the actual boundary.                 |
+| `BROWSER` | Verify a frontend interaction in a browser at the browser-acceptance boundary, without claiming an integrated full-stack journey. API or chain boundaries may be simulated or local; record which ones matter. |
+| `E2E`     | Verify an integrated business journey through the browser and the real local application boundaries required by the criterion, as defined by CNC's integrated E2E profile.                                     |
 
-| Strategy           | Application | Required Test Types | Meaning                                                                   |
-| ------------------ | ----------- | ------------------- | ------------------------------------------------------------------------- |
-| `PS-FRONTEND-UNIT` | FRONTEND    | UNIT                | A focused frontend test verifies the frontend-owned criterion obligation. |
-| `PS-BACKEND-UNIT`  | BACKEND     | UNIT                | A focused backend test verifies the backend-owned criterion obligation.   |
+### BACKEND
+
+| Test type | Meaning                                                                                                                      |
+| :-------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| `UNIT`    | Verify a backend rule or a local collaboration, including an HTTP API boundary. Record real and simulated dependencies.      |
+| `E2E`     | Verify a backend-owned outcome through an integrated CNC business journey when the test's assertions establish that outcome. |
+
+### CONTRACT
+
+| Test type | Meaning                                                                                                                       |
+| :-------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| `UNIT`    | Verify a contract rule, state transition or local collaboration between contracts. Record real and simulated dependencies.    |
+| `E2E`     | Verify a contract-owned outcome through an integrated CNC business journey when the test's assertions establish that outcome. |
+
+### DASHBOARD
+
+| Test type | Meaning                                                                                            |
+| :-------- | :------------------------------------------------------------------------------------------------- |
+| `UNIT`    | Verify a dashboard unit, component or local collaboration. Record real and simulated dependencies. |
+
+No dedicated dashboard browser or E2E suite was identified during the inventory. Add a new type to this application when its scope and proof
+boundary are defined; do not treat this absence as proof of product coverage.
+
+## Using the types
+
+Use `PS-<APPLICATION>-<TYPE>[-<TYPE>...]`, with the order `UNIT`, `BROWSER`, `E2E`. For example, `PS-FRONTEND-UNIT-BROWSER` requires both a
+focused frontend proof and a browser-acceptance proof. An acceptance criterion can require multiple strategies, including for different
+applications; every type in every assigned strategy is required.
+
+Classify each test by the behavior its assertions establish and the real boundaries they exercise, not solely by runner, directory, script
+name or fixtures. To keep the types distinct, apply this precedence: an integrated journey that meets the CNC E2E boundary is `E2E`; another
+browser-acceptance test is `BROWSER`; otherwise, local unit and integration tests use `UNIT` until their separation is clearly established
+for the application. Record the actual verified boundaries and dependencies alongside the evidence. A file can contain tests of different
+types. The existence of a fixture or a call to a dependency alone does not prove its behavior.
+
+A test file does not need a type prefix such as `[UNIT]` in its name. Record the relevant real and simulated boundaries with the
+acceptance-criterion evidence. Security, accessibility, gas, upgrades and snapshots describe the concern or technique being tested; they can
+be checked at the relevant proof type without creating an additional type by default.
+
+For CNC, `E2E` means an integrated frontend journey with the actual local frontend, backend, database and chain boundaries needed by the
+criterion; an external dependency may remain simulated. A browser test that mocks a required boundary does not establish that boundary. A
+test located in the frontend can also prove a backend or contract obligation, but only when its actual assertions and boundaries establish
+that obligation.
 
 ## Proof Strategy Reference
 
