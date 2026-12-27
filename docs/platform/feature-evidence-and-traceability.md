@@ -99,6 +99,11 @@ Reference-only stories without owned criteria remain in the product status overv
 Keep draft stories visible in the coverage overview as `📝 Draft` with the missing product or proof-boundary decision; do not assign a
 speculative proof target before the responsible implementation layer is decided.
 
+When a story's coverage has not been assessed, record `Not assessed` as its coverage target and identify unknown evidence or decisions in
+the overview. Do not invent a ratio or per-criterion proof assessment. Story progress and test coverage are separate: coverage may remain
+unassessed even when a story has a known delivery status. Once coverage is assessed, record the applicable proof obligations and complete
+the per-criterion table; `Not assessed` never means that a proof obligation is met or that a test is absent.
+
 ```markdown
 | User Story     | Main Journey  | Coverage Target | Gaps |
 | -------------- | ------------- | --------------- | ---- |
@@ -126,11 +131,11 @@ identifier once, with its proof obligation, required evidence, and rationale. Fe
 may reference several IDs when its obligations can fail independently; every ID is required, not an alternative. A frontend and backend
 unit-test pair never implies an integrated browser/API proof; choose an explicit integrated ID when the hand-off is part of the outcome.
 
-For every non-reference story whose proof boundary is defined, add a compact table after its acceptance criteria and before its
-dependencies. Use one row per AC–strategy obligation, including repeated AC IDs when several strategies are required. `Current Evidence` is
-the complete AC-level inventory on every row, while `Status` evaluates only the strategy on that row. An unresolved draft may defer its
-per-criterion proof strategy until its product and implementation boundary are decided; identify that decision explicitly in the overview
-and known gaps:
+For every non-reference story whose coverage is assessed and proof boundary is defined, add a compact table after its acceptance criteria
+and before its dependencies. Use one row per AC–strategy obligation, including repeated AC IDs when several strategies are required.
+`Current Evidence` is the complete AC-level inventory on every row, while `Status` evaluates only the strategy on that row. An unresolved
+draft may defer its per-criterion proof strategy until its product and implementation boundary are decided; identify that decision
+explicitly in the overview and known gaps:
 
 ```markdown
 ## Test Coverage

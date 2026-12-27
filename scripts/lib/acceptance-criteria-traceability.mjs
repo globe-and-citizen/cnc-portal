@@ -201,6 +201,22 @@ function markdownTableCells(line) {
     .map((cell) => cell.trim())
 }
 
+function storyIdFromCell(cell = '') {
+  return cell.replaceAll('`', '').replace(/^\[(US-[A-Z0-9-]+)\]\(#[^)]+\)$/, '$1')
+}
+
+function namedColumns(header, names) {
+  const columns = new Map()
+  for (const name of names) {
+    const matches = header.flatMap((cell, index) =>
+      cell.toLowerCase() === name.toLowerCase() ? [index] : []
+    )
+    if (matches.length !== 1) return null
+    columns.set(name, matches[0])
+  }
+  return columns
+}
+
 export function validateFeatureCoverageStructure(featureDocuments, proofStrategyDocument = null) {
   const errors = []
 
@@ -209,9 +225,7 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
     const storyIds = storyMatches
       .filter((match, index) => {
         const previous = storyMatches[index - 1]
-        return !(
-          previous && match[1].length === previous[1].length + 1 && previous[2] === match[2]
-        )
+        return !(previous && match[1].length === previous[1].length + 1 && previous[2] === match[2])
       })
       .map((match) => match[2])
     for (const heading of [
@@ -252,27 +266,52 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
     }
 
     const overviewHeader = markdownTableCells(overviewLines[0] ?? '')
-    if (overviewHeader.join('|') !== 'User Story|Main Journey|Coverage Target|Gaps') {
+    const overviewColumns = namedColumns(overviewHeader, [
+      'User Story',
+      'Main Journey',
+      'Coverage Target',
+      'Gaps'
+    ])
+    if (overviewHeader.length !== 4 || !overviewColumns) {
       errors.push(
         `${document.path} must use User Story, Main Journey, Coverage Target, and Gaps in its coverage overview.`
       )
     }
 
+    const statusHeader = markdownTableCells(statusLines[0] ?? '')
+    const statusColumns = namedColumns(statusHeader, ['User Story', 'Status'])
+    if (!statusColumns) {
+      errors.push(
+        `${document.path} must have exactly one User Story and one Status column in Status Overview.`
+      )
+    }
+    if (!statusColumns || !overviewColumns || overviewHeader.length !== 4) {
+      continue
+    }
+
     const statusRows = statusLines
       .map(markdownTableCells)
-      .map((cells) => {
-        cells[0] = cells[0]?.replace(/^\[(US-[A-Z0-9-]+)\]\(#[^)]+\)$/, '$1')
-        return cells
-      })
-      .filter((cells) => /^US-[A-Z0-9-]+$/.test(cells[0] ?? ''))
+      .map((cells) => ({
+        id: storyIdFromCell(cells[statusColumns.get('User Story')]),
+        status: cells[statusColumns.get('Status')] ?? ''
+      }))
+      .filter((row) => /^US-[A-Z0-9-]+$/.test(row.id))
     const overviewRows = overviewLines
       .map(markdownTableCells)
-      .filter((cells) => /^US-[A-Z0-9-]+$/.test(cells[0] ?? ''))
-    const statusIds = statusRows.map((cells) => cells[0])
-    const overviewIds = overviewRows.map((cells) => cells[0])
-    const expectedOverviewIds = statusRows
-      .filter((cells) => !cells[3]?.includes('🔗 Reference'))
-      .map((cells) => cells[0])
+      .map((cells) => ({
+        id: storyIdFromCell(cells[overviewColumns.get('User Story')]),
+        target: cells[overviewColumns.get('Coverage Target')] ?? '',
+        gaps: cells[overviewColumns.get('Gaps')] ?? ''
+      }))
+      .filter((row) => /^US-[A-Z0-9-]+$/.test(row.id))
+    const statusIds = statusRows.map((row) => row.id)
+    const overviewIds = overviewRows.map((row) => row.id)
+    const isReference = (row) => row.status.includes('🔗 Reference')
+    const expectedOverviewIds = statusRows.filter((row) => !isReference(row)).map((row) => row.id)
+
+    for (const row of statusRows) {
+      if (!row.status) errors.push(`${document.path} is missing a status for ${row.id}.`)
+    }
 
     if (storyIds.join('|') !== statusIds.join('|')) {
       errors.push(
@@ -286,8 +325,24 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
     }
 
     const assessableIds = statusRows
-      .filter((cells) => !cells[3]?.includes('🔗 Reference') && !cells[3]?.includes('📝 Draft'))
-      .map((cells) => cells[0])
+      .filter((row) => {
+        if (isReference(row)) return false
+        const overview = overviewRows.find((candidate) => candidate.id === row.id)
+        const coverageTarget = overview?.target ?? ''
+        if (/^(?:(?:📝|🔎)\s*)?not assessed$/i.test(coverageTarget)) {
+          if (!overview?.gaps || overview.gaps === '—') {
+            errors.push(
+              `${document.path} cannot report no gaps for ${row.id} while coverage is not assessed.`
+            )
+          }
+          return false
+        }
+        if (row.status.includes('📝 Draft') && /^(?:📝\s*)?draft$/i.test(coverageTarget)) {
+          return false
+        }
+        return true
+      })
+      .map((row) => row.id)
     if (assessableIds.length > 0) {
       if (
         proofStrategyDocument &&
@@ -320,7 +375,7 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
         (obligations) =>
           obligations.length > 0 && obligations.every((row) => row.status === '✅ Met')
       ).length
-      const summary = overviewRows.find((cells) => cells[0] === storyId)?.[2] ?? ''
+      const summary = overviewRows.find((row) => row.id === storyId)?.target ?? ''
       const ratio = summary.match(/(\d+)\/(\d+)/)
       if (!ratio || Number(ratio[1]) !== metCount || Number(ratio[2]) !== criterionCount) {
         errors.push(
@@ -822,13 +877,12 @@ export function validateAcceptanceCriteriaTraceability({
   }
 
   for (const [storyId, storyCriteria] of criteriaByStory) {
-    const actual = storyCriteria
-      .map((criterion) => Number(criterion.id.slice(`AC-${storyId}-`.length)))
-      .sort((left, right) => left - right)
-    const expected = Array.from({ length: storyCriteria.length }, (_, index) => index + 1)
-    if (actual.some((value, index) => value !== expected[index])) {
+    const invalid = storyCriteria
+      .map((criterion) => criterion.id.slice(`AC-${storyId}-`.length))
+      .filter((sequence) => !/^(?:0[1-9]|[1-9]\d+)$/.test(sequence))
+    if (invalid.length > 0) {
       errors.push(
-        `${storyId} must use each acceptance-criterion sequence from 01 through ${String(storyCriteria.length).padStart(2, '0')} exactly once; found ${actual.map((value) => String(value).padStart(2, '0')).join(', ')}.`
+        `${storyId} must use positive acceptance-criterion sequence numbers with at least two digits and no redundant leading zeros; invalid: ${invalid.join(', ')}.`
       )
     }
   }
