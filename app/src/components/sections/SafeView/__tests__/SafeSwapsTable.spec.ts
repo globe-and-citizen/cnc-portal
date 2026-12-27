@@ -113,7 +113,7 @@ const basis = (overrides: Partial<SafeCostBasis> = {}): SafeCostBasis => ({
   ...overrides
 })
 
-describe('[US-SAFE-008] SafeSwapsTable', () => {
+describe('[US-ACCOUNTS-SAFE-008] SafeSwapsTable', () => {
   let wrapper: VueWrapper
 
   beforeEach(() => {
@@ -145,7 +145,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     await flushPromises()
   }
 
-  it('[AC-US-SAFE-008-05] shows each token the swaps touched with its cost, price today and P&L', () => {
+  it('[AC-US-ACCOUNTS-SAFE-008-05] shows each token the swaps touched with its cost, price today and P&L', () => {
     createWrapper()
 
     expect(mockSwapPnl.address).toHaveBeenCalledWith(SAFE)
@@ -168,7 +168,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     expect(closed.get('[data-test="safe-swap-position-closed"]').text()).toBe('No longer held')
   })
 
-  it('[AC-US-SAFE-008-06] opens the history of a token with today’s valuation of what remains', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-008-06] opens the history of a token with today’s valuation of what remains', async () => {
     createWrapper()
     expect(find('safe-swap-position-history').exists()).toBe(false)
 
@@ -183,7 +183,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     expect(find('safe-swap-position-pnl').text()).toContain('-$92.18')
   })
 
-  it('[AC-US-SAFE-008-06] shows what was held before a swap instead of the deposits and payments', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-008-06] shows what was held before a swap instead of the deposits and payments', async () => {
     createWrapper()
 
     await find('safe-swap-history-USDC').trigger('click')
@@ -198,7 +198,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     ])
   })
 
-  it('[AC-US-SAFE-008-01] shows each swap with the tokens exchanged, its value on its day and its fee', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-008-01] shows each swap with the tokens exchanged, its value on its day and its fee', async () => {
     createWrapper()
     await openSwapsTab()
 
@@ -217,7 +217,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     expect(swap.text()).toContain('0xswap')
   })
 
-  it('[AC-US-SAFE-008-02] lists the swaps newest first without reordering the shared report', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-008-02] lists the swaps newest first without reordering the shared report', async () => {
     mockSwapPnl.costBasis.value = basis({
       count: 2,
       swaps: [exchange({ txHash: '0xolder', executionDate: '2026-05-01T10:00:00Z' }), exchange()]
@@ -234,7 +234,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     ])
   })
 
-  it('[AC-US-SAFE-008-03] leaves an unvalued token unavailable and names it', () => {
+  it('[AC-US-ACCOUNTS-SAFE-008-03] leaves an unvalued token unavailable and names it', () => {
     mockSwapPnl.costBasis.value = basis({
       positions: [weth({ priceUsd: null, valueUsd: null, pnlUsd: null }), usdc],
       unvaluedTokens: ['WETH']
@@ -247,7 +247,7 @@ describe('[US-SAFE-008] SafeSwapsTable', () => {
     expect(find('safe-swaps-unvalued').text()).toContain('WETH')
   })
 
-  it('[AC-US-SAFE-008-04] shows an empty, loading and error state', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-008-04] shows an empty, loading and error state', async () => {
     mockSwapPnl.costBasis.value = basis({ count: 0, positions: [], swaps: [] })
     createWrapper()
     expect(find('safe-swaps-empty').exists()).toBe(true)

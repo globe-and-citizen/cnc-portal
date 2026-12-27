@@ -48,6 +48,31 @@ flowchart LR
     History --> Previous[Review previous Officer generations]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Owner / Board member"]
+  actor2["Authorized company member"]
+  actor3["Company owner"]
+  subgraph module["Module use cases"]
+    uc0(["Review the current contract suite<br/>US-CONTRACT-001 · 🚧 In Progress"])
+    uc1(["Manage current contract operations<br/>US-CONTRACT-002 · 🧪 Validation"])
+    uc2(["Manage advertising campaigns<br/>US-CONTRACT-003 · 🚧 In Progress"])
+    uc3(["Review deployment history<br/>US-CONTRACT-004 · 🚧 In Progress"])
+    uc4(["Redeploy an Officer generation<br/>US-CONTRACT-005 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor2 --- uc2
+  actor0 --- uc3
+  actor3 --- uc4
+```
+
 ## Status Overview
 
 | User Story                                                             | Feature                            | Actor                     | Status         | Intended Scope |
@@ -527,8 +552,8 @@ callbacks, not real wallet transactions or product acceptance.
 - The missing-Campaign-Manager test (`003-05`) does not establish an actionable setup path; the read-failure test (`003-06`) does not
   exercise retry. Recovery `004-09` lacks a marked assertion that prior completed steps stay completed. Redeploy `005-01` does not traverse
   the active-generation entry point, and `005-05` checks a blank name but not a blank symbol.
-- Historic balance recovery overlaps the Bank account result in `AC-US-BANK-004-02`. Contract Management owns initiating recovery; Accounts
-  owns verifying the receiving Bank balance. Their combined evidence must not be counted twice as separate completed transfers.
+- Historic balance recovery overlaps the Bank account result in `AC-US-ACCOUNTS-BANK-004-02`. Contract Management owns initiating recovery;
+  Accounts owns verifying the receiving Bank balance. Their combined evidence must not be counted twice as separate completed transfers.
 - CampaignEventsTable exercises a component that no current product surface imports. That suite remains intentionally unmapped pending
   cleanup or restoration of a reachable journey. Manager-settings draft/confirmation coverage is consolidated in CampaignManagerRatesForm;
   parent lifetime checks exercise the real form with controlled settings reads and shared mutation mocks.

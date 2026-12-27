@@ -54,6 +54,32 @@ stateDiagram-v2
     end note
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Team owner"]
+  actor1["Member / Owner"]
+  actor2["Beneficiary"]
+  subgraph module["Module use cases"]
+    uc0(["Create a minute-precise vesting schedule<br/>US-VESTING-001 · ✅ Done"])
+    uc1(["View schedules and aggregate totals<br/>US-VESTING-002 · 🚧 In Progress"])
+    uc2(["Release accrued shares<br/>US-VESTING-003 · ✅ Done"])
+    uc3(["Stop an active vesting schedule<br/>US-VESTING-004 · ✅ Done"])
+    uc4(["Understand vested and claimable progress<br/>US-VESTING-005 · ✅ Done"])
+    uc5(["See vesting in the company books<br/>US-VESTING-006 · 🔗 Reference"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor2 --- uc2
+  actor0 --- uc3
+  actor1 --- uc4
+  actor1 --- uc5
+```
+
 ## Status Overview
 
 | User Story                                                                 | Feature                                  | Actor          | Status         | Intended Scope |

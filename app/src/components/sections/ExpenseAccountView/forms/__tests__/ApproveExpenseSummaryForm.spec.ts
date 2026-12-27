@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils'
 const START_DATE = Math.floor(new Date().getTime() / 1000)
 const END_DATE = START_DATE + 86400 * 30 // 30 days later
 
-describe('[US-EXP-001] ApproveExpenseSummaryForm', () => {
+describe('[US-ACCOUNTS-EXP-001] ApproveExpenseSummaryForm', () => {
   const createComponent = (overrides = {}, memo?: string) => {
     return mount(ApproveExpenseSummaryForm, {
       props: {
@@ -43,7 +43,7 @@ describe('[US-EXP-001] ApproveExpenseSummaryForm', () => {
     expect(wrapper.text()).not.toContain('End Date')
   })
 
-  it('[AC-US-EXP-001-16] shows the memo to review before signing', () => {
+  it('[AC-US-ACCOUNTS-EXP-001-16] shows the memo to review before signing', () => {
     const wrapper = createComponent({}, 'Figma seats for Q1')
     expect(wrapper.get('[data-test="approval-memo"]').text()).toBe('Figma seats for Q1')
   })

@@ -4,7 +4,7 @@
  * (and order) the screen shows.
  */
 
-/** The toggleable ledger table columns (keys match the table's cell slots). */
+/** The toggleable ledger columns (keys match the table's cell slots). */
 export type LedgerColumnKey =
   | 'date'
   | 'action'
@@ -41,6 +41,14 @@ export const LEDGER_COLUMNS: ReadonlyArray<LedgerColumn> = [
   { value: 'dr', label: 'Debit' },
   { value: 'cr', label: 'Credit' }
 ]
+
+/** On screen a memo is a line of the Activity column; only the exports give it its own. */
+export type LedgerTableColumnKey = Exclude<LedgerColumnKey, 'memo'>
+
+/** The ledger columns the on-screen table lays out. */
+export const LEDGER_TABLE_COLUMNS = LEDGER_COLUMNS.filter(
+  (column): column is LedgerColumn & { value: LedgerTableColumnKey } => column.value !== 'memo'
+)
 
 /**
  * Default on-screen width (px) of each ledger column. The PDF splits the page in

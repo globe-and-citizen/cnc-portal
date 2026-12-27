@@ -134,7 +134,7 @@ const TransferFormStub = defineComponent({
   template: '<div data-test="transfer-form"><slot name="header" /></div>'
 })
 
-describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
+describe('[US-ACCOUNTS-SAFE-002] SafeBalanceSection rendering', () => {
   let wrapper: VueWrapper
   const mockCurrency = ref(MOCK_DATA.defaultCurrency)
   const mockSafeInfo = ref<typeof MOCK_DATA.safeInfo | null>(MOCK_DATA.safeInfo)
@@ -211,18 +211,18 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
   })
 
   describe('Component Rendering', () => {
-    it('[AC-US-SAFE-003-11] marks the wallet total incomplete when a discovered holding cannot be valued', () => {
+    it('[AC-US-ACCOUNTS-SAFE-003-11] marks the wallet total incomplete when a discovered holding cannot be valued', () => {
       mockUseSafeBalances.isIncomplete.value = true
       wrapper = createWrapper()
       expect(wrapper.get('[data-test="safe-total-usd"]').text()).toBe('Incomplete')
     })
-    it('[AC-US-SAFE-002-01] renders Safe holdings and their local-currency value', () => {
+    it('[AC-US-ACCOUNTS-SAFE-002-01] renders Safe holdings and their local-currency value', () => {
       wrapper = createWrapper()
 
       expect(wrapper.get('[data-test="safe-total-usd"]').text()).toBe('$4,500.00')
       expect(wrapper.text()).toContain('$4,500.00 USD')
     })
-    it('[AC-US-SAFE-007-01] places the swap figures of the registered Safe in the overview', () => {
+    it('[AC-US-ACCOUNTS-SAFE-007-01] places the swap figures of the registered Safe in the overview', () => {
       wrapper = createWrapper()
 
       expect(wrapper.findComponent({ name: 'SafeSwapPnlCard' }).props('address')).toBe(
@@ -237,7 +237,7 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
       expect(wrapper.find('[data-test="safe-balance-loading"]').exists()).toBe(true)
     })
 
-    it('[AC-US-SAFE-002-10] explains a not-yet-indexed Safe instead of reporting a failure', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-002-10] explains a not-yet-indexed Safe instead of reporting a failure', async () => {
       mockUseContractBalance.error.value = notIndexed()
       wrapper = createWrapper()
 
@@ -299,7 +299,7 @@ describe('[US-SAFE-002] SafeBalanceSection rendering', () => {
   })
 
   describe('Transfer Modal', () => {
-    it('[AC-US-SAFE-003-04] disables outgoing transfers for a non-signer', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-003-04] disables outgoing transfers for a non-signer', async () => {
       mockUserSession.address = '0x9999999999999999999999999999999999999999'
       wrapper = createWrapper()
 

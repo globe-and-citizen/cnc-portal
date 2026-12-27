@@ -167,7 +167,7 @@ describe('AddSignerModal', () => {
       expect(mockUpdateOwnersMutate).not.toHaveBeenCalled()
     })
 
-    it('[AC-US-SAFE-004-01] adds a signer after successful execution', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-004-01] adds a signer after successful execution', async () => {
       mockUpdateOwnersMutate.mockImplementation((_params, callbacks) => callbacks?.onSuccess?.())
       wrapper = createWrapper({ currentThreshold: 1 })
       wrapper.vm.newSigners = [MOCK_USERS[0]]
@@ -198,7 +198,7 @@ describe('AddSignerModal', () => {
       )
     })
 
-    it('[AC-US-SAFE-004-06] submits a signer change through the current threshold flow', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-004-06] submits a signer change through the current threshold flow', async () => {
       mockUpdateOwnersMutate.mockImplementation((_params, callbacks) => callbacks?.onSuccess?.())
       wrapper = createWrapper({ currentThreshold: 2 })
       wrapper.vm.newSigners = [MOCK_USERS[0]]

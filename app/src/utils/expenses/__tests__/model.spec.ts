@@ -71,7 +71,7 @@ describe('getTokens', () => {
     expect(spendableOf(expenseRow({ balances: { 0: '0', 1: '1.5' } }), [heldUsdc(10)])).toBe(0.5)
   })
 
-  it('[AC-US-EXP-002-04] caps the spendable amount at what the contract actually holds', () => {
+  it('[AC-US-ACCOUNTS-EXP-002-04] caps the spendable amount at what the contract actually holds', () => {
     // An ERC-20 transfer pays out of the contract's own balance, so an approved
     // budget the contract cannot cover is not spendable.
     expect(spendableOf(expenseRow(), [heldUsdc(0.5)])).toBe(0.5)
@@ -110,7 +110,7 @@ describe('getTokens', () => {
     expect(token).toMatchObject({ symbol: 'USDC', balance: 10, spendableBalance: 2 })
   })
 
-  it('[AC-US-EXP-002-04] uses the approved ERC-20 address instead of another token balance', () => {
+  it('[AC-US-ACCOUNTS-EXP-002-04] uses the approved ERC-20 address instead of another token balance', () => {
     const row = expenseRow({ data: { amount: 2, tokenAddress: USDC_E_ADDRESS } })
     const [token] = getTokens([row], row.signature, [heldUsdc(10), heldBridgedUsdc(0.5)])
 

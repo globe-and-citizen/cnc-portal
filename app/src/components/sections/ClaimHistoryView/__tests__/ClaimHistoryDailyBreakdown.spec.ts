@@ -213,6 +213,15 @@ describe('ClaimHistoryDailyBreakdown', () => {
     expect(emitted[1]?.[0]).toBe(day1)
   })
 
+  it('leaves the keys pressed inside a day row to the focused button', () => {
+    const wrapper = createWrapper({ weeklyClaim: createWeeklyClaim() })
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+
+    wrapper.get('[data-test="claim-memo"]').element.dispatchEvent(enter)
+
+    expect(enter.defaultPrevented).toBe(false)
+  })
+
   it('[AC-US-PAYROLL-005-15] hides quick-submit on out-of-window days when restriction is active', () => {
     // selectedWeek is in 2024 → every day is outside the current submit window
     const wrapper = createWrapper({

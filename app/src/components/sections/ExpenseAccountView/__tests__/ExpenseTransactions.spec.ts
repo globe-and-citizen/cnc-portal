@@ -139,7 +139,7 @@ describe('ExpenseTransactions', () => {
     expect(getTableRows(wrapper)[0]?.get('[data-column="type"]').text()).toContain('Deposit')
   })
 
-  it('[AC-US-EXP-004-04] maps Expense activity into the transaction table', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-04] maps Expense activity into the transaction table', () => {
     wrapper = createWrapper()
 
     const rows = getTableRows(wrapper)
@@ -320,7 +320,7 @@ describe('ExpenseTransactions', () => {
     expect(logErrorSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('[AC-US-EXP-004-09] shows an empty state when there are no transactions', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-09] shows an empty state when there are no transactions', () => {
     mockExpenseQuery.data.value = undefined
     incomingTransfersQuery.data.value = undefined
     wrapper = createWrapper()
@@ -328,7 +328,7 @@ describe('ExpenseTransactions', () => {
     expect(wrapper.find('[data-test="expense-transactions-error"]').exists()).toBe(false)
   })
 
-  it('[AC-US-EXP-004-11] shows an error state when a transaction query fails', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-11] shows an error state when a transaction query fails', () => {
     mockExpenseQuery.data.value = undefined
     incomingTransfersQuery.data.value = undefined
     mockExpenseQuery.error.value = new Error('expense query failed')

@@ -50,16 +50,16 @@ of the part of the disposed asset it took. Without a reported fee, no fee is inf
 
 A received USD stablecoin keeps its $1.00 face value instead, which realizes its difference from the price paid, as in a sale of an asset
 for a stablecoin or an exchange between two stablecoins with slippage, on the swap's `Swap P&L` line. For each swap of the default Safe,
-that line books instead the swap's share of the [Safe swap P&L](../accounts/README.md#us-safe-007-review-the-safe-swap-pl) (what it changed
-in the average-cost P&L of the tokens it touched: what it received against what it gave up, both at today's price, fee left out), and a
-`Safe Market Value Adjustment` line in the same posting books the part the cash lines do not carry. `Cash — Safe` keeps the price paid; the
-swapped assets' current value is `Cash — Safe` plus that adjustment, and `Swap P&L` equals the Safe Wallet overview's P&L, also once a token
-received in one swap is given up in a later one. A `Swap P&L` gain reads as revenue and a trial-balance credit; a loss reads as an expense
-and a debit, never as a negative amount. Interest that a yield-bearing token such as an Aave aToken mints to the Safe as the Safe sends it
-is credited to `Interest Income` at its market value and joins the token's carrying basis, so `Swap P&L` keeps only the price effect. Other
-ancillary mints and ambiguous batches require classification. Missing decimals or acquisition basis keeps Accounting incomplete. A default
-Safe that does not exist on the network (never deployed, or deployed elsewhere) has no swaps to value and does not withhold the reports.
-Cross-transaction intents and arbitrary DeFi actions need additional protocol evidence. See the
+that line books instead the swap's share of the [Safe swap P&L](../accounts/README.md#us-accounts-safe-007-review-the-safe-swap-pl) (what it
+changed in the average-cost P&L of the tokens it touched: what it received against what it gave up, both at today's price, fee left out),
+and a `Safe Market Value Adjustment` line in the same posting books the part the cash lines do not carry. `Cash — Safe` keeps the price
+paid; the swapped assets' current value is `Cash — Safe` plus that adjustment, and `Swap P&L` equals the Safe Wallet overview's P&L, also
+once a token received in one swap is given up in a later one. A `Swap P&L` gain reads as revenue and a trial-balance credit; a loss reads as
+an expense and a debit, never as a negative amount. Interest that a yield-bearing token such as an Aave aToken mints to the Safe as the Safe
+sends it is credited to `Interest Income` at its market value and joins the token's carrying basis, so `Swap P&L` keeps only the price
+effect. Other ancillary mints and ambiguous batches require classification. Missing decimals or acquisition basis keeps Accounting
+incomplete. A default Safe that does not exist on the network (never deployed, or deployed elsewhere) has no swaps to value and does not
+withhold the reports. Cross-transaction intents and arbitrary DeFi actions need additional protocol evidence. See the
 [Accounting Read Model](../../implementation/accounting-read-model/README.md#safe-assets-and-exchanges) for these boundaries and the
 [exchange regression suite](../../../app/src/utils/accounting/__tests__/safeExchanges.spec.ts) and
 [price-paid regressions](../../../app/src/utils/accounting/__tests__/safeExchanges.pricePaid.spec.ts),
@@ -89,6 +89,41 @@ flowchart LR
     Journal --> Assignments[Account Assignments]
     Ledger --> Exports[Exports]
     Statements --> Exports
+```
+
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Company owner"]
+  subgraph module["Module use cases"]
+    uc0(["View the Accounting overview<br/>US-ACCT-001 · 🚧 In Progress"])
+    uc1(["Trace operations in the General Ledger<br/>US-ACCT-002 · 🧪 Validation"])
+    uc2(["Review financial statements<br/>US-ACCT-003 · 🧪 Validation"])
+    uc3(["Export accounting reports<br/>US-ACCT-004 · 🧪 Validation"])
+    uc4(["Review historical contract activity<br/>US-ACCT-005 · 🚧 In Progress"])
+    uc5(["Classify an external withdrawal<br/>US-ACCT-006 · 🧪 Validation"])
+    uc6(["Review direct treasury movements<br/>US-ACCT-007 · 🚧 In Progress"])
+    uc7(["Access synchronized company books<br/>US-ACCT-008 · 🚧 In Progress"])
+    uc8(["Investigate treasury balance differences<br/>US-ACCT-009 · 🚧 In Progress"])
+    uc9(["Classify direct external receipts<br/>US-ACCT-010 · 🚧 In Progress"])
+    uc10(["Annotate a transaction with a memo<br/>US-ACCT-011 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+  actor0 --- uc3
+  actor0 --- uc4
+  actor1 --- uc5
+  actor0 --- uc6
+  actor0 --- uc7
+  actor0 --- uc8
+  actor1 --- uc9
+  actor0 --- uc10
 ```
 
 ## Status Overview
@@ -701,8 +736,8 @@ across the participating stories.
   [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)
   - **Accounting role:** Movement evidence and identity.
   - **Related stories and roles:**
-    - [US-BANK-001](../accounts/README.md#us-bank-001-fund-the-bank) — owns received funding
-    - [US-BANK-003](../accounts/README.md#us-bank-003-review-the-bank-position-and-history) — owns Bank history
+    - [US-ACCOUNTS-BANK-001](../accounts/README.md#us-accounts-bank-001-fund-the-bank) — owns received funding
+    - [US-ACCOUNTS-BANK-003](../accounts/README.md#us-accounts-bank-003-review-the-bank-position-and-history) — owns Bank history
     - [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history
     - [US-ACCT-010](README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification
 
@@ -710,8 +745,8 @@ across the participating stories.
   [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)
   - **Accounting role:** Movement evidence and identity.
   - **Related stories and roles:**
-    - [US-SAFE-003](../accounts/README.md#us-safe-003-manage-safe-funds) — owns funding
-    - [US-SAFE-002](../accounts/README.md#us-safe-002-inspect-safe-details) — owns Safe asset history
+    - [US-ACCOUNTS-SAFE-003](../accounts/README.md#us-accounts-safe-003-manage-safe-funds) — owns funding
+    - [US-ACCOUNTS-SAFE-002](../accounts/README.md#us-accounts-safe-002-inspect-safe-details) — owns Safe asset history
     - [US-ACCT-010](README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification
 
 - **Scenario:** External wallet funds Payroll without established business purpose.
@@ -726,8 +761,10 @@ across the participating stories.
   [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)
   - **Accounting role:** Movement evidence and identity.
   - **Related stories and roles:**
-    - [US-EXP-005](../accounts/README.md#us-exp-005-fund-the-expense-account) — owns received funding and spending availability
-    - [US-EXP-004](../accounts/README.md#us-exp-004-review-the-expense-account-and-its-history) — owns Expense position and history
+    - [US-ACCOUNTS-EXP-005](../accounts/README.md#us-accounts-exp-005-fund-the-expense-account) — owns received funding and spending
+      availability
+    - [US-ACCOUNTS-EXP-004](../accounts/README.md#us-accounts-exp-004-review-the-expense-account-and-its-history) — owns Expense position
+      and history
     - [US-ACCT-010](README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification
 
 - **Scenario:** External tokens reach FixedReturn without a credit-round operation or established purpose.
@@ -779,7 +816,7 @@ across the participating stories.
   - **Related stories and roles:**
     - [US-SHER-003](../shareholder-management/README.md#us-sher-003-review-shareholder-position-and-activity) — traces the Router receipt
       and recovery
-    - [US-SAFE-002](../accounts/README.md#us-safe-002-inspect-safe-details) — owns receiving Safe history
+    - [US-ACCOUNTS-SAFE-002](../accounts/README.md#us-accounts-safe-002-inspect-safe-details) — owns receiving Safe history
 
 - **Scenario:** A verified auxiliary company contract makes an evidenced external payment without established purpose.
   [UC-TREASURY-003](journal-entry-catalogue.md#uc-treasury-003--external-payment-pending-classification)
@@ -1013,17 +1050,17 @@ across the participating stories.
 Target behaviour follows the [direct movement policy](direct-movement-policy.md). Each row represents the same evidenced movement across the
 participating stories.
 
-| Scenario                                                                                                                                                                                                                | This story owns                       | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| External wallet funds Bank without established purpose or facture evidence. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                      | Owns eligible receipt classification. | [US-BANK-001](../accounts/README.md#us-bank-001-fund-the-bank) — owns received funding; [US-BANK-003](../accounts/README.md#us-bank-003-review-the-bank-position-and-history) — owns Bank history; [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity |
-| External wallet funds Safe without established purpose or investment evidence. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                   | Owns eligible receipt classification. | [US-SAFE-003](../accounts/README.md#us-safe-003-manage-safe-funds) — owns funding; [US-SAFE-002](../accounts/README.md#us-safe-002-inspect-safe-details) — owns Safe asset history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                      |
-| External wallet funds Payroll without established business purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                              | Owns eligible receipt classification. | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns received funding and payment availability; [US-PAYROLL-013](../payroll/README.md#us-payroll-013-review-the-payroll-account-position) — owns Payroll position and history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                         |
-| External wallet funds Expense without established business purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                              | Owns eligible receipt classification. | [US-EXP-005](../accounts/README.md#us-exp-005-fund-the-expense-account) — owns received funding and spending availability; [US-EXP-004](../accounts/README.md#us-exp-004-review-the-expense-account-and-its-history) — owns Expense position and history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                |
-| External tokens reach FixedReturn without a credit-round operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                       | Owns eligible receipt classification. | [US-CC-001](../community-credit/README.md#us-cc-001-inspect-the-credit-account) — separates unallocated holdings from credit rounds; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                                     |
-| External assets reach Investor or SafeDepositRouter without an investment, distribution, or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns eligible receipt classification. | [US-SHER-003](../shareholder-management/README.md#us-sher-003-review-shareholder-position-and-activity) — separates direct holdings from shares and dividends; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                              |
-| External assets reach AdCampaignManager without a campaign operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-003](../contract-management/README.md#us-contract-003-manage-advertising-campaigns) — separates unallocated holdings from campaign budgets; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                 |
-| External tokens reach Vesting without a grant operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                  | Owns eligible receipt classification. | [US-VESTING-002](../vesting/README.md#us-vesting-002-view-schedules-and-aggregate-totals) — separates holdings from granted and claimable shares; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                           |
-| External tokens reach another verified company-held contract without an established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — owns auxiliary contract inspection; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                              |
+| Scenario                                                                                                                                                                                                                | This story owns                       | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| External wallet funds Bank without established purpose or facture evidence. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                      | Owns eligible receipt classification. | [US-ACCOUNTS-BANK-001](../accounts/README.md#us-accounts-bank-001-fund-the-bank) — owns received funding; [US-ACCOUNTS-BANK-003](../accounts/README.md#us-accounts-bank-003-review-the-bank-position-and-history) — owns Bank history; [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity |
+| External wallet funds Safe without established purpose or investment evidence. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                   | Owns eligible receipt classification. | [US-ACCOUNTS-SAFE-003](../accounts/README.md#us-accounts-safe-003-manage-safe-funds) — owns funding; [US-ACCOUNTS-SAFE-002](../accounts/README.md#us-accounts-safe-002-inspect-safe-details) — owns Safe asset history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                      |
+| External wallet funds Payroll without established business purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                              | Owns eligible receipt classification. | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns received funding and payment availability; [US-PAYROLL-013](../payroll/README.md#us-payroll-013-review-the-payroll-account-position) — owns Payroll position and history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                             |
+| External wallet funds Expense without established business purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                              | Owns eligible receipt classification. | [US-ACCOUNTS-EXP-005](../accounts/README.md#us-accounts-exp-005-fund-the-expense-account) — owns received funding and spending availability; [US-ACCOUNTS-EXP-004](../accounts/README.md#us-accounts-exp-004-review-the-expense-account-and-its-history) — owns Expense position and history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                |
+| External tokens reach FixedReturn without a credit-round operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                       | Owns eligible receipt classification. | [US-CC-001](../community-credit/README.md#us-cc-001-inspect-the-credit-account) — separates unallocated holdings from credit rounds; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                                                                         |
+| External assets reach Investor or SafeDepositRouter without an investment, distribution, or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns eligible receipt classification. | [US-SHER-003](../shareholder-management/README.md#us-sher-003-review-shareholder-position-and-activity) — separates direct holdings from shares and dividends; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                  |
+| External assets reach AdCampaignManager without a campaign operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-003](../contract-management/README.md#us-contract-003-manage-advertising-campaigns) — separates unallocated holdings from campaign budgets; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                                                     |
+| External tokens reach Vesting without a grant operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                  | Owns eligible receipt classification. | [US-VESTING-002](../vesting/README.md#us-vesting-002-view-schedules-and-aggregate-totals) — separates holdings from granted and claimable shares; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                               |
+| External tokens reach another verified company-held contract without an established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — owns auxiliary contract inspection; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                                                                  |
 
 ## FEAT-ACCT-011: Annotate a Transaction With a Memo
 
@@ -1045,9 +1082,8 @@ participating stories.
       transaction is confirmed.
 - [x] `AC-US-ACCT-011-02` A member can write an optional memo while spending from the Expense Account, and it is saved with the payment once
       the transaction is confirmed.
-- [x] `AC-US-ACCT-011-03` The General Ledger and account drill-downs show each memo once, on the journal entry of its transaction.
-- [x] `AC-US-ACCT-011-04` The member who sent a deposit or payment, and the owner, can later add, replace, or remove its memo from
-      Accounting.
+- [x] `AC-US-ACCT-011-03` The General Ledger and account drill-downs show each memo once, under the activity of its transaction.
+- [x] `AC-US-ACCT-011-04` Accounting shows memos read-only: nobody, the owner included, can add, replace, or remove one there.
 - [x] `AC-US-ACCT-011-05` The General Ledger PDF and Excel exports include each memo when the Memo column is selected.
 
 ##### Business Rules
@@ -1055,13 +1091,13 @@ participating stories.
 - [x] `AC-US-ACCT-011-06` The portal stores one memo per company and lowercase transaction hash, at most 500 characters; nothing is written
       on the blockchain.
 - [x] `AC-US-ACCT-011-07` A memo never changes an amount, an account, or a balance.
-- [x] `AC-US-ACCT-011-08` Every company member can read memos; only the transaction sender or the owner can change one, and an archived
-      company rejects changes.
+- [x] `AC-US-ACCT-011-08` Every company member can read memos; the portal accepts a memo change only from the transaction sender or the
+      owner, and an archived company rejects changes.
 
 ##### Edge & Error Cases
 
-- [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member to
-      add the memo from Accounting.
+- [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member
+      that the memo was not saved.
 - [x] `AC-US-ACCT-011-10` An empty or too long memo, a malformed hash, or a transaction unknown to the chain is rejected without changing
       the saved memo.
 
@@ -1073,8 +1109,7 @@ participating stories.
 | `AC-US-ACCT-011-01`  | `PS-FULL-STACK-INTEGRATED` | Frontend           | ⚠️ Insufficient |
 | `AC-US-ACCT-011-02`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
 | `AC-US-ACCT-011-03`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-04`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
-| `AC-US-ACCT-011-04`  | `PS-FRONTEND`              | Frontend + Backend | ✅ Met          |
+| `AC-US-ACCT-011-04`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
 | `AC-US-ACCT-011-05`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
 | `AC-US-ACCT-011-06`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
 | `AC-US-ACCT-011-07`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
@@ -1086,12 +1121,13 @@ participating stories.
 Representative tests: [memo API](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts),
 [journal and export projection](../../../app/src/utils/accounting/__tests__/transactionMemo.spec.ts),
 [ledger memo cell](../../../app/src/components/sections/AccountingView/__tests__/LedgerMemoCell.spec.ts),
+[ledger memo placement](../../../app/src/components/sections/AccountingView/__tests__/LedgerMemoPlacement.spec.ts),
 [memo save after a transaction](../../../app/src/composables/accounting/__tests__/useSaveTransactionMemo.spec.ts),
 [Bank deposit form](../../../app/src/components/sections/BankView/forms/__tests__/DepositBankForm.spec.ts) and
 [Expense Account spend](../../../app/src/components/sections/ExpenseAccountView/__tests__/TransferAction.spec.ts).
 
-**Dependencies:** US-ACCT-002, [US-BANK-001](../accounts/README.md#us-bank-001-fund-the-bank) and
-[US-EXP-002](../accounts/README.md#us-exp-002-spend-from-the-expense-account).
+**Dependencies:** US-ACCT-002, [US-ACCOUNTS-BANK-001](../accounts/README.md#us-accounts-bank-001-fund-the-bank) and
+[US-ACCOUNTS-EXP-002](../accounts/README.md#us-accounts-exp-002-spend-from-the-expense-account).
 
 ## Human Validation
 
@@ -1124,7 +1160,7 @@ valuation gap. The existing completeness rules apply to every booked movement. S
 [Safe pagination and metadata unit tests](../../../app/src/queries/__tests__/safe.queries.spec.ts) and
 [Safe source-mapping tests](../../../app/src/utils/accounting/__tests__/safe.spec.ts). Live product review remains pending.
 
-**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
+**Implementation evidence reviewed against:** `79fe81dd2b4f2b4eaacc04dd0ddb2b13896e8ff9`
 
 - [Accounting page](../../../app/src/components/sections/AccountingView/AccountingPage.vue),
   [team routes](../../../app/src/router/index.ts), and [Accounting data layer](../../../app/src/composables/accounting/useCNCAccounting.ts)

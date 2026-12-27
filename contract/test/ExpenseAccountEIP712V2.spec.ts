@@ -271,7 +271,7 @@ describe('ExpenseAccountEIP712V2', function () {
       expect(expenseBalance.lastWithdrawnPeriod).to.equal(currentPeriod)
     })
 
-    it('[AC-US-EXP-002-04] enforces the remaining recurring budget', async function () {
+    it('[AC-US-ACCOUNTS-EXP-002-04] enforces the remaining recurring budget', async function () {
       const { expenseAccount, owner, approvedAddress, recipient } = await loadFixture(
         deployExpenseAccountFixture
       )
@@ -398,7 +398,7 @@ describe('ExpenseAccountEIP712V2', function () {
   })
 
   describe('Validation', function () {
-    it('[AC-US-EXP-001-05] rejects an approval signed for another contract or network', async function () {
+    it('[AC-US-ACCOUNTS-EXP-001-05] rejects an approval signed for another contract or network', async function () {
       const { expenseAccount, owner, approvedAddress, recipient, other } = await loadFixture(
         deployExpenseAccountFixture
       )
@@ -453,7 +453,7 @@ describe('ExpenseAccountEIP712V2', function () {
       [0, 'one-time'],
       [2, 'weekly']
     ] as const) {
-      it(`[AC-US-EXP-003-05] rejects a disabled ${label} approval without moving funds`, async function () {
+      it(`[AC-US-ACCOUNTS-EXP-003-05] rejects a disabled ${label} approval without moving funds`, async function () {
         const { expenseAccount, owner, approvedAddress, recipient, usdc } = await loadFixture(
           deployExpenseAccountFixture
         )
@@ -499,7 +499,7 @@ describe('ExpenseAccountEIP712V2', function () {
       })
     }
 
-    it('[AC-US-EXP-003-06] preserves signed limits and expiry after reactivation', async function () {
+    it('[AC-US-ACCOUNTS-EXP-003-06] preserves signed limits and expiry after reactivation', async function () {
       const { expenseAccount, owner, approvedAddress, recipient } = await loadFixture(
         deployExpenseAccountFixture
       )
@@ -541,7 +541,7 @@ describe('ExpenseAccountEIP712V2', function () {
       ).to.be.revertedWithCustomError(expenseAccount, 'ExpenseAccountEIP712__ApprovalExpired')
     })
 
-    it('[AC-US-EXP-002-05] rejects a transfer from a recipient outside the approval', async function () {
+    it('[AC-US-ACCOUNTS-EXP-002-05] rejects a transfer from a recipient outside the approval', async function () {
       const { expenseAccount, owner, approvedAddress, recipient, other } = await loadFixture(
         deployExpenseAccountFixture
       )
@@ -559,7 +559,7 @@ describe('ExpenseAccountEIP712V2', function () {
       ).to.be.revertedWithCustomError(expenseAccount, 'ExpenseAccountEIP712__SpenderNotApproved')
     })
 
-    it('[AC-US-EXP-002-11] rejects transfer with invalid signature', async function () {
+    it('[AC-US-ACCOUNTS-EXP-002-11] rejects transfer with invalid signature', async function () {
       const { expenseAccount, approvedAddress, recipient, other } = await loadFixture(
         deployExpenseAccountFixture
       )
@@ -577,7 +577,7 @@ describe('ExpenseAccountEIP712V2', function () {
       ).to.be.revertedWithCustomError(expenseAccount, 'ExpenseAccountEIP712__SignerNotAuthorized')
     })
 
-    it('[AC-US-EXP-002-10] rejects a transfer outside the approval date range', async function () {
+    it('[AC-US-ACCOUNTS-EXP-002-10] rejects a transfer outside the approval date range', async function () {
       const { expenseAccount, owner, approvedAddress, recipient } = await loadFixture(
         deployExpenseAccountFixture
       )
@@ -667,8 +667,8 @@ describe('ExpenseAccountEIP712V2', function () {
 
     /**
      * Covers:
-     * - [AC-US-EXP-002-06]
-     * - [AC-US-EXP-002-10]
+     * - [AC-US-ACCOUNTS-EXP-002-06]
+     * - [AC-US-ACCOUNTS-EXP-002-10]
      */
     it('rejects a second transfer from an exhausted one-time approval', async function () {
       const { expenseAccount, owner, approvedAddress, recipient } = await loadFixture(

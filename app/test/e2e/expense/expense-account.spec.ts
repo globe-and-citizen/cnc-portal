@@ -24,13 +24,13 @@ test.describe('Expense Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-EXP-001-10]
-   * - [AC-US-EXP-004-03]
-   * - [AC-US-EXP-004-05]
+   * - [AC-US-ACCOUNTS-EXP-001-10]
+   * - [AC-US-ACCOUNTS-EXP-004-03]
+   * - [AC-US-ACCOUNTS-EXP-004-05]
    */
   test(
     'lets the owner sign a USDC approval and exposes the funded account, approval, and history',
-    { tag: ['@US-EXP-001', '@US-EXP-004'] },
+    { tag: ['@US-ACCOUNTS-EXP-001', '@US-ACCOUNTS-EXP-004'] },
     async ({ page }) => {
       const api = createExpenseApi()
       await sendNative(fixture.expenseAccount, '2')
@@ -106,13 +106,13 @@ test.describe('Expense Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-EXP-002-06]
-   * - [AC-US-EXP-002-10]
-   * - [AC-US-EXP-004-06]
+   * - [AC-US-ACCOUNTS-EXP-002-06]
+   * - [AC-US-ACCOUNTS-EXP-002-10]
+   * - [AC-US-ACCOUNTS-EXP-004-06]
    */
   test(
     'lets an approved recipient spend a signed ERC-20 budget exactly once and reflects its exhaustion',
-    { tag: '@US-EXP-002' },
+    { tag: '@US-ACCOUNTS-EXP-002' },
     async ({ page }) => {
       const api = createExpenseApi()
       const approval = await signExpenseApproval(fixture, { amount: 5 })
@@ -145,8 +145,8 @@ test.describe('Expense Account', { tag: ['@browser', '@mocked'] }, () => {
   )
 
   test(
-    '[AC-US-EXP-004-08] keeps the read-only account available to a member when history reads fail',
-    { tag: '@US-EXP-004' },
+    '[AC-US-ACCOUNTS-EXP-004-08] keeps the read-only account available to a member when history reads fail',
+    { tag: '@US-ACCOUNTS-EXP-004' },
     async ({ page }) => {
       const api = createExpenseApi()
       await sendNative(fixture.expenseAccount, '1')
@@ -165,12 +165,12 @@ test.describe('Expense Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-EXP-001-08]
-   * - [AC-US-EXP-002-08]
+   * - [AC-US-ACCOUNTS-EXP-001-08]
+   * - [AC-US-ACCOUNTS-EXP-002-08]
    */
   test(
     'prevents an archived company from granting or spending an approval',
-    { tag: ['@US-EXP-001', '@US-EXP-002', '@US-EXP-003'] },
+    { tag: ['@US-ACCOUNTS-EXP-001', '@US-ACCOUNTS-EXP-002', '@US-ACCOUNTS-EXP-003'] },
     async ({ page }) => {
       const api = createExpenseApi()
       addExpenseApproval(api, await signExpenseApproval(fixture))
@@ -184,12 +184,12 @@ test.describe('Expense Account', { tag: ['@browser', '@mocked'] }, () => {
 
   /**
    * Covers:
-   * - [AC-US-EXP-001-08]
-   * - [AC-US-EXP-003-07]
+   * - [AC-US-ACCOUNTS-EXP-001-08]
+   * - [AC-US-ACCOUNTS-EXP-003-07]
    */
   test(
     'prevents an archived owner from granting or changing approvals',
-    { tag: ['@US-EXP-001', '@US-EXP-003'] },
+    { tag: ['@US-ACCOUNTS-EXP-001', '@US-ACCOUNTS-EXP-003'] },
     async ({ page }) => {
       const api = createExpenseApi()
       addExpenseApproval(api, await signExpenseApproval(fixture))
@@ -201,8 +201,8 @@ test.describe('Expense Account', { tag: ['@browser', '@mocked'] }, () => {
   )
 
   test(
-    '[AC-US-EXP-003-08] preserves the approval state when deactivation is rejected',
-    { tag: '@US-EXP-003' },
+    '[AC-US-ACCOUNTS-EXP-003-08] preserves the approval state when deactivation is rejected',
+    { tag: '@US-ACCOUNTS-EXP-003' },
     async ({ page }) => {
       const api = createExpenseApi()
       addExpenseApproval(api, await signExpenseApproval(fixture))

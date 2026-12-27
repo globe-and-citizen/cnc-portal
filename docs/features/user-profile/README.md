@@ -19,6 +19,20 @@ The display name and profile image can be changed from the client navigation and
 3. A successful image upload supplies the image URL to the profile draft.
 4. Saving persists the changed identity and refreshes the displayed profile.
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Portal user"]
+  subgraph module["Module use cases"]
+    uc0(["Update profile identity<br/>US-PROFILE-001 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+```
+
 ## Status Overview
 
 | User Story                                                | Feature                 | Actor       | Status        | Intended Scope |

@@ -7,7 +7,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { JournalEntryDraft } from '@/utils/accounting/journalEntryDraft'
-import { LEDGER_COLUMNS } from '@/utils/accounting/ledgerColumns'
+import { LEDGER_TABLE_COLUMNS } from '@/utils/accounting/ledgerColumns'
 import LedgerTable from '../LedgerTable.vue'
 import { NETWORK } from '@/constant'
 import { accountFor } from '@/utils/accounting/accountRegistry'
@@ -125,9 +125,9 @@ describe('General ledger — redeployed pocket', () => {
     await flushPromises()
 
     const resizers = wrapper.findAll('[role="separator"][data-test$="-resizer"]')
-    expect(resizers).toHaveLength(LEDGER_COLUMNS.length)
+    expect(resizers).toHaveLength(LEDGER_TABLE_COLUMNS.length)
     expect(resizers.map((resizer) => resizer.attributes('aria-label'))).toEqual(
-      LEDGER_COLUMNS.map((column) => `Resize ${column.label} column`)
+      LEDGER_TABLE_COLUMNS.map((column) => `Resize ${column.label} column`)
     )
 
     const activityResizer = wrapper.find('[data-test="ledger-activity-resizer"]')

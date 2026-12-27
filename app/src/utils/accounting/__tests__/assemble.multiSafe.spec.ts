@@ -65,8 +65,8 @@ function accounting() {
   })
 }
 
-describe('[US-SAFE-001] accounting for a team with several Safes', () => {
-  it('[AC-US-SAFE-001-20] books each Safe in its own Cash — Safe account', () => {
+describe('[US-ACCOUNTS-SAFE-001] accounting for a team with several Safes', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-20] books each Safe in its own Cash — Safe account', () => {
     const accounts = new Set(
       accounting()
         .journal.flatMap((entry) => entry.lines)
@@ -77,7 +77,7 @@ describe('[US-SAFE-001] accounting for a team with several Safes', () => {
     expect(accounts).toEqual(new Set([safeAccount(OLD_SAFE), safeAccount(NEW_SAFE)]))
   })
 
-  it('[AC-US-SAFE-001-20] books a move between two team Safes once, as an internal move', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-20] books a move between two team Safes once, as an internal move', () => {
     const moves = accounting().journal.filter(
       (entry) => entry.sourceOperationId?.toLowerCase() === tx(2)
     )
@@ -90,13 +90,13 @@ describe('[US-SAFE-001] accounting for a team with several Safes', () => {
     ])
   })
 
-  it('[AC-US-SAFE-001-20] books a router deposit in the Safe that received it', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-20] books a router deposit in the Safe that received it', () => {
     const deposit = accounting().journal.find((entry) => entry.useCase === 'UC-SDR-01')!
 
     expect(deposit.lines[0].account.id).toBe(safeAccount(NEW_SAFE))
   })
 
-  it('[AC-US-SAFE-001-20] numbers the Safe accounts in the order they were first used', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-20] numbers the Safe accounts in the order they were first used', () => {
     const labels = new Map(
       journalLedgerRows(accounting().journal)
         .filter((row) => row.account === 'Cash — Safe')

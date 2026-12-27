@@ -226,21 +226,21 @@ belongs to its own scenarios. Neither check turns G0 into product-flow evidence.
 
 - `E2E-PATH-02` — Fund the company Bank
   - Stories validated:
-    - `US-BANK-001` — fund the company Bank.
-    - `US-BANK-003` — review the Bank position and history after reloading the page.
+    - `US-ACCOUNTS-BANK-001` — fund the company Bank.
+    - `US-ACCOUNTS-BANK-003` — review the Bank position and history after reloading the page.
   - Actors: company owner.
   - Dependencies: an operational company prepared within this test, equivalent to the outcome of `E2E-PATH-01`, and funded local wallets.
     Creating that company is setup here, not another claim of onboarding coverage.
   - Main path:
-    - [x] `US-BANK-001` Open the current Bank from the same company.
-    - [x] `US-BANK-001` Deposit the native token through the UI.
-    - [x] `US-BANK-001` Verify the successful native-token deposit receipt on-chain.
-    - [x] `US-BANK-001` Verify the native-token balance change.
-    - [x] `US-BANK-001` Deposit a supported ERC-20 token through the UI.
-    - [x] `US-BANK-001` Verify the successful ERC-20 deposit receipt on-chain.
-    - [x] `US-BANK-001` Verify the ERC-20 balance change.
-    - [x] `US-BANK-003` Reload and verify that the Bank balances remain available.
-    - [x] `US-BANK-003` Reload and verify that the Bank history remains available.
+    - [x] `US-ACCOUNTS-BANK-001` Open the current Bank from the same company.
+    - [x] `US-ACCOUNTS-BANK-001` Deposit the native token through the UI.
+    - [x] `US-ACCOUNTS-BANK-001` Verify the successful native-token deposit receipt on-chain.
+    - [x] `US-ACCOUNTS-BANK-001` Verify the native-token balance change.
+    - [x] `US-ACCOUNTS-BANK-001` Deposit a supported ERC-20 token through the UI.
+    - [x] `US-ACCOUNTS-BANK-001` Verify the successful ERC-20 deposit receipt on-chain.
+    - [x] `US-ACCOUNTS-BANK-001` Verify the ERC-20 balance change.
+    - [x] `US-ACCOUNTS-BANK-003` Reload and verify that the Bank balances remain available.
+    - [x] `US-ACCOUNTS-BANK-003` Reload and verify that the Bank history remains available.
   - Deferred scope: the complete Safe US/AC journey is outside this path. Separate Safe tests continue to prove the scenarios that are
     currently executable, while incomplete Safe coverage must not gate this Bank path or count in its coverage ratio. The Bank test skips
     optional Safe setup; a separate [Safe setup test](../../app/test/e2e/safe/safe-setup.integrated.spec.ts) keeps the supported deployment
@@ -336,7 +336,7 @@ belongs to its own scenarios. Neither check turns G0 into product-flow evidence.
     funded local wallet.
   - Main path:
     - [x] `US-COMPANIES-001` Create an operational company through the real portal and backend.
-    - [x] `US-SAFE-001` Deploy the company's Safe through the real portal and backend.
+    - [x] `US-ACCOUNTS-SAFE-001` Deploy the company's Safe through the real portal and backend.
     - [x] `US-SHER-005` Synchronize the router with the registered Safe.
     - [x] `US-SHER-005` Set a `2x` investment multiplier.
     - [x] `US-SHER-005` Enable deposits through owner browser writes.
@@ -587,28 +587,28 @@ path individually. These path checks do not close the separate feature acceptanc
 
 - `E2E-PATH-14` — Approve, spend, control, and audit an expense allowance
   - Stories validated:
-    - `US-EXP-001` — grant a signed spending approval;
-    - `US-EXP-002` — spend from the Expense Account;
-    - `US-EXP-003` — deactivate or reactivate the approval;
-    - `US-EXP-004` — review the account and its history.
+    - `US-ACCOUNTS-EXP-001` — grant a signed spending approval;
+    - `US-ACCOUNTS-EXP-002` — spend from the Expense Account;
+    - `US-ACCOUNTS-EXP-003` — deactivate or reactivate the approval;
+    - `US-ACCOUNTS-EXP-004` — review the account and its history.
   - Actors: Expense Account owner and approved recipient.
   - Dependencies: an operational company, funded Expense Account, and both wallets.
   - Main path:
-    - [x] `US-EXP-001` Create a correctly scoped signed approval.
-    - [x] `US-EXP-001` Verify the approval persists.
-    - [x] `US-EXP-002` Spend within the approval.
-    - [x] `US-EXP-002` Verify the recipient balance.
-    - [x] `US-EXP-002` Verify the Expense Account contract balance.
-    - [x] `US-EXP-003` Deactivate the approval.
-    - [x] `US-EXP-003` Verify its disabled state.
-    - [x] `US-EXP-002` Attempt spending while the approval is deactivated.
-    - [x] `US-EXP-003` Verify that spending is blocked while the approval is deactivated.
-    - [x] `US-EXP-003` Reactivate the approval.
-    - [x] `US-EXP-003` Verify its active state.
-    - [x] `US-EXP-002` Complete another valid spend after reactivation.
-    - [x] `US-EXP-004` Reload and verify the balances.
-    - [x] `US-EXP-004` Reload and verify the approval state.
-    - [x] `US-EXP-004` Reload and verify the transaction history.
+    - [x] `US-ACCOUNTS-EXP-001` Create a correctly scoped signed approval.
+    - [x] `US-ACCOUNTS-EXP-001` Verify the approval persists.
+    - [x] `US-ACCOUNTS-EXP-002` Spend within the approval.
+    - [x] `US-ACCOUNTS-EXP-002` Verify the recipient balance.
+    - [x] `US-ACCOUNTS-EXP-002` Verify the Expense Account contract balance.
+    - [x] `US-ACCOUNTS-EXP-003` Deactivate the approval.
+    - [x] `US-ACCOUNTS-EXP-003` Verify its disabled state.
+    - [x] `US-ACCOUNTS-EXP-002` Attempt spending while the approval is deactivated.
+    - [x] `US-ACCOUNTS-EXP-003` Verify that spending is blocked while the approval is deactivated.
+    - [x] `US-ACCOUNTS-EXP-003` Reactivate the approval.
+    - [x] `US-ACCOUNTS-EXP-003` Verify its active state.
+    - [x] `US-ACCOUNTS-EXP-002` Complete another valid spend after reactivation.
+    - [x] `US-ACCOUNTS-EXP-004` Reload and verify the balances.
+    - [x] `US-ACCOUNTS-EXP-004` Reload and verify the approval state.
+    - [x] `US-ACCOUNTS-EXP-004` Reload and verify the transaction history.
   - Separate variants: overspending, invalid signatures, unauthorized actions, insufficient funds, and approval history after Expense
     Account redeployment. The redeployment variant compares the old disabled state with the new contract's state, then verifies
     source-contract API classification, owner reactivation, recipient spending, and owner/recipient readback after reload. Its

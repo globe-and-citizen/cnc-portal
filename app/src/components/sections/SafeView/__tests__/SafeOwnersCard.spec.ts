@@ -110,7 +110,7 @@ const UpdateThresholdModalStub = defineComponent({
   template: '<div data-test="update-threshold-modal"></div>'
 })
 
-describe('[US-SAFE-004] SafeOwnersCard', () => {
+describe('[US-ACCOUNTS-SAFE-004] SafeOwnersCard', () => {
   let wrapper: VueWrapper<InstanceType<typeof SafeOwnersCard>>
 
   const defaultProps = { address: MOCK_DATA.safeAddress }
@@ -186,7 +186,7 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
   })
 
   describe('Owners Display', () => {
-    it('[AC-US-SAFE-002-01] displays every Safe owner', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-002-01] displays every Safe owner', async () => {
       mockSafeInfoData.value = MOCK_DATA.safeInfo
       wrapper = createWrapper()
       await nextTick()
@@ -220,8 +220,8 @@ describe('[US-SAFE-004] SafeOwnersCard', () => {
   describe('User Permissions', () => {
     /**
      * Covers:
-     * - [AC-US-SAFE-004-05]
-     * - [AC-US-SAFE-004-08]
+     * - [AC-US-ACCOUNTS-SAFE-004-05]
+     * - [AC-US-ACCOUNTS-SAFE-004-08]
      */
     it('disables signer management when the connected wallet is not a Safe owner', async () => {
       vi.mocked(useUserSession).mockReturnValue({

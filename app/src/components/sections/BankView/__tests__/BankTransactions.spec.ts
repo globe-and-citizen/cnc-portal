@@ -90,7 +90,7 @@ describe('BankTransactions', () => {
     expect(pagination.props('page')).toBe(1)
   })
 
-  it('[AC-US-BANK-003-02] maps Bank activity into the transaction table', () => {
+  it('[AC-US-ACCOUNTS-BANK-003-02] maps Bank activity into the transaction table', () => {
     wrapper = createWrapper()
 
     const data = tableData(wrapper)
@@ -108,7 +108,7 @@ describe('BankTransactions', () => {
     expect(tableLoading(wrapper)).toBe(true)
   })
 
-  it('[AC-US-BANK-003-08] distinguishes an incomplete history from a confirmed empty history', () => {
+  it('[AC-US-ACCOUNTS-BANK-003-08] distinguishes an incomplete history from a confirmed empty history', () => {
     mockBankQuery.data.value!.gaps = [
       { address: BANK_ADDRESS, error: new Error('RPC scan failed') }
     ]
@@ -132,8 +132,8 @@ describe('BankTransactions', () => {
     expect(mockBankQuery.refetch).toHaveBeenCalledTimes(1)
   })
 
-  // Covers: AC-US-BANK-003-03
-  it('[AC-US-BANK-003-03] filters displayed rows by selected type', async () => {
+  // Covers: AC-US-ACCOUNTS-BANK-003-03
+  it('[AC-US-ACCOUNTS-BANK-003-03] filters displayed rows by selected type', async () => {
     wrapper = createWrapper()
 
     wrapper.getComponent({ name: 'USelect' }).vm.$emit('update:modelValue', 'deposit')
@@ -144,8 +144,8 @@ describe('BankTransactions', () => {
     expect(data[0]?.type).toBe('deposit')
   })
 
-  // Covers: AC-US-BANK-003-03
-  it('[AC-US-BANK-003-03] filters displayed rows by date range', async () => {
+  // Covers: AC-US-ACCOUNTS-BANK-003-03
+  it('[AC-US-ACCOUNTS-BANK-003-03] filters displayed rows by date range', async () => {
     wrapper = createWrapper()
 
     expect(wrapper.find('[data-test="bank-transaction-history-date-select"]').exists()).toBe(true)

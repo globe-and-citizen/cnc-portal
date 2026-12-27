@@ -62,6 +62,43 @@ flowchart LR
     Settle --> Dividend
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Bank owner / Board member"]
+  actor2["Investor owner with minter role"]
+  actor3["Safe Deposit Router owner"]
+  actor4["Shareholder"]
+  actor5["Investor owner"]
+  actor6["Company owner"]
+  actor7["Investor administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Invest in the Safe and receive SHER<br/>US-SHER-001 · 🧪 Validation"])
+    uc1(["Distribute dividends to shareholders<br/>US-SHER-002 · 🧪 Validation"])
+    uc2(["Review shareholder position and activity<br/>US-SHER-003 · 🚧 In Progress"])
+    uc3(["Issue SHER to a shareholder<br/>US-SHER-004 · 🚧 In Progress"])
+    uc4(["Configure shareholder investment<br/>US-SHER-005 · 🧪 Validation"])
+    uc5(["Claim a migrated shareholding<br/>US-SHER-006 · 🧪 Validation"])
+    uc6(["Settle and close a shareholder migration<br/>US-SHER-007 · 🧪 Validation"])
+    uc7(["Start a shareholder migration<br/>US-SHER-008 · 🔗 Reference"])
+    uc8(["Manage Investor permissions<br/>US-SHER-009 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor0 --- uc2
+  actor2 --- uc3
+  actor3 --- uc4
+  actor4 --- uc5
+  actor5 --- uc6
+  actor6 --- uc7
+  actor7 --- uc8
+```
+
 ## Status Overview
 
 | User Story                                                           | Feature                                  | Actor                           | Status         | Intended Scope |
@@ -217,7 +254,7 @@ supporting evidence, not separate entries.
 **Accounting:** Per-shareholder payments are grouped into [`UC-INV-01`](../accounting/journal-entry-catalogue.md#uc-inv-01--dividend-paid).
 Bank's distribution trigger is not booked again.
 
-**Dependencies:** US-SHER-001, US-BANK-001, a current Bank owner or eligible Board member, and at least one shareholder
+**Dependencies:** US-SHER-001, US-ACCOUNTS-BANK-001, a current Bank owner or eligible Board member, and at least one shareholder
 
 ## FEAT-SHER-003: Review Shareholder Position and Activity
 
@@ -290,7 +327,7 @@ movement across the participating stories.
 | Scenario                                                                                                                                                                                                                              | This story owns                                      | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | External assets reach Investor or SafeDepositRouter without an investment, distribution, or established purpose. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Separates direct holdings from shares and dividends. | [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
-| Owner-authorized Router recovery moves held tokens to the same company Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                            | Traces the router receipt and recovery.              | [US-SAFE-002](../accounts/README.md#us-safe-002-inspect-safe-details) — owns receiving Safe history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — correlates source and destination without a second receipt or SHER issuance                                                                                                                              |
+| Owner-authorized Router recovery moves held tokens to the same company Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                            | Traces the router receipt and recovery.              | [US-ACCOUNTS-SAFE-002](../accounts/README.md#us-accounts-safe-002-inspect-safe-details) — owns receiving Safe history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — correlates source and destination without a second receipt or SHER issuance                                                                                                            |
 
 ## FEAT-SHER-004: Issue SHER to a Shareholder
 
@@ -399,7 +436,7 @@ movement across the participating stories.
 | `AC-US-SHER-005-08`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
 | `AC-US-SHER-005-09`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
 
-**Dependencies:** US-SAFE-001, an active Safe Deposit Router, and a connected router owner
+**Dependencies:** US-ACCOUNTS-SAFE-001, an active Safe Deposit Router, and a connected router owner
 
 ## FEAT-SHER-006: Claim a Migrated Shareholding
 

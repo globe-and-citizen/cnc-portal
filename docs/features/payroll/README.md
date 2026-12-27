@@ -59,6 +59,53 @@ unchecked.
 6. The member withdraws the signed claim on-chain.
 7. The portal reconciles the stored status with the current contract.
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company owner"]
+  actor1["Account funder"]
+  actor2["Company member"]
+  actor3["Claim owner"]
+  actor4["Cash Remuneration owner"]
+  actor5["Authorized treasury actor"]
+  subgraph module["Module use cases"]
+    uc0(["Set a Member&#x27;s Wage<br/>US-PAYROLL-001 · 🧪 Validation"])
+    uc1(["Pause or Resume a Member&#x27;s Wage<br/>US-PAYROLL-002 · 🧪 Validation"])
+    uc2(["Fund the Payroll Contract<br/>US-PAYROLL-003 · 🚧 In Progress"])
+    uc3(["Set Weekly Goals<br/>US-PAYROLL-004 · 🧪 Validation"])
+    uc4(["Submit a Daily Claim<br/>US-PAYROLL-005 · 🧪 Validation"])
+    uc5(["Edit a Daily Claim<br/>US-PAYROLL-006 · 🧪 Validation"])
+    uc6(["Delete a Daily Claim<br/>US-PAYROLL-007 · 🧪 Validation"])
+    uc7(["Sign a Completed Weekly Claim<br/>US-PAYROLL-008 · 🧪 Validation"])
+    uc8(["Disable or Re-enable a Signed Weekly Claim<br/>US-PAYROLL-009 · 🧪 Validation"])
+    uc9(["Withdraw an Approved Weekly Claim<br/>US-PAYROLL-010 · 🧪 Validation"])
+    uc10(["Reconcile Weekly Claims With the Chain<br/>US-PAYROLL-011 · 🧪 Validation"])
+    uc11(["Review Payroll History<br/>US-PAYROLL-012 · 🧪 Validation"])
+    uc12(["Review the Payroll Account Position<br/>US-PAYROLL-013 · 🚧 In Progress"])
+    uc13(["Return Payroll funds to Bank<br/>US-PAYROLL-014 · 🚧 In Progress"])
+    uc14(["Require Weekly Goals<br/>US-PAYROLL-015 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor1 --- uc2
+  actor2 --- uc3
+  actor2 --- uc4
+  actor3 --- uc5
+  actor3 --- uc6
+  actor4 --- uc7
+  actor4 --- uc8
+  actor3 --- uc9
+  actor2 --- uc10
+  actor2 --- uc11
+  actor2 --- uc12
+  actor5 --- uc13
+  actor0 --- uc14
+```
+
 ## Status Overview
 
 | User Story                                                                   | Feature                                    | Actor                     | Status         | Intended Scope |
@@ -100,7 +147,7 @@ Runs of at least three consecutive missing criteria use inclusive ranges with fu
 | US-PAYROLL-009 | ✅ Integrated | ⚠️ 4/8          | `AC-US-PAYROLL-009-01`–`AC-US-PAYROLL-009-04`                                                  |
 | US-PAYROLL-010 | ✅ Integrated | ⚠️ 14/18        | `AC-US-PAYROLL-010-01`–`AC-US-PAYROLL-010-04`                                                  |
 | US-PAYROLL-011 | ✅ Integrated | ⚠️ 11/12        | `AC-US-PAYROLL-011-01`                                                                         |
-| US-PAYROLL-012 | ✅ Integrated | ✅ 13/13        | —                                                                                              |
+| US-PAYROLL-012 | ✅ Integrated | ✅ 14/14        | —                                                                                              |
 | US-PAYROLL-013 | ✅ Integrated | ⚠️ 6/7 met      | `AC-US-PAYROLL-013-07`                                                                         |
 | US-PAYROLL-014 | 🚧 Partial    | ⚠️ 1/8          | `AC-US-PAYROLL-014-01`–`AC-US-PAYROLL-014-05`, `AC-US-PAYROLL-014-07`, `AC-US-PAYROLL-014-08`  |
 | US-PAYROLL-015 | Not required  | ✅ 4/4          | —                                                                                              |
@@ -264,9 +311,9 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 **I want to** add assets to the Cash Remuneration account\
 **So that** members can withdraw compensation paid in non-mintable assets
 
-The funder may use a wallet directly or an authorized Bank transfer. `US-BANK-002` owns the Bank-side action and its fee; this story owns
-the Payroll balance and payment availability. Native transfers call the receiver, while direct ERC-20 transfers do not emit a Payroll
-deposit event.
+The funder may use a wallet directly or an authorized Bank transfer. `US-ACCOUNTS-BANK-002` owns the Bank-side action and its fee; this
+story owns the Payroll balance and payment availability. Native transfers call the receiver, while direct ERC-20 transfers do not emit a
+Payroll deposit event.
 
 #### Acceptance Criteria
 
@@ -311,21 +358,22 @@ deposit event.
 and purpose classification planned in [#2878](https://github.com/globe-and-citizen/cnc-portal/issues/2878); receiving funds is not itself a
 wage expense.
 
-**Cross-domain relationship:** Transfer handoff from `US-BANK-002` for Bank-origin funding; direct wallet funding has no Bank initiation
-story. [Accounting #2878](https://github.com/globe-and-citizen/cnc-portal/issues/2878) owns direct-movement discovery and reconciliation.
+**Cross-domain relationship:** Transfer handoff from `US-ACCOUNTS-BANK-002` for Bank-origin funding; direct wallet funding has no Bank
+initiation story. [Accounting #2878](https://github.com/globe-and-citizen/cnc-portal/issues/2878) owns direct-movement discovery and
+reconciliation.
 
-**Dependencies:** Current Cash Remuneration contract and a connected wallet or `US-BANK-002`
+**Dependencies:** Current Cash Remuneration contract and a connected wallet or `US-ACCOUNTS-BANK-002`
 
 **Shared accounting scenarios:**
 
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                          | This story's responsibility                                 | Other participating stories                                                                                                                |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Bank funds Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                         | Owns the credited Payroll balance and payment availability. | [US-BANK-002](../accounts/README.md#us-bank-002-transfer-bank-funds) — initiates the transfer and owns Bank authorization, amount, and fee |
-| Safe funds Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                         | Owns the credited Payroll balance and payment availability. | [US-SAFE-003](../accounts/README.md#us-safe-003-manage-safe-funds) — initiates the Safe transfer                                           |
-| An approved Expense payout reaches Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the credited Payroll balance and payment availability. | [US-EXP-002](../accounts/README.md#us-exp-002-spend-from-the-expense-account) — executes the approved payout to a company pocket           |
+| Scenario and accounting use case                                                                                                                          | This story's responsibility                                 | Other participating stories                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bank funds Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                         | Owns the credited Payroll balance and payment availability. | [US-ACCOUNTS-BANK-002](../accounts/README.md#us-accounts-bank-002-transfer-bank-funds) — initiates the transfer and owns Bank authorization, amount, and fee |
+| Safe funds Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                         | Owns the credited Payroll balance and payment availability. | [US-ACCOUNTS-SAFE-003](../accounts/README.md#us-accounts-safe-003-manage-safe-funds) — initiates the Safe transfer                                           |
+| An approved Expense payout reaches Payroll. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the credited Payroll balance and payment availability. | [US-ACCOUNTS-EXP-002](../accounts/README.md#us-accounts-exp-002-spend-from-the-expense-account) — executes the approved payout to a company pocket           |
 
 #### Direct Movement Scenarios
 
@@ -876,6 +924,7 @@ into Investor Equity.
 
 - [x] `AC-US-PAYROLL-012-01` A member can review each weekly claim's status, total duration, token amounts, daily breakdown, goals, and
       attachments.
+- [x] `AC-US-PAYROLL-012-14` The daily breakdown folds a claim memo longer than three lines until the member selects "Read more".
 - [x] `AC-US-PAYROLL-012-02` Company-wide payroll history provides each claim's member, week, duration, rates, computed amounts, status, and
       valid transitions.
 - [x] `AC-US-PAYROLL-012-03` A company member can select another current member to review that member's claim history. The selector and
@@ -916,6 +965,7 @@ into Investor Equity.
 | `AC-US-PAYROLL-012-11` | `PS-BACKEND`               | Backend          | ✅ Met |
 | `AC-US-PAYROLL-012-12` | `PS-BACKEND`               | Backend          | ✅ Met |
 | `AC-US-PAYROLL-012-13` | `PS-BACKEND`               | Backend          | ✅ Met |
+| `AC-US-PAYROLL-012-14` | `PS-FRONTEND`              | Frontend         | ✅ Met |
 
 **Dependencies:** US-PAYROLL-005
 
@@ -986,8 +1036,8 @@ movement across the participating stories.
 **I want to** return available Cash Remuneration funds to Bank\
 **So that** the company can manage unused payroll liquidity in its treasury
 
-This direct Payroll action is distinct from the multi-account `US-BANK-004` cash-out run. A Board member can propose the action, while only
-the Cash Remuneration owner executes the contract write directly or after approved governance.
+This direct Payroll action is distinct from the multi-account `US-ACCOUNTS-BANK-004` cash-out run. A Board member can propose the action,
+while only the Cash Remuneration owner executes the contract write directly or after approved governance.
 
 #### Acceptance Criteria
 
@@ -1029,8 +1079,8 @@ the Cash Remuneration owner executes the contract write directly or after approv
 **Accounting:** A source-account return is an [`INTERNAL`](../accounting/journal-entry-catalogue.md#internal--other-company-pocket-transfer)
 movement, not wage expense.
 
-**Cross-domain relationship:** `US-BANK-004` may orchestrate this return as one step of a larger cash-out run. Bank owns its later wallet
-transfer, while this story owns the source-account return.
+**Cross-domain relationship:** `US-ACCOUNTS-BANK-004` may orchestrate this return as one step of a larger cash-out run. Bank owns its later
+wallet transfer, while this story owns the source-account return.
 
 **Dependencies:** Current or eligible historical Cash Remuneration account, its generation's Bank, and a connected authorized wallet
 
@@ -1039,10 +1089,10 @@ transfer, while this story owns the source-account return.
 Each row identifies the responsibilities shared with other stories for one accounting operation. Existing acceptance and evidence statuses
 remain as recorded above.
 
-| Scenario and accounting use case                                                                                                                                               | This story's responsibility          | Other participating stories                                                                                                                                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Payroll funds return directly to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)        | Initiates the source-account return. | [US-BANK-003](../accounts/README.md#us-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history                                                                                                                                        |
-| A cash-out run returns Payroll funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the source-account return.      | [US-BANK-004](../accounts/README.md#us-bank-004-cash-out-available-treasury-funds) — orchestrates the step and owns sequence recovery; [US-BANK-003](../accounts/README.md#us-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history |
+| Scenario and accounting use case                                                                                                                                               | This story's responsibility          | Other participating stories                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Payroll funds return directly to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)        | Initiates the source-account return. | [US-ACCOUNTS-BANK-003](../accounts/README.md#us-accounts-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history                                                                                                                                                          |
+| A cash-out run returns Payroll funds to their generation's Bank. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer) | Owns the source-account return.      | [US-ACCOUNTS-BANK-004](../accounts/README.md#us-accounts-bank-004-cash-out-available-treasury-funds) — orchestrates the step and owns sequence recovery; [US-ACCOUNTS-BANK-003](../accounts/README.md#us-accounts-bank-003-review-the-bank-position-and-history) — owns the receiving Bank balance and history |
 
 ## FEAT-PAYROLL-015: Require Weekly Goals
 
@@ -1134,7 +1184,7 @@ notice, not to wage or claim persistence. No payroll posting or signature rule c
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `4bef8f450b6f87a33c2eef03dae4c73f058746a1`
+**Implementation evidence reviewed against:** `79fe81dd2b4f2b4eaacc04dd0ddb2b13896e8ff9`
 
 - [`CashRemunerationTotalBalance.vue`](../../../app/src/components/sections/CashRemunerationView/CashRemunerationTotalBalance.vue)
 - [`DeleteClaimConfirmation.vue`](../../../app/src/components/sections/CashRemunerationView/DeleteClaimConfirmation.vue)
@@ -1168,6 +1218,7 @@ notice, not to wage or claim persistence. No payroll posting or signature rule c
 - [Claim submission flow](../../../app/src/components/sections/CashRemunerationView/SubmitClaims.vue)
 - [Claim editing flow](../../../app/src/components/sections/CashRemunerationView/EditClaims.vue)
 - [Claim history daily breakdown](../../../app/src/components/sections/ClaimHistoryView/ClaimHistoryDailyBreakdown.vue)
+- [Claim memo in the daily breakdown](../../../app/src/components/sections/ClaimHistoryView/ClaimMemoContent.vue)
 - [Claim history claim actions](../../../app/src/components/sections/ClaimHistoryView/ClaimActions.vue)
 - [Claim history member selector](../../../app/src/components/sections/ClaimHistoryView/ClaimHistoryMemberHeader.vue)
 - [Daily claim form rules](../../../app/src/utils/claims/form.ts)

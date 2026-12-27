@@ -49,7 +49,7 @@ const mountComponent = (props = {}) =>
     }
   })
 
-describe('[US-SAFE-004] RemoveOwnerButton', () => {
+describe('[US-ACCOUNTS-SAFE-004] RemoveOwnerButton', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockUseChainId.value = 137
@@ -58,7 +58,7 @@ describe('[US-SAFE-004] RemoveOwnerButton', () => {
     mockUpdateOwnersMutate.mockImplementation(() => undefined)
   })
 
-  it('[AC-US-SAFE-004-02] submits removal of the selected signer', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-004-02] submits removal of the selected signer', async () => {
     const wrapper = mountComponent()
     await wrapper.find('[data-test="remove-owner-button"]').trigger('click')
     await nextTick()
