@@ -287,7 +287,7 @@ movement across the participating stories.
 | `AC-US-VESTING-003-02` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-003-02` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-003-03` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-04` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-VESTING-003-04` | `PS-CONTRACT-UNIT`    | CONTRACT-UNIT    | ✅ Met        |
 | `AC-US-VESTING-003-05` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-003-05` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-003-06` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
@@ -348,7 +348,7 @@ movement across the participating stories.
 | `AC-US-VESTING-004-03` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-004-04` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-004-05` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-06` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-VESTING-004-06` | `PS-CONTRACT-UNIT`    | CONTRACT-UNIT    | ✅ Met        |
 | `AC-US-VESTING-004-07` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-004-08` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-004-08` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
@@ -404,7 +404,7 @@ movement across the participating stories.
 | `AC-US-VESTING-005-05` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-005-06` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-005-06` | `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-005-07` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-VESTING-005-07` | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-VESTING-005-08` | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-VESTING-002, US-VESTING-003, US-VESTING-004
