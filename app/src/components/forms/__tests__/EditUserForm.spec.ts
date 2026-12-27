@@ -113,7 +113,7 @@ describe('EditUserForm', () => {
   })
 
   describe('Form Validation', () => {
-    it('[AC-US-PROFILE-001-04] [UNIT] prevents submission with invalid name length', async () => {
+    it('[AC-US-PROFILE-001-04] prevents submission with invalid name length', async () => {
       const mockMutation = createMockMutation()
       mockMutation.mutateAsync = vi.fn() as typeof mockMutation.mutateAsync
       vi.mocked(useUpdateUserMutation).mockReturnValue(mockMutation as MockMutation)

@@ -195,6 +195,11 @@ describe('User Controller', () => {
       expect(response.body.message).toBe('User not found');
     });
 
+    /**
+     * Covers:
+     * - [AC-US-PROFILE-001-01]
+     * - [AC-US-PROFILE-001-09]
+     */
     it('continues update when old profile deletion throws', async () => {
       const existingUser = {
         ...mockUser,
@@ -214,6 +219,11 @@ describe('User Controller', () => {
         .put(`/${existingUser.address}`)
         .send({ name: 'NewName', imageUrl: newImageUrl });
       expect(response.status).toBe(200);
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ name: 'NewName', imageUrl: newImageUrl }),
+        })
+      );
     });
 
     it.each([

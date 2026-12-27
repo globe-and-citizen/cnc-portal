@@ -47,7 +47,12 @@ describe('ProfileImageUpload.vue', () => {
   })
 
   describe('Validation', () => {
-    it('[AC-US-PROFILE-001-05] rejects non-image files without calling the mutation', async () => {
+    /**
+     * Covers:
+     * - [AC-US-PROFILE-001-05]
+     * - [AC-US-PROFILE-001-06]
+     */
+    it('rejects non-image files without calling the mutation', async () => {
       wrapper = mountComponent()
       await triggerFileSelection(createMockFile('document.pdf', 'application/pdf'))
 
@@ -55,7 +60,12 @@ describe('ProfileImageUpload.vue', () => {
       expect(mockUploadFileState.mutate).not.toHaveBeenCalled()
     })
 
-    it('[AC-US-PROFILE-001-05] rejects files larger than 10MB without calling the mutation', async () => {
+    /**
+     * Covers:
+     * - [AC-US-PROFILE-001-05]
+     * - [AC-US-PROFILE-001-06]
+     */
+    it('rejects files larger than 10MB without calling the mutation', async () => {
       wrapper = mountComponent()
       await triggerFileSelection(createMockFile('large.png', 'image/png', 11 * 1024 * 1024))
 
@@ -90,7 +100,7 @@ describe('ProfileImageUpload.vue', () => {
       expect(emitted?.[emitted.length - 1]).toEqual([expectedUrl])
     })
 
-    it('surfaces the mutation error reactively', async () => {
+    it('[AC-US-PROFILE-001-07] surfaces the mutation error reactively', async () => {
       wrapper = mountComponent()
       mockUploadFileState.error.value = new Error('Upload failed')
       await wrapper.vm.$nextTick()

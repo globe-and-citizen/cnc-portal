@@ -67,7 +67,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('feature settings', () => {
-  it('lists functions that can be created and resets the form when reopened', async () => {
+  it('[AC-US-FLAG-001-02] lists functions that can be created and resets the form when reopened', async () => {
     const wrapper = mount(CreateFeature, { props: { open: true }, global })
     const form = () => wrapper.getComponent(formStubs.UForm)
     const name = { label: 'Submit', value: feature.functionName }
@@ -90,7 +90,7 @@ describe('feature settings', () => {
     expect(wrapper.emitted('update:open')).toContainEqual([false])
   })
 
-  it('only deletes the feature currently under confirmation', async () => {
+  it('[AC-US-FLAG-003-01] only deletes the feature currently under confirmation', async () => {
     const wrapper = mount(DeleteFeature, { props: { open: true, feature: null }, global })
     const confirm = () => wrapper.get('[data-test="confirm-delete-btn"]').trigger('click')
     await confirm()
@@ -104,7 +104,7 @@ describe('feature settings', () => {
     expect(wrapper.emitted('update:open')).toHaveLength(2)
   })
 
-  it('restricts team choices to teams without overrides and submits the selected status', async () => {
+  it('[AC-US-FLAG-002-02] restricts team choices to teams without overrides and submits the selected status', async () => {
     const wrapper = mount(AddTeamOverride, { props: { feature: { ...feature, teamFunctionOverrides: [teamOverride] } }, global })
     await wrapper.get('[data-test="add-override-btn"]').trigger('click')
     const selectors = () => wrapper.findAllComponents(formStubs.USelectMenu)
@@ -129,7 +129,7 @@ describe('feature settings', () => {
     expect(wrapper.find('article').exists()).toBe(false)
   })
 
-  it('shows new global values and ignores an empty selection', async () => {
+  it('[AC-US-FLAG-001-03] shows new global values and ignores an empty selection', async () => {
     const wrapper = mount(GlobalRestriction, { props: { feature }, global })
     const select = wrapper.getComponent(formStubs.USelect)
     await wrapper.setProps({ feature: { ...feature, status: 'beta' } })
@@ -140,7 +140,7 @@ describe('feature settings', () => {
     expect(actions.update).toHaveBeenCalledWith({ functionName: feature.functionName, status: 'disabled' })
   })
 
-  it('removes only the confirmed team override', async () => {
+  it('[AC-US-FLAG-002-04] removes only the confirmed team override', async () => {
     const wrapper = mount(DeleteOverride, { props: { override: teamOverride }, global })
     await wrapper.get('button').trigger('click')
     expect(wrapper.get('article').text()).toContain('Ops')
@@ -161,7 +161,7 @@ describe('feature settings', () => {
     expect(wrapper.find('article').exists()).toBe(false)
   })
 
-  it('binds table rows to the selected team and displays missing team names', async () => {
+  it('[AC-US-FLAG-002-03] binds table rows to the selected team and displays missing team names', async () => {
     const grid = { props: ['data', 'columns'], template: '<div v-for="item in data"><slot name="team-cell" :row="{original: item}"/><slot name="status-cell" :row="{original: item}"/><slot name="actions-cell" :row="{original: item}"/></div>' }
     const wrapper = mount(TeamOverrides, { props: { feature: { ...feature, teamFunctionOverrides: [teamOverride, { ...teamOverride, team: null } as unknown as TeamFunctionOverride] } },
       global: { stubs: { ...global.stubs, UTable: grid, AddTeamOverrideModal: true, DeleteTeamOverrideModal: true } } })
