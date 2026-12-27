@@ -430,6 +430,24 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
       )
     }
 
+    for (const overview of overviewRows) {
+      if (!/^(?:(?:📝|🔎)\s*)?not assessed$/i.test(overview.target)) continue
+      const storyCoverage = coverageRows.filter((row) => row.storyId === overview.id)
+      if (!storyCoverage.some((row) => row.schema === 'composable')) continue
+      const confirmedGaps = new Set(
+        storyCoverage
+          .filter((row) => ['❌ Missing', '⚠️ Insufficient'].includes(row.status))
+          .map((row) => row.id)
+      )
+      for (const id of confirmedGaps) {
+        if (!includesCoverageGap(overview.gaps, id)) {
+          errors.push(
+            `${document.path} must retain the confirmed coverage gap for ${id} while coverage is not assessed.`
+          )
+        }
+      }
+    }
+
     const assessableIds = statusRows
       .filter((row) => {
         if (isReference(row)) return false

@@ -2046,3 +2046,25 @@ test('requires a clickable line anchor on exactly one representative test declar
     )
   )
 })
+
+test('retains confirmed criterion gaps when another composable proof is unassessed', () => {
+  const document = typedFeature({
+    evidence: 'UNIT: None linked; E2E: None linked',
+    status: '❌ Missing',
+    target: '🔎 Not assessed',
+    gaps: 'Not assessed',
+    boundary: '[Absence assessed: the representative scope was reviewed.]'
+  })
+  assert.ok(
+    validateTyped(document, []).some((error) =>
+      error.includes('must retain the confirmed coverage gap')
+    )
+  )
+  const withGap = feature(
+    document.content.replace(
+      '| 🔎 Not assessed | Not assessed |',
+      '| 🔎 Not assessed | `AC-US-EXAMPLE-001-01`, another obligation is unassessed |'
+    )
+  )
+  assert.deepEqual(validateTyped(withGap, []), [])
+})
