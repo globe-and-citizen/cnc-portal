@@ -10,6 +10,7 @@ import {
   countStaticTestDeclarations,
   extractStaticTestTitles,
   parseAcceptanceCoverageRows,
+  validateSingleAssessmentRows,
   parseAcceptanceCriteria,
   parseProofStrategies,
   singleIdCoverageComments,
@@ -2217,4 +2218,73 @@ test('accepts code formatting for reviewed absence without allowing a false stat
       error.includes('cannot assert a confirmed gap')
     )
   )
+})
+
+function singleSummary(current, status) {
+  const original = summaryFeature(current, status)
+  const lines = original.content.split('\n')
+  const rows = lines.filter((line) => line.startsWith(`| \`${summaryAc}\``))
+  assert.equal(rows.length, 2)
+  const combined = `| \`${summaryAc}\` | \`PS-BACKEND-UNIT\` + \`PS-FRONTEND-UNIT-E2E\` | ${current} | ${status} |`
+  return feature(original.content.replace(rows.join('\n'), combined))
+}
+
+test('groups strategies into one criterion row and requires all proofs for Met', () => {
+  const partial = singleSummary('BACKEND-UNIT', '⚠️ Insufficient')
+  assert.deepEqual(validateSummary(partial), [])
+  assert.ok(
+    validateSummary(singleSummary('BACKEND-UNIT', '🔎 Unverified')).some((e) =>
+      e.includes('only some strategies')
+    )
+  )
+  assert.ok(
+    validateSummary(singleSummary('BACKEND-UNIT', '✅ Met')).some((e) =>
+      e.includes('all required reviewed evidence')
+    )
+  )
+  const complete = feature(
+    singleSummary('FRONTEND-UNIT-E2E + BACKEND-UNIT', '✅ Met').content.replace(
+      '🔎 Not assessed | Assertions remain unassessed.',
+      '✅ 1/1 met | —'
+    )
+  )
+  assert.deepEqual(validateSummary(complete), [])
+  assert.deepEqual(validateSummary(singleSummary('Not assessed', '🔎 Unverified')), [])
+})
+
+test('rejects multiple physical rows and duplicated or unknown strategies', () => {
+  assert.equal(validateSingleAssessmentRows(summaryFeature(), applicationRegistry).length, 1)
+  assert.deepEqual(
+    validateSingleAssessmentRows(
+      singleSummary('Not assessed', '🔎 Unverified'),
+      applicationRegistry
+    ),
+    []
+  )
+  const repeated = feature(
+    singleSummary('Not assessed', '🔎 Unverified').content.replace(
+      '`PS-FRONTEND-UNIT-E2E`',
+      '`PS-BACKEND-UNIT`'
+    )
+  )
+  assert.ok(validateSummary(repeated).some((e) => e.includes('repeats a proof strategy')))
+  const unknown = feature(
+    singleSummary('Not assessed', '🔎 Unverified').content.replace(
+      '`PS-FRONTEND-UNIT-E2E`',
+      '`PS-FRONTEND-UNKNOWN`'
+    )
+  )
+  assert.ok(validateSummary(unknown).some((e) => e.includes('unknown composable proof strategy')))
+})
+
+test('requires Insufficient for a partially verified multi-type strategy', () => {
+  const partial = feature(
+    singleSummary('FRONTEND-UNIT', '⚠️ Insufficient').content.replace(
+      '`PS-BACKEND-UNIT` + `PS-FRONTEND-UNIT-E2E`',
+      '`PS-FRONTEND-UNIT-E2E`'
+    )
+  )
+  assert.deepEqual(validateSummary(partial), [])
+  const unverified = feature(partial.content.replace('⚠️ Insufficient', '🔎 Unverified'))
+  assert.ok(validateSummary(unverified).some((error) => error.includes('only some strategies')))
 })

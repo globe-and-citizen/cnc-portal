@@ -160,17 +160,16 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy        | Current Evidence            | Status        |
-| ------------------------ | --------------------- | --------------------------- | ------------- |
-| `AC-US-COMPANIES-001-01` | `PS-FRONTEND-E2E`     | Not assessed                | 🔎 Unverified |
-| `AC-US-COMPANIES-001-02` | `PS-FRONTEND-E2E`     | Not assessed                | 🔎 Unverified |
-| `AC-US-COMPANIES-001-03` | `PS-FRONTEND-E2E`     | FRONTEND-E2E + BACKEND-UNIT | ✅ Met        |
-| `AC-US-COMPANIES-001-03` | `PS-BACKEND-UNIT`     | FRONTEND-E2E + BACKEND-UNIT | ✅ Met        |
-| `AC-US-COMPANIES-001-04` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER            | ✅ Met        |
-| `AC-US-COMPANIES-001-05` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER            | ✅ Met        |
-| `AC-US-COMPANIES-001-06` | `PS-BACKEND-UNIT`     | BACKEND-UNIT                | ✅ Met        |
-| `AC-US-COMPANIES-001-07` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER            | ✅ Met        |
-| `AC-US-COMPANIES-001-08` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER            | ✅ Met        |
+| Acceptance Criterion     | Proof Strategy                        | Current Evidence            | Status        |
+| ------------------------ | ------------------------------------- | --------------------------- | ------------- |
+| `AC-US-COMPANIES-001-01` | `PS-FRONTEND-E2E`                     | Not assessed                | 🔎 Unverified |
+| `AC-US-COMPANIES-001-02` | `PS-FRONTEND-E2E`                     | Not assessed                | 🔎 Unverified |
+| `AC-US-COMPANIES-001-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E + BACKEND-UNIT | ✅ Met        |
+| `AC-US-COMPANIES-001-04` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER            | ✅ Met        |
+| `AC-US-COMPANIES-001-05` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER            | ✅ Met        |
+| `AC-US-COMPANIES-001-06` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT                | ✅ Met        |
+| `AC-US-COMPANIES-001-07` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER            | ✅ Met        |
+| `AC-US-COMPANIES-001-08` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER            | ✅ Met        |
 
 **Dependencies:** Connected user with a portal account
 
@@ -207,18 +206,16 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy        | Current Evidence | Status        |
-| ------------------------ | --------------------- | ---------------- | ------------- |
-| `AC-US-COMPANIES-002-01` | `PS-FRONTEND-E2E`     | FRONTEND-E2E     | ✅ Met        |
-| `AC-US-COMPANIES-002-02` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-002-02` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-002-02` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-002-03` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-002-04` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-002-05` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-002-06` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
-| `AC-US-COMPANIES-002-07` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
-| `AC-US-COMPANIES-002-08` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
+| Acceptance Criterion     | Proof Strategy                                             | Current Evidence | Status        |
+| ------------------------ | ---------------------------------------------------------- | ---------------- | ------------- |
+| `AC-US-COMPANIES-002-01` | `PS-FRONTEND-E2E`                                          | FRONTEND-E2E     | ✅ Met        |
+| `AC-US-COMPANIES-002-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-002-03` | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-002-04` | `PS-FRONTEND-BROWSER`                                      | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-002-05` | `PS-BACKEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-002-06` | `PS-FRONTEND-BROWSER`                                      | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-COMPANIES-002-07` | `PS-FRONTEND-BROWSER`                                      | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-COMPANIES-002-08` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-COMPANIES-001, a connected wallet, and the active network
 
@@ -311,16 +308,14 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy        | Current Evidence | Status        |
-| ------------------------ | --------------------- | ---------------- | ------------- |
-| `AC-US-COMPANIES-004-01` | `PS-FRONTEND-E2E`     | FRONTEND-E2E     | ✅ Met        |
-| `AC-US-COMPANIES-004-01` | `PS-BACKEND-UNIT`     | FRONTEND-E2E     | 🔎 Unverified |
-| `AC-US-COMPANIES-004-02` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-004-03` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-004-04` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
-| `AC-US-COMPANIES-004-04` | `PS-BACKEND-UNIT`     | FRONTEND-BROWSER | 🔎 Unverified |
-| `AC-US-COMPANIES-004-05` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
-| `AC-US-COMPANIES-004-06` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion     | Proof Strategy                            | Current Evidence | Status          |
+| ------------------------ | ----------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-004-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-004-02` | `PS-BACKEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-004-03` | `PS-FRONTEND-BROWSER`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-004-04` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | FRONTEND-BROWSER | ⚠️ Insufficient |
+| `AC-US-COMPANIES-004-05` | `PS-FRONTEND-BROWSER`                     | FRONTEND-BROWSER | ✅ Met          |
+| `AC-US-COMPANIES-004-06` | `PS-BACKEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -359,20 +354,18 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy    | Current Evidence | Status          |
-| ------------------------ | ----------------- | ---------------- | --------------- |
-| `AC-US-COMPANIES-005-01` | `PS-FRONTEND-E2E` | FRONTEND-E2E     | ✅ Met          |
-| `AC-US-COMPANIES-005-02` | `PS-FRONTEND-E2E` | FRONTEND-E2E     | ✅ Met          |
-| `AC-US-COMPANIES-005-02` | `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
-| `AC-US-COMPANIES-005-03` | `PS-FRONTEND-E2E` | FRONTEND-E2E     | ✅ Met          |
-| `AC-US-COMPANIES-005-03` | `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
-| `AC-US-COMPANIES-005-04` | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-005-05` | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-005-06` | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-005-07` | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-005-08` | `PS-BACKEND-UNIT` | BACKEND-UNIT     | ✅ Met          |
-| `AC-US-COMPANIES-005-09` | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-005-10` | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| Acceptance Criterion     | Proof Strategy                        | Current Evidence | Status          |
+| ------------------------ | ------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-005-01` | `PS-FRONTEND-E2E`                     | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-COMPANIES-005-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-005-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-005-04` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-05` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-06` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-07` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-08` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-005-09` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-10` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -411,20 +404,15 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy        | Current Evidence | Status          |
-| ------------------------ | --------------------- | ---------------- | --------------- |
-| `AC-US-COMPANIES-006-01` | `PS-FRONTEND-E2E`     | FRONTEND-E2E     | ✅ Met          |
-| `AC-US-COMPANIES-006-01` | `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
-| `AC-US-COMPANIES-006-02` | `PS-FRONTEND-E2E`     | FRONTEND-E2E     | ✅ Met          |
-| `AC-US-COMPANIES-006-02` | `PS-BACKEND-UNIT`     | FRONTEND-E2E     | 🔎 Unverified   |
-| `AC-US-COMPANIES-006-03` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-006-03` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-006-04` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-006-05` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-006-06` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met          |
-| `AC-US-COMPANIES-006-06` | `PS-BACKEND-UNIT`     | FRONTEND-BROWSER | 🔎 Unverified   |
-| `AC-US-COMPANIES-006-07` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-006-07` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified   |
+| Acceptance Criterion     | Proof Strategy                            | Current Evidence | Status          |
+| ------------------------ | ----------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-006-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-006-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-006-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-006-04` | `PS-FRONTEND-BROWSER`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-006-05` | `PS-BACKEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-006-06` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | FRONTEND-BROWSER | ⚠️ Insufficient |
+| `AC-US-COMPANIES-006-07` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -459,17 +447,14 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy        | Current Evidence | Status        |
-| ------------------------ | --------------------- | ---------------- | ------------- |
-| `AC-US-COMPANIES-007-01` | `PS-FRONTEND-E2E`     | FRONTEND-E2E     | ✅ Met        |
-| `AC-US-COMPANIES-007-01` | `PS-BACKEND-UNIT`     | FRONTEND-E2E     | 🔎 Unverified |
-| `AC-US-COMPANIES-007-02` | `PS-FRONTEND-E2E`     | FRONTEND-E2E     | ✅ Met        |
-| `AC-US-COMPANIES-007-02` | `PS-BACKEND-UNIT`     | FRONTEND-E2E     | 🔎 Unverified |
-| `AC-US-COMPANIES-007-03` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-007-04` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
-| `AC-US-COMPANIES-007-04` | `PS-BACKEND-UNIT`     | FRONTEND-BROWSER | 🔎 Unverified |
-| `AC-US-COMPANIES-007-05` | `PS-BACKEND-UNIT`     | BACKEND-UNIT     | ✅ Met        |
-| `AC-US-COMPANIES-007-06` | `PS-BACKEND-UNIT`     | BACKEND-UNIT     | ✅ Met        |
+| Acceptance Criterion     | Proof Strategy                            | Current Evidence | Status          |
+| ------------------------ | ----------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-007-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-007-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-007-03` | `PS-FRONTEND-BROWSER`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-007-04` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | FRONTEND-BROWSER | ⚠️ Insufficient |
+| `AC-US-COMPANIES-007-05` | `PS-BACKEND-UNIT`                         | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-007-06` | `PS-BACKEND-UNIT`                         | BACKEND-UNIT     | ✅ Met          |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -505,16 +490,14 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy        | Current Evidence | Status        |
-| ------------------------ | --------------------- | ---------------- | ------------- |
-| `AC-US-COMPANIES-008-01` | `PS-FRONTEND-E2E`     | FRONTEND-E2E     | ✅ Met        |
-| `AC-US-COMPANIES-008-01` | `PS-BACKEND-UNIT`     | FRONTEND-E2E     | 🔎 Unverified |
-| `AC-US-COMPANIES-008-02` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-008-03` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-008-04` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-008-04` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-008-05` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-COMPANIES-008-06` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
+| Acceptance Criterion     | Proof Strategy                        | Current Evidence | Status          |
+| ------------------------ | ------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-008-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-008-02` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-008-03` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-008-04` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-008-05` | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-008-06` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER | ✅ Met          |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -551,16 +534,15 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy     | Current Evidence | Status          |
-| ------------------------ | ------------------ | ---------------- | --------------- |
-| `AC-US-COMPANIES-009-01` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-009-01` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-009-02` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-009-03` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met          |
-| `AC-US-COMPANIES-009-04` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-009-05` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified   |
-| `AC-US-COMPANIES-009-06` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met          |
-| `AC-US-COMPANIES-009-07` | `PS-FRONTEND-UNIT` | None verified    | ⚠️ Insufficient |
+| Acceptance Criterion     | Proof Strategy                         | Current Evidence | Status          |
+| ------------------------ | -------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-009-01` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-009-02` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-009-03` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-009-04` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-009-05` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-009-06` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-009-07` | `PS-FRONTEND-UNIT`                     | None verified    | ⚠️ Insufficient |
 
 **Dependencies:** US-COMPANIES-003, US-COMPANIES-007
 

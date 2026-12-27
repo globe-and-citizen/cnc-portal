@@ -333,15 +333,16 @@ export function parseAcceptanceCoverageRows(document, proofStrategyDocument = nu
     }
 
     const responsibilityBased = cells.length === 6
+    const strategyIds = cells.length === 4 ? cells[1].replaceAll('`', '').split(' + ') : []
     const strategyId =
-      cells.length === 4 && /^PS-[A-Z0-9-]+$/.test(cells[1].replaceAll('`', ''))
-        ? cells[1].replaceAll('`', '')
+      strategyIds.length && strategyIds.every((id) => /^PS-[A-Z0-9-]+$/.test(id))
+        ? strategyIds[0]
         : null
 
     if (
       strategyId &&
-      !legacyIds.has(strategyId) &&
-      (composableIds.has(strategyId) ||
+      !strategyIds.some((id) => legacyIds.has(id)) &&
+      (strategyIds.every((id) => composableIds.has(id)) ||
         /^(?:[A-Z0-9]+-[A-Z0-9]+|Not assessed|None identified|None verified)/.test(
           normalizeReviewedEvidence(cells[2])
         ))
@@ -354,6 +355,7 @@ export function parseAcceptanceCoverageRows(document, proofStrategyDocument = nu
         schema: 'composable',
         header: coverageHeader,
         strategyId,
+        strategyIds,
         current: cells[2],
         status: cells[3]
       })
@@ -380,6 +382,19 @@ export function parseAcceptanceCoverageRows(document, proofStrategyDocument = nu
     row.duplicateBoundary = details.length > 1
   }
   return rows
+}
+
+export function validateSingleAssessmentRows(document, proofStrategyDocument) {
+  const seen = new Set()
+  const errors = []
+  for (const row of parseAcceptanceCoverageRows(document, proofStrategyDocument)) {
+    if (row.schema === 'malformed') continue
+    if (seen.has(row.id)) {
+      errors.push(`${document.path}:${row.line} must have only one assessment row for ${row.id}.`)
+    }
+    seen.add(row.id)
+  }
+  return errors
 }
 
 function tableRowsUnderHeading(document, heading) {
@@ -577,7 +592,14 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
       if (!storyCoverage.some((row) => row.schema === 'composable')) continue
       const confirmedGaps = new Set(
         storyCoverage
-          .filter((row) => ['❌ Missing', '⚠️ Insufficient'].includes(row.status))
+          .filter(
+            (row) =>
+              row.status === '❌ Missing' ||
+              (row.status === '⚠️ Insufficient' &&
+                ['None verified', 'None identified'].includes(
+                  normalizeReviewedEvidence(row.current)
+                ))
+          )
           .map((row) => row.id)
       )
       for (const id of confirmedGaps) {
@@ -588,7 +610,12 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
         }
       }
       const declaredGaps = declaredCoverageGapIds(overview.gaps, storyCoverage.length)
-      if (!declaredGaps || declaredGaps.some((id) => !confirmedGaps.has(id))) {
+      const possibleGaps = new Set(
+        storyCoverage
+          .filter((row) => ['❌ Missing', '⚠️ Insufficient'].includes(row.status))
+          .map((row) => row.id)
+      )
+      if (!declaredGaps || declaredGaps.some((id) => !possibleGaps.has(id))) {
         errors.push(
           `${document.path} must not report unconfirmed coverage gaps for ${overview.id}.`
         )
@@ -1445,7 +1472,7 @@ function validateReviewedEvidence(row, usableReferences, proofStrategyDocument, 
 
 function validateComposableCoverageRow(
   row,
-  strategy,
+  strategies,
   usableReferences,
   proofStrategyDocument,
   errors
@@ -1455,8 +1482,8 @@ function validateComposableCoverageRow(
   if (!row.header || row.header.join('|') !== expectedHeader.join('|')) {
     errors.push(`${location} must use the four shared proof assessment columns in order.`)
   }
-  if (!strategy) {
-    errors.push(`${location} references unknown composable proof strategy ${row.strategyId}.`)
+  if (strategies.some((strategy) => !strategy)) {
+    errors.push(`${location} references an unknown composable proof strategy for ${row.id}.`)
     return
   }
   if (
@@ -1472,17 +1499,23 @@ function validateComposableCoverageRow(
   }
   const declared = validateReviewedEvidence(row, usableReferences, proofStrategyDocument, errors)
   if (!declared) return
-  const satisfies = strategy.types.every((type) =>
-    declared.get(strategy.application.toUpperCase())?.has(type)
-  )
-  if (row.status === '✅ Met' && !satisfies) {
+  const satisfied = strategies.filter((strategy) =>
+    strategy.types.every((type) => declared.get(strategy.application.toUpperCase())?.has(type))
+  ).length
+  if (row.status === '✅ Met' && satisfied !== strategies.length) {
+    errors.push(`${location} cannot mark ${row.id} met without all required reviewed evidence.`)
+  }
+  if (satisfied === strategies.length && !['✅ Met', '📝 Pending'].includes(row.status)) {
     errors.push(
-      `${location} cannot mark ${strategy.id} met without all required reviewed evidence.`
+      `${location} must mark ${row.id} Met when every required type is reviewed, unless the decision is Pending.`
     )
   }
-  if (satisfies && !['✅ Met', '📝 Pending'].includes(row.status)) {
+  const hasRequiredEvidence = strategies.some((strategy) =>
+    strategy.types.some((type) => declared.get(strategy.application.toUpperCase())?.has(type))
+  )
+  if (hasRequiredEvidence && satisfied < strategies.length && row.status !== '⚠️ Insufficient') {
     errors.push(
-      `${location} must mark ${strategy.id} Met when every required type is reviewed, unless the decision is Pending.`
+      `${location} must mark ${row.id} Insufficient when only some strategies are verified.`
     )
   }
 }
@@ -1584,9 +1617,12 @@ function validateAcceptanceCoverageRows({
         } else reviewedById.set(row.id, current)
       }
       if (row.schema === 'composable') {
+        const ids = row.strategyIds ?? [row.strategyId]
+        if (new Set(ids).size !== ids.length)
+          errors.push(`${location} repeats a proof strategy for ${row.id}.`)
         validateComposableCoverageRow(
           row,
-          composableStrategies.get(row.strategyId),
+          ids.map((id) => composableStrategies.get(id)),
           usableReferences,
           proofStrategyDocument,
           errors

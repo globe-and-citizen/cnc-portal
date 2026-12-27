@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import {
   isBackendE2eSuitePath,
   isContractE2eSuitePath,
+  validateSingleAssessmentRows,
   validateAcceptanceCriteriaTraceability
 } from './lib/acceptance-criteria-traceability.mjs'
 
@@ -42,12 +43,19 @@ const testPaths = paths.filter(
       isBackendE2eSuitePath(path) ||
       isContractE2eSuitePath(path))
 )
+const featureDocuments = readDocuments(featurePaths)
+const proofStrategyDocument = readDocuments(['docs/testing/proof-strategies.md'])[0]
 const result = validateAcceptanceCriteriaTraceability({
-  featureDocuments: readDocuments(featurePaths),
-  proofStrategyDocument: readDocuments(['docs/testing/proof-strategies.md'])[0],
+  featureDocuments,
+  proofStrategyDocument,
   testDocuments: readDocuments(testPaths),
   enforceFeatureCoverage: true
 })
+result.errors.push(
+  ...featureDocuments.flatMap((document) =>
+    validateSingleAssessmentRows(document, proofStrategyDocument)
+  )
+)
 
 if (result.errors.length > 0) {
   console.error('Acceptance-criterion traceability failed:')

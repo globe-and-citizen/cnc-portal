@@ -231,23 +231,21 @@ token\
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy        | Current Evidence | Status        |
-| ---------------------- | --------------------- | ---------------- | ------------- |
-| `AC-US-PAYGATE-003-01` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-02` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-02` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-03` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-04` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-05` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-06` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-07` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-08` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-08` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-09` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-10` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-11` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-12` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-003-13` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion   | Proof Strategy                         | Current Evidence | Status        |
+| ---------------------- | -------------------------------------- | ---------------- | ------------- |
+| `AC-US-PAYGATE-003-01` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-03` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-04` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-05` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-06` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-07` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-08` | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-09` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-10` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-11` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-12` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-13` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-PAYGATE-002, a connected wallet, and a sufficient token balance
 
@@ -288,16 +286,15 @@ token\
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy     | Current Evidence | Status        |
-| ---------------------- | ------------------ | ---------------- | ------------- |
-| `AC-US-PAYGATE-004-01` | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-004-02` | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-004-03` | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-004-04` | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-004-04` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-004-05` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-004-06` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYGATE-004-07` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion   | Proof Strategy                         | Current Evidence | Status        |
+| ---------------------- | -------------------------------------- | ---------------- | ------------- |
+| `AC-US-PAYGATE-004-01` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-004-02` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-004-03` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-004-04` | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-004-05` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-004-06` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-004-07` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-PAYGATE-003
 

@@ -612,26 +612,21 @@ first change and for the current router when no change event exists.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
-| -------------------- | ------------------ | ---------------- | ------------- |
-| `AC-US-ACCT-006-01`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-01`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-02`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-02`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-03`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-03`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-04`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-05`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-05`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-06`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-07`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-08`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-09`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-09`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-10`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-11`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-12`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-13`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status        |
+| -------------------- | ------------------------------------- | ---------------- | ------------- |
+| `AC-US-ACCT-006-01`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-02`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-03`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-04`  | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-05`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-06`  | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-07`  | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-08`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-09`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-10`  | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-11`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-12`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-006-13`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-ACCT-002 and the journal account-assignment API
 
@@ -688,42 +683,25 @@ first change and for the current router when no change event exists.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy    | Current Evidence | Status     |
-| -------------------- | ----------------- | ---------------- | ---------- |
-| `AC-US-ACCT-007-01`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-01`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-02`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-02`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-03`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-03`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-04`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-04`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-05`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-05`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-06`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-06`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-07`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-07`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-08`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-08`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-09`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-09`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-10`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-10`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-11`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-11`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-12`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-12`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-13`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-13`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-14`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-14`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-15`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-15`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-16`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-16`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-17`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-007-17`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status     |
+| -------------------- | ------------------------------------- | ---------------- | ---------- |
+| `AC-US-ACCT-007-01`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-02`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-03`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-04`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-05`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-06`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-07`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-10`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-11`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-12`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-13`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-14`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-15`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-16`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-17`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
 
 **Dependencies:** US-ACCT-008 for the shared source of accounting data.
 
@@ -863,28 +841,18 @@ across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy    | Current Evidence | Status     |
-| -------------------- | ----------------- | ---------------- | ---------- |
-| `AC-US-ACCT-008-01`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-01`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-02`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-02`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-03`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-03`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-04`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-04`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-05`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-05`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-06`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-06`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-07`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-07`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-08`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-08`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-09`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-09`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-10`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-008-10`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status     |
+| -------------------- | ------------------------------------- | ---------------- | ---------- |
+| `AC-US-ACCT-008-01`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-02`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-03`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-04`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-05`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-06`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-07`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-10`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
 
 **Dependencies:** Company identity, deployment history, chain evidence, and accounting rules.
 
@@ -926,26 +894,17 @@ across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy    | Current Evidence | Status     |
-| -------------------- | ----------------- | ---------------- | ---------- |
-| `AC-US-ACCT-009-01`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-01`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-02`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-02`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-03`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-03`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-04`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-04`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-05`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-05`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-06`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-06`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-07`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-07`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-08`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-08`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-09`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-009-09`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status     |
+| -------------------- | ------------------------------------- | ---------------- | ---------- |
+| `AC-US-ACCT-009-01`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-02`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-03`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-04`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-05`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-06`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-07`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
 
 **Dependencies:** US-ACCT-007 and US-ACCT-008.
 
@@ -1002,46 +961,27 @@ across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy    | Current Evidence | Status     |
-| -------------------- | ----------------- | ---------------- | ---------- |
-| `AC-US-ACCT-010-01`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-01`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-02`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-02`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-03`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-03`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-04`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-04`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-05`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-05`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-06`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-06`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-07`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-07`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-08`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-08`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-09`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-09`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-10`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-10`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-11`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-11`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-12`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-12`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-13`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-13`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-14`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-14`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-15`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-15`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-16`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-16`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-17`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-17`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-18`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-18`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-19`  | `PS-BACKEND-UNIT` | Not assessed     | 📝 Pending |
-| `AC-US-ACCT-010-19`  | `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status     |
+| -------------------- | ------------------------------------- | ---------------- | ---------- |
+| `AC-US-ACCT-010-01`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-02`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-03`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-04`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-05`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-06`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-07`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-10`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-11`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-12`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-13`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-14`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-15`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-16`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-17`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-18`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-19`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
 
 **Dependencies:** US-ACCT-007, US-ACCT-008, and UC-TREASURY-002.
 
@@ -1103,20 +1043,18 @@ participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
-| -------------------- | ------------------ | ---------------- | ------------- |
-| `AC-US-ACCT-011-01`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-01`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-02`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-03`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-04`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-05`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-06`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-07`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-08`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-08`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-09`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-10`  | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                         | Current Evidence | Status        |
+| -------------------- | -------------------------------------- | ---------------- | ------------- |
+| `AC-US-ACCT-011-01`  | `PS-FRONTEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-02`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-03`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-04`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-05`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-06`  | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-07`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-09`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-10`  | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 Representative tests: [memo API](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts),
 [journal and export projection](../../../app/src/utils/accounting/__tests__/transactionMemo.spec.ts),
