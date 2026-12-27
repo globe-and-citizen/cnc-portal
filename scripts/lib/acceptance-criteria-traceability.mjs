@@ -323,6 +323,21 @@ function includesCoverageGap(text, id) {
   })
 }
 
+function declaredCoverageGapIds(text, limit) {
+  const ids = []
+  const range = /^`?(AC-US-[A-Z0-9-]+)-(\d{2,})`?(?:–`?(AC-US-[A-Z0-9-]+)-(\d{2,})`?)?$/
+  for (const part of text.split(',')) {
+    const match = part.trim().match(range)
+    if (!match) continue
+    const start = Number(match[2])
+    const end = match[4] ? Number(match[4]) : start
+    if ((match[3] && match[3] !== match[1]) || end < start || end - start > limit) return null
+    for (let number = start; number <= end; number++)
+      ids.push(`${match[1]}-${String(number).padStart(2, '0')}`)
+  }
+  return ids
+}
+
 export function validateFeatureCoverageStructure(featureDocuments, proofStrategyDocument = null) {
   const errors = []
 
@@ -445,6 +460,12 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
             `${document.path} must retain the confirmed coverage gap for ${id} while coverage is not assessed.`
           )
         }
+      }
+      const declaredGaps = declaredCoverageGapIds(overview.gaps, storyCoverage.length)
+      if (!declaredGaps || declaredGaps.some((id) => !confirmedGaps.has(id))) {
+        errors.push(
+          `${document.path} must not report unconfirmed coverage gaps for ${overview.id}.`
+        )
       }
     }
 
@@ -958,6 +979,8 @@ function representativeCases(document) {
   const source = ts.createSourceFile(document.path, document.content, ts.ScriptTarget.Latest, true)
   const cases = []
   function describeCall(expression) {
+    if (ts.isIdentifier(expression)) return expression.text === 'describe'
+    if (ts.isCallExpression(expression)) return describeCall(expression.expression)
     if (!ts.isPropertyAccessExpression(expression)) return false
     if (expression.name.text === 'describe')
       return ts.isIdentifier(expression.expression) && expression.expression.text === 'test'
@@ -966,7 +989,8 @@ function representativeCases(document) {
   function skipped(expression) {
     if (ts.isPropertyAccessExpression(expression)) {
       return (
-        ['skip', 'todo', 'fixme'].includes(expression.name.text) || skipped(expression.expression)
+        ['skip', 'skipIf', 'runIf', 'todo', 'fixme'].includes(expression.name.text) ||
+        skipped(expression.expression)
       )
     }
     if (ts.isCallExpression(expression)) return skipped(expression.expression)
@@ -1064,7 +1088,7 @@ function resolveExaminedTestReference(reference, row, testDocuments) {
   }
 }
 
-function validateComposableCoverageRow(row, strategy, testDocuments, errors) {
+function validateComposableCoverageRow(row, strategy, testDocuments, referenceTypes, errors) {
   const location = `${row.documentPath}:${row.line}`
   const expectedHeader = [
     'Acceptance Criterion',
@@ -1166,6 +1190,16 @@ function validateComposableCoverageRow(row, strategy, testDocuments, errors) {
     }
     for (const ref of entry.references) {
       const resolved = resolveExaminedTestReference(ref.reference, row, testDocuments)
+      if (resolved) {
+        const key = `${row.id}|${resolved.id}`
+        const previousType = referenceTypes.get(key)
+        if (previousType && previousType !== type) {
+          errors.push(`${location} cannot count the same test as different types for ${row.id}.`)
+        } else {
+          referenceTypes.set(key, type)
+        }
+      }
+      const titleTypes = resolved?.title.match(/\[(?:UNIT|INTEGRATION|E2E)\]/g) ?? []
       if (!resolved) {
         errors.push(
           `${location} cannot resolve an examined representative test for ${type} and ${row.id}.`
@@ -1174,6 +1208,10 @@ function validateComposableCoverageRow(row, strategy, testDocuments, errors) {
         errors.push(
           `${location} cannot yet verify test type ${type}; keep the assessment unverified.`
         )
+      } else if (titleTypes.length > 1) {
+        errors.push(`${location} has contradictory test-type classifications for ${row.id}.`)
+      } else if (type === 'E2E' && titleTypes.length === 1 && titleTypes[0] !== '[E2E]') {
+        errors.push(`${location} has a conflicting E2E classification for ${row.id}.`)
       } else if (['UNIT', 'INTEGRATION'].includes(type) && !resolved.title.includes(`[${type}]`)) {
         errors.push(`${location} needs an explicit ${type} classification for ${row.id}.`)
       } else if (
@@ -1251,6 +1289,7 @@ function validateAcceptanceCoverageRows({
     }
     const coveredStories = new Set(rows.map((row) => row.storyId))
     const rowsById = new Map()
+    const referenceTypes = new Map()
 
     for (const row of rows) {
       const location = `${row.documentPath}:${row.line}`
@@ -1282,6 +1321,7 @@ function validateAcceptanceCoverageRows({
           row,
           composableStrategies.get(row.strategyId),
           testDocuments,
+          referenceTypes,
           errors
         )
         continue

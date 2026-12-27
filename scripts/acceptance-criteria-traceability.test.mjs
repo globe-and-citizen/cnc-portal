@@ -2087,4 +2087,65 @@ test('retains confirmed criterion gaps when another composable proof is unassess
     )
   )
   assert.deepEqual(validateTyped(withGap, []), [])
+  const explanationWithUnknownId = feature(
+    withGap.content.replace(
+      '`AC-US-EXAMPLE-001-01`, another obligation is unassessed',
+      '`AC-US-EXAMPLE-001-01`, review assertions for AC-US-EXAMPLE-001-99.'
+    )
+  )
+  assert.deepEqual(validateTyped(explanationWithUnknownId, []), [])
+  const falseGap = feature(
+    withGap.content.replace(
+      '`AC-US-EXAMPLE-001-01`, another obligation is unassessed',
+      '`AC-US-EXAMPLE-001-01`, `AC-US-EXAMPLE-001-99`, another obligation is unassessed'
+    )
+  )
+  assert.ok(
+    validateTyped(falseGap, []).some((error) => error.includes('unconfirmed coverage gaps'))
+  )
+})
+
+test('does not accept a test inside a skipped, conditional or nested Vitest suite as Met', () => {
+  const cases = [
+    `describe.skip('suite', () => { it(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }) })`,
+    `describe.skipIf(true)('suite', () => { it(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }) })`,
+    `describe.runIf(false)('suite', () => { it(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }) })`,
+    `describe('outer', () => { describe.skip('inner', () => { it(${JSON.stringify(unitTitle)}, () => { expect(true).toBe(true) }) }) })`
+  ]
+  for (const content of cases) {
+    const unit = testDocument(content, 'backend/src/example/example.test.ts')
+    assert.ok(
+      validateTyped(typedFeature(), [unit, typedTests[1]]).some((error) =>
+        error.includes('cannot resolve an examined representative test')
+      )
+    )
+  }
+})
+
+test('rejects one test claimed as different types across strategies for the same criterion', () => {
+  const registry = feature(
+    `${combinedRegistry.content}\n| \`PS-BACKEND-UNIT\` | Backend | UNIT | Backend unit. |\n| \`PS-BACKEND-INTEGRATION\` | Backend | INTEGRATION | Backend integration. |`,
+    combinedRegistry.path
+  )
+  const title = '[AC-US-EXAMPLE-001-01] [UNIT] [INTEGRATION] verifies the result'
+  const sharedTest = testDocument(
+    `test(${JSON.stringify(title)}, () => { expect(true).toBe(true) })`,
+    'backend/src/example/example.test.ts'
+  )
+  const reference = '[test](../../../backend/src/example/example.test.ts#L1) (examined)'
+  const document = typedFeature()
+  const oldRow = document.content
+    .split('\n')
+    .find((line) => line.startsWith('| `AC-US-EXAMPLE-001-01`'))
+  const rows = [
+    `| \`AC-US-EXAMPLE-001-01\` | \`PS-BACKEND-UNIT\` | The unit rule. | UNIT: ${reference} | ✅ Met |`,
+    `| \`AC-US-EXAMPLE-001-01\` | \`PS-BACKEND-INTEGRATION\` | The integration boundary. | INTEGRATION: ${reference} | ✅ Met |`
+  ]
+  const errors = validateTyped(
+    feature(document.content.replace(oldRow, rows.join('\n'))),
+    [sharedTest],
+    registry
+  )
+  assert.ok(errors.some((error) => error.includes('contradictory test-type classifications')))
+  assert.ok(errors.some((error) => error.includes('same test as different types')))
 })
