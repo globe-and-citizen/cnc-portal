@@ -90,9 +90,9 @@ coverage report, CI, or a test-run record rather than duplicating them in the du
 
 ### Transitional composable assessments
 
-The shared proof-strategy format is being introduced in W3-Frame/agent-skills#32. This repository retains the existing registry and
-four-column AC tables until their obligations are reviewed and migrated. Supporting the new structure does not migrate those assessments or
-change their current statuses, evidence, or coverage ratios.
+The shared proof-strategy format was introduced in W3-Frame/agent-skills#33. This repository retains the existing registry and four-column
+AC tables until their obligations are reviewed and migrated. Supporting the new structure does not migrate those assessments or change their
+current statuses, evidence, or coverage ratios.
 
 The transitional validator recognizes the shared five-column assessment and composable strategies defined in a `## Strategies` section of
 the canonical project registry. It checks one evidence entry for each required type, requires an explicit boundary and rationale, and checks
@@ -112,6 +112,7 @@ The following CNC-specific attestations belong in `Boundary and Rationale` when 
 - `[E2E mock accepted: <boundary and reason>]` records why a simulated boundary is acceptable for an explicitly `✅ Met` E2E obligation.
 - `[Gap assessed: <scope and reason>]` records the reviewed gap supporting `⚠️ Insufficient`.
 - `[Absence assessed: <scope>]` records the search supporting `❌ Missing`. `None linked` alone never establishes that tests are absent.
+- `[Decision pending: <decision>]` names the unresolved product or proof decision for `📝 Pending`.
 
 These markers and `(examined)` are human declarations checked for structure and consistency; they do not establish that the test type,
 assertions, declared boundary, search scope, test execution or product acceptance are correct. The validator does not infer `✅ Met` from a
