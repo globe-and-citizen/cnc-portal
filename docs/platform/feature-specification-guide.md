@@ -6,8 +6,8 @@ packaged with the globally installed `w3-feature-documentation` skill. It owns f
 criteria, status, and human review. Install the shared skills as described in
 [CONTRIBUTION.md](../../CONTRIBUTION.md#feature-documentation-with-coding-agents).
 
-For CNC-specific paths, coverage, proof strategies, traceability, and implementation-evidence attestations, follow
-[CNC Feature Evidence and Traceability](./feature-evidence-and-traceability.md). The agent procedure is
+For CNC-specific paths, terminology, proof-strategy registry, and local tools, follow
+[CNC Feature Documentation Conventions](./feature-evidence-and-traceability.md). The agent procedure is
 [`cnc-feature-documentation`](../../.agents/skills/cnc-feature-documentation/SKILL.md). Repository-wide table and diagram policies belong to
 [Documentation Maintenance](./documentation-maintenance.md).
 
@@ -30,7 +30,8 @@ See the
 
 ### Acceptance-Criterion Traceability
 
-See [CNC acceptance-criterion traceability](./feature-evidence-and-traceability.md#acceptance-criterion-traceability).
+See the shared
+[evidence and traceability guide](https://github.com/W3-Frame/agent-skills/blob/develop/skills/w3-feature-documentation/references/evidence-and-traceability.md).
 
 ### Story Statuses
 

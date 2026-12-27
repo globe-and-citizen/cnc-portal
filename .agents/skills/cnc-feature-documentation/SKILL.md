@@ -7,14 +7,14 @@ description: Apply CNC-specific evidence, traceability and review procedures whe
 
 Use the globally installed `w3-feature-documentation` skill as the primary method. Follow the shared guide through the
 [feature documentation entry point](../../../docs/platform/feature-specification-guide.md), and apply the CNC-specific
-[evidence and traceability contract](../../../docs/platform/feature-evidence-and-traceability.md). If the shared skill or its source
-guidance is unavailable, report the limitation and follow the remaining repository instructions without inventing missing rules.
+[feature documentation conventions](../../../docs/platform/feature-evidence-and-traceability.md). If the shared skill or its source guidance
+is unavailable, report the limitation and follow the remaining repository instructions without inventing missing rules.
 
 1. Apply [Development Relationship Validation](../../../docs/development-guide/relationship-validation.md) to the requested scope, affected
    consumers, implementation evidence, and proof claims. Record the assessment and completion proposals in the issue and PR.
 2. Identify the relevant CNC module and its canonical owners. Inspect current navigation, permissions, actions, implementation, and
    representative tests before asserting current access or implementation. Record unresolved product decisions and unverified behavior.
-3. Use the evidence contract for CNC paths, terminology, story order, proof strategies, representative test markers, coverage reports, and
+3. Use the CNC conventions for paths, terminology, the proof-strategy registry, and local reports. Follow the freshness policy for
    implementation-evidence attestations. For coverage work, establish the responsible layers and material boundary obligations before
    assessing each criterion. Human product validation remains distinct from implementation and automated proof.
 4. Update the owning module, affected catalogue entries, and relevant links. Preserve existing IDs and requirements unless an authorized

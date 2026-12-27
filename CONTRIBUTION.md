@@ -110,7 +110,7 @@ its bundled references; installation by itself does not prove discovery. Update 
 changes. The
 [shared feature guide](https://github.com/W3-Frame/agent-skills/blob/develop/skills/w3-feature-documentation/references/feature-guide.md) is
 also readable without an agent. Apply the [CNC-specific supplement](./.agents/skills/cnc-feature-documentation/SKILL.md) and the
-[CNC evidence and traceability contract](./docs/platform/feature-evidence-and-traceability.md) alongside it.
+[CNC feature documentation conventions](./docs/platform/feature-evidence-and-traceability.md) alongside it.
 
 If an agent cannot load the installed skill, read the shared guide and its bundled resources directly; verify access before relying on them.
 If the shared guidance is unavailable, report the limitation and follow the repository's remaining instructions without inventing missing
