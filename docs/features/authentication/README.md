@@ -146,7 +146,7 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 | `AC-US-AUTH-001-05`  | `PS-BACKEND-UNIT`                         | BACKEND-UNIT         | ✅ Met          |
 | `AC-US-AUTH-001-06`  | `PS-BACKEND-UNIT`                         | BACKEND-UNIT         | ✅ Met          |
 | `AC-US-AUTH-001-07`  | `PS-FRONTEND-E2E`                         | FRONTEND-E2E         | ✅ Met          |
-| `AC-US-AUTH-001-08`  | `PS-FRONTEND-UNIT`                        | Not assessed         | 🔎 Unverified   |
+| `AC-US-AUTH-001-08`  | `PS-FRONTEND-UNIT`                        | FRONTEND-BROWSER     | 🔎 Unverified   |
 | `AC-US-AUTH-001-09`  | `PS-BACKEND-UNIT`                         | BACKEND-UNIT         | ✅ Met          |
 | `AC-US-AUTH-001-10`  | `PS-FRONTEND-BROWSER`                     | FRONTEND-BROWSER     | ✅ Met          |
 | `AC-US-AUTH-001-11`  | `PS-FRONTEND-BROWSER`                     | Not assessed         | 🔎 Unverified   |
@@ -195,17 +195,17 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                          | Current Evidence              | Status        |
-| -------------------- | --------------------------------------- | ----------------------------- | ------------- |
-| `AC-US-AUTH-002-01`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed                  | 🔎 Unverified |
-| `AC-US-AUTH-002-02`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met        |
-| `AC-US-AUTH-002-03`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed                  | 🔎 Unverified |
-| `AC-US-AUTH-002-04`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met        |
-| `AC-US-AUTH-002-05`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met        |
-| `AC-US-AUTH-002-06`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met        |
-| `AC-US-AUTH-002-07`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met        |
-| `AC-US-AUTH-002-08`  | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified |
-| `AC-US-AUTH-002-09`  | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence              | Status          |
+| -------------------- | --------------------------------------- | ----------------------------- | --------------- |
+| `AC-US-AUTH-002-01`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | DASHBOARD-UNIT                | ⚠️ Insufficient |
+| `AC-US-AUTH-002-02`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-AUTH-002-03`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed                  | 🔎 Unverified   |
+| `AC-US-AUTH-002-04`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-AUTH-002-05`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-AUTH-002-06`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-AUTH-002-07`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
+| `AC-US-AUTH-002-08`  | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified   |
+| `AC-US-AUTH-002-09`  | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified   |
 
 The following previous-format assessment remains pending a supported proof-boundary decision.
 
