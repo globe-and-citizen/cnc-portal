@@ -124,19 +124,19 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion    | Proof Strategy                          | Current Evidence | Status        |
-| ----------------------- | --------------------------------------- | ---------------- | ------------- |
-| `AC-US-TEAM-OPS-001-01` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-02` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-03` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-04` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-05` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-06` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-07` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-08` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-09` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-10` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-TEAM-OPS-001-11` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion    | Proof Strategy                          | Current Evidence | Status          |
+| ----------------------- | --------------------------------------- | ---------------- | --------------- |
+| `AC-US-TEAM-OPS-001-01` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT     | ⚠️ Insufficient |
+| `AC-US-TEAM-OPS-001-02` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-03` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-04` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-05` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-06` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-07` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-08` | `PS-BACKEND-UNIT`                       | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-TEAM-OPS-001-09` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-10` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-11` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** Dashboard authentication and administrator roles
 
