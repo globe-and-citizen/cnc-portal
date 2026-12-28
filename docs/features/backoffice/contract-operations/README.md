@@ -175,19 +175,19 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion        | Proof Strategy                          | Current Evidence | Status        |
-| --------------------------- | --------------------------------------- | ---------------- | ------------- |
-| `AC-US-CONTRACT-OPS-002-01` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-02` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-03` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-04` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-05` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-06` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-07` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-08` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-09` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-10` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-002-11` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion        | Proof Strategy                          | Current Evidence              | Status          |
+| --------------------------- | --------------------------------------- | ----------------------------- | --------------- |
+| `AC-US-CONTRACT-OPS-002-01` | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified   |
+| `AC-US-CONTRACT-OPS-002-02` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed                  | 🔎 Unverified   |
+| `AC-US-CONTRACT-OPS-002-03` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
+| `AC-US-CONTRACT-OPS-002-04` | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified   |
+| `AC-US-CONTRACT-OPS-002-05` | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-CONTRACT-OPS-002-06` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | DASHBOARD-UNIT                | ⚠️ Insufficient |
+| `AC-US-CONTRACT-OPS-002-07` | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-CONTRACT-OPS-002-08` | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified   |
+| `AC-US-CONTRACT-OPS-002-09` | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-CONTRACT-OPS-002-10` | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified   |
+| `AC-US-CONTRACT-OPS-002-11` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed                  | 🔎 Unverified   |
 
 **Dependencies:** US-CONTRACT-OPS-001, dashboard authentication, administrator role, company Officer records, and on-chain read access
 
@@ -235,15 +235,15 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 | --------------------------- | --------------------------------------- | ---------------- | ------------- |
 | `AC-US-CONTRACT-OPS-003-01` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-OPS-003-02` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-003-03` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-003-04` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-OPS-003-03` | `PS-BACKEND-UNIT`                       | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-CONTRACT-OPS-003-04` | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT   | ✅ Met        |
 | `AC-US-CONTRACT-OPS-003-05` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-003-06` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-OPS-003-06` | `PS-BACKEND-UNIT`                       | BACKEND-UNIT     | ✅ Met        |
 | `AC-US-CONTRACT-OPS-003-07` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-OPS-003-08` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-OPS-003-09` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-OPS-003-10` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-OPS-003-11` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-OPS-003-11` | `PS-BACKEND-UNIT`                       | BACKEND-UNIT     | ✅ Met        |
 
 **Dependencies:** US-CONTRACT-OPS-002, dashboard authentication, administrator role, and on-chain read access
 
