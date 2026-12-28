@@ -255,20 +255,20 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 ##### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy                             | Current Evidence | Status          |
-| ---------------------------- | ------------------------------------------ | ---------------- | --------------- |
-| `AC-US-ACCOUNTS-BANK-001-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-BANK-001-04` | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | None verified    | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-05` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-06` | `PS-CONTRACT-UNIT`                         | CONTRACT-UNIT    | ✅ Met          |
-| `AC-US-ACCOUNTS-BANK-001-07` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-08` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-09` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-10` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-11` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-001-12` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| Acceptance Criterion         | Proof Strategy                             | Current Evidence             | Status          |
+| ---------------------------- | ------------------------------------------ | ---------------------------- | --------------- |
+| `AC-US-ACCOUNTS-BANK-001-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | FRONTEND-E2E + CONTRACT-UNIT | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | FRONTEND-E2E + CONTRACT-UNIT | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | FRONTEND-E2E                 | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-001-04` | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | None verified                | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-001-05` | `PS-FRONTEND-BROWSER`                      | FRONTEND-UNIT-BROWSER        | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-06` | `PS-CONTRACT-UNIT`                         | CONTRACT-UNIT                | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-07` | `PS-FRONTEND-UNIT`                         | FRONTEND-UNIT                | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-08` | `PS-FRONTEND-BROWSER`                      | FRONTEND-BROWSER             | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-001-09` | `PS-FRONTEND-BROWSER`                      | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-001-10` | `PS-FRONTEND-BROWSER`                      | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-001-11` | `PS-FRONTEND-UNIT`                         | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-001-12` | `PS-FRONTEND-UNIT`                         | FRONTEND-UNIT                | ✅ Met          |
 
 **Accounting:** An external receipt is booked by [`UC-BANK-02`](../accounting/journal-entry-catalogue.md#uc-bank-02--external-cash-receipt).
 A receipt from another known company pocket is an internal transfer instead.
@@ -335,21 +335,21 @@ movement across the participating stories.
 
 ##### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy                          | Current Evidence | Status          |
-| ---------------------------- | --------------------------------------- | ---------------- | --------------- |
-| `AC-US-ACCOUNTS-BANK-002-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | None verified    | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-BANK-002-04` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-05` | `PS-FRONTEND-BROWSER`                   | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-06` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-07` | `PS-CONTRACT-UNIT`                      | CONTRACT-UNIT    | ✅ Met          |
-| `AC-US-ACCOUNTS-BANK-002-08` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-09` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-E2E     | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-BANK-002-10` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-11` | `PS-FRONTEND-BROWSER`                   | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-12` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-13` | `PS-FRONTEND-BROWSER`                   | Not assessed     | 🔎 Unverified   |
+| Acceptance Criterion         | Proof Strategy                          | Current Evidence             | Status          |
+| ---------------------------- | --------------------------------------- | ---------------------------- | --------------- |
+| `AC-US-ACCOUNTS-BANK-002-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | CONTRACT-UNIT                | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-002-04` | `PS-CONTRACT-UNIT`                      | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-05` | `PS-FRONTEND-BROWSER`                   | FRONTEND-UNIT-BROWSER        | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-06` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-07` | `PS-CONTRACT-UNIT`                      | CONTRACT-UNIT                | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-08` | `PS-FRONTEND-UNIT`                      | FRONTEND-UNIT                | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-09` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-E2E + CONTRACT-UNIT | ✅ Met          |
+| `AC-US-ACCOUNTS-BANK-002-10` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-11` | `PS-FRONTEND-BROWSER`                   | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-12` | `PS-CONTRACT-UNIT`                      | FRONTEND-BROWSER             | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-13` | `PS-FRONTEND-BROWSER`                   | Not assessed                 | 🔎 Unverified   |
 
 **Accounting:** The destination determines the rule: company-pocket funding uses
 [`UC-BANK-03`](../accounting/journal-entry-catalogue.md#uc-bank-03--bank-funds-a-company-pocket), an external payment uses
@@ -416,18 +416,18 @@ remain as recorded above.
 
 ##### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy                        | Current Evidence | Status        |
-| ---------------------------- | ------------------------------------- | ---------------- | ------------- |
-| `AC-US-ACCOUNTS-BANK-003-01` | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-02` | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-03` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-04` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-05` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-06` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-07` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-08` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-10` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-BANK-003-09` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion         | Proof Strategy                        | Current Evidence      | Status        |
+| ---------------------------- | ------------------------------------- | --------------------- | ------------- |
+| `AC-US-ACCOUNTS-BANK-003-01` | `PS-FRONTEND-E2E`                     | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-BANK-003-02` | `PS-FRONTEND-E2E`                     | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-BANK-003-03` | `PS-FRONTEND-BROWSER`                 | FRONTEND-UNIT-BROWSER | ✅ Met        |
+| `AC-US-ACCOUNTS-BANK-003-04` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER      | ✅ Met        |
+| `AC-US-ACCOUNTS-BANK-003-05` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT         | ✅ Met        |
+| `AC-US-ACCOUNTS-BANK-003-06` | `PS-FRONTEND-UNIT`                    | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-BANK-003-07` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER      | ✅ Met        |
+| `AC-US-ACCOUNTS-BANK-003-08` | `PS-FRONTEND-BROWSER`                 | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-BANK-003-10` | `PS-FRONTEND-UNIT`                    | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-BANK-003-09` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed          | 🔎 Unverified |
 
 **Dependencies:** Current Bank contract and an available chain event provider
 
@@ -500,16 +500,16 @@ movement across the participating stories.
 
 ##### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy                             | Current Evidence | Status          |
-| ---------------------------- | ------------------------------------------ | ---------------- | --------------- |
-| `AC-US-ACCOUNTS-BANK-004-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-004-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-004-03` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-004-04` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-004-05` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-004-06` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-BANK-004-07` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-004-08` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ⚠️ Insufficient |
+| Acceptance Criterion         | Proof Strategy                             | Current Evidence      | Status          |
+| ---------------------------- | ------------------------------------------ | --------------------- | --------------- |
+| `AC-US-ACCOUNTS-BANK-004-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed          | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-004-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed          | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-004-03` | `PS-FRONTEND-BROWSER`                      | Not assessed          | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-004-04` | `PS-FRONTEND-UNIT`                         | Not assessed          | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-004-05` | `PS-FRONTEND-UNIT`                         | Not assessed          | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-004-06` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT` | FRONTEND-UNIT         | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-BANK-004-07` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT` | Not assessed          | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-004-08` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT` | FRONTEND-UNIT-BROWSER | ✅ Met          |
 
 **Accounting:** Source-account sweeps are [`INTERNAL`](../accounting/journal-entry-catalogue.md#internal--other-company-pocket-transfer).
 The final wallet payment is [`CASH-OUT`](../accounting/journal-entry-catalogue.md#cash-out--external-bank-or-safe-payment) with any matched
@@ -579,25 +579,25 @@ remain as recorded above.
 
 ##### Test Coverage
 
-| Acceptance Criterion        | Proof Strategy                         | Current Evidence | Status        |
-| --------------------------- | -------------------------------------- | ---------------- | ------------- |
-| `AC-US-ACCOUNTS-EXP-001-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-04` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-05` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met        |
-| `AC-US-ACCOUNTS-EXP-001-06` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-07` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-08` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-09` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-10` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-11` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-12` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-13` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-14` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-15` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-16` | `PS-BACKEND-UNIT` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-001-17` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met        |
+| Acceptance Criterion        | Proof Strategy                         | Current Evidence | Status          |
+| --------------------------- | -------------------------------------- | ---------------- | --------------- |
+| `AC-US-ACCOUNTS-EXP-001-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-001-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-001-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-001-04` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-05` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-06` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-07` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-08` | `PS-FRONTEND-BROWSER`                  | FRONTEND-BROWSER | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-09` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-001-10` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-001-11` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-12` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-13` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-14` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-15` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-001-16` | `PS-BACKEND-UNIT` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-001-17` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met          |
 
 **Accounting:** Creating an approval moves no money and creates no journal entry. A later spend owns the accounting operation.
 
@@ -646,24 +646,24 @@ remain as recorded above.
 
 ##### Test Coverage
 
-| Acceptance Criterion        | Proof Strategy                          | Current Evidence | Status        |
-| --------------------------- | --------------------------------------- | ---------------- | ------------- |
-| `AC-US-ACCOUNTS-EXP-002-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-03` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-04` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-05` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-06` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-07` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-08` | `PS-FRONTEND-BROWSER`                   | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-09` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-10` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-11` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-12` | `PS-FRONTEND-UNIT`                      | FRONTEND-UNIT    | ✅ Met        |
-| `AC-US-ACCOUNTS-EXP-002-13` | `PS-CONTRACT-UNIT`                      | None verified    | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-14` | `PS-CONTRACT-UNIT`                      | None verified    | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-15` | `PS-CONTRACT-UNIT`                      | None verified    | 🔎 Unverified |
-| `AC-US-ACCOUNTS-EXP-002-16` | `PS-CONTRACT-UNIT`                      | None verified    | 🔎 Unverified |
+| Acceptance Criterion        | Proof Strategy                          | Current Evidence                 | Status          |
+| --------------------------- | --------------------------------------- | -------------------------------- | --------------- |
+| `AC-US-ACCOUNTS-EXP-002-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-E2E                     | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-002-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed                     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-03` | `PS-CONTRACT-UNIT`                      | CONTRACT-UNIT                    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-04` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed                     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-05` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed                     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-06` | `PS-CONTRACT-UNIT`                      | FRONTEND-BROWSER + CONTRACT-UNIT | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-07` | `PS-CONTRACT-UNIT`                      | Not assessed                     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-08` | `PS-FRONTEND-BROWSER`                   | FRONTEND-BROWSER                 | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-09` | `PS-CONTRACT-UNIT`                      | Not assessed                     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-10` | `PS-CONTRACT-UNIT`                      | CONTRACT-UNIT                    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-11` | `PS-CONTRACT-UNIT`                      | Not assessed                     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-12` | `PS-FRONTEND-UNIT`                      | FRONTEND-UNIT                    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-002-13` | `PS-CONTRACT-UNIT`                      | None verified                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-14` | `PS-CONTRACT-UNIT`                      | None verified                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-15` | `PS-CONTRACT-UNIT`                      | None verified                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-002-16` | `PS-CONTRACT-UNIT`                      | None verified                    | 🔎 Unverified   |
 
 **Accounting:** An external payout is booked by [`UC-EXP-01`](../accounting/journal-entry-catalogue.md#uc-exp-01--approved-expense-payout);
 a transfer to another known company pocket is
@@ -719,17 +719,17 @@ remain as recorded above.
 
 ##### Test Coverage
 
-| Acceptance Criterion        | Proof Strategy                         | Current Evidence | Status          |
-| --------------------------- | -------------------------------------- | ---------------- | --------------- |
-| `AC-US-ACCOUNTS-EXP-003-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | None verified    | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-003-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | CONTRACT-UNIT    | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-EXP-003-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-003-04` | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | CONTRACT-UNIT    | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-EXP-003-05` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-003-06` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met          |
-| `AC-US-ACCOUNTS-EXP-003-07` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-003-08` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-003-09` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| Acceptance Criterion        | Proof Strategy                         | Current Evidence                 | Status        |
+| --------------------------- | -------------------------------------- | -------------------------------- | ------------- |
+| `AC-US-ACCOUNTS-EXP-003-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | None verified                    | 🔎 Unverified |
+| `AC-US-ACCOUNTS-EXP-003-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | FRONTEND-E2E + CONTRACT-UNIT     | ✅ Met        |
+| `AC-US-ACCOUNTS-EXP-003-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | FRONTEND-UNIT-E2E + BACKEND-UNIT | ✅ Met        |
+| `AC-US-ACCOUNTS-EXP-003-04` | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | BACKEND-UNIT + CONTRACT-UNIT     | ✅ Met        |
+| `AC-US-ACCOUNTS-EXP-003-05` | `PS-CONTRACT-UNIT`                     | FRONTEND-E2E                     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-EXP-003-06` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT                    | ✅ Met        |
+| `AC-US-ACCOUNTS-EXP-003-07` | `PS-FRONTEND-BROWSER`                  | Not assessed                     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-EXP-003-08` | `PS-FRONTEND-BROWSER`                  | FRONTEND-BROWSER                 | ✅ Met        |
+| `AC-US-ACCOUNTS-EXP-003-09` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT                    | ✅ Met        |
 
 Owner activation and deactivation are transactions on the approval's signing Expense Account. The API creates signed approvals and reads
 back their state; it does not accept a direct status update. The retired `PATCH /expense/:id` endpoint returns HTTP 404 for authenticated
@@ -790,22 +790,22 @@ time, so a stale stored terminal status does not override current readback.
 
 ##### Test Coverage
 
-| Acceptance Criterion        | Proof Strategy                                             | Current Evidence | Status          |
-| --------------------------- | ---------------------------------------------------------- | ---------------- | --------------- |
-| `AC-US-ACCOUNTS-EXP-004-01` | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-02` | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-03` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT`                 | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-04` | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-05` | `PS-FRONTEND-BROWSER`                                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-06` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT`                  | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-07` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-08` | `PS-FRONTEND-BROWSER`                                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-09` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-10` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-11` | `PS-FRONTEND-UNIT`                                         | None verified    | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-EXP-004-12` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-13` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-004-14` | `PS-BACKEND-UNIT` + `PS-FRONTEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified   |
+| Acceptance Criterion        | Proof Strategy                                             | Current Evidence                | Status          |
+| --------------------------- | ---------------------------------------------------------- | ------------------------------- | --------------- |
+| `AC-US-ACCOUNTS-EXP-004-01` | `PS-FRONTEND-E2E`                                          | Not assessed                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-004-02` | `PS-FRONTEND-E2E`                                          | FRONTEND-E2E                    | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-004-03` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT`                 | Not assessed                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-004-04` | `PS-FRONTEND-E2E`                                          | Not assessed                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-004-05` | `PS-FRONTEND-BROWSER`                                      | FRONTEND-BROWSER                | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-004-06` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT`                  | FRONTEND-BROWSER + BACKEND-UNIT | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-004-07` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                   | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-004-08` | `PS-FRONTEND-BROWSER`                                      | Not assessed                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-004-09` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                   | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-004-10` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                   | ✅ Met          |
+| `AC-US-ACCOUNTS-EXP-004-11` | `PS-FRONTEND-UNIT`                                         | None verified                   | ⚠️ Insufficient |
+| `AC-US-ACCOUNTS-EXP-004-12` | `PS-FRONTEND-UNIT`                                         | Not assessed                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-004-13` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E`                      | Not assessed                    | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-004-14` | `PS-BACKEND-UNIT` + `PS-FRONTEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed                    | 🔎 Unverified   |
 
 **Dependencies:** Current and registered earlier Expense Account contracts on the supported network, and available API and chain providers
 
