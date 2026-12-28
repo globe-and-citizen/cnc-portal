@@ -206,26 +206,26 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                                             | Current Evidence | Status        |
-| -------------------- | ---------------------------------------------------------- | ---------------- | ------------- |
-| `AC-US-CC-002-01`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-02`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-03`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-04`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-05`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-06`    | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-07`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-08`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-09`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-10`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-11`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-12`    | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-16`    | `PS-BACKEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-17`    | `PS-BACKEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-18`    | `PS-BACKEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-13`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-14`    | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-002-15`    | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT`                  | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                                             | Current Evidence | Status          |
+| -------------------- | ---------------------------------------------------------- | ---------------- | --------------- |
+| `AC-US-CC-002-01`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-02`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-03`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-04`    | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-CC-002-05`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-06`    | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-CC-002-07`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-08`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-CC-002-09`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-10`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-11`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-12`    | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-16`    | `PS-BACKEND-UNIT`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-17`    | `PS-BACKEND-UNIT`                                          | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-CC-002-18`    | `PS-BACKEND-UNIT`                                          | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-CC-002-13`    | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-14`    | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT`                 | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-002-15`    | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT`                  | Not assessed     | 🔎 Unverified   |
 
 **Accounting:** Publishing terms moves no company funds and creates no journal entry.
 
@@ -268,20 +268,20 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                             | Current Evidence | Status        |
-| -------------------- | ------------------------------------------ | ---------------- | ------------- |
-| `AC-US-CC-003-01`    | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-02`    | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-03`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-04`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-05`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-06`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-07`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-08`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-09`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-10`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-12`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-003-11`    | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                             | Current Evidence | Status          |
+| -------------------- | ------------------------------------------ | ---------------- | --------------- |
+| `AC-US-CC-003-01`    | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-CC-003-02`    | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-03`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-04`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-05`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-06`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-07`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-08`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-09`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-10`    | `PS-FRONTEND-BROWSER`                      | FRONTEND-UNIT    | 🔎 Unverified   |
+| `AC-US-CC-003-12`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-003-11`    | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
 
 **Accounting:** A contribution remains source evidence while the round is open. When the round becomes funded, Accounting books principal
 through [`UC-CREDIT-01`](../accounting/journal-entry-catalogue.md#uc-credit-01--funded-principal) and fixed return through
@@ -386,25 +386,25 @@ the company's books and creates no journal entry.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                             | Current Evidence | Status        |
-| -------------------- | ------------------------------------------ | ---------------- | ------------- |
-| `AC-US-CC-005-01`    | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-02`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-03`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-04`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-05`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-06`    | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-07`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-08`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-09`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-10`    | `PS-FRONTEND-UNIT` + `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-11`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-12`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-13`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-14`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-15`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-16`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CC-005-17`    | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                             | Current Evidence | Status          |
+| -------------------- | ------------------------------------------ | ---------------- | --------------- |
+| `AC-US-CC-005-01`    | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-02`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-03`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-04`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-05`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-06`    | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-07`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-08`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-CC-005-09`    | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-CC-005-10`    | `PS-FRONTEND-UNIT` + `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-11`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-12`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-13`    | `PS-FRONTEND-BROWSER`                      | FRONTEND-UNIT    | 🔎 Unverified   |
+| `AC-US-CC-005-14`    | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-15`    | `PS-CONTRACT-UNIT`                         | FRONTEND-UNIT    | 🔎 Unverified   |
+| `AC-US-CC-005-16`    | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CC-005-17`    | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
 
 **Accounting:** Each repayment settles principal and interest through
 [`UC-CREDIT-03`](../accounting/journal-entry-catalogue.md#uc-credit-03--principal-and-interest-repaid). Lender payments from the same
