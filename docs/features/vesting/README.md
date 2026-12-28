@@ -211,7 +211,7 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 | Acceptance Criterion   | Proof Strategy                                             | Current Evidence | Status        |
 | ---------------------- | ---------------------------------------------------------- | ---------------- | ------------- |
-| `AC-US-VESTING-002-01` | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified |
+| `AC-US-VESTING-002-01` | `PS-FRONTEND-E2E`                                          | FRONTEND-UNIT    | 🔎 Unverified |
 | `AC-US-VESTING-002-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-002-03` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
 | `AC-US-VESTING-002-04` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
