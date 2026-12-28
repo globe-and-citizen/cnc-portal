@@ -169,18 +169,18 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                                              | Current Evidence | Status        |
-| -------------------- | ----------------------------------------------------------- | ---------------- | ------------- |
-| `AC-US-SHER-001-01`  | `PS-FRONTEND-E2E`                                           | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-02`  | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-04`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-05`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-06`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-07`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-08`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-09`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-001-10`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                                              | Current Evidence | Status          |
+| -------------------- | ----------------------------------------------------------- | ---------------- | --------------- |
+| `AC-US-SHER-001-01`  | `PS-FRONTEND-E2E`                                           | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-SHER-001-02`  | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT`                      | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-SHER-001-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-SHER-001-04`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                      | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-SHER-001-05`  | `PS-FRONTEND-UNIT`                                          | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-SHER-001-06`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-001-07`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-001-08`  | `PS-FRONTEND-UNIT`                                          | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-SHER-001-09`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-001-10`  | `PS-FRONTEND-UNIT`                                          | FRONTEND-UNIT    | ✅ Met          |
 
 **Accounting:** The complete router operation is booked once by
 [`UC-SDR-01`](../accounting/journal-entry-catalogue.md#uc-sdr-01--investor-contribution); the matching Safe receipt and Investor mint are
@@ -233,14 +233,14 @@ supporting evidence, not separate entries.
 | `AC-US-SHER-002-01`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-SHER-002-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-SHER-002-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-002-04`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-002-05`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-04`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-05`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-SHER-002-06`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-002-07`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-07`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-SHER-002-08`  | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-002-09`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-002-10`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-002-11`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-09`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-10`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-11`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-SHER-002-12`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-SHER-002-13`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
 
@@ -290,19 +290,19 @@ Bank's distribution trigger is not booked again.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                                             | Current Evidence | Status        |
-| -------------------- | ---------------------------------------------------------- | ---------------- | ------------- |
-| `AC-US-SHER-003-01`  | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-02`  | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-03`  | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-04`  | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-05`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-06`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-07`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-08`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-10`  | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-003-11`  | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                                             | Current Evidence | Status          |
+| -------------------- | ---------------------------------------------------------- | ---------------- | --------------- |
+| `AC-US-SHER-003-01`  | `PS-FRONTEND-E2E`                                          | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-SHER-003-02`  | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-03`  | `PS-FRONTEND-E2E`                                          | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-SHER-003-04`  | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT`                     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-SHER-003-05`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-06`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-07`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-08`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-10`  | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-11`  | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** Current Investor contract and company access
 
