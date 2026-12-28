@@ -150,14 +150,14 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 | Acceptance Criterion    | Proof Strategy                        | Current Evidence | Status        |
 | ----------------------- | ------------------------------------- | ---------------- | ------------- |
 | `AC-US-CONTRACT-001-01` | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-001-02` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-001-02` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-CONTRACT-001-03` | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-001-04` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-001-05` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-001-05` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-CONTRACT-001-06` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-001-07` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-001-08` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-001-09` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-001-07` | `PS-FRONTEND-BROWSER`                 | FRONTEND-UNIT    | 🔎 Unverified |
+| `AC-US-CONTRACT-001-08` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-CONTRACT-001-09` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-CONTRACT-001-10` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-001-11` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-001-12` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified |
@@ -228,8 +228,8 @@ movement across the participating stories.
 | `AC-US-CONTRACT-002-08` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-002-09` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-002-10` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-002-11` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-002-12` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-002-11` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met        |
+| `AC-US-CONTRACT-002-12` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-CONTRACT-001, current contract permissions, and a connected wallet
 
@@ -270,7 +270,7 @@ movement across the participating stories.
 
 | Acceptance Criterion    | Proof Strategy                                             | Current Evidence | Status        |
 | ----------------------- | ---------------------------------------------------------- | ---------------- | ------------- |
-| `AC-US-CONTRACT-003-01` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-003-01` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-CONTRACT-003-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-003-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-003-04` | Decision pending                                           | Not assessed     | 📝 Pending    |
@@ -329,18 +329,18 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion    | Proof Strategy                          | Current Evidence | Status        |
-| ----------------------- | --------------------------------------- | ---------------- | ------------- |
-| `AC-US-CONTRACT-004-01` | `PS-FRONTEND-E2E`                       | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-04` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-02` | `PS-FRONTEND-E2E`                       | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-05` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-06` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-07` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-08` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-03` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-09` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-004-10` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E`   | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion    | Proof Strategy                          | Current Evidence | Status          |
+| ----------------------- | --------------------------------------- | ---------------- | --------------- |
+| `AC-US-CONTRACT-004-01` | `PS-FRONTEND-E2E`                       | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-004-04` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-004-02` | `PS-FRONTEND-E2E`                       | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-004-05` | `PS-FRONTEND-UNIT`                      | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-CONTRACT-004-06` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-CONTRACT-004-07` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-004-08` | `PS-FRONTEND-UNIT`                      | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-CONTRACT-004-03` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-004-09` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-004-10` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E`   | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** Current company and the Officer-generation history read
 
@@ -392,19 +392,19 @@ Historical deployments preserve the same per-domain scenarios and UC selection a
 
 #### Test Coverage
 
-| Acceptance Criterion    | Proof Strategy                                             | Current Evidence | Status        |
-| ----------------------- | ---------------------------------------------------------- | ---------------- | ------------- |
-| `AC-US-CONTRACT-005-01` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-04` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT`                  | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-05` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT    | ✅ Met        |
-| `AC-US-CONTRACT-005-06` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-07` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-08` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-09` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-10` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-11` | `PS-CONTRACT-UNIT`                                         | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion    | Proof Strategy                                             | Current Evidence | Status          |
+| ----------------------- | ---------------------------------------------------------- | ---------------- | --------------- |
+| `AC-US-CONTRACT-005-01` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-005-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-005-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-CONTRACT-005-04` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT`                  | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-005-05` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-CONTRACT-005-06` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-005-07` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-005-08` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-005-09` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-005-10` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-CONTRACT-005-11` | `PS-CONTRACT-UNIT`                                         | CONTRACT-UNIT    | ✅ Met          |
 
 **Dependencies:** US-CONTRACT-001, a current company owner, a connected wallet, and an active Officer generation
 
