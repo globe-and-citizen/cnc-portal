@@ -272,7 +272,7 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 | `AC-US-POLY-ACCOUNTING-003-08` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-POLY-ACCOUNTING-003-09` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-POLY-ACCOUNTING-003-10` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-POLY-ACCOUNTING-003-11` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-11` | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT   | ✅ Met        |
 | `AC-US-POLY-ACCOUNTING-003-12` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-POLY-ACCOUNTING-002
@@ -403,8 +403,9 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 - Summary and Balance Sheet have separate historical date selectors; `AC-US-POLY-ACCOUNTING-003-04` must not be read as one shared date
   setting. A source failure can show an alert while the Positions panel still says no positions were found, so `005-08` does not yet
   distinguish failure from a successful empty portfolio consistently.
-- The dashboard has no dedicated automated tests for the Polymarket accounting route, source-query orchestration, or statement and ledger
-  interactions. Human validation against representative wallets remains required.
+- The dashboard page and table tests exercise selected wallet, source-failure, statement and ledger interactions with simulated sources.
+  Their coverage is not exhaustive, and they do not establish an integrated browser journey or human validation against representative
+  wallets.
 
 ## Implementation Evidence
 
@@ -413,6 +414,8 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 - [Dashboard navigation](../../../../dashboard/app/layouts/default.vue),
   [administrator route guard](../../../../dashboard/app/middleware/auth.global.ts), and
   [Polymarket accounting page](../../../../dashboard/app/pages/accounting.vue)
+- [Accounting page tests](../../../../dashboard/test/accountingPage.spec.ts) and
+  [accounting table tests](../../../../dashboard/test/accountingTables.spec.ts)
 - [Wallet-address state](../../../../dashboard/app/composables/useWalletAddress.ts),
   [accounting orchestration](../../../../dashboard/app/composables/useAccounting.ts), and
   [source queries](../../../../dashboard/app/queries/polymarket.queries.ts)
