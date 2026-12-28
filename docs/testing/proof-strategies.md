@@ -1,62 +1,67 @@
 # Shared Proof Strategies
 
-This is the canonical registry for `PS-*` identifiers in feature acceptance-criterion coverage tables. A strategy names one independently
-assessable proof obligation. Feature READMEs select IDs from this registry; they do not redefine their meaning locally.
+The tables list proof types identified for each application. A type can be selected as a requirement even when a particular acceptance
+criterion has no test yet. Selecting a type does not claim that its tests exist for that criterion, pass, or prove it.
 
-## Application and test-type vocabulary
+## Applications and test types
 
-Applications identify the owner of an obligation: `FRONTEND` is the user-facing application, `BACKEND` the server application, `CONTRACT`
-the on-chain application, and `DASHBOARD` the backoffice application. A layer that merely transports data is not automatically an owner.
+Test type order: `UNIT`, `BROWSER`, `E2E`.
 
-Test types follow the stable order `UNIT`, `INTEGRATION`, `E2E`. `UNIT` tests a focused unit, `INTEGRATION` tests collaborating components
-or a boundary, and `E2E` exercises a journey across its declared boundaries. Multiple types in one strategy are all required. An E2E label
-alone does not establish which dependencies are real or mocked: record the required boundary and rationale for each criterion obligation.
+The `UNIT` type temporarily includes both isolated and local integration tests until the planned project-wide assessment establishes a clear
+separation.
 
-## Strategies
+### FRONTEND
 
-The following composable identifiers are supported by the reviewed profile pilot. Add further combinations when a real criterion requires
-them and its proof obligations have been established.
+| Test type | Meaning                                                                                                                                                                                                        |
+| :-------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UNIT`    | Verify a focused frontend unit, component, or local collaboration between frontend units, using the existing local frontend test suite. Record simulated dependencies and the actual boundary.                 |
+| `BROWSER` | Verify a frontend interaction in a browser at the browser-acceptance boundary, without claiming an integrated full-stack journey. API or chain boundaries may be simulated or local; record which ones matter. |
+| `E2E`     | Verify an integrated business journey through the browser and the real local application boundaries required by the criterion, as defined by CNC's integrated E2E profile.                                     |
 
-| Strategy           | Application | Required Test Types | Meaning                                                                   |
-| ------------------ | ----------- | ------------------- | ------------------------------------------------------------------------- |
-| `PS-FRONTEND-UNIT` | FRONTEND    | UNIT                | A focused frontend test verifies the frontend-owned criterion obligation. |
-| `PS-BACKEND-UNIT`  | BACKEND     | UNIT                | A focused backend test verifies the backend-owned criterion obligation.   |
+### BACKEND
 
-## Proof Strategy Reference
+| Test type | Meaning                                                                                                                 |
+| :-------- | :---------------------------------------------------------------------------------------------------------------------- |
+| `UNIT`    | Verify a backend rule or a local collaboration, including an HTTP API boundary. Record real and simulated dependencies. |
+| `E2E`     | Verify a backend journey directly through the real API and database, without starting the journey in the frontend.      |
 
-The following historical definitions remain authoritative for existing legacy assessments during the transition. Their meanings and existing
-assignments are unchanged; migrate each obligation only after reviewing its evidence and boundary. The guidance in this section applies to
-legacy strategies and tables.
+### CONTRACT
 
-| Strategy                      | Proof Obligation             | Required Evidence | Proof Rationale                                                                                           |
-| ----------------------------- | ---------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------- |
-| `PS-FRONTEND`                 | Frontend rule                | Frontend          | A client-side rule, derivation, or state transition needs a focused frontend assertion.                   |
-| `PS-BACKEND`                  | Backend rule                 | Backend           | An API rule, authorization decision, or persisted outcome needs a backend assertion.                      |
-| `PS-CONTRACT`                 | Contract rule                | Contract          | An on-chain rule or state transition needs a contract assertion.                                          |
-| `PS-DASHBOARD`                | Dashboard rule               | Dashboard         | A backoffice presentation or local interaction needs a dashboard assertion.                               |
-| `PS-BROWSER`                  | Browser behavior             | Mocked browser    | A user interaction or controlled failure branch needs browser evidence with explicit mocked dependencies. |
-| `PS-FRONTEND-INTEGRATED`      | Integrated client journey    | Integrated E2E    | Client behavior must work in the primary integrated browser journey, not only in isolation.               |
-| `PS-API-INTEGRATED`           | Real API boundary            | Integrated E2E    | The browser/API hand-off and resulting user-visible state must work together.                             |
-| `PS-CHAIN-INTEGRATED`         | Real chain boundary          | Integrated E2E    | A browser journey must use the real chain and observe the intended state or transaction outcome.          |
-| `PS-FULL-STACK-INTEGRATED`    | Real API and chain boundary  | Integrated E2E    | Browser, API, and chain must jointly produce the observable outcome.                                      |
-| `PS-DASHBOARD-INTEGRATED`     | Integrated dashboard journey | Integrated E2E    | A dashboard journey must produce the user-visible result through its real required dependencies.          |
-| `PS-DASHBOARD-API-INTEGRATED` | Real dashboard/API boundary  | Integrated E2E    | A dashboard action must cross the real API boundary and show the resulting state.                         |
+| Test type | Meaning                                                                                                                                            |
+| :-------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UNIT`    | Verify a contract rule, state transition or local collaboration between contracts. Record real and simulated dependencies.                         |
+| `E2E`     | Verify a contract journey directly through its actual on-chain operations and required dependencies, without starting the journey in the frontend. |
 
-Several IDs on one acceptance criterion mean **all** listed obligations are required. Each ID has its own row and status; the criterion
-counts as met only when every row is `✅ Met`. Choose proof obligations from the AC's actual owners and material boundaries, not every
-technology used by its journey. If the backend owns a rule, authorization decision, or persisted outcome, require `PS-BACKEND`; if a
-contract owns an on-chain rule or state transition, require `PS-CONTRACT`. An integrated test does not replace either focused test. A layer
-that only transports data does not automatically own the AC.
+### DASHBOARD
 
-For an AC with frontend-owned behavior, require `PS-FRONTEND` for an independently failing client rule, `PS-BROWSER` for a user interaction
-or controlled error branch, or an integrated ID when the real hand-off is the behavior to prove. Do not automatically require a frontend
-test for a backend-only or contract-only rule, or a unit test when the same frontend behavior is already fully proved at the appropriate
-browser boundary. Add multiple IDs when distinct rules or boundaries can fail independently. Focused frontend and backend tests do not imply
-`PS-API-INTEGRATED`; focused browser and contract tests do not imply `PS-CHAIN-INTEGRATED`.
+| Test type | Meaning                                                                                                                                                              |
+| :-------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UNIT`    | Verify a dashboard unit, component or local collaboration.                                                                                                           |
+| `E2E`     | Verify a dashboard user journey through the real application boundaries required by the criterion. This type is planned; no dedicated suite has yet been identified. |
 
-`Current Evidence` lists every test type directly linked to the AC through representative `AC-US-*` references, even when that type does not
-satisfy the strategy on the row. Repeat the same complete inventory on every row of a multi-strategy AC; use `None linked` only when the AC
-has no direct references. Each row's status compares its own required evidence with that inventory. A static reference is not by itself an
-assertion review or a passing-run report; keep a conservative `⚠️ Insufficient` or `🔎 Unverified` status when the linked assertion has not
-established the full obligation. Latest executions belong in CI and test-run records. The
-[CNC Feature Evidence and Traceability](../platform/feature-evidence-and-traceability.md) owns the per-story table format and review rules.
+The absence of an identified dashboard E2E suite does not remove an existing requirement for an integrated dashboard journey.
+
+## Using the types
+
+Use `PS-<APPLICATION>-<TYPE>[-<TYPE>...]`, with the order `UNIT`, `BROWSER`, `E2E`. For example, `PS-FRONTEND-UNIT-BROWSER` requires both a
+focused frontend proof and a browser-acceptance proof. An acceptance criterion can require multiple strategies, including for different
+applications; every type in every assigned strategy is required.
+
+Classify each test by the behavior its assertions establish and the real boundaries they exercise, not solely by runner, directory, script
+name or fixtures. To keep the types distinct, apply this precedence: an integrated journey that meets the CNC E2E boundary is `E2E`; another
+browser-acceptance test is `BROWSER`; otherwise, local unit and integration tests use `UNIT` until their separation is clearly established
+for the application. Record the actual verified boundaries and dependencies alongside the evidence. A file can contain tests of different
+types. The existence of a fixture or a call to a dependency alone does not prove its behavior.
+
+A test file does not need a type prefix such as `[UNIT]` in its name. Record the relevant real and simulated boundaries with the
+acceptance-criterion evidence. Security, accessibility, gas, upgrades and snapshots describe the concern or technique being tested; they can
+be checked at the relevant proof type without creating an additional type by default.
+
+An E2E strategy identifies the application where the journey starts. A frontend E2E journey can verify its real backend and contract
+boundaries together. A backend E2E journey starts directly at the real API and database; a contract E2E journey starts directly at the
+contract boundary. Do not add another application's E2E strategy merely because the frontend journey crosses that application.
+
+For each criterion, its E2E journey must exercise the real application boundaries needed for the required outcome. When the outcome requires
+the API and chain to work together, the same frontend E2E journey must verify both. Unrelated external services may remain simulated. A test
+that mocks a required boundary does not establish that boundary. The existence of a test does not by itself prove its assertions, a passing
+run, or product acceptance.

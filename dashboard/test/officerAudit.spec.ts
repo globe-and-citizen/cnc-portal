@@ -64,6 +64,13 @@ afterEach(() => {
 })
 
 describe('Officer version audit', () => {
+  /**
+   * Covers:
+   * - [AC-US-CONTRACT-OPS-002-02]
+   * - [AC-US-CONTRACT-OPS-002-03]
+   * - [AC-US-CONTRACT-OPS-002-06]
+   * - [AC-US-CONTRACT-OPS-002-07]
+   */
   it('compares database versions with on-chain and beacon evidence and retains unresolved generations', async () => {
     const registry = useContractRegistry()
     const generation = registry.contracts.value

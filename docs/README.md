@@ -141,8 +141,8 @@ implementation READMEs own components, invariants, failure paths, and runtime ev
 ## Writing Feature Documentation
 
 Start with the [Feature Documentation Guide](./platform/feature-specification-guide.md) for the shared feature method and human-review
-contract. Follow the [CNC evidence and traceability contract](./platform/feature-evidence-and-traceability.md) for repository paths, proof
-strategies, test markers, and implementation evidence. The [Product Feature Catalogue](./features/README.md) links each module's canonical
+contract. Follow the [CNC feature documentation conventions](../CONTRIBUTION.md#feature-documentation-with-coding-agents) for repository
+paths, terminology, proof strategies, and local reports. The [Product Feature Catalogue](./features/README.md) links each module's canonical
 journey.
 
 ## Documentation Validation

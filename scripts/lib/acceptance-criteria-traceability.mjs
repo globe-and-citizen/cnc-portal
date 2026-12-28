@@ -34,10 +34,10 @@ export const PROOF_OBLIGATIONS = {
 }
 
 export function classifyE2eCoverageMode(document) {
-  if (!/^app\/test\/e2e\//.test(document.path)) return null
+  if (!/^(?:app|dashboard)\/(?:test|tests)\/e2e\//.test(document.path)) return null
 
   const integrated = document.content.includes('@integrated')
-  const mocked = document.content.includes('@mocked')
+  const mocked = document.content.includes('@mocked') || document.content.includes('@browser')
 
   if (integrated && !mocked) return 'integrated'
   if (mocked && !integrated) return 'mocked'
@@ -158,17 +158,100 @@ export function parseComposableProofStrategies(document) {
       columnCount: cells.length
     })
   }
+  const vocabulary = parseApplicationTestTypes(document)
+  for (const application of vocabulary.applications) {
+    const types = application.types.map((type) => type.name)
+    if (types.length > 12) continue
+    // Each non-empty subset represents one possible cumulative strategy.
+    for (let mask = 1; mask < 2 ** types.length; mask++) {
+      const selected = types.filter((_, index) => mask & (1 << index))
+      strategies.push({
+        documentPath: document.path,
+        line: application.line,
+        id: `PS-${application.name}-${selected.join('-')}`,
+        application: application.name,
+        types: selected,
+        meaning: selected
+          .map((name) => application.types.find((type) => type.name === name).meaning)
+          .join('; '),
+        generated: true
+      })
+    }
+  }
   return strategies
 }
 
-export function parseAcceptanceCoverageRows(document) {
+function parseApplicationTestTypes(document) {
+  const applications = []
+  let inVocabulary = false
+  let current = null
+  let order = null
+  for (const [index, line] of document.content.split('\n').entries()) {
+    if (line.startsWith('## ')) {
+      inVocabulary = line === '## Applications and test types'
+      current = null
+      continue
+    }
+    if (!inVocabulary) continue
+    const orderLine = line.match(/^Test type order:\s*(.+?)\.?\s*$/)
+    if (orderLine) {
+      order = [...orderLine[1].matchAll(/`([A-Z0-9]+)`/g)].map((match) => match[1])
+      continue
+    }
+    const heading = line.match(/^### ([A-Z0-9]+)\s*$/)
+    if (heading) {
+      current = { name: heading[1], line: index + 1, types: [], header: null }
+      applications.push(current)
+      continue
+    }
+    if (!current || !line.startsWith('|')) continue
+    const cells = line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim())
+    if (cells[0] === 'Test type') {
+      current.header = cells
+      continue
+    }
+    const name = cells[0]?.replaceAll('`', '') ?? ''
+    if (!/^:?-+:?$/.test(name)) {
+      current.types.push({
+        name,
+        meaning: cells[1] ?? '',
+        columnCount: cells.length,
+        line: index + 1
+      })
+    }
+  }
+  return { applications, order }
+}
+
+export function parseAcceptanceCoverageRows(document, proofStrategyDocument = null) {
   const rows = []
+  const boundaries = new Map()
+  const legacyIds = new Set(
+    proofStrategyDocument
+      ? parseProofStrategies(proofStrategyDocument).map((entry) => entry.id)
+      : []
+  )
+  const composableIds = new Set(
+    proofStrategyDocument
+      ? parseComposableProofStrategies(proofStrategyDocument).map((entry) => entry.id)
+      : []
+  )
   let storyId = null
   let inTestCoverage = false
   let sectionDepth = 3
   let coverageHeader = null
+  let detailKey = null
 
   for (const [index, line] of document.content.split('\n').entries()) {
+    if (detailKey && inTestCoverage && /^\s{2,}\S/.test(line)) {
+      const values = boundaries.get(detailKey)
+      values[values.length - 1] += ` ${line.trim()}`
+      continue
+    }
+    detailKey = null
     const story = line.match(STORY_HEADING)
     if (story) {
       storyId = story[2]
@@ -191,7 +274,20 @@ export function parseAcceptanceCoverageRows(document) {
       continue
     }
 
-    if (!storyId || !inTestCoverage || !line.startsWith('|')) continue
+    if (!storyId || !inTestCoverage) continue
+
+    const detail = line.match(
+      /^\s*[-*]\s+`(AC-US-[A-Z0-9-]+-\d{2,})`\s*\/\s*`(PS-[A-Z0-9-]+)`\s*:\s*(.+)$/
+    )
+    if (detail) {
+      const key = `${storyId}|${detail[1]}|${detail[2]}`
+      const values = boundaries.get(key) ?? []
+      values.push(detail[3].trim())
+      boundaries.set(key, values)
+      detailKey = key
+      continue
+    }
+    if (!line.startsWith('|')) continue
 
     const cells = line
       .split('|')
@@ -204,8 +300,11 @@ export function parseAcceptanceCoverageRows(document) {
     const id = cells[0].replaceAll('`', '')
     if (!/^AC-US-[A-Z0-9-]+-\d{2,}$/.test(id)) continue
 
-    if (![4, 5, 6].includes(cells.length) || (coverageHeader?.length === 5 && cells.length !== 5)) {
-      if (coverageHeader?.length === 5) {
+    if (
+      ![4, 5, 6].includes(cells.length) ||
+      (coverageHeader && cells.length !== coverageHeader.length)
+    ) {
+      if (coverageHeader) {
         rows.push({
           documentPath: document.path,
           line: index + 1,
@@ -234,11 +333,34 @@ export function parseAcceptanceCoverageRows(document) {
     }
 
     const responsibilityBased = cells.length === 6
+    const strategyIds = cells.length === 4 ? cells[1].replaceAll('`', '').split(' + ') : []
     const strategyId =
-      cells.length === 4 && /^PS-[A-Z0-9-]+$/.test(cells[1].replaceAll('`', ''))
-        ? cells[1].replaceAll('`', '')
+      strategyIds.length && strategyIds.every((id) => /^PS-[A-Z0-9-]+$/.test(id))
+        ? strategyIds[0]
         : null
 
+    if (
+      strategyId &&
+      !strategyIds.some((id) => legacyIds.has(id)) &&
+      (strategyIds.every((id) => composableIds.has(id)) ||
+        /^(?:[A-Z0-9]+-[A-Z0-9]+|Not assessed|None identified|None verified)/.test(
+          normalizeReviewedEvidence(cells[2])
+        ))
+    ) {
+      rows.push({
+        documentPath: document.path,
+        line: index + 1,
+        storyId,
+        id,
+        schema: 'composable',
+        header: coverageHeader,
+        strategyId,
+        strategyIds,
+        current: cells[2],
+        status: cells[3]
+      })
+      continue
+    }
     rows.push({
       documentPath: document.path,
       line: index + 1,
@@ -253,7 +375,26 @@ export function parseAcceptanceCoverageRows(document) {
     })
   }
 
+  for (const row of rows) {
+    if (row.schema !== 'composable' || row.boundary !== undefined) continue
+    const details = boundaries.get(`${row.storyId}|${row.id}|${row.strategyId}`) ?? []
+    row.boundary = details.length === 1 ? details[0] : ''
+    row.duplicateBoundary = details.length > 1
+  }
   return rows
+}
+
+export function validateSingleAssessmentRows(document, proofStrategyDocument) {
+  const seen = new Set()
+  const errors = []
+  for (const row of parseAcceptanceCoverageRows(document, proofStrategyDocument)) {
+    if (row.schema === 'malformed') continue
+    if (seen.has(row.id)) {
+      errors.push(`${document.path}:${row.line} must have only one assessment row for ${row.id}.`)
+    }
+    seen.add(row.id)
+  }
+  return errors
 }
 
 function tableRowsUnderHeading(document, heading) {
@@ -287,7 +428,7 @@ function namedColumns(header, names) {
   return columns
 }
 
-function canonicalCoverageGaps(ids) {
+export function canonicalCoverageGaps(ids) {
   const sorted = [...ids].sort(
     (left, right) => Number(left.split('-').at(-1)) - Number(right.split('-').at(-1))
   )
@@ -304,6 +445,106 @@ function canonicalCoverageGaps(ids) {
     index = end + 1
   }
   return parts.length ? parts.join(', ') : '—'
+}
+
+export function summarizeStoryCoverage(criteria, rows, pendingWithoutRows = false) {
+  const categories = { met: [], insufficient: [], missing: [], unverified: [], pending: [] }
+  const statusNames = {
+    '✅ Met': 'met',
+    '⚠️ Insufficient': 'insufficient',
+    '❌ Missing': 'missing',
+    '🔎 Unverified': 'unverified',
+    '📝 Pending': 'pending'
+  }
+  for (const criterion of criteria) {
+    const assessments = rows.filter((row) => row.id === criterion.id)
+    const names = assessments.map((row) => statusNames[row.status]).filter(Boolean)
+    let category
+    if (!assessments.length) category = pendingWithoutRows ? 'pending' : 'unverified'
+    else if (names.length !== assessments.length) category = 'unverified'
+    else if (names.includes('pending')) category = 'pending'
+    else if (names.includes('insufficient')) category = 'insufficient'
+    else if (names.includes('missing') && names.includes('met')) category = 'insufficient'
+    else if (names.includes('missing')) category = 'missing'
+    else if (names.includes('unverified') && names.includes('met')) category = 'insufficient'
+    else if (names.includes('unverified')) category = 'unverified'
+    else category = 'met'
+    categories[category].push(criterion.id)
+  }
+  const total = criteria.length
+  const icon =
+    categories.met.length === total && total > 0
+      ? '✅'
+      : categories.insufficient.length
+        ? '⚠️'
+        : categories.missing.length
+          ? '❌'
+          : categories.unverified.length
+            ? '🔎'
+            : '📝'
+  const parts = [`${icon} ${categories.met.length}/${total} met`]
+  for (const name of ['insufficient', 'missing', 'unverified', 'pending']) {
+    if (categories[name].length) parts.push(`${categories[name].length} ${name}`)
+  }
+  return { categories, target: parts.join(' · ') }
+}
+
+function validateProgressOverview(document, story, overview, criteria, rows, errors) {
+  const owned = criteria.filter((criterion) => criterion.storyId === story.id)
+  const assessments = rows.filter((row) => row.storyId === story.id)
+  const pendingWithoutRows = story.status.includes('📝 Draft') && assessments.length === 0
+  if (!owned.length) {
+    if (!/pending/i.test(overview.target) || !/pending|undecided/i.test(overview.gaps))
+      errors.push(
+        `${document.path} must report the undefined criterion count and decision for ${story.id}.`
+      )
+    return
+  }
+  const { categories, target } = summarizeStoryCoverage(owned, assessments, pendingWithoutRows)
+  if (overview.target !== target)
+    errors.push(`${document.path} reports ${overview.target} for ${story.id}; expected ${target}.`)
+  const expectedGaps = [...categories.insufficient, ...categories.missing]
+  const parts = overview.gaps.split(';').map((part) => part.trim())
+  if (expectedGaps.length) {
+    const expected = canonicalCoverageGaps(expectedGaps)
+    if (parts.shift() !== expected)
+      errors.push(
+        `${document.path} must list insufficient and missing criterion IDs for ${story.id}: ${expected}.`
+      )
+  }
+  if (categories.unverified.length) {
+    const label = `${categories.unverified.length} AC unverified`
+    const part = parts.shift() ?? ''
+    if (!part.startsWith(label))
+      errors.push(`${document.path} must report ${label} separately for ${story.id}.`)
+    const withoutRows = categories.unverified.filter(
+      (id) => !assessments.some((row) => row.id === id)
+    )
+    if (withoutRows.some((id) => !part.includes(id)))
+      errors.push(
+        `${document.path} must identify unverified criteria without assessment rows for ${story.id}.`
+      )
+  }
+  if (categories.pending.length) {
+    const part = parts.shift() ?? ''
+    if (!/pending|undecided/i.test(part) || !/decision|boundary|architecture|ownership/i.test(part))
+      errors.push(
+        `${document.path} must name the pending proof or product decision for ${story.id}.`
+      )
+    const namesAllPending =
+      categories.pending.length === owned.length &&
+      new RegExp(`(?:^|\\D)${categories.pending.length} AC\\b`).test(part)
+    if (!namesAllPending && !categories.pending.every((id) => part.includes(id)))
+      errors.push(
+        `${document.path} must identify the pending criteria or their count for ${story.id}.`
+      )
+  }
+  if (!expectedGaps.length && !categories.unverified.length && !categories.pending.length) {
+    if (overview.gaps !== '—')
+      errors.push(`${document.path} must report no coverage gaps for ${story.id}.`)
+  } else if (parts.length) {
+    errors.push(`${document.path} has unexpected coverage gap details for ${story.id}.`)
+  }
 }
 
 function includesCoverageGap(text, id) {
@@ -365,7 +606,7 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
     const statusLines = tableRowsUnderHeading(document, 'Status Overview')
     const overviewLines = tableRowsUnderHeading(document, 'Test Coverage Overview')
     const strategies = parseProofStrategies(document)
-    const coverageRows = parseAcceptanceCoverageRows(document)
+    const coverageRows = parseAcceptanceCoverageRows(document, proofStrategyDocument)
 
     if (
       proofStrategyDocument &&
@@ -445,13 +686,35 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
       )
     }
 
+    if (
+      proofStrategyDocument &&
+      parseApplicationTestTypes(proofStrategyDocument).applications.length
+    ) {
+      if (!repositoryLinks(document).includes(proofStrategyDocument.path))
+        errors.push(`${document.path} must link to the shared proof-strategy registry.`)
+      const criteria = parseAcceptanceCriteria(document)
+      for (const story of statusRows.filter((row) => !isReference(row))) {
+        const overview = overviewRows.find((row) => row.id === story.id)
+        if (overview)
+          validateProgressOverview(document, story, overview, criteria, coverageRows, errors)
+      }
+      continue
+    }
+
     for (const overview of overviewRows) {
       if (!/^(?:(?:📝|🔎)\s*)?not assessed$/i.test(overview.target)) continue
       const storyCoverage = coverageRows.filter((row) => row.storyId === overview.id)
       if (!storyCoverage.some((row) => row.schema === 'composable')) continue
       const confirmedGaps = new Set(
         storyCoverage
-          .filter((row) => ['❌ Missing', '⚠️ Insufficient'].includes(row.status))
+          .filter(
+            (row) =>
+              row.status === '❌ Missing' ||
+              (row.status === '⚠️ Insufficient' &&
+                ['None verified', 'None identified'].includes(
+                  normalizeReviewedEvidence(row.current)
+                ))
+          )
           .map((row) => row.id)
       )
       for (const id of confirmedGaps) {
@@ -462,7 +725,12 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
         }
       }
       const declaredGaps = declaredCoverageGapIds(overview.gaps, storyCoverage.length)
-      if (!declaredGaps || declaredGaps.some((id) => !confirmedGaps.has(id))) {
+      const possibleGaps = new Set(
+        storyCoverage
+          .filter((row) => ['❌ Missing', '⚠️ Insufficient'].includes(row.status))
+          .map((row) => row.id)
+      )
+      if (!declaredGaps || declaredGaps.some((id) => !possibleGaps.has(id))) {
         errors.push(
           `${document.path} must not report unconfirmed coverage gaps for ${overview.id}.`
         )
@@ -507,11 +775,7 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
         continue
       }
       if (
-        storyCoverage.some(
-          (row) =>
-            row.status === '🔎 Unverified' ||
-            (row.schema === 'composable' && row.status === '📝 Pending')
-        )
+        storyCoverage.some((row) => row.status === '🔎 Unverified' || row.status === '📝 Pending')
       ) {
         errors.push(
           `${document.path} must report Not assessed for ${storyId} while required assertions are unverified.`
@@ -578,13 +842,25 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
 }
 
 export function acceptanceCriterionReferences(document) {
-  const e2eMode = classifyE2eCoverageMode(document)
-
-  return [...document.content.matchAll(ACCEPTANCE_ID_REFERENCE)].map((match) => ({
-    documentPath: document.path,
-    id: match[1],
-    e2eMode
-  }))
+  const isBrowserFile = /^(?:app|dashboard)\/(?:test|tests)\/e2e\//.test(document.path)
+  const modesById = new Map()
+  for (const testCase of representativeCases(document)) {
+    for (const id of testCase.ids) {
+      const modes = modesById.get(id) ?? new Set()
+      modes.add(testCase.mode)
+      modesById.set(id, modes)
+    }
+  }
+  return [...document.content.matchAll(ACCEPTANCE_ID_REFERENCE)].flatMap((match) => {
+    const modes = isBrowserFile ? (modesById.get(match[1]) ?? new Set(['unclassified'])) : [null]
+    return [...modes].map((composableMode) => ({
+      documentPath: document.path,
+      id: match[1],
+      e2eMode: classifyE2eCoverageMode(document),
+      composableAssociated: modesById.has(match[1]),
+      ...(isBrowserFile ? { composableMode } : {})
+    }))
+  })
 }
 
 export function singleIdCoverageComments(document) {
@@ -615,6 +891,22 @@ export function classifyTestCoverageLayer(documentPath) {
   if (/^contract\//.test(documentPath)) return 'contract'
   if (/^dashboard\//.test(documentPath)) return 'dashboard'
   return 'other'
+}
+
+// Matches the include glob in backend/vitest.e2e.config.ts. This identifies a
+// configured suite, not whether its dependencies or assertions prove an E2E boundary.
+export function isBackendE2eSuitePath(documentPath) {
+  return /^backend\/(?:.*\/)?[^/]+\.e2e-(?:test|spec)\.(?:js|mjs|cjs|ts|mts|cts|jsx|tsx)$/.test(
+    documentPath
+  )
+}
+
+// Reserved convention for future autonomous contract E2E suites. A path alone
+// does not prove the chain boundaries or assertions; these require human review.
+export function isContractE2eSuitePath(documentPath) {
+  return /^contract\/test\/e2e\/(?:.*\/)?[^/]+\.(?:test|spec|e2e-test|e2e-spec)\.(?:js|mjs|cjs|ts|mts|cts|jsx|tsx)$/.test(
+    documentPath
+  )
 }
 
 export function countStaticTestDeclarations(document) {
@@ -889,6 +1181,38 @@ function validateComposableStrategies(document, legacyStrategies, errors) {
   const signatures = new Set()
   const ordering = new Map()
   if (!document) return strategies
+  const vocabulary = parseApplicationTestTypes(document)
+  if (vocabulary.applications.length > 0) {
+    if (!vocabulary.order?.length || new Set(vocabulary.order).size !== vocabulary.order.length) {
+      errors.push(`${document.path} must declare a unique project test type order.`)
+    }
+    const seen = new Set()
+    for (const application of vocabulary.applications) {
+      const location = `${document.path}:${application.line}`
+      const types = application.types.map((type) => type.name)
+      if (seen.has(application.name))
+        errors.push(`${location} duplicates application ${application.name}.`)
+      seen.add(application.name)
+      if (
+        application.header?.join('|') !== 'Test type|Meaning' ||
+        !types.length ||
+        types.length > 12 ||
+        new Set(types).size !== types.length ||
+        application.types.some(
+          (type) => !/^[A-Z0-9]+$/.test(type.name) || !type.meaning || type.columnCount !== 2
+        )
+      ) {
+        errors.push(`${location} has an invalid application test-type table.`)
+      }
+      const indices = types.map((type) => vocabulary.order?.indexOf(type) ?? -1)
+      if (
+        indices.some((index) => index < 0) ||
+        indices.some((index, i) => i > 0 && index <= indices[i - 1])
+      ) {
+        errors.push(`${location} conflicts with the project's composable test-type order.`)
+      }
+    }
+  }
   for (const strategy of parseComposableProofStrategies(document)) {
     const location = `${strategy.documentPath}:${strategy.line}`
     const tokens = strategy.id.split('-')
@@ -896,12 +1220,13 @@ function validateComposableStrategies(document, legacyStrategies, errors) {
     const types = tokens.slice(2)
     if (
       tokens[0] !== 'PS' ||
-      strategy.columnCount !== 4 ||
+      (!strategy.generated && strategy.columnCount !== 4) ||
       !/^[A-Z0-9]+$/.test(application ?? '') ||
       types.length === 0 ||
       types.some((type) => !/^[A-Z0-9]+$/.test(type)) ||
       new Set(types).size !== types.length ||
-      strategy.header?.join('|') !== 'Strategy|Application|Required Test Types|Meaning' ||
+      (!strategy.generated &&
+        strategy.header?.join('|') !== 'Strategy|Application|Required Test Types|Meaning') ||
       strategy.application.toUpperCase() !== application ||
       strategy.types.join('|') !== types.join('|') ||
       !strategy.meaning
@@ -951,33 +1276,51 @@ function validateComposableStrategies(document, legacyStrategies, errors) {
   return strategies
 }
 
-function parseComposableEvidence(current) {
-  const evidence = new Map()
-  for (const segment of current.split(';')) {
-    const match = segment.trim().match(/^([A-Z0-9]+):\s*(.+)$/)
-    if (!match || evidence.has(match[1])) return null
-    const value = match[2]
-    if (value === 'Not assessed' || value === 'None linked') {
-      evidence.set(match[1], { state: value, references: [] })
-      continue
-    }
-    const references = []
-    for (const part of value.split(/\s*\+\s*/)) {
-      const reference = part
-        .trim()
-        .match(/^(\[[^\]]+\]\([^)]+\)|`[^`]+`) \((examined|examined, insufficient|unexamined)\)$/)
-      if (!reference) return null
-      references.push({ reference: reference[1], review: reference[2] })
-    }
-    if (references.length === 0) return null
-    evidence.set(match[1], { state: 'references', references })
-  }
-  return evidence
-}
-
 function representativeCases(document) {
   const source = ts.createSourceFile(document.path, document.content, ts.ScriptTarget.Latest, true)
   const cases = []
+  const staticTagConstants = new Map()
+  for (const statement of source.statements) {
+    if (
+      !ts.isVariableStatement(statement) ||
+      !(statement.declarationList.flags & ts.NodeFlags.Const)
+    )
+      continue
+    for (const declaration of statement.declarationList.declarations) {
+      if (
+        ts.isIdentifier(declaration.name) &&
+        declaration.initializer &&
+        ts.isArrayLiteralExpression(declaration.initializer)
+      ) {
+        const values = declaration.initializer.elements
+        if (values.every((value) => ts.isStringLiteral(value))) {
+          staticTagConstants.set(
+            declaration.name.text,
+            values.map((value) => value.text)
+          )
+        }
+      }
+    }
+  }
+  // A top-level `const` binding can still be shadowed or its array mutated.
+  // Accept it only when every other occurrence is a direct `tag: NAME` use;
+  // any other reference requires semantic scope/alias analysis and must fail closed.
+  function inspectTagUses(node) {
+    if (ts.isIdentifier(node) && staticTagConstants.has(node.text)) {
+      const parent = node.parent
+      const isDeclaration =
+        ts.isVariableDeclaration(parent) &&
+        parent.name === node &&
+        parent.parent.parent.parent === source
+      const isTag =
+        ts.isPropertyAssignment(parent) &&
+        parent.initializer === node &&
+        parent.name.getText(source) === 'tag'
+      if (!isDeclaration && !isTag) staticTagConstants.delete(node.text)
+    }
+    ts.forEachChild(node, inspectTagUses)
+  }
+  inspectTagUses(source)
   function describeCall(expression) {
     if (ts.isIdentifier(expression)) return expression.text === 'describe'
     if (ts.isCallExpression(expression)) return describeCall(expression.expression)
@@ -986,15 +1329,45 @@ function representativeCases(document) {
       return ts.isIdentifier(expression.expression) && expression.expression.text === 'test'
     return describeCall(expression.expression)
   }
+  function isTestApi(expression) {
+    if (ts.isIdentifier(expression)) return ['test', 'it', 'describe'].includes(expression.text)
+    if (ts.isPropertyAccessExpression(expression)) return isTestApi(expression.expression)
+    if (ts.isCallExpression(expression)) return isTestApi(expression.expression)
+    return false
+  }
   function skipped(expression) {
     if (ts.isPropertyAccessExpression(expression)) {
       return (
-        ['skip', 'skipIf', 'runIf', 'todo', 'fixme'].includes(expression.name.text) ||
+        (expression.expression.kind === ts.SyntaxKind.ThisKeyword &&
+          expression.name.text === 'skip') ||
+        (['skip', 'skipIf', 'runIf', 'todo', 'fixme'].includes(expression.name.text) &&
+          isTestApi(expression.expression)) ||
         skipped(expression.expression)
       )
     }
     if (ts.isCallExpression(expression)) return skipped(expression.expression)
     return false
+  }
+  function hasSkippingHook(statements) {
+    return statements.some((statement) => {
+      if (!ts.isExpressionStatement(statement) || !ts.isCallExpression(statement.expression))
+        return false
+      const call = statement.expression
+      const callee = call.expression
+      const hook = ts.isIdentifier(callee)
+        ? ['before', 'beforeEach'].includes(callee.text)
+        : ts.isPropertyAccessExpression(callee) &&
+          isTestApi(callee.expression) &&
+          ['beforeAll', 'beforeEach'].includes(callee.name.text)
+      if (!hook) return false
+      let found = false
+      function inspect(node) {
+        if (ts.isCallExpression(node) && skipped(node.expression)) found = true
+        ts.forEachChild(node, inspect)
+      }
+      for (const argument of call.arguments) inspect(argument)
+      return found
+    })
   }
   function declaredModes(node) {
     const modes = []
@@ -1002,30 +1375,57 @@ function representativeCases(document) {
       if (!ts.isObjectLiteralExpression(argument)) continue
       for (const property of argument.properties) {
         if (!ts.isPropertyAssignment(property) || property.name.getText(source) !== 'tag') continue
-        const values = ts.isArrayLiteralExpression(property.initializer)
-          ? property.initializer.elements
-          : [property.initializer]
-        for (const value of values) {
-          if (ts.isStringLiteral(value) && ['@integrated', '@mocked'].includes(value.text)) {
-            modes.push(value.text)
+        let values
+        if (ts.isArrayLiteralExpression(property.initializer)) {
+          if (!property.initializer.elements.every(ts.isStringLiteral)) {
+            modes.push('@unknown')
+            continue
           }
+          values = property.initializer.elements.map((value) => value.text)
+        } else if (ts.isStringLiteral(property.initializer)) {
+          values = [property.initializer.text]
+        } else if (ts.isIdentifier(property.initializer)) {
+          values = staticTagConstants.get(property.initializer.text)
+        }
+        if (!values) {
+          modes.push('@unknown')
+          continue
+        }
+        for (const value of values) {
+          if (['@integrated', '@mocked', '@browser'].includes(value)) modes.push(value)
         }
       }
     }
     return modes
   }
-  function visit(node, inheritedModes = [], inheritedSkip = false) {
+  function visit(node, inheritedModes = [], inheritedSkip = false, inheritedIds = new Set()) {
     let modes = inheritedModes
-    let skip = inheritedSkip
+    let skip = inheritedSkip || (ts.isSourceFile(node) && hasSkippingHook(node.statements))
+    let suiteIds = inheritedIds
     if (ts.isCallExpression(node) && node.arguments.length > 0) {
       const direct = baseTestCallName(node.expression)
       const parameterized =
         ts.isCallExpression(node.expression) || ts.isTaggedTemplateExpression(node.expression)
           ? isParameterizedTestFactory(node.expression)
           : false
-      if (direct || parameterized || describeCall(node.expression)) {
+      const isSuite = describeCall(node.expression)
+      if (direct || parameterized || isSuite) {
         modes = [...inheritedModes, ...declaredModes(node)]
-        skip = inheritedSkip || skipped(node.expression)
+        skip = skip || skipped(node.expression)
+      }
+      if (isSuite) {
+        const suiteBody = node.arguments.find(
+          (argument) => ts.isArrowFunction(argument) || ts.isFunctionExpression(argument)
+        )
+        if (suiteBody && ts.isBlock(suiteBody.body) && hasSkippingHook(suiteBody.body.statements))
+          skip = true
+        const suiteTitle = staticTitle(node.arguments[0])
+        if (suiteTitle) {
+          suiteIds = new Set([
+            ...inheritedIds,
+            ...[...suiteTitle.matchAll(ACCEPTANCE_ID_REFERENCE)].map((match) => match[1])
+          ])
+        }
       }
       const title = (direct || parameterized) && staticTitle(node.arguments[0])
       const body = node.arguments.find(
@@ -1040,7 +1440,10 @@ function representativeCases(document) {
       const hasBody =
         body && !bodySkips && (!ts.isBlock(body.body) || body.body.statements.length > 0)
       if (title && hasBody && !skip) {
-        const ids = new Set([...title.matchAll(ACCEPTANCE_ID_REFERENCE)].map((match) => match[1]))
+        const ids = new Set([
+          ...suiteIds,
+          ...[...title.matchAll(ACCEPTANCE_ID_REFERENCE)].map((match) => match[1])
+        ])
         const preceding = document.content.slice(0, node.getStart(source))
         const comment = preceding.match(/\/\*\*(?:(?!\/\*|\*\/)[\s\S])*\*\/\s*$/)?.[0]
         if (comment && /\bCovers\s*:/.test(comment)) {
@@ -1048,9 +1451,11 @@ function representativeCases(document) {
           if (new Set(covered).size >= 2) for (const id of covered) ids.add(id)
         }
         const mode =
-          modes.includes('@integrated') && !modes.includes('@mocked')
+          modes.includes('@integrated') && !modes.includes('@mocked') && !modes.includes('@unknown')
             ? 'integrated'
-            : modes.includes('@mocked') && !modes.includes('@integrated')
+            : (modes.includes('@mocked') || modes.includes('@browser')) &&
+                !modes.includes('@integrated') &&
+                !modes.includes('@unknown')
               ? 'mocked'
               : 'unclassified'
         cases.push({
@@ -1061,186 +1466,176 @@ function representativeCases(document) {
         })
       }
     }
-    ts.forEachChild(node, (child) => visit(child, modes, skip))
+    ts.forEachChild(node, (child) => visit(child, modes, skip, suiteIds))
   }
   visit(source)
   return cases
 }
 
-// This checks only the location and explicit attestation. It cannot establish
-// that a test's assertions or declared boundary actually satisfy a criterion.
-function resolveExaminedTestReference(reference, row, testDocuments) {
-  const match = reference.match(/^\[[^\]]+\]\(([^)#]+)#L([1-9]\d*)\)$/)
-  if (!match) return null
-  try {
-    const path = posix.normalize(
-      posix.join(posix.dirname(row.documentPath), decodeURIComponent(match[1]))
-    )
-    if (path.startsWith('../') || path.startsWith('/')) return null
-    const line = Number(match[2])
-    const document = testDocuments.find((candidate) => candidate.path === path)
-    if (!document) return null
-    const cases = representativeCases(document).filter((candidate) => candidate.line === line)
-    if (cases.length !== 1 || !cases[0].ids.has(row.id)) return null
-    return { id: `${path}#L${line}`, document, mode: cases[0].mode, title: cases[0].title }
-  } catch {
-    return null
+// The summary is an inventory of direct AC references, not proof that assertions
+// establish the criterion, that a suite passed, or that a person accepted it.
+export function summarizeComposableEvidence(id, references, proofStrategyDocument) {
+  const vocabulary = parseApplicationTestTypes(proofStrategyDocument)
+  const allowed = new Map(
+    vocabulary.applications.map((app) => [app.name, new Set(app.types.map((type) => type.name))])
+  )
+  const order = vocabulary.order ?? []
+  const byApplication = new Map()
+  let unknown = false
+  for (const reference of references.filter((entry) => entry.id === id)) {
+    if (reference.composableAssociated === false) {
+      unknown = true
+      continue
+    }
+    const layer = classifyTestCoverageLayer(reference.documentPath)
+    let application = layer.toUpperCase()
+    let type = 'UNIT'
+    if (isBackendE2eSuitePath(reference.documentPath)) {
+      application = 'BACKEND'
+      type = 'E2E'
+    } else if (isContractE2eSuitePath(reference.documentPath)) {
+      application = 'CONTRACT'
+      type = 'E2E'
+    } else if (/^(?:app|dashboard)\/(?:test|tests)\/e2e\//.test(reference.documentPath)) {
+      application = layer === 'e2e' ? 'FRONTEND' : layer.toUpperCase()
+      const mode = reference.composableMode ?? reference.e2eMode
+      type = mode === 'integrated' ? 'E2E' : mode === 'mocked' ? 'BROWSER' : null
+    }
+    if (!type || !allowed.get(application)?.has(type)) {
+      unknown = true
+      continue
+    }
+    const types = byApplication.get(application) ?? new Set()
+    types.add(type)
+    byApplication.set(application, types)
   }
+  if (unknown) return { value: 'Not assessed', unknown: true }
+  if (!byApplication.size) return { value: 'None identified', unknown: false }
+  const applications = ['FRONTEND', 'BACKEND', 'CONTRACT', 'DASHBOARD']
+  const value = applications
+    .filter((app) => byApplication.has(app))
+    .map((app) => {
+      const types = order.filter((type) => byApplication.get(app).has(type))
+      return `${app}-${types.join('-')}`
+    })
+    .join(' + ')
+  return { value, unknown: false }
 }
 
-function validateComposableCoverageRow(row, strategy, testDocuments, referenceTypes, errors) {
+// Current Evidence is a human-reviewed declaration, never an automatically
+// promoted inventory. Static candidates are necessary but cannot prove quality.
+function normalizeReviewedEvidence(value) {
+  const unwrap = (text) => {
+    const match = text.match(/^`([^`]+)`$/)
+    return match ? match[1] : text
+  }
+  return unwrap(value.trim()).split(' + ').map(unwrap).join(' + ')
+}
+
+function validateReviewedEvidence(row, usableReferences, proofStrategyDocument, errors) {
   const location = `${row.documentPath}:${row.line}`
-  const expectedHeader = [
-    'Acceptance Criterion',
-    'Proof Strategy',
-    'Boundary and Rationale',
-    'Current Evidence',
-    'Status'
-  ]
+  const current = normalizeReviewedEvidence(row.current)
+  if (['Not assessed', 'None identified', 'None verified'].includes(current)) return new Map()
+  const vocabulary = parseApplicationTestTypes(proofStrategyDocument)
+  const order = vocabulary.order ?? []
+  const applications = ['FRONTEND', 'BACKEND', 'CONTRACT', 'DASHBOARD']
+  const allowed = new Map(
+    vocabulary.applications.map((app) => [app.name, new Set(app.types.map((type) => type.name))])
+  )
+  const declared = new Map()
+  let previousApp = -1
+  for (const segment of current.split(' + ')) {
+    const [application, ...types] = segment.split('-')
+    const appIndex = applications.indexOf(application)
+    const indices = types.map((type) => order.indexOf(type))
+    if (
+      appIndex < 0 ||
+      appIndex <= previousApp ||
+      !types.length ||
+      !allowed.has(application) ||
+      types.some((type) => !allowed.get(application).has(type)) ||
+      indices.some((index, i) => index < 0 || (i > 0 && index <= indices[i - 1]))
+    ) {
+      errors.push(`${location} has invalid or unordered reviewed evidence for ${row.id}.`)
+      return null
+    }
+    previousApp = appIndex
+    declared.set(application, new Set(types))
+  }
+  const candidates = new Set()
+  for (const reference of usableReferences) {
+    if (reference.id !== row.id) continue
+    const candidate = summarizeComposableEvidence(row.id, [reference], proofStrategyDocument)
+    if (!candidate.unknown && !['Not assessed', 'None identified'].includes(candidate.value)) {
+      for (const group of candidate.value.split(' + ')) {
+        const [application, ...types] = group.split('-')
+        for (const type of types) candidates.add(`${application}-${type}`)
+      }
+    }
+  }
+  for (const [application, types] of declared) {
+    for (const type of types) {
+      if (!candidates.has(`${application}-${type}`)) {
+        errors.push(
+          `${location} declares reviewed ${application}-${type} evidence without an active associated test for ${row.id}.`
+        )
+      }
+    }
+  }
+  return declared
+}
+
+function validateComposableCoverageRow(
+  row,
+  strategies,
+  usableReferences,
+  proofStrategyDocument,
+  errors
+) {
+  const location = `${row.documentPath}:${row.line}`
+  const expectedHeader = ['Acceptance Criterion', 'Proof Strategy', 'Current Evidence', 'Status']
   if (!row.header || row.header.join('|') !== expectedHeader.join('|')) {
-    errors.push(`${location} must use the five shared proof assessment columns in order.`)
+    errors.push(`${location} must use the four shared proof assessment columns in order.`)
   }
-  if (!row.boundary) errors.push(`${location} is missing the boundary and rationale for ${row.id}.`)
-  if (!strategy) {
-    errors.push(`${location} references unknown composable proof strategy ${row.strategyId}.`)
-    return
-  }
-  const evidence = parseComposableEvidence(row.current)
-  if (!evidence || [...evidence.keys()].join('|') !== strategy.types.join('|')) {
-    errors.push(
-      `${location} must describe evidence once for every required type of ${strategy.id}.`
-    )
+  if (strategies.some((strategy) => !strategy)) {
+    errors.push(`${location} references an unknown composable proof strategy for ${row.id}.`)
     return
   }
   if (
     !['✅ Met', '⚠️ Insufficient', '❌ Missing', '🔎 Unverified', '📝 Pending'].includes(row.status)
   ) {
     errors.push(`${location} uses unsupported composable assessment status ${row.status}.`)
-    return
-  }
-  const hasAttestation = (name) => {
-    const match = row.boundary.match(new RegExp(`\\[${name}:\\s*([^\\]]+)\\]`))
-    return Boolean(match && match[1].trim())
-  }
-  if (row.status === '📝 Pending') {
-    if (!hasAttestation('Decision pending')) {
-      errors.push(`${location} must name the pending product or proof decision for ${row.id}.`)
-    }
-    return
-  }
-  if (row.status === '🔎 Unverified') return
-  const applicationLayers = {
-    FRONTEND: 'frontend',
-    BACKEND: 'backend',
-    CONTRACT: 'contract',
-    DASHBOARD: 'dashboard'
   }
   if (
-    !Object.hasOwn(applicationLayers, strategy.application.toUpperCase()) ||
-    strategy.types.some((type) => !['UNIT', 'INTEGRATION', 'E2E'].includes(type))
+    normalizeReviewedEvidence(row.current) === 'Not assessed' &&
+    ['❌ Missing', '⚠️ Insufficient'].includes(row.status)
+  ) {
+    errors.push(`${location} cannot assert a confirmed gap while evidence is Not assessed.`)
+  }
+  const declared = validateReviewedEvidence(row, usableReferences, proofStrategyDocument, errors)
+  if (!declared) return
+  const satisfied = strategies.filter((strategy) =>
+    strategy.types.every((type) => declared.get(strategy.application.toUpperCase())?.has(type))
+  ).length
+  if (row.status === '✅ Met' && satisfied !== strategies.length) {
+    errors.push(`${location} cannot mark ${row.id} met without all required reviewed evidence.`)
+  }
+  if (satisfied === strategies.length && !['✅ Met', '📝 Pending'].includes(row.status)) {
+    errors.push(
+      `${location} must mark ${row.id} Met when every required type is reviewed, unless the decision is Pending.`
+    )
+  }
+  const hasRequiredEvidence = strategies.some((strategy) =>
+    strategy.types.some((type) => declared.get(strategy.application.toUpperCase())?.has(type))
+  )
+  if (
+    hasRequiredEvidence &&
+    satisfied < strategies.length &&
+    !['⚠️ Insufficient', '📝 Pending'].includes(row.status)
   ) {
     errors.push(
-      `${location} cannot yet verify the application or test type for ${strategy.id}; keep the assessment unverified.`
+      `${location} must mark ${row.id} Insufficient when only some strategies are verified.`
     )
-    return
-  }
-  if (row.status === '❌ Missing') {
-    if (
-      !hasAttestation('Absence assessed') ||
-      [...evidence.values()].some((entry) => entry.state !== 'None linked')
-    ) {
-      errors.push(
-        `${location} needs an assessed absence scope and no linked evidence to declare ${strategy.id} missing.`
-      )
-    }
-    return
-  }
-  if (row.status === '⚠️ Insufficient') {
-    if (
-      !hasAttestation('Gap assessed') ||
-      ![...evidence.values()].some((entry) => entry.state === 'references')
-    ) {
-      errors.push(
-        `${location} needs examined evidence and an assessed gap to declare ${strategy.id} insufficient.`
-      )
-    }
-  }
-  const usedReferences = new Set()
-  for (const type of strategy.types) {
-    const entry = evidence.get(type)
-    if (row.status === '⚠️ Insufficient' && entry.state === 'None linked') continue
-    if (
-      entry.state !== 'references' ||
-      entry.references.some((ref) => ref.review === 'unexamined')
-    ) {
-      errors.push(
-        `${location} cannot mark ${strategy.id} met without examined evidence for ${type}.`
-      )
-      continue
-    }
-    if (
-      row.status === '✅ Met' &&
-      entry.references.length === 1 &&
-      entry.references[0].review === 'examined, insufficient'
-    ) {
-      errors.push(
-        `${location} cannot mark ${strategy.id} met with only one insufficient reference for ${type}.`
-      )
-      continue
-    }
-    for (const ref of entry.references) {
-      const resolved = resolveExaminedTestReference(ref.reference, row, testDocuments)
-      if (resolved) {
-        const key = `${row.id}|${resolved.id}`
-        const previousType = referenceTypes.get(key)
-        if (previousType && previousType !== type) {
-          errors.push(`${location} cannot count the same test as different types for ${row.id}.`)
-        } else {
-          referenceTypes.set(key, type)
-        }
-      }
-      const titleTypes = resolved?.title.match(/\[(?:UNIT|INTEGRATION|E2E)\]/g) ?? []
-      if (!resolved) {
-        errors.push(
-          `${location} cannot resolve an examined representative test for ${type} and ${row.id}.`
-        )
-      } else if (!['UNIT', 'INTEGRATION', 'E2E'].includes(type)) {
-        errors.push(
-          `${location} cannot yet verify test type ${type}; keep the assessment unverified.`
-        )
-      } else if (titleTypes.length > 1) {
-        errors.push(`${location} has contradictory test-type classifications for ${row.id}.`)
-      } else if (type === 'E2E' && titleTypes.length === 1 && titleTypes[0] !== '[E2E]') {
-        errors.push(`${location} has a conflicting E2E classification for ${row.id}.`)
-      } else if (['UNIT', 'INTEGRATION'].includes(type) && !resolved.title.includes(`[${type}]`)) {
-        errors.push(`${location} needs an explicit ${type} classification for ${row.id}.`)
-      } else if (
-        ['UNIT', 'INTEGRATION'].includes(type) &&
-        applicationLayers[strategy.application.toUpperCase()] !==
-          classifyTestCoverageLayer(resolved.document.path)
-      ) {
-        errors.push(`${location} cannot verify the application layer for ${type} and ${row.id}.`)
-      } else if (
-        type === 'E2E' &&
-        (classifyTestCoverageLayer(resolved.document.path) !== 'e2e' ||
-          resolved.mode === 'unclassified')
-      ) {
-        errors.push(
-          `${location} cannot validate the E2E boundary for ${row.id}; keep the assessment unverified.`
-        )
-      } else if (
-        type === 'E2E' &&
-        resolved.mode === 'mocked' &&
-        row.status === '✅ Met' &&
-        !hasAttestation('E2E mock accepted')
-      ) {
-        errors.push(`${location} needs an explicit accepted mocked boundary for ${row.id}.`)
-      } else if (usedReferences.has(resolved.id)) {
-        errors.push(`${location} cannot repeat the same test reference for ${strategy.id}.`)
-      } else {
-        usedReferences.add(resolved.id)
-      }
-    }
   }
 }
 
@@ -1252,6 +1647,13 @@ function validateAcceptanceCoverageRows({
   testDocuments
 }) {
   const errors = []
+  // Locate runnable representative declarations once. A marker in a comment,
+  // skipped test, or unrelated suite alone cannot satisfy a Met assessment.
+  const usableReferences = testDocuments.flatMap((document) =>
+    representativeCases(document).flatMap((testCase) =>
+      [...testCase.ids].map((id) => ({ documentPath: document.path, id, e2eMode: testCase.mode }))
+    )
+  )
   const criteriaById = new Map(criteria.map((criterion) => [criterion.id, criterion]))
   const coverageById = new Map(
     summarizeAcceptanceCriterionCoverage(criteria, references).map((criterion) => [
@@ -1275,12 +1677,18 @@ function validateAcceptanceCoverageRows({
     const strategiesById =
       sharedStrategies ?? validateProofStrategyDefinitions(parseProofStrategies(document), errors)
 
-    const rows = parseAcceptanceCoverageRows(document)
+    const rows = parseAcceptanceCoverageRows(document, proofStrategyDocument)
     const schemasByCriterion = new Map()
     for (const row of rows) {
       if (row.schema === 'malformed') continue
       const schemas = schemasByCriterion.get(row.id) ?? new Set()
-      schemas.add(row.schema === 'composable' ? 'composable' : 'legacy')
+      const pendingInComposableRegistry =
+        row.expected === 'Decision pending' &&
+        proofStrategyDocument &&
+        parseApplicationTestTypes(proofStrategyDocument).applications.length > 0
+      schemas.add(
+        row.schema === 'composable' || pendingInComposableRegistry ? 'composable' : 'legacy'
+      )
       schemasByCriterion.set(row.id, schemas)
     }
     for (const [id, schemas] of schemasByCriterion) {
@@ -1289,7 +1697,7 @@ function validateAcceptanceCoverageRows({
     }
     const coveredStories = new Set(rows.map((row) => row.storyId))
     const rowsById = new Map()
-    const referenceTypes = new Map()
+    const reviewedById = new Map()
 
     for (const row of rows) {
       const location = `${row.documentPath}:${row.line}`
@@ -1316,12 +1724,26 @@ function validateAcceptanceCoverageRows({
       obligations.set(assignment, row)
       rowsById.set(row.id, obligations)
 
+      const isReviewedRow =
+        row.schema === 'composable' ||
+        (row.expected === 'Decision pending' &&
+          proofStrategyDocument &&
+          parseApplicationTestTypes(proofStrategyDocument).applications.length > 0)
+      if (isReviewedRow) {
+        const current = normalizeReviewedEvidence(row.current)
+        if (reviewedById.has(row.id) && reviewedById.get(row.id) !== current) {
+          errors.push(`${location} must repeat the same reviewed evidence for ${row.id}.`)
+        } else reviewedById.set(row.id, current)
+      }
       if (row.schema === 'composable') {
+        const ids = row.strategyIds ?? [row.strategyId]
+        if (new Set(ids).size !== ids.length)
+          errors.push(`${location} repeats a proof strategy for ${row.id}.`)
         validateComposableCoverageRow(
           row,
-          composableStrategies.get(row.strategyId),
-          testDocuments,
-          referenceTypes,
+          ids.map((id) => composableStrategies.get(id)),
+          usableReferences,
+          proofStrategyDocument,
           errors
         )
         continue
@@ -1341,7 +1763,19 @@ function validateAcceptanceCoverageRows({
       }
 
       if (row.expected === 'Decision pending') {
-        if (criterion.checked || row.current !== 'None linked' || row.status !== '📝 Pending') {
+        if (
+          proofStrategyDocument &&
+          parseApplicationTestTypes(proofStrategyDocument).applications.length
+        ) {
+          if (row.status !== '📝 Pending') {
+            errors.push(`${location} must use Pending when the proof decision is unresolved.`)
+          }
+          validateReviewedEvidence(row, usableReferences, proofStrategyDocument, errors)
+        } else if (
+          criterion.checked ||
+          row.current !== 'None linked' ||
+          row.status !== '📝 Pending'
+        ) {
           errors.push(
             `${location} may defer a proof decision only for an unchecked criterion without linked evidence.`
           )
@@ -1472,8 +1906,14 @@ export function validateAcceptanceCriteriaTraceability({
   const references = testDocuments.flatMap(acceptanceCriterionReferences)
   const composableCriteria = new Set(
     featureDocuments
-      .flatMap(parseAcceptanceCoverageRows)
-      .filter((row) => row.schema === 'composable')
+      .flatMap((document) => parseAcceptanceCoverageRows(document, proofStrategyDocument))
+      .filter(
+        (row) =>
+          row.schema === 'composable' ||
+          (row.expected === 'Decision pending' &&
+            proofStrategyDocument &&
+            parseApplicationTestTypes(proofStrategyDocument).applications.length > 0)
+      )
       .map((row) => row.id)
   )
 

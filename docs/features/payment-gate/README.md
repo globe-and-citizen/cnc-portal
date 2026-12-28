@@ -71,18 +71,18 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare required proof with direct representative `AC-US-*` references, not with the latest test run. The merchant-page and
-widget-payment paths are planned; a source-only widget assertion is not integrated payment evidence.
+Coverage targets summarize reviewed proof, not test references alone or the latest test run. The merchant-page and widget-payment paths are
+planned; a source-only widget assertion is not integrated payment evidence.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story     | Main Journey | Coverage Target | Gaps                                                                                                                                          |
-| -------------- | ------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| US-PAYGATE-001 | ⬜ Planned   | ⚠️ 1/3 met      | `AC-US-PAYGATE-001-01`, `AC-US-PAYGATE-001-02`                                                                                                |
-| US-PAYGATE-002 | ⬜ Planned   | ⚠️ 2/6 met      | `AC-US-PAYGATE-002-01`–`AC-US-PAYGATE-002-03`, `AC-US-PAYGATE-002-06`                                                                         |
-| US-PAYGATE-003 | ⬜ Planned   | ⚠️ 6/13         | `AC-US-PAYGATE-003-02`–`AC-US-PAYGATE-003-04`, `AC-US-PAYGATE-003-06`, `AC-US-PAYGATE-003-08`, `AC-US-PAYGATE-003-09`, `AC-US-PAYGATE-003-12` |
-| US-PAYGATE-004 | ⬜ Planned   | ⚠️ 3/7 met      | `AC-US-PAYGATE-004-01`–`AC-US-PAYGATE-004-04`                                                                                                 |
-| US-PAYGATE-005 | 📝 Draft     | 📝 Not assessed | Authoritative facture-ID lookup boundary undecided                                                                                            |
+| User Story     | Main Journey | Coverage Target                            | Gaps                                                      |
+| -------------- | ------------ | ------------------------------------------ | --------------------------------------------------------- |
+| US-PAYGATE-001 | ⬜ Planned   | 🔎 0/3 met · 3 unverified                  | 3 AC unverified                                           |
+| US-PAYGATE-002 | ⬜ Planned   | 🔎 2/6 met · 4 unverified                  | 4 AC unverified                                           |
+| US-PAYGATE-003 | ⬜ Planned   | 🔎 2/13 met · 11 unverified                | 11 AC unverified                                          |
+| US-PAYGATE-004 | ⬜ Planned   | ⚠️ 3/7 met · 1 insufficient · 3 unverified | `AC-US-PAYGATE-004-04`; 3 AC unverified                   |
+| US-PAYGATE-005 | 📝 Draft     | 📝 0/2 met · 2 pending                     | Authoritative facture-ID lookup boundary pending for 2 AC |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -117,11 +117,11 @@ specified for this story.
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy | Current Evidence | Status     |
-| ---------------------- | -------------- | ---------------- | ---------- |
-| `AC-US-PAYGATE-001-01` | `PS-FRONTEND`  | None linked      | ❌ Missing |
-| `AC-US-PAYGATE-001-02` | `PS-FRONTEND`  | None linked      | ❌ Missing |
-| `AC-US-PAYGATE-001-03` | `PS-FRONTEND`  | Frontend         | ✅ Met     |
+| Acceptance Criterion   | Proof Strategy     | Current Evidence | Status        |
+| ---------------------- | ------------------ | ---------------- | ------------- |
+| `AC-US-PAYGATE-001-01` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-001-02` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-001-03` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** none — this is the capability's entry point
 
@@ -163,14 +163,14 @@ token\
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy           | Current Evidence | Status          |
-| ---------------------- | ------------------------ | ---------------- | --------------- |
-| `AC-US-PAYGATE-002-01` | `PS-FRONTEND`            | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-002-02` | `PS-FRONTEND-INTEGRATED` | Frontend         | ⚠️ Insufficient |
-| `AC-US-PAYGATE-002-03` | `PS-CHAIN-INTEGRATED`    | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-002-04` | `PS-FRONTEND`            | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-002-05` | `PS-FRONTEND`            | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-002-06` | `PS-FRONTEND-INTEGRATED` | Frontend         | ⚠️ Insufficient |
+| Acceptance Criterion   | Proof Strategy     | Current Evidence | Status        |
+| ---------------------- | ------------------ | ---------------- | ------------- |
+| `AC-US-PAYGATE-002-01` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-002-02` | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-002-03` | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-002-04` | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-PAYGATE-002-05` | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-PAYGATE-002-06` | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-PAYGATE-001 and a company with a deployed Bank contract
 
@@ -231,23 +231,21 @@ token\
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy        | Current Evidence | Status          |
-| ---------------------- | --------------------- | ---------------- | --------------- |
-| `AC-US-PAYGATE-003-01` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-003-02` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-003-02` | `PS-CONTRACT`         | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-003-03` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-003-04` | `PS-FRONTEND`         | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-003-05` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-003-06` | `PS-FRONTEND`         | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-003-07` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-003-08` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-003-08` | `PS-FRONTEND`         | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-003-09` | `PS-CHAIN-INTEGRATED` | Frontend         | ⚠️ Insufficient |
-| `AC-US-PAYGATE-003-10` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-003-11` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-003-12` | `PS-BROWSER`          | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-003-13` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
+| Acceptance Criterion   | Proof Strategy                         | Current Evidence | Status        |
+| ---------------------- | -------------------------------------- | ---------------- | ------------- |
+| `AC-US-PAYGATE-003-01` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-03` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-04` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-05` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-PAYGATE-003-06` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-07` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-PAYGATE-003-08` | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-09` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-10` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-11` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-12` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYGATE-003-13` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-PAYGATE-002, a connected wallet, and a sufficient token balance
 
@@ -288,16 +286,15 @@ token\
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy        | Current Evidence | Status          |
-| ---------------------- | --------------------- | ---------------- | --------------- |
-| `AC-US-PAYGATE-004-01` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-004-02` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-004-03` | `PS-CHAIN-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-PAYGATE-004-04` | `PS-CHAIN-INTEGRATED` | Frontend         | ⚠️ Insufficient |
-| `AC-US-PAYGATE-004-04` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-004-05` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-004-06` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
-| `AC-US-PAYGATE-004-07` | `PS-FRONTEND`         | Frontend         | ✅ Met          |
+| Acceptance Criterion   | Proof Strategy                         | Current Evidence | Status          |
+| ---------------------- | -------------------------------------- | ---------------- | --------------- |
+| `AC-US-PAYGATE-004-01` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-PAYGATE-004-02` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-PAYGATE-004-03` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-PAYGATE-004-04` | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-PAYGATE-004-05` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-PAYGATE-004-06` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-PAYGATE-004-07` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 
 **Dependencies:** US-PAYGATE-003
 

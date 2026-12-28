@@ -5,6 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  isBackendE2eSuitePath,
+  isContractE2eSuitePath,
   TEST_COVERAGE_LAYERS,
   summarizeAcceptanceCriterionCoverage,
   summarizeTestFileInventory,
@@ -83,7 +85,10 @@ function renderFeatureCoverage(document, coverage, inventory) {
   const lines = [
     `## ${title}`,
     '',
-    ...[...rowsByStory].flatMap(([storyId, storyRows]) => [renderStoryCoverage(storyId, storyRows), ''])
+    ...[...rowsByStory].flatMap(([storyId, storyRows]) => [
+      renderStoryCoverage(storyId, storyRows),
+      ''
+    ])
   ]
 
   const evidence = rows.flatMap((criterion) =>
@@ -93,7 +98,9 @@ function renderFeatureCoverage(document, coverage, inventory) {
   )
   if (evidence.length > 0) lines.push('### Representative evidence', '', ...evidence)
 
-  const mappedFiles = inventory.filter((testFile) => testFile.featureDocuments.includes(document.path))
+  const mappedFiles = inventory.filter((testFile) =>
+    testFile.featureDocuments.includes(document.path)
+  )
   if (mappedFiles.length > 0) {
     lines.push(
       '',
@@ -133,7 +140,9 @@ function renderFeatureOverview(featureDocuments, criteria, inventory) {
     const acceptanceLinked = files.filter((testFile) =>
       testFile.acceptanceIds.some((acceptanceId) => featureAcceptanceIds.has(acceptanceId))
     )
-    const directlyMapped = new Set([...storyLinked, ...acceptanceLinked].map((testFile) => testFile.path))
+    const directlyMapped = new Set(
+      [...storyLinked, ...acceptanceLinked].map((testFile) => testFile.path)
+    )
     const layerCount = (layer) => files.filter((testFile) => testFile.layer === layer).length
     const e2eModeCount = (mode) => files.filter((testFile) => testFile.e2eMode === mode).length
 
@@ -202,7 +211,9 @@ function renderDocumentationReviewQueue(featureDocuments, criteria, inventory) {
 
   for (const document of featureDocuments) {
     const featureStoryIds = new Set(
-      criteria.filter((criterion) => criterion.documentPath === document.path).map((criterion) => criterion.storyId)
+      criteria
+        .filter((criterion) => criterion.documentPath === document.path)
+        .map((criterion) => criterion.storyId)
     )
     const files = inventory.filter(
       (testFile) =>
@@ -240,7 +251,8 @@ function renderRepositoryInventory(inventory) {
       (testFile) => testFile.featureDocuments.length === 0 && testFile.technicalDocuments.length > 0
     )
     const unmapped = files.filter(
-      (testFile) => testFile.featureDocuments.length === 0 && testFile.technicalDocuments.length === 0
+      (testFile) =>
+        testFile.featureDocuments.length === 0 && testFile.technicalDocuments.length === 0
     )
     lines.push(
       `| ${layer} | ${files.length} | ${files.reduce((sum, testFile) => sum + testFile.declarations, 0)} | ${featureMapped.length} | ${technicalOnly.length} | ${unmapped.length} |`
@@ -320,7 +332,9 @@ if (featurePaths.length === 0) {
 const testPaths = paths.filter(
   (path) =>
     path !== 'scripts/acceptance-criteria-traceability.test.mjs' &&
-    /(?:^|\/)(?:__tests__\/.*|[^/]+\.(?:spec|test))\.[cm]?[jt]sx?$/.test(path)
+    (/(?:^|\/)(?:__tests__\/.*|[^/]+\.(?:spec|test))\.[cm]?[jt]sx?$/.test(path) ||
+      isBackendE2eSuitePath(path) ||
+      isContractE2eSuitePath(path))
 )
 const featureDocuments = readDocuments(allFeaturePaths)
 const technicalDocuments = readDocuments(technicalDocumentPaths)
@@ -343,7 +357,9 @@ const inventory = summarizeTestFileInventory(
   featureDocuments,
   technicalDocuments
 )
-const requestedDocuments = featureDocuments.filter((document) => featurePaths.includes(document.path))
+const requestedDocuments = featureDocuments.filter((document) =>
+  featurePaths.includes(document.path)
+)
 const report = [
   '# Acceptance-Criterion Test Coverage',
   '',
@@ -359,10 +375,14 @@ const report = [
   '',
   renderDocumentationReviewQueue(requestedDocuments, result.criteria, inventory),
   '',
-  requestedDocuments.map((document) => renderFeatureCoverage(document, coverage, inventory)).join('\n\n'),
+  requestedDocuments
+    .map((document) => renderFeatureCoverage(document, coverage, inventory))
+    .join('\n\n'),
   ''
 ].join('\n')
-const reportName = requestedFeature ? `${requestedFeature.replaceAll('/', '-')}.md` : 'all-features.md'
+const reportName = requestedFeature
+  ? `${requestedFeature.replaceAll('/', '-')}.md`
+  : 'all-features.md'
 const reportDirectory = resolve(repositoryRoot, 'reports/acceptance-coverage')
 const reportPath = resolve(reportDirectory, reportName)
 

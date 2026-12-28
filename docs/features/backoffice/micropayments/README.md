@@ -90,19 +90,19 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
-| User Story           | Main Journey | Coverage Target | Gaps                            |
-| -------------------- | ------------ | --------------- | ------------------------------- |
-| US-MICROPAYMENTS-001 | ⬜ Planned   | ❌ 0/12 met     | `AC-US-MICROPAYMENTS-001-01–12` |
-| US-MICROPAYMENTS-002 | ⬜ Planned   | ❌ 0/9 met      | `AC-US-MICROPAYMENTS-002-01–09` |
-| US-MICROPAYMENTS-003 | ⬜ Planned   | ❌ 0/9 met      | `AC-US-MICROPAYMENTS-003-01–09` |
-| US-MICROPAYMENTS-004 | ⬜ Planned   | ❌ 0/8 met      | `AC-US-MICROPAYMENTS-004-01–08` |
-| US-MICROPAYMENTS-005 | ⬜ Planned   | ❌ 0/7 met      | `AC-US-MICROPAYMENTS-005-01–07` |
-| US-MICROPAYMENTS-006 | ⬜ Planned   | ❌ 0/9 met      | `AC-US-MICROPAYMENTS-006-01–09` |
-| US-MICROPAYMENTS-007 | ⬜ Planned   | ❌ 0/9 met      | `AC-US-MICROPAYMENTS-007-01–09` |
-| US-MICROPAYMENTS-008 | ⬜ Planned   | ❌ 0/6 met      | `AC-US-MICROPAYMENTS-008-01–06` |
+| User Story           | Main Journey | Coverage Target             | Gaps             |
+| -------------------- | ------------ | --------------------------- | ---------------- |
+| US-MICROPAYMENTS-001 | ⬜ Planned   | 🔎 0/12 met · 12 unverified | 12 AC unverified |
+| US-MICROPAYMENTS-002 | ⬜ Planned   | 🔎 0/9 met · 9 unverified   | 9 AC unverified  |
+| US-MICROPAYMENTS-003 | ⬜ Planned   | 🔎 0/9 met · 9 unverified   | 9 AC unverified  |
+| US-MICROPAYMENTS-004 | ⬜ Planned   | 🔎 0/8 met · 8 unverified   | 8 AC unverified  |
+| US-MICROPAYMENTS-005 | ⬜ Planned   | 🔎 0/7 met · 7 unverified   | 7 AC unverified  |
+| US-MICROPAYMENTS-006 | ⬜ Planned   | 🔎 0/9 met · 9 unverified   | 9 AC unverified  |
+| US-MICROPAYMENTS-007 | ⬜ Planned   | 🔎 0/9 met · 9 unverified   | 9 AC unverified  |
+| US-MICROPAYMENTS-008 | ⬜ Planned   | 🔎 0/6 met · 6 unverified   | 6 AC unverified  |
 
 Proof obligations use the [shared proof-strategy registry](../../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -153,21 +153,20 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy | Current Evidence | Status     |
-| ---------------------------- | -------------- | ---------------- | ---------- |
-| `AC-US-MICROPAYMENTS-001-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-07` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-08` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-09` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-10` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-11` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-001-12` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion         | Proof Strategy                           | Current Evidence | Status        |
+| ---------------------------- | ---------------------------------------- | ---------------- | ------------- |
+| `AC-US-MICROPAYMENTS-001-01` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-02` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-03` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-04` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-05` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-06` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-07` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-08` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-09` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-10` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-11` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-001-12` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** Dashboard authentication, administrator roles, and the selected FeeCollector deployment
 
@@ -208,19 +207,17 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy | Current Evidence | Status     |
-| ---------------------------- | -------------- | ---------------- | ---------- |
-| `AC-US-MICROPAYMENTS-002-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-01` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-04` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-06` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-08` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-002-09` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion         | Proof Strategy                           | Current Evidence | Status        |
+| ---------------------------- | ---------------------------------------- | ---------------- | ------------- |
+| `AC-US-MICROPAYMENTS-002-01` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-002-02` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-002-03` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-002-04` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-002-05` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-002-06` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-002-07` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-002-08` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-002-09` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-MICROPAYMENTS-001 and ownership of V1
 
@@ -260,21 +257,17 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy | Current Evidence | Status          |
-| ---------------------------- | -------------- | ---------------- | --------------- |
-| `AC-US-MICROPAYMENTS-003-01` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-01` | `PS-CONTRACT`  | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-02` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-02` | `PS-CONTRACT`  | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-03` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-03` | `PS-CONTRACT`  | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-04` | `PS-CONTRACT`  | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-05` | `PS-CONTRACT`  | Contract         | ⚠️ Insufficient |
-| `AC-US-MICROPAYMENTS-003-06` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-06` | `PS-CONTRACT`  | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-07` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-08` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-003-09` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
+| Acceptance Criterion         | Proof Strategy                           | Current Evidence | Status        |
+| ---------------------------- | ---------------------------------------- | ---------------- | ------------- |
+| `AC-US-MICROPAYMENTS-003-01` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-003-02` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-003-03` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-003-04` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-003-05` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-003-06` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-003-07` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-003-08` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-003-09` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-MICROPAYMENTS-001 and ownership of V1
 
@@ -312,18 +305,16 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy | Current Evidence | Status          |
-| ---------------------------- | -------------- | ---------------- | --------------- |
-| `AC-US-MICROPAYMENTS-004-01` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-004-01` | `PS-CONTRACT`  | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-004-02` | `PS-DASHBOARD` | Contract         | ⚠️ Insufficient |
-| `AC-US-MICROPAYMENTS-004-02` | `PS-CONTRACT`  | Contract         | ✅ Met          |
-| `AC-US-MICROPAYMENTS-004-03` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-004-04` | `PS-CONTRACT`  | Contract         | ⚠️ Insufficient |
-| `AC-US-MICROPAYMENTS-004-05` | `PS-CONTRACT`  | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-004-06` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-004-07` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-004-08` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
+| Acceptance Criterion         | Proof Strategy                           | Current Evidence | Status        |
+| ---------------------------- | ---------------------------------------- | ---------------- | ------------- |
+| `AC-US-MICROPAYMENTS-004-01` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-004-02` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-004-03` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-004-04` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-004-05` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-004-06` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-004-07` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-004-08` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-MICROPAYMENTS-001 and ownership of V1
 
@@ -361,16 +352,15 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy | Current Evidence | Status     |
-| ---------------------------- | -------------- | ---------------- | ---------- |
-| `AC-US-MICROPAYMENTS-005-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-005-01` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-005-02` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-005-03` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-005-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-005-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-005-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-005-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion         | Proof Strategy                           | Current Evidence | Status        |
+| ---------------------------- | ---------------------------------------- | ---------------- | ------------- |
+| `AC-US-MICROPAYMENTS-005-01` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-005-02` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-005-03` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-005-04` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-005-05` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-005-06` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-005-07` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-MICROPAYMENTS-001 and ownership of V1
 
@@ -411,18 +401,17 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy | Current Evidence | Status          |
-| ---------------------------- | -------------- | ---------------- | --------------- |
-| `AC-US-MICROPAYMENTS-006-01` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-006-02` | `PS-CONTRACT`  | Contract         | ⚠️ Insufficient |
-| `AC-US-MICROPAYMENTS-006-03` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-006-04` | `PS-CONTRACT`  | Contract         | ⚠️ Insufficient |
-| `AC-US-MICROPAYMENTS-006-05` | `PS-CONTRACT`  | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-006-06` | `PS-DASHBOARD` | Contract         | ⚠️ Insufficient |
-| `AC-US-MICROPAYMENTS-006-06` | `PS-CONTRACT`  | Contract         | ✅ Met          |
-| `AC-US-MICROPAYMENTS-006-07` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-006-08` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-MICROPAYMENTS-006-09` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
+| Acceptance Criterion         | Proof Strategy                           | Current Evidence | Status        |
+| ---------------------------- | ---------------------------------------- | ---------------- | ------------- |
+| `AC-US-MICROPAYMENTS-006-01` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-006-02` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-006-03` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-006-04` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-006-05` | `PS-CONTRACT-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-006-06` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-006-07` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-006-08` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-006-09` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-MICROPAYMENTS-001 and ownership of V1
 
@@ -464,20 +453,17 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy | Current Evidence | Status     |
-| ---------------------------- | -------------- | ---------------- | ---------- |
-| `AC-US-MICROPAYMENTS-007-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-01` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-03` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-06` | `PS-CONTRACT`  | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-08` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-007-09` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion         | Proof Strategy                           | Current Evidence | Status        |
+| ---------------------------- | ---------------------------------------- | ---------------- | ------------- |
+| `AC-US-MICROPAYMENTS-007-01` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-007-02` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-007-03` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-007-04` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-007-05` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-007-06` | `PS-DASHBOARD-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-007-07` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-007-08` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-007-09` | `PS-DASHBOARD-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-MICROPAYMENTS-001, ownership of V0 or V0.1, and the selected historical deployment
 
@@ -509,14 +495,14 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy | Current Evidence | Status     |
-| ---------------------------- | -------------- | ---------------- | ---------- |
-| `AC-US-MICROPAYMENTS-008-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-008-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-008-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-008-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-008-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-MICROPAYMENTS-008-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion         | Proof Strategy      | Current Evidence | Status        |
+| ---------------------------- | ------------------- | ---------------- | ------------- |
+| `AC-US-MICROPAYMENTS-008-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-008-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-008-03` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-008-04` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-008-05` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-MICROPAYMENTS-008-06` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-MICROPAYMENTS-001, the V2 deployment, and its connected owner for writes. Unit tests do not establish live-chain or
 human acceptance.

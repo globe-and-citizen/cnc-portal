@@ -41,12 +41,13 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare the required proof below with direct representative `AC-US-*` references, not with the latest test run. The profile
-journey remains planned for integrated E2E; focused tests already prove some independent rules.
+Coverage targets assess the required proof below, not the latest test run. The reviewed tests provide only partial evidence; other
+candidates and required boundaries remain unverified, so the coverage target is not yet assessed. A mocked browser journey exercises a name
+update but not the complete image journey or real API hand-off.
 
-| User Story     | Main Journey | Coverage Target | Gaps                                                                                                                   |
-| -------------- | ------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| US-PROFILE-001 | ⬜ Planned   | ⚠️ 4/9 met      | `AC-US-PROFILE-001-01`, `AC-US-PROFILE-001-02`, `AC-US-PROFILE-001-04`, `AC-US-PROFILE-001-06`, `AC-US-PROFILE-001-07` |
+| User Story     | Main Journey | Coverage Target             | Gaps                                          |
+| -------------- | ------------ | --------------------------- | --------------------------------------------- |
+| US-PROFILE-001 | 🚧 Partial   | ⚠️ 0/9 met · 9 insufficient | `AC-US-PROFILE-001-01`–`AC-US-PROFILE-001-09` |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -86,25 +87,17 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy      | Current Evidence          | Status          |
-| ---------------------- | ------------------- | ------------------------- | --------------- |
-| `AC-US-PROFILE-001-01` | `PS-API-INTEGRATED` | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-01` | `PS-BACKEND`        | Mocked browser + Frontend | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-02` | `PS-API-INTEGRATED` | Frontend                  | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-03` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
-| `AC-US-PROFILE-001-05` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
-| `AC-US-PROFILE-001-06` | `PS-FRONTEND`       | None linked               | ❌ Missing      |
-| `AC-US-PROFILE-001-07` | `PS-BROWSER`        | Frontend                  | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-08` | `PS-FRONTEND`       | Frontend                  | ✅ Met          |
-| `AC-US-PROFILE-001-09` | `PS-BACKEND`        | Backend                   | ✅ Met          |
-
-The following pilot assesses one criterion with one strategy per application. The eight other criteria remain under the existing registry
-while their evidence is migrated.
-
-| Acceptance Criterion   | Proof Strategy     | Boundary and Rationale                                                                                                                                                           | Current Evidence                                                                                                  | Status          |
-| ---------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------- |
-| `AC-US-PROFILE-001-04` | `PS-FRONTEND-UNIT` | The client must enforce the allowed range. [Gap assessed: the representative test rejects 2 and 101 but does not assert acceptance at 3 and 100.]                                | UNIT: [form test](../../../app/src/components/forms/__tests__/EditUserForm.spec.ts#L116) (examined, insufficient) | ⚠️ Insufficient |
-| `AC-US-PROFILE-001-04` | `PS-BACKEND-UNIT`  | The profile update validation must enforce the allowed range. [Gap assessed: the schema accepts names of length 1 and 2; the representative test only asserts rejection at 101.] | UNIT: [schema test](../../../backend/src/validation/schemas/__tests__/user.test.ts#L32) (examined, insufficient)  | ⚠️ Insufficient |
+| Acceptance Criterion   | Proof Strategy                                                | Current Evidence | Status          |
+| ---------------------- | ------------------------------------------------------------- | ---------------- | --------------- |
+| `AC-US-PROFILE-001-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-FRONTEND-BROWSER` | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-02` | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT`                        | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-03` | `PS-FRONTEND-UNIT`                                            | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-04` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT`                        | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-05` | `PS-FRONTEND-UNIT`                                            | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-06` | `PS-FRONTEND-UNIT`                                            | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-07` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT`                    | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-08` | `PS-FRONTEND-UNIT`                                            | None verified    | ⚠️ Insufficient |
+| `AC-US-PROFILE-001-09` | `PS-BACKEND-UNIT`                                             | None verified    | ⚠️ Insufficient |
 
 **Dependencies:** An authenticated portal user and the user-profile API
 
@@ -138,6 +131,17 @@ while their evidence is migrated.
 
 ## Known Gaps
 
+The following gaps describe the assertions examined so far. They do not establish that no other relevant tests exist; each required strategy
+still needs a complete assessment. Authentication, persistence and upload dependencies are simulated in the focused tests cited below.
+
+- `AC-US-PROFILE-001-01`: the reviewed backend test mocks authentication and persistence; the browser test stubs the API and checks a name
+  change, not an image change. Neither establishes real persistence of the complete update.
+- `AC-US-PROFILE-001-02` and `001-03`: the reviewed tests do not establish that the emitted image URL updates the parent draft or that the
+  displayed wallet address cannot be edited.
+- `AC-US-PROFILE-001-05`–`001-07`: the reviewed tests do not establish the exact allowed image-size boundary, an unchanged draft after
+  rejection, or that the form remains available after an error.
+- `AC-US-PROFILE-001-08` and `001-09`: the reviewed tests do not establish independent missing-field fallbacks across profile surfaces or
+  that rejected requests cannot update a profile; the own-profile route tests simulate authentication and persistence.
 - `AC-US-PROFILE-001-04`: the backend request schema accepts names of one or two characters, while the criterion requires at least three.
   The frontend representative test checks the two invalid samples but does not assert acceptance at the exact valid boundaries. The backend
   schema test covers the maximum, not the minimum. This assessment does not claim that an HTTP request or a database update was executed.

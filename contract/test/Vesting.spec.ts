@@ -385,7 +385,7 @@ describe('Vesting', () => {
   })
 
   describe('pausing', () => {
-    it('[AC-US-VESTING-003-08][AC-US-VESTING-004-08] blocks release and stop while paused', async () => {
+    it('blocks adding a vesting schedule while paused and allows it after unpausing', async () => {
       const { teamOwner, member, vesting, start } = await deployFixture()
 
       await vesting.connect(teamOwner).pause()

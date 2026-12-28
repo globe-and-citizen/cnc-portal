@@ -43,8 +43,7 @@ For another shared skill, consult that skill's own source guidance if accessible
 local workflow. If its guidance cannot be accessed, report the gap without inventing missing rules.
 
 CNC-specific agent workflows are versioned under `.agents/skills/`. Select the workflow that matches the work. For product feature
-documentation, use `w3-feature-documentation` as the primary workflow and apply `cnc-feature-documentation` for CNC-specific evidence and
-review requirements:
+documentation, use `w3-feature-documentation` and follow the repository conventions linked from the feature documentation entry point:
 
 - `cnc-work-orchestrator` — plan dependencies and bounded multi-agent work.
 - `cnc-code-audit` — audit a scoped checkout, propose concrete corrections, and track decisions, delivery and verification.
@@ -54,7 +53,6 @@ review requirements:
 - `cnc-docs-governance` — agent and implementation documentation.
 - `w3-feature-documentation` — primary workflow for product modules, features, stories and acceptance criteria.
 - `w3-skill-improvement` — propose evidence-backed improvements to shared W3 Frame skills.
-- `cnc-feature-documentation` — CNC-specific evidence, traceability and human-review supplement.
 - `cnc-frontend-change` — Vue client and Nuxt dashboard changes.
 - `cnc-contract-change` — Solidity and ABI changes.
 

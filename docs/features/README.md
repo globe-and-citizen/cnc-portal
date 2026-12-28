@@ -367,4 +367,4 @@ and evidence before changing a capability; verify navigation, routes, guards, an
 
 For agent-assisted feature documentation, use the
 [W3 feature documentation skill](https://github.com/W3-Frame/agent-skills/tree/develop/skills/w3-feature-documentation) and the
-[CNC-specific supplement](../../.agents/skills/cnc-feature-documentation/SKILL.md).
+[CNC conventions](../../CONTRIBUTION.md#feature-documentation-with-coding-agents).

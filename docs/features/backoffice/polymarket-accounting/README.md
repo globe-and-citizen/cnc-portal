@@ -84,16 +84,16 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
-| User Story             | Main Journey | Coverage Target | Gaps                              |
-| ---------------------- | ------------ | --------------- | --------------------------------- |
-| US-POLY-ACCOUNTING-001 | ⬜ Planned   | ❌ 0/9 met      | `AC-US-POLY-ACCOUNTING-001-01–09` |
-| US-POLY-ACCOUNTING-002 | ⬜ Planned   | ❌ 0/12 met     | `AC-US-POLY-ACCOUNTING-002-01–12` |
-| US-POLY-ACCOUNTING-003 | ⬜ Planned   | ⚠️ 2/12 met     | `AC-US-POLY-ACCOUNTING-003-01–10` |
-| US-POLY-ACCOUNTING-004 | ⬜ Planned   | ❌ 0/11 met     | `AC-US-POLY-ACCOUNTING-004-01–11` |
-| US-POLY-ACCOUNTING-005 | ⬜ Planned   | ❌ 0/8 met      | `AC-US-POLY-ACCOUNTING-005-01–08` |
+| User Story             | Main Journey | Coverage Target             | Gaps             |
+| ---------------------- | ------------ | --------------------------- | ---------------- |
+| US-POLY-ACCOUNTING-001 | ⬜ Planned   | 🔎 0/9 met · 9 unverified   | 9 AC unverified  |
+| US-POLY-ACCOUNTING-002 | ⬜ Planned   | 🔎 0/12 met · 12 unverified | 12 AC unverified |
+| US-POLY-ACCOUNTING-003 | ⬜ Planned   | 🔎 1/12 met · 11 unverified | 11 AC unverified |
+| US-POLY-ACCOUNTING-004 | ⬜ Planned   | 🔎 0/11 met · 11 unverified | 11 AC unverified |
+| US-POLY-ACCOUNTING-005 | ⬜ Planned   | 🔎 0/8 met · 8 unverified   | 8 AC unverified  |
 
 Proof obligations use the [shared proof-strategy registry](../../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -136,17 +136,17 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion           | Proof Strategy | Current Evidence | Status     |
-| ------------------------------ | -------------- | ---------------- | ---------- |
-| `AC-US-POLY-ACCOUNTING-001-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-001-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-001-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-001-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-001-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-001-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-001-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-001-08` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-001-09` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion           | Proof Strategy      | Current Evidence | Status        |
+| ------------------------------ | ------------------- | ---------------- | ------------- |
+| `AC-US-POLY-ACCOUNTING-001-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-001-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-001-03` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-001-04` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-001-05` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-001-06` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-001-07` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-001-08` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-001-09` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** Dashboard authentication and administrator roles
 
@@ -197,20 +197,20 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion           | Proof Strategy | Current Evidence | Status     |
-| ------------------------------ | -------------- | ---------------- | ---------- |
-| `AC-US-POLY-ACCOUNTING-002-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-08` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-09` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-10` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-11` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-002-12` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion           | Proof Strategy      | Current Evidence | Status        |
+| ------------------------------ | ------------------- | ---------------- | ------------- |
+| `AC-US-POLY-ACCOUNTING-002-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-03` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-04` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-05` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-06` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-07` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-08` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-09` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-10` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-11` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-002-12` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-POLY-ACCOUNTING-001 and availability of the external activity, position, profile, and transfer sources
 
@@ -260,20 +260,20 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion           | Proof Strategy | Current Evidence | Status     |
-| ------------------------------ | -------------- | ---------------- | ---------- |
-| `AC-US-POLY-ACCOUNTING-003-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-08` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-09` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-10` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-003-11` | `PS-DASHBOARD` | Dashboard        | ✅ Met     |
-| `AC-US-POLY-ACCOUNTING-003-12` | `PS-DASHBOARD` | Dashboard        | ✅ Met     |
+| Acceptance Criterion           | Proof Strategy      | Current Evidence | Status        |
+| ------------------------------ | ------------------- | ---------------- | ------------- |
+| `AC-US-POLY-ACCOUNTING-003-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-03` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-04` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-05` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-06` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-07` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-08` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-09` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-10` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-003-11` | `PS-DASHBOARD-UNIT` | DASHBOARD-UNIT   | ✅ Met        |
+| `AC-US-POLY-ACCOUNTING-003-12` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-POLY-ACCOUNTING-002
 
@@ -319,19 +319,19 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion           | Proof Strategy | Current Evidence | Status     |
-| ------------------------------ | -------------- | ---------------- | ---------- |
-| `AC-US-POLY-ACCOUNTING-004-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-08` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-09` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-10` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-004-11` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion           | Proof Strategy      | Current Evidence | Status        |
+| ------------------------------ | ------------------- | ---------------- | ------------- |
+| `AC-US-POLY-ACCOUNTING-004-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-03` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-04` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-05` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-06` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-07` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-08` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-09` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-10` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-004-11` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-POLY-ACCOUNTING-002
 
@@ -373,16 +373,16 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion           | Proof Strategy | Current Evidence | Status     |
-| ------------------------------ | -------------- | ---------------- | ---------- |
-| `AC-US-POLY-ACCOUNTING-005-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-005-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-005-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-005-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-005-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-005-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-005-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-POLY-ACCOUNTING-005-08` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion           | Proof Strategy      | Current Evidence | Status        |
+| ------------------------------ | ------------------- | ---------------- | ------------- |
+| `AC-US-POLY-ACCOUNTING-005-01` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-005-02` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-005-03` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-005-04` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-005-05` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-005-06` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-005-07` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-POLY-ACCOUNTING-005-08` | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-POLY-ACCOUNTING-002
 
@@ -403,8 +403,9 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 - Summary and Balance Sheet have separate historical date selectors; `AC-US-POLY-ACCOUNTING-003-04` must not be read as one shared date
   setting. A source failure can show an alert while the Positions panel still says no positions were found, so `005-08` does not yet
   distinguish failure from a successful empty portfolio consistently.
-- The dashboard has no dedicated automated tests for the Polymarket accounting route, source-query orchestration, or statement and ledger
-  interactions. Human validation against representative wallets remains required.
+- The dashboard page and table tests exercise selected wallet, source-failure, statement and ledger interactions with simulated sources.
+  Their coverage is not exhaustive, and they do not establish an integrated browser journey or human validation against representative
+  wallets.
 
 ## Implementation Evidence
 
@@ -413,6 +414,8 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 - [Dashboard navigation](../../../../dashboard/app/layouts/default.vue),
   [administrator route guard](../../../../dashboard/app/middleware/auth.global.ts), and
   [Polymarket accounting page](../../../../dashboard/app/pages/accounting.vue)
+- [Accounting page tests](../../../../dashboard/test/accountingPage.spec.ts) and
+  [accounting table tests](../../../../dashboard/test/accountingTables.spec.ts)
 - [Wallet-address state](../../../../dashboard/app/composables/useWalletAddress.ts),
   [accounting orchestration](../../../../dashboard/app/composables/useAccounting.ts), and
   [source queries](../../../../dashboard/app/queries/polymarket.queries.ts)

@@ -122,6 +122,8 @@ describe('Feature Controller', () => {
 
       await featureController.createNewFeature(req as Request, res as Response);
 
+      expect(featureUtils.insertFeature).toHaveBeenCalledWith('NEW_FEATURE', 'enabled');
+
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(mockFeature);
     });
@@ -167,6 +169,8 @@ describe('Feature Controller', () => {
       const res = createMockResponse();
 
       await featureController.updateFeatureByName(req as Request, res as Response);
+
+      expect(featureUtils.patchFeature).toHaveBeenCalledWith('SUBMIT_RESTRICTION', 'disabled');
 
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith(mockFeature);
@@ -225,6 +229,8 @@ describe('Feature Controller', () => {
       res.send = vi.fn();
 
       await featureController.deleteFeatureByName(req as Request, res as Response);
+
+      expect(featureUtils.removeFeature).toHaveBeenCalledWith('TO_DELETE');
 
       expect(res.status).toHaveBeenCalledWith(204);
       expect(res.send).toHaveBeenCalled();
@@ -316,6 +322,8 @@ describe('Feature Controller', () => {
 
       await featureController.createOverride(req as Request, res as Response);
 
+      expect(featureUtils.insertOverride).toHaveBeenCalledWith('SUBMIT_RESTRICTION', 5, 'disabled');
+
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(mockOverride);
     });
@@ -402,6 +410,8 @@ describe('Feature Controller', () => {
       const res = createMockResponse();
 
       await featureController.updateOverride(req as Request, res as Response);
+
+      expect(featureUtils.patchOverride).toHaveBeenCalledWith('SUBMIT_RESTRICTION', 5, 'enabled');
 
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith(mockOverride);
