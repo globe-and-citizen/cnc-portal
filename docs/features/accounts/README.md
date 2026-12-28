@@ -338,7 +338,7 @@ movement across the participating stories.
 | Acceptance Criterion         | Proof Strategy                          | Current Evidence             | Status          |
 | ---------------------------- | --------------------------------------- | ---------------------------- | --------------- |
 | `AC-US-ACCOUNTS-BANK-002-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed                 | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed                 | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-BROWSER             | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-BANK-002-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | CONTRACT-UNIT                | ⚠️ Insufficient |
 | `AC-US-ACCOUNTS-BANK-002-04` | `PS-CONTRACT-UNIT`                      | Not assessed                 | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-BANK-002-05` | `PS-FRONTEND-BROWSER`                   | FRONTEND-UNIT-BROWSER        | ✅ Met          |
@@ -1024,8 +1024,8 @@ remain as recorded above.
 
 | Acceptance Criterion         | Proof Strategy                         | Current Evidence | Status          |
 | ---------------------------- | -------------------------------------- | ---------------- | --------------- |
-| `AC-US-ACCOUNTS-SAFE-001-01` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-SAFE-001-02` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-SAFE-001-01` | `PS-FRONTEND-E2E`                      | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-02` | `PS-FRONTEND-E2E`                      | FRONTEND-BROWSER | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-04` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-05` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | None verified    | 🔎 Unverified   |
@@ -1038,7 +1038,7 @@ remain as recorded above.
 | `AC-US-ACCOUNTS-SAFE-001-12` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | None verified    | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-13` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT     | ⚠️ Insufficient |
 | `AC-US-ACCOUNTS-SAFE-001-14` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | None verified    | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-SAFE-001-15` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-SAFE-001-15` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-SAFE-001-16` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-17` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-18` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
@@ -1092,9 +1092,9 @@ remain as recorded above.
 | Acceptance Criterion         | Proof Strategy                        | Current Evidence | Status        |
 | ---------------------------- | ------------------------------------- | ---------------- | ------------- |
 | `AC-US-ACCOUNTS-SAFE-002-01` | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-002-02` | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-002-03` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-002-04` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-002-02` | `PS-FRONTEND-E2E`                     | FRONTEND-UNIT    | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-002-03` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-ACCOUNTS-SAFE-002-04` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-002-05` | `PS-FRONTEND-UNIT`                    | None verified    | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-002-06` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-002-07` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER | ✅ Met        |
@@ -1152,19 +1152,19 @@ movement across the participating stories.
 
 ##### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy                             | Current Evidence | Status        |
-| ---------------------------- | ------------------------------------------ | ---------------- | ------------- |
-| `AC-US-ACCOUNTS-SAFE-003-01` | `PS-FRONTEND-E2E`                          | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-02` | `PS-FRONTEND-E2E`                          | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-03` | `PS-FRONTEND-E2E`                          | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-04` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-05` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-06` | `PS-FRONTEND-E2E`                          | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-07` | `PS-FRONTEND-E2E`                          | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-08` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-09` | `PS-FRONTEND-BROWSER`                      | FRONTEND-BROWSER | ✅ Met        |
-| `AC-US-ACCOUNTS-SAFE-003-10` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-11` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion         | Proof Strategy                             | Current Evidence      | Status        |
+| ---------------------------- | ------------------------------------------ | --------------------- | ------------- |
+| `AC-US-ACCOUNTS-SAFE-003-01` | `PS-FRONTEND-E2E`                          | FRONTEND-BROWSER      | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-003-02` | `PS-FRONTEND-E2E`                          | FRONTEND-UNIT-BROWSER | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-003-03` | `PS-FRONTEND-E2E`                          | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-003-04` | `PS-FRONTEND-BROWSER` + `PS-FRONTEND-UNIT` | FRONTEND-UNIT-BROWSER | ✅ Met        |
+| `AC-US-ACCOUNTS-SAFE-003-05` | `PS-FRONTEND-BROWSER`                      | FRONTEND-BROWSER      | ✅ Met        |
+| `AC-US-ACCOUNTS-SAFE-003-06` | `PS-FRONTEND-E2E`                          | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-003-07` | `PS-FRONTEND-E2E`                          | FRONTEND-BROWSER      | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-003-08` | `PS-FRONTEND-BROWSER`                      | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-003-09` | `PS-FRONTEND-BROWSER`                      | FRONTEND-BROWSER      | ✅ Met        |
+| `AC-US-ACCOUNTS-SAFE-003-10` | `PS-FRONTEND-UNIT`                         | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-003-11` | `PS-FRONTEND-UNIT`                         | Not assessed          | 🔎 Unverified |
 
 **Accounting:** A confirmed transfer is classified as
 [`UC-BANK-02`](../accounting/journal-entry-catalogue.md#uc-bank-02--external-cash-receipt),
@@ -1235,17 +1235,17 @@ movement across the participating stories.
 
 ##### Test Coverage
 
-| Acceptance Criterion         | Proof Strategy        | Current Evidence | Status        |
-| ---------------------------- | --------------------- | ---------------- | ------------- |
-| `AC-US-ACCOUNTS-SAFE-004-01` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-004-02` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-004-03` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-004-04` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-004-05` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-004-06` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-004-07` | `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-004-08` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-004-09` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion         | Proof Strategy        | Current Evidence      | Status        |
+| ---------------------------- | --------------------- | --------------------- | ------------- |
+| `AC-US-ACCOUNTS-SAFE-004-01` | `PS-FRONTEND-E2E`     | FRONTEND-UNIT-BROWSER | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-004-02` | `PS-FRONTEND-E2E`     | FRONTEND-UNIT-BROWSER | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-004-03` | `PS-FRONTEND-E2E`     | FRONTEND-UNIT-BROWSER | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-004-04` | `PS-FRONTEND-E2E`     | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-004-05` | `PS-FRONTEND-UNIT`    | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-004-06` | `PS-FRONTEND-UNIT`    | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-004-07` | `PS-CONTRACT-UNIT`    | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-004-08` | `PS-FRONTEND-UNIT`    | Not assessed          | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-004-09` | `PS-FRONTEND-BROWSER` | Not assessed          | 🔎 Unverified |
 
 **Dependencies:** US-ACCOUNTS-SAFE-006
 
@@ -1336,12 +1336,12 @@ movement across the participating stories.
 
 | Acceptance Criterion         | Proof Strategy        | Current Evidence | Status        |
 | ---------------------------- | --------------------- | ---------------- | ------------- |
-| `AC-US-ACCOUNTS-SAFE-006-01` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-006-02` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-006-01` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-ACCOUNTS-SAFE-006-02` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-006-03` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-006-04` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-006-05` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
-| `AC-US-ACCOUNTS-SAFE-006-06` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-006-06` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-006-07` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-006-08` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-006-09` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
@@ -1418,14 +1418,14 @@ than its average cost.
 | Acceptance Criterion         | Proof Strategy                         | Current Evidence | Status          |
 | ---------------------------- | -------------------------------------- | ---------------- | --------------- |
 | `AC-US-ACCOUNTS-SAFE-007-01` | `PS-FRONTEND-UNIT` + `PS-FRONTEND-E2E` | FRONTEND-UNIT    | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-SAFE-007-02` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-SAFE-007-02` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-SAFE-007-03` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-007-04` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-SAFE-007-05` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-007-06` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-SAFE-007-07` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-007-08` | `PS-FRONTEND-UNIT`                     | None verified    | ⚠️ Insufficient |
-| `AC-US-ACCOUNTS-SAFE-007-09` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-SAFE-007-09` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-SAFE-007-10` | `PS-FRONTEND-UNIT`                     | None verified    | ⚠️ Insufficient |
 | `AC-US-ACCOUNTS-SAFE-007-11` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-SAFE-007-12` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
@@ -1477,9 +1477,9 @@ deposits and payments stay in the Safe's transaction lists below.
 | Acceptance Criterion         | Proof Strategy     | Current Evidence | Status        |
 | ---------------------------- | ------------------ | ---------------- | ------------- |
 | `AC-US-ACCOUNTS-SAFE-008-01` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-008-02` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-008-02` | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-008-03` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-008-04` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-008-04` | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-008-05` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-008-06` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 
