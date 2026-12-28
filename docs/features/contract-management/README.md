@@ -398,7 +398,7 @@ Historical deployments preserve the same per-domain scenarios and UC selection a
 | `AC-US-CONTRACT-005-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-005-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-005-04` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT`                  | Not assessed     | 🔎 Unverified |
-| `AC-US-CONTRACT-005-05` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
+| `AC-US-CONTRACT-005-05` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-CONTRACT-005-06` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-005-07` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-CONTRACT-005-08` | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
@@ -531,7 +531,7 @@ callbacks, not real wallet transactions or product acceptance.
   error or unchanged owner. Permission-menu `002-05` bypasses the actual owner/Board eligibility derivation.
 - The missing-Campaign-Manager test (`003-05`) does not establish an actionable setup path; the read-failure test (`003-06`) does not
   exercise retry. Recovery `004-09` lacks a marked assertion that prior completed steps stay completed. Redeploy `005-01` does not traverse
-  the active-generation entry point, and `005-05` checks a blank name but not a blank symbol.
+  the active-generation entry point. The redeploy form test rejects both blank names and blank symbols (`005-05`).
 - Historic balance recovery overlaps the Bank account result in `AC-US-ACCOUNTS-BANK-004-02`. Contract Management owns initiating recovery;
   Accounts owns verifying the receiving Bank balance. Their combined evidence must not be counted twice as separate completed transfers.
 - CampaignEventsTable exercises a component that no current product surface imports. That suite remains intentionally unmapped pending
