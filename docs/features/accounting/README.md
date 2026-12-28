@@ -371,10 +371,10 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 | `AC-US-ACCT-002-16`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCT-002-17`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCT-002-18`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-002-19`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-19`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-ACCT-002-20`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-ACCT-002-21`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-002-22`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-22`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-ACCT-001
 
