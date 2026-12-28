@@ -235,7 +235,7 @@ supporting evidence, not separate entries.
 | `AC-US-SHER-002-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-SHER-002-04`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-SHER-002-05`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
-| `AC-US-SHER-002-06`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-06`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-SHER-002-07`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-SHER-002-08`  | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-SHER-002-09`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
@@ -352,16 +352,16 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                          | Current Evidence | Status        |
-| -------------------- | --------------------------------------- | ---------------- | ------------- |
-| `AC-US-SHER-004-01`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-004-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-004-03`  | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-004-04`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-004-05`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-004-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-004-07`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-004-08`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence | Status          |
+| -------------------- | --------------------------------------- | ---------------- | --------------- |
+| `AC-US-SHER-004-01`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-SHER-004-03`  | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-04`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-05`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-SHER-004-07`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-08`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
 
 **Accounting:** A direct mint not backed by Router, Payroll, or Vesting evidence uses
 [`DEFAULT-D`](../accounting/journal-entry-catalogue.md#default-d--direct-sher-issuance).
@@ -578,7 +578,7 @@ the redeployment and migration-root commit. Shareholder Management exposes the m
 | `AC-US-SHER-009-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
 | `AC-US-SHER-009-04`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
 | `AC-US-SHER-009-05`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-009-06`  | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-009-06`  | `PS-CONTRACT-UNIT`                      | CONTRACT-UNIT    | ✅ Met        |
 | `AC-US-SHER-009-07`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
 | `AC-US-SHER-009-08`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
 
