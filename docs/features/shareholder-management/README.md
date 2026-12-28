@@ -402,17 +402,17 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                          | Current Evidence | Status        |
-| -------------------- | --------------------------------------- | ---------------- | ------------- |
-| `AC-US-SHER-005-01`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-005-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-005-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-005-04`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-005-05`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-005-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-005-07`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-005-08`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-005-09`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence              | Status          |
+| -------------------- | --------------------------------------- | ----------------------------- | --------------- |
+| `AC-US-SHER-005-01`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-UNIT-E2E             | ⚠️ Insufficient |
+| `AC-US-SHER-005-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | CONTRACT-UNIT                 | ⚠️ Insufficient |
+| `AC-US-SHER-005-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-E2E + CONTRACT-UNIT  | ✅ Met          |
+| `AC-US-SHER-005-04`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-UNIT + CONTRACT-UNIT | ✅ Met          |
+| `AC-US-SHER-005-05`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed                  | 🔎 Unverified   |
+| `AC-US-SHER-005-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed                  | 🔎 Unverified   |
+| `AC-US-SHER-005-07`  | `PS-FRONTEND-UNIT`                      | Not assessed                  | 🔎 Unverified   |
+| `AC-US-SHER-005-08`  | `PS-FRONTEND-UNIT`                      | FRONTEND-UNIT                 | ✅ Met          |
+| `AC-US-SHER-005-09`  | `PS-FRONTEND-UNIT`                      | Not assessed                  | 🔎 Unverified   |
 
 **Dependencies:** US-ACCOUNTS-SAFE-001, an active Safe Deposit Router, and a connected router owner
 
@@ -450,16 +450,16 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                                             | Current Evidence | Status        |
-| -------------------- | ---------------------------------------------------------- | ---------------- | ------------- |
-| `AC-US-SHER-006-01`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-006-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-006-03`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-006-04`  | `PS-CONTRACT-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-006-05`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-006-06`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-006-07`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-006-08`  | `PS-CONTRACT-UNIT`                                         | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                                             | Current Evidence             | Status          |
+| -------------------- | ---------------------------------------------------------- | ---------------------------- | --------------- |
+| `AC-US-SHER-006-01`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | FRONTEND-UNIT-E2E            | ⚠️ Insufficient |
+| `AC-US-SHER-006-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | FRONTEND-E2E + CONTRACT-UNIT | ✅ Met          |
+| `AC-US-SHER-006-03`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed                 | 🔎 Unverified   |
+| `AC-US-SHER-006-04`  | `PS-CONTRACT-UNIT`                                         | CONTRACT-UNIT                | ✅ Met          |
+| `AC-US-SHER-006-05`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-E2E                 | ⚠️ Insufficient |
+| `AC-US-SHER-006-06`  | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                | ✅ Met          |
+| `AC-US-SHER-006-07`  | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                | ✅ Met          |
+| `AC-US-SHER-006-08`  | `PS-CONTRACT-UNIT`                                         | CONTRACT-UNIT                | ✅ Met          |
 
 **Accounting:** A migration claim preserves an existing ownership allocation. It is not a new economic issuance and creates no journal
 entry.
@@ -501,16 +501,16 @@ entry.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                                             | Current Evidence | Status        |
-| -------------------- | ---------------------------------------------------------- | ---------------- | ------------- |
-| `AC-US-SHER-007-01`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-007-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-007-03`  | `PS-CONTRACT-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-007-04`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-007-05`  | `PS-CONTRACT-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-007-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-007-07`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
-| `AC-US-SHER-007-08`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                                             | Current Evidence             | Status          |
+| -------------------- | ---------------------------------------------------------- | ---------------------------- | --------------- |
+| `AC-US-SHER-007-01`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-E2E + CONTRACT-UNIT | ⚠️ Insufficient |
+| `AC-US-SHER-007-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | FRONTEND-UNIT-E2E            | ⚠️ Insufficient |
+| `AC-US-SHER-007-03`  | `PS-CONTRACT-UNIT`                                         | Not assessed                 | 🔎 Unverified   |
+| `AC-US-SHER-007-04`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-UNIT                | 🔎 Unverified   |
+| `AC-US-SHER-007-05`  | `PS-CONTRACT-UNIT`                                         | CONTRACT-UNIT                | ✅ Met          |
+| `AC-US-SHER-007-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | CONTRACT-UNIT                | ⚠️ Insufficient |
+| `AC-US-SHER-007-07`  | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                | ✅ Met          |
+| `AC-US-SHER-007-08`  | `PS-FRONTEND-UNIT`                                         | Not assessed                 | 🔎 Unverified   |
 
 **Accounting:** Dispatch and closure complete an existing ownership migration. They do not create a new economic issuance or journal entry.
 

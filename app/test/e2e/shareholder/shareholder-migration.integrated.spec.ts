@@ -50,10 +50,8 @@ test.describe(
     test.setTimeout(420_000)
 
     /**
-     * Reuses Contract Management evidence:
+     * Covers:
      * - [AC-US-CONTRACT-005-03]
-     *
-     * Covers Shareholder Management evidence:
      * - [AC-US-SHER-006-01]
      * - [AC-US-SHER-006-02]
      * - [AC-US-SHER-006-03]
