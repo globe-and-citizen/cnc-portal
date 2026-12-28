@@ -1032,8 +1032,8 @@ remain as recorded above.
 | `AC-US-ACCOUNTS-SAFE-001-06` | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-07` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-08` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-SAFE-001-09` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-SAFE-001-10` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-SAFE-001-09` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-ACCOUNTS-SAFE-001-10` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-SAFE-001-11` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-12` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | None verified    | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-13` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT     | ⚠️ Insufficient |
@@ -1043,7 +1043,7 @@ remain as recorded above.
 | `AC-US-ACCOUNTS-SAFE-001-17` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-18` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-SAFE-001-19` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-SAFE-001-20` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-SAFE-001-20` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-SAFE-001-21` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** Current company and active network
@@ -1096,8 +1096,8 @@ remain as recorded above.
 | `AC-US-ACCOUNTS-SAFE-002-03` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-002-04` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-002-05` | `PS-FRONTEND-UNIT`                    | None verified    | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-002-06` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-002-07` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-002-06` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-ACCOUNTS-SAFE-002-07` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-002-08` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-002-09` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-002-10` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
@@ -1162,7 +1162,7 @@ movement across the participating stories.
 | `AC-US-ACCOUNTS-SAFE-003-06` | `PS-FRONTEND-E2E`                          | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-003-07` | `PS-FRONTEND-E2E`                          | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-003-08` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-003-09` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-003-09` | `PS-FRONTEND-BROWSER`                      | FRONTEND-BROWSER | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-003-10` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-003-11` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified |
 
@@ -1289,11 +1289,11 @@ movement across the participating stories.
 | `AC-US-ACCOUNTS-SAFE-005-01` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-005-02` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCOUNTS-SAFE-005-03` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-005-04` | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-005-05` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-005-04` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-ACCOUNTS-SAFE-005-05` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-005-06` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-005-07` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCOUNTS-SAFE-005-08` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCOUNTS-SAFE-005-07` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCOUNTS-SAFE-005-08` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-ACCOUNTS-SAFE-005-09` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-ACCOUNTS-SAFE-001
