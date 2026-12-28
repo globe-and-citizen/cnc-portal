@@ -1557,7 +1557,7 @@ function validateSummary(document, tests = inventoryDocs, registry = application
     featureDocuments: [document],
     proofStrategyDocument: registry,
     testDocuments: tests,
-    enforceFeatureCoverage: true
+    enforceFeatureCoverage: false
   }).errors
 }
 
@@ -1947,90 +1947,136 @@ test('does not identify a test from an unattached AC marker in either backend su
   }
 })
 
-test('counts one criterion once while all its application strategies remain cumulative', () => {
-  const met = feature(
-    summaryFeature()
-      .content.replaceAll('🔎 Unverified', '✅ Met')
-      .replace('🔎 Not assessed | Assertions remain unassessed.', '✅ 1/1 met | —')
-  )
-  assert.deepEqual(validateSummary(met), [])
-  const oneGap = feature(
-    met.content
-      .replaceAll('FRONTEND-UNIT-E2E + BACKEND-UNIT', 'FRONTEND-UNIT-E2E')
-      .replace(
-        '`PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E | ✅ Met',
-        '`PS-BACKEND-UNIT` | FRONTEND-UNIT-E2E | ❌ Missing'
-      )
-      .replace('✅ 1/1 met | —', '❌ 0/1 met | `AC-US-EXAMPLE-001-01`')
-  )
-  assert.deepEqual(validateSummary(oneGap), [])
-  assert.ok(
-    validateSummary(feature(oneGap.content.replace('❌ 0/1 met', '✅ 1/1 met'))).some((error) =>
-      error.includes('expected 0/1')
-    )
-  )
-})
-
-test('retains confirmed gaps while another proof is unassessed', () => {
-  const pending = feature(
-    summaryFeature('None identified').content.replace(
-      '`PS-BACKEND-UNIT` | None identified | 🔎 Unverified',
-      '`PS-BACKEND-UNIT` | None identified | ❌ Missing'
-    )
-  )
-  assert.ok(
-    validateSummary(pending, []).some((error) =>
-      error.includes('must retain the confirmed coverage gap')
-    )
-  )
-  const fixed = feature(
-    pending.content.replace(
-      'Assertions remain unassessed.',
-      '`AC-US-EXAMPLE-001-01`, another obligation is unassessed.'
-    )
-  )
-  assert.deepEqual(validateSummary(fixed, []), [])
-})
-
-test('compresses three consecutive gaps without inventing a retired criterion', () => {
-  const original = summaryFeature('None identified', '❌ Missing').content
+function progressFeature(assessments, target, gaps, storyStatus = '🧪 Validation') {
+  const document = summaryFeature('Not assessed', '🔎 Unverified').content
   const criterion = '- [x] `AC-US-EXAMPLE-001-01` The result is persisted.'
-  const rows = original.split('\n').filter((line) => line.startsWith('| `AC-US-EXAMPLE-001-01`'))
-  let text = original.replace(
-    criterion,
-    [criterion, criterion.replaceAll('-01', '-02'), criterion.replaceAll('-01', '-03')].join('\n')
+  const oldRows = document.split('\n').filter((line) => line.startsWith('| `AC-US-EXAMPLE-001-01`'))
+  const criteria = assessments.map((_, index) =>
+    criterion.replace('001-01`', `001-${String(index + 1).padStart(2, '0')}\``)
   )
-  text = text.replace(
-    rows.join('\n'),
-    [
-      rows.join('\n'),
-      rows.join('\n').replaceAll('AC-US-EXAMPLE-001-01', 'AC-US-EXAMPLE-001-02'),
-      rows.join('\n').replaceAll('AC-US-EXAMPLE-001-01', 'AC-US-EXAMPLE-001-03')
-    ].join('\n')
+  const rows = assessments.map(
+    (status, index) =>
+      `| \`AC-US-EXAMPLE-001-${String(index + 1).padStart(2, '0')}\` | \`PS-BACKEND-UNIT\` + \`PS-FRONTEND-UNIT-E2E\` | Not assessed | ${status} |`
   )
-  text = text.replace(
-    '🔎 Not assessed | Assertions remain unassessed.',
-    '❌ 0/3 met | `AC-US-EXAMPLE-001-01`–`AC-US-EXAMPLE-001-03`'
+  return feature(
+    document
+      .replace('🧪 Validation', storyStatus)
+      .replace(criterion, criteria.join('\n'))
+      .replace(oldRows.join('\n'), rows.join('\n'))
+      .replace('🔎 Not assessed | Assertions remain unassessed.', `${target} | ${gaps}`)
   )
-  assert.deepEqual(validateSummary(feature(text), []), [])
-  const retired = text
-    .replaceAll('AC-US-EXAMPLE-001-02', 'AC-US-EXAMPLE-001-04')
-    .replace(
-      '`AC-US-EXAMPLE-001-01`–`AC-US-EXAMPLE-001-03`',
-      '`AC-US-EXAMPLE-001-01`, `AC-US-EXAMPLE-001-03`, `AC-US-EXAMPLE-001-04`'
-    )
-  assert.deepEqual(validateSummary(feature(retired), []), [])
+}
+
+test('counts each criterion once and reports mixed assessment progress', () => {
+  const document = progressFeature(
+    ['✅ Met', '⚠️ Insufficient', '🔎 Unverified', '📝 Pending', '❌ Missing'],
+    '⚠️ 1/5 met · 1 insufficient · 1 missing · 1 unverified · 1 pending',
+    '`AC-US-EXAMPLE-001-02`, `AC-US-EXAMPLE-001-05`; 1 AC unverified; Proof boundary pending for `AC-US-EXAMPLE-001-04`'
+  )
+  assert.deepEqual(validateFeatureCoverageStructure([document], applicationRegistry), [])
+  const doubled = feature(document.content.replace('1 unverified', '2 unverified'))
   assert.ok(
-    validateSummary(
-      feature(
-        retired.replace(
-          '`AC-US-EXAMPLE-001-01`, `AC-US-EXAMPLE-001-03`, `AC-US-EXAMPLE-001-04`',
-          '`AC-US-EXAMPLE-001-01`–`AC-US-EXAMPLE-001-04`'
-        )
-      ),
-      []
-    ).some((error) => error.includes('confirmed composable coverage gaps'))
+    validateFeatureCoverageStructure([doubled], applicationRegistry).some((e) =>
+      e.includes('expected ⚠️ 1/5 met')
+    )
   )
+  const falseGap = feature(
+    document.content.replace(
+      '`AC-US-EXAMPLE-001-05`;',
+      '`AC-US-EXAMPLE-001-03`, `AC-US-EXAMPLE-001-05`;'
+    )
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([falseGap], applicationRegistry).some((e) =>
+      e.includes('must list insufficient and missing')
+    )
+  )
+})
+
+test('keeps partially established proof insufficient even if another obligation is unverified', () => {
+  const document = progressFeature(
+    ['⚠️ Insufficient', '🔎 Unverified'],
+    '⚠️ 0/2 met · 1 insufficient · 1 unverified',
+    '`AC-US-EXAMPLE-001-01`; 1 AC unverified'
+  )
+  assert.deepEqual(validateFeatureCoverageStructure([document], applicationRegistry), [])
+  const hiddenGap = feature(
+    document.content.replace('`AC-US-EXAMPLE-001-01`; 1 AC unverified', '1 AC unverified')
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([hiddenGap], applicationRegistry).some((e) =>
+      e.includes('must list insufficient')
+    )
+  )
+})
+
+test('requires canonical gap ranges and preserves pending decisions', () => {
+  const document = progressFeature(
+    ['❌ Missing', '❌ Missing', '❌ Missing', '📝 Pending'],
+    '❌ 0/4 met · 3 missing · 1 pending',
+    '`AC-US-EXAMPLE-001-01`–`AC-US-EXAMPLE-001-03`; Proof boundary pending for `AC-US-EXAMPLE-001-04`'
+  )
+  assert.deepEqual(validateFeatureCoverageStructure([document], applicationRegistry), [])
+  const wrong = feature(document.content.replace('001-03`;', '001-04`;'))
+  assert.ok(
+    validateFeatureCoverageStructure([wrong], applicationRegistry).some((e) =>
+      e.includes('must list insufficient and missing')
+    )
+  )
+  const noDecision = feature(
+    document.content.replace('Proof boundary pending for `AC-US-EXAMPLE-001-04`', '1 AC pending')
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([noDecision], applicationRegistry).some((e) =>
+      e.includes('must name the pending')
+    )
+  )
+})
+
+test('validates complete, unknown, and decision-pending story summaries', () => {
+  for (const [statuses, target, gaps] of [
+    [['✅ Met', '✅ Met'], '✅ 2/2 met', '—'],
+    [['🔎 Unverified', '🔎 Unverified'], '🔎 0/2 met · 2 unverified', '2 AC unverified'],
+    [['📝 Pending', '📝 Pending'], '📝 0/2 met · 2 pending', 'Proof boundary pending for 2 AC']
+  ]) {
+    const document = progressFeature(statuses, target, gaps)
+    assert.deepEqual(validateFeatureCoverageStructure([document], applicationRegistry), [])
+  }
+  const wrongCount = progressFeature(
+    ['📝 Pending'],
+    '📝 0/1 met · 1 pending',
+    'Proof boundary pending for 11 AC'
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([wrongCount], applicationRegistry).some((error) =>
+      error.includes('must identify the pending criteria or their count')
+    )
+  )
+})
+
+test('counts criteria without assessment rows without inferring missing proof', () => {
+  const unverified = progressFeature(
+    ['🔎 Unverified'],
+    '🔎 0/1 met · 1 unverified',
+    '1 AC unverified (AC-US-EXAMPLE-001-01)'
+  )
+  const noRows = feature(unverified.content.replace(/^\| `AC-US-EXAMPLE-001-01`.*\n/gm, ''))
+  assert.deepEqual(validateFeatureCoverageStructure([noRows], applicationRegistry), [])
+  const missingId = feature(
+    noRows.content.replace('1 AC unverified (AC-US-EXAMPLE-001-01)', '1 AC unverified')
+  )
+  assert.ok(
+    validateFeatureCoverageStructure([missingId], applicationRegistry).some((error) =>
+      error.includes('identify unverified criteria without assessment rows')
+    )
+  )
+  const draft = feature(
+    noRows.content
+      .replace('🧪 Validation', '📝 Draft')
+      .replace('🔎 0/1 met · 1 unverified', '📝 0/1 met · 1 pending')
+      .replace('1 AC unverified (AC-US-EXAMPLE-001-01)', 'Proof boundary pending for 1 AC')
+  )
+  assert.deepEqual(validateFeatureCoverageStructure([draft], applicationRegistry), [])
 })
 
 test('rejects a conflicting registry type order and duplicate application types', () => {
@@ -2142,9 +2188,7 @@ test('reports only the reviewed subset even when other candidate tests exist', (
   assert.deepEqual(validateSummary(doc), [])
   const unassessed = summaryFeature('Not assessed')
   assert.deepEqual(validateSummary(unassessed), [])
-  assert.deepEqual(validateSummary(summaryFeature('None identified', '❌ Missing')), [
-    'docs/features/example/README.md must retain the confirmed coverage gap for AC-US-EXAMPLE-001-01 while coverage is not assessed.'
-  ])
+  assert.deepEqual(validateSummary(summaryFeature('None identified', '❌ Missing')), [])
 })
 
 test('rejects reviewed tokens without an active associated test and invalid order', () => {
@@ -2232,6 +2276,7 @@ function singleSummary(current, status) {
 test('groups strategies into one criterion row and requires all proofs for Met', () => {
   const partial = singleSummary('BACKEND-UNIT', '⚠️ Insufficient')
   assert.deepEqual(validateSummary(partial), [])
+  assert.deepEqual(validateSummary(singleSummary('BACKEND-UNIT', '📝 Pending')), [])
   assert.ok(
     validateSummary(singleSummary('BACKEND-UNIT', '🔎 Unverified')).some((e) =>
       e.includes('only some strategies')

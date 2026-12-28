@@ -428,7 +428,7 @@ function namedColumns(header, names) {
   return columns
 }
 
-function canonicalCoverageGaps(ids) {
+export function canonicalCoverageGaps(ids) {
   const sorted = [...ids].sort(
     (left, right) => Number(left.split('-').at(-1)) - Number(right.split('-').at(-1))
   )
@@ -445,6 +445,106 @@ function canonicalCoverageGaps(ids) {
     index = end + 1
   }
   return parts.length ? parts.join(', ') : '—'
+}
+
+export function summarizeStoryCoverage(criteria, rows, pendingWithoutRows = false) {
+  const categories = { met: [], insufficient: [], missing: [], unverified: [], pending: [] }
+  const statusNames = {
+    '✅ Met': 'met',
+    '⚠️ Insufficient': 'insufficient',
+    '❌ Missing': 'missing',
+    '🔎 Unverified': 'unverified',
+    '📝 Pending': 'pending'
+  }
+  for (const criterion of criteria) {
+    const assessments = rows.filter((row) => row.id === criterion.id)
+    const names = assessments.map((row) => statusNames[row.status]).filter(Boolean)
+    let category
+    if (!assessments.length) category = pendingWithoutRows ? 'pending' : 'unverified'
+    else if (names.length !== assessments.length) category = 'unverified'
+    else if (names.includes('pending')) category = 'pending'
+    else if (names.includes('insufficient')) category = 'insufficient'
+    else if (names.includes('missing') && names.includes('met')) category = 'insufficient'
+    else if (names.includes('missing')) category = 'missing'
+    else if (names.includes('unverified') && names.includes('met')) category = 'insufficient'
+    else if (names.includes('unverified')) category = 'unverified'
+    else category = 'met'
+    categories[category].push(criterion.id)
+  }
+  const total = criteria.length
+  const icon =
+    categories.met.length === total && total > 0
+      ? '✅'
+      : categories.insufficient.length
+        ? '⚠️'
+        : categories.missing.length
+          ? '❌'
+          : categories.unverified.length
+            ? '🔎'
+            : '📝'
+  const parts = [`${icon} ${categories.met.length}/${total} met`]
+  for (const name of ['insufficient', 'missing', 'unverified', 'pending']) {
+    if (categories[name].length) parts.push(`${categories[name].length} ${name}`)
+  }
+  return { categories, target: parts.join(' · ') }
+}
+
+function validateProgressOverview(document, story, overview, criteria, rows, errors) {
+  const owned = criteria.filter((criterion) => criterion.storyId === story.id)
+  const assessments = rows.filter((row) => row.storyId === story.id)
+  const pendingWithoutRows = story.status.includes('📝 Draft') && assessments.length === 0
+  if (!owned.length) {
+    if (!/pending/i.test(overview.target) || !/pending|undecided/i.test(overview.gaps))
+      errors.push(
+        `${document.path} must report the undefined criterion count and decision for ${story.id}.`
+      )
+    return
+  }
+  const { categories, target } = summarizeStoryCoverage(owned, assessments, pendingWithoutRows)
+  if (overview.target !== target)
+    errors.push(`${document.path} reports ${overview.target} for ${story.id}; expected ${target}.`)
+  const expectedGaps = [...categories.insufficient, ...categories.missing]
+  const parts = overview.gaps.split(';').map((part) => part.trim())
+  if (expectedGaps.length) {
+    const expected = canonicalCoverageGaps(expectedGaps)
+    if (parts.shift() !== expected)
+      errors.push(
+        `${document.path} must list insufficient and missing criterion IDs for ${story.id}: ${expected}.`
+      )
+  }
+  if (categories.unverified.length) {
+    const label = `${categories.unverified.length} AC unverified`
+    const part = parts.shift() ?? ''
+    if (!part.startsWith(label))
+      errors.push(`${document.path} must report ${label} separately for ${story.id}.`)
+    const withoutRows = categories.unverified.filter(
+      (id) => !assessments.some((row) => row.id === id)
+    )
+    if (withoutRows.some((id) => !part.includes(id)))
+      errors.push(
+        `${document.path} must identify unverified criteria without assessment rows for ${story.id}.`
+      )
+  }
+  if (categories.pending.length) {
+    const part = parts.shift() ?? ''
+    if (!/pending|undecided/i.test(part) || !/decision|boundary|architecture|ownership/i.test(part))
+      errors.push(
+        `${document.path} must name the pending proof or product decision for ${story.id}.`
+      )
+    const namesAllPending =
+      categories.pending.length === owned.length &&
+      new RegExp(`(?:^|\\D)${categories.pending.length} AC\\b`).test(part)
+    if (!namesAllPending && !categories.pending.every((id) => part.includes(id)))
+      errors.push(
+        `${document.path} must identify the pending criteria or their count for ${story.id}.`
+      )
+  }
+  if (!expectedGaps.length && !categories.unverified.length && !categories.pending.length) {
+    if (overview.gaps !== '—')
+      errors.push(`${document.path} must report no coverage gaps for ${story.id}.`)
+  } else if (parts.length) {
+    errors.push(`${document.path} has unexpected coverage gap details for ${story.id}.`)
+  }
 }
 
 function includesCoverageGap(text, id) {
@@ -584,6 +684,21 @@ export function validateFeatureCoverageStructure(featureDocuments, proofStrategy
       errors.push(
         `${document.path} must list every owned story once, in status order, in Test Coverage Overview.`
       )
+    }
+
+    if (
+      proofStrategyDocument &&
+      parseApplicationTestTypes(proofStrategyDocument).applications.length
+    ) {
+      if (!repositoryLinks(document).includes(proofStrategyDocument.path))
+        errors.push(`${document.path} must link to the shared proof-strategy registry.`)
+      const criteria = parseAcceptanceCriteria(document)
+      for (const story of statusRows.filter((row) => !isReference(row))) {
+        const overview = overviewRows.find((row) => row.id === story.id)
+        if (overview)
+          validateProgressOverview(document, story, overview, criteria, coverageRows, errors)
+      }
+      continue
     }
 
     for (const overview of overviewRows) {
@@ -1513,7 +1628,11 @@ function validateComposableCoverageRow(
   const hasRequiredEvidence = strategies.some((strategy) =>
     strategy.types.some((type) => declared.get(strategy.application.toUpperCase())?.has(type))
   )
-  if (hasRequiredEvidence && satisfied < strategies.length && row.status !== '⚠️ Insufficient') {
+  if (
+    hasRequiredEvidence &&
+    satisfied < strategies.length &&
+    !['⚠️ Insufficient', '📝 Pending'].includes(row.status)
+  ) {
     errors.push(
       `${location} must mark ${row.id} Insufficient when only some strategies are verified.`
     )
