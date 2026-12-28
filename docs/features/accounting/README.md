@@ -612,21 +612,21 @@ first change and for the current router when no change event exists.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status        |
-| -------------------- | ------------------------------------- | ---------------- | ------------- |
-| `AC-US-ACCT-006-01`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-02`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-03`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-04`  | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-05`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-06`  | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-07`  | `PS-FRONTEND-E2E`                     | FRONTEND-E2E     | ✅ Met        |
-| `AC-US-ACCT-006-08`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-09`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-10`  | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-11`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-12`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-006-13`  | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met        |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status          |
+| -------------------- | ------------------------------------- | ---------------- | --------------- |
+| `AC-US-ACCT-006-01`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-ACCT-006-02`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-ACCT-006-03`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-ACCT-006-04`  | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-05`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-06`  | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-07`  | `PS-FRONTEND-E2E`                     | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-ACCT-006-08`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-09`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-10`  | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-11`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-12`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-13`  | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met          |
 
 **Dependencies:** US-ACCT-002 and the journal account-assignment API
 
