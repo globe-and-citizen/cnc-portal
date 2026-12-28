@@ -6,10 +6,9 @@ packaged with the globally installed `w3-feature-documentation` skill. It owns f
 criteria, status, and human review. Install the shared skills as described in
 [CONTRIBUTION.md](../../CONTRIBUTION.md#feature-documentation-with-coding-agents).
 
-For CNC-specific paths, terminology, proof-strategy registry, and local tools, follow
-[CNC Feature Documentation Conventions](./feature-evidence-and-traceability.md). The agent procedure is
-[`cnc-feature-documentation`](../../.agents/skills/cnc-feature-documentation/SKILL.md). Repository-wide table and diagram policies belong to
-[Documentation Maintenance](./documentation-maintenance.md).
+For CNC-specific paths, terminology, proof strategies, and local tools, follow the
+[feature documentation conventions in CONTRIBUTION.md](../../CONTRIBUTION.md#feature-documentation-with-coding-agents). Repository-wide
+table and diagram policies belong to [Documentation Maintenance](./documentation-maintenance.md).
 
 The headings below keep existing links and external references usable. They route to the current owners.
 

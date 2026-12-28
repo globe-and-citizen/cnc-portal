@@ -109,8 +109,19 @@ Select the agents at the prompt, then start a new agent session if needed. Confi
 its bundled references; installation by itself does not prove discovery. Update global installations deliberately when shared guidance
 changes. The
 [shared feature guide](https://github.com/W3-Frame/agent-skills/blob/develop/skills/w3-feature-documentation/references/feature-guide.md) is
-also readable without an agent. Apply the [CNC-specific supplement](./.agents/skills/cnc-feature-documentation/SKILL.md) and the
-[CNC feature documentation conventions](./docs/platform/feature-evidence-and-traceability.md) alongside it.
+also readable without an agent. Apply these CNC conventions alongside it:
+
+- Client modules use `docs/features/<kebab-case-module>/README.md`; backoffice modules use
+  `docs/features/backoffice/<kebab-case-module>/README.md`.
+- In product documentation, call the user-facing workspace a **company**. Use _team_ alongside _company_ only for a technical model, API,
+  source identifier, or `/teams` route.
+- Use the [CNC proof-strategy registry](./docs/testing/proof-strategies.md) for application test types and E2E attribution.
+- Run `npm run report:acceptance-coverage -- --feature <feature-slug>` for a feature inventory, or omit `--feature` for all features.
+  Reports distinguish direct story or criterion markers, feature-level links, and technical-only tests. The
+  [local reports guide](./docs/development-guide/local-reports.md) explains their ownership. An inventory does not establish assertion
+  quality or a successful test run.
+- Follow the [documentation freshness policy](./docs/platform/documentation-freshness-policy.md) for implementation-evidence revision
+  attestations and the [documentation-governance validation commands](#agent-instructions-and-documentation-governance).
 
 If an agent cannot load the installed skill, read the shared guide and its bundled resources directly; verify access before relying on them.
 If the shared guidance is unavailable, report the limitation and follow the repository's remaining instructions without inventing missing

@@ -1,15 +1,14 @@
 ---
 name: cnc-docs-governance
-description: Maintain CNC Portal agent guidance, architectural documentation, and developer documentation without duplicating authority. Use when changing AGENTS.md, repository skills, developer or platform guides, implementation documentation, or documentation validation; use cnc-feature-documentation for product feature user stories.
+description: Maintain CNC Portal agent guidance, architectural documentation, and developer documentation without duplicating authority. Use when changing AGENTS.md, repository skills, developer or platform guides, implementation documentation, or documentation validation; use w3-feature-documentation for product feature user stories.
 ---
 
 # CNC documentation governance
 
 Keep each rule in one authoritative place and link to it from the entry points that need it.
 
-Use `w3-feature-documentation` as the primary workflow to create or validate product feature READMEs and stories, with
-`cnc-feature-documentation` for CNC-specific evidence and review requirements. This skill owns the wider documentation architecture and the
-repository-specific feature guidance.
+Use `w3-feature-documentation` to create or validate product feature READMEs and stories. Follow CNC conventions in
+[CONTRIBUTION.md](../../../CONTRIBUTION.md#feature-documentation-with-coding-agents). This skill owns the wider documentation architecture.
 
 ## Choose the owner
 
@@ -21,7 +20,7 @@ repository-specific feature guidance.
 
 When editing feature documentation, read and follow the
 [Feature Documentation Guide](../../../docs/platform/feature-specification-guide.md), which links to the shared methodology and CNC-specific
-evidence rules.
+conventions.
 
 When editing architectural capability documentation, read and follow the
 [Implementation Documentation Guide](../../../docs/platform/implementation-documentation-guide.md). It owns the product-versus-architecture
