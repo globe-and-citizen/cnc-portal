@@ -99,13 +99,13 @@ reference has the expected layer label.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story     | Main Journey | Coverage Target | Gaps         |
-| -------------- | ------------ | --------------- | ------------ |
-| US-VESTING-001 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
-| US-VESTING-002 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
-| US-VESTING-003 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
-| US-VESTING-004 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
-| US-VESTING-005 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
+| User Story     | Main Journey | Coverage Target | Gaps                   |
+| -------------- | ------------ | --------------- | ---------------------- |
+| US-VESTING-001 | ⬜ Planned   | 🔎 Not assessed | Not assessed           |
+| US-VESTING-002 | ⬜ Planned   | 🔎 Not assessed | Not assessed           |
+| US-VESTING-003 | ⬜ Planned   | 🔎 Not assessed | `AC-US-VESTING-003-04` |
+| US-VESTING-004 | ⬜ Planned   | 🔎 Not assessed | `AC-US-VESTING-004-06` |
+| US-VESTING-005 | ⬜ Planned   | 🔎 Not assessed | Not assessed           |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -272,19 +272,19 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy                             | Current Evidence | Status        |
-| ---------------------- | ------------------------------------------ | ---------------- | ------------- |
-| `AC-US-VESTING-003-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-03` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-04` | `PS-CONTRACT-UNIT`                         | CONTRACT-UNIT    | ✅ Met        |
-| `AC-US-VESTING-003-05` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-06` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-07` | `PS-CONTRACT-UNIT`                         | CONTRACT-UNIT    | ✅ Met        |
-| `AC-US-VESTING-003-08` | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-09` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-10` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-003-11` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion   | Proof Strategy                             | Current Evidence | Status          |
+| ---------------------- | ------------------------------------------ | ---------------- | --------------- |
+| `AC-US-VESTING-003-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-003-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-003-03` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-003-04` | `PS-CONTRACT-UNIT`                         | None verified    | ⚠️ Insufficient |
+| `AC-US-VESTING-003-05` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`    | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-003-06` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-003-07` | `PS-CONTRACT-UNIT`                         | CONTRACT-UNIT    | ✅ Met          |
+| `AC-US-VESTING-003-08` | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-003-09` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-003-10` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-003-11` | `PS-FRONTEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
 
 **Accounting:** A successful release moves promised shares into Investor Equity through
 [`UC-VEST-02`](../accounting/journal-entry-catalogue.md#uc-vest-02--vested-sher-released). Its matching Investor mint is not booked again.
@@ -326,18 +326,18 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion   | Proof Strategy                             | Current Evidence | Status        |
-| ---------------------- | ------------------------------------------ | ---------------- | ------------- |
-| `AC-US-VESTING-004-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-04` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-05` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-06` | `PS-CONTRACT-UNIT`                         | CONTRACT-UNIT    | ✅ Met        |
-| `AC-US-VESTING-004-07` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-08` | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-09` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
-| `AC-US-VESTING-004-10` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion   | Proof Strategy                             | Current Evidence | Status          |
+| ---------------------- | ------------------------------------------ | ---------------- | --------------- |
+| `AC-US-VESTING-004-01` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-004-02` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-004-03` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`     | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-004-04` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-004-05` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-004-06` | `PS-CONTRACT-UNIT`                         | None verified    | ⚠️ Insufficient |
+| `AC-US-VESTING-004-07` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-004-08` | `PS-FRONTEND-BROWSER` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-004-09` | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-VESTING-004-10` | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified   |
 
 **Accounting:** A stop may group an accrued release (`UC-VEST-02`) with cancellation of the unvested remainder through
 [`UC-VEST-03`](../accounting/journal-entry-catalogue.md#uc-vest-03--unvested-grant-cancelled) in one journal entry.
