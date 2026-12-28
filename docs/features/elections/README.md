@@ -197,17 +197,17 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                         | Current Evidence | Status          |
-| -------------------- | -------------------------------------- | ---------------- | --------------- |
-| `AC-US-EL-02-01`     | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-EL-02-02`     | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | CONTRACT-UNIT    | ⚠️ Insufficient |
-| `AC-US-EL-02-03`     | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met          |
-| `AC-US-EL-02-04`     | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met          |
-| `AC-US-EL-02-05`     | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met          |
-| `AC-US-EL-02-06`     | `PS-FRONTEND-BROWSER`                  | FRONTEND-BROWSER | ✅ Met          |
-| `AC-US-EL-02-07`     | `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
-| `AC-US-EL-02-08`     | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified   |
-| `AC-US-EL-02-09`     | `PS-FRONTEND-BROWSER`                  | FRONTEND-BROWSER | ✅ Met          |
+| Acceptance Criterion | Proof Strategy                         | Current Evidence     | Status          |
+| -------------------- | -------------------------------------- | -------------------- | --------------- |
+| `AC-US-EL-02-01`     | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | FRONTEND-BROWSER-E2E | ⚠️ Insufficient |
+| `AC-US-EL-02-02`     | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | CONTRACT-UNIT        | ⚠️ Insufficient |
+| `AC-US-EL-02-03`     | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT        | ✅ Met          |
+| `AC-US-EL-02-04`     | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT        | ✅ Met          |
+| `AC-US-EL-02-05`     | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT        | ✅ Met          |
+| `AC-US-EL-02-06`     | `PS-FRONTEND-BROWSER`                  | FRONTEND-BROWSER     | ✅ Met          |
+| `AC-US-EL-02-07`     | `PS-FRONTEND-E2E`                      | FRONTEND-BROWSER     | 🔎 Unverified   |
+| `AC-US-EL-02-08`     | `PS-FRONTEND-BROWSER`                  | Not assessed         | 🔎 Unverified   |
+| `AC-US-EL-02-09`     | `PS-FRONTEND-BROWSER`                  | FRONTEND-BROWSER     | ✅ Met          |
 
 **Dependencies:** US-EL-01
 
@@ -296,15 +296,15 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy                            | Current Evidence | Status        |
-| -------------------- | ----------------------------------------- | ---------------- | ------------- |
-| `AC-US-EL-04-01`     | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-04-02`     | `PS-FRONTEND-E2E`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-04-03`     | `PS-FRONTEND-BROWSER`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-04-04`     | `PS-BACKEND-UNIT`                         | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-04-05`     | `PS-FRONTEND-UNIT`                        | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-04-06`     | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-04-07`     | `PS-BACKEND-UNIT`                         | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy                            | Current Evidence      | Status        |
+| -------------------- | ----------------------------------------- | --------------------- | ------------- |
+| `AC-US-EL-04-01`     | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | Not assessed          | 🔎 Unverified |
+| `AC-US-EL-04-02`     | `PS-FRONTEND-E2E`                         | FRONTEND-UNIT-E2E     | ✅ Met        |
+| `AC-US-EL-04-03`     | `PS-FRONTEND-BROWSER`                     | FRONTEND-UNIT-BROWSER | ✅ Met        |
+| `AC-US-EL-04-04`     | `PS-BACKEND-UNIT`                         | BACKEND-UNIT          | ✅ Met        |
+| `AC-US-EL-04-05`     | `PS-FRONTEND-UNIT`                        | Not assessed          | 🔎 Unverified |
+| `AC-US-EL-04-06`     | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | Not assessed          | 🔎 Unverified |
+| `AC-US-EL-04-07`     | `PS-BACKEND-UNIT`                         | BACKEND-UNIT          | ✅ Met        |
 
 **Dependencies:** US-EL-01 and the notification service
 
@@ -342,11 +342,11 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 | Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
 | -------------------- | ------------------ | ---------------- | ------------- |
 | `AC-US-EL-05-01`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-05-02`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-EL-05-02`     | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-EL-05-03`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-05-04`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-EL-05-04`     | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-EL-05-05`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-05-06`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-EL-05-06`     | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-EL-01
 
@@ -382,9 +382,9 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 | Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
 | -------------------- | ------------------ | ---------------- | ------------- |
-| `AC-US-EL-06-01`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-EL-06-01`     | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-EL-06-02`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-06-03`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-EL-06-03`     | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-EL-06-04`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-EL-06-05`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 
@@ -420,13 +420,13 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence | Status        |
-| -------------------- | --------------------- | ---------------- | ------------- |
-| `AC-US-EL-07-01`     | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-07-02`     | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-07-03`     | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-07-04`     | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-07-05`     | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy        | Current Evidence  | Status        |
+| -------------------- | --------------------- | ----------------- | ------------- |
+| `AC-US-EL-07-01`     | `PS-FRONTEND-E2E`     | FRONTEND-UNIT-E2E | ✅ Met        |
+| `AC-US-EL-07-02`     | `PS-FRONTEND-BROWSER` | Not assessed      | 🔎 Unverified |
+| `AC-US-EL-07-03`     | `PS-FRONTEND-E2E`     | FRONTEND-UNIT-E2E | ✅ Met        |
+| `AC-US-EL-07-04`     | `PS-FRONTEND-UNIT`    | Not assessed      | 🔎 Unverified |
+| `AC-US-EL-07-05`     | `PS-FRONTEND-E2E`     | Not assessed      | 🔎 Unverified |
 
 **Dependencies:** US-EL-03 and the Board of Directors contract
 
@@ -461,14 +461,14 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
-| -------------------- | ------------------ | ---------------- | ------------- |
-| `AC-US-EL-08-01`     | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-08-02`     | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-08-03`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-08-04`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-08-05`     | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-EL-08-06`     | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| Acceptance Criterion | Proof Strategy     | Current Evidence     | Status        |
+| -------------------- | ------------------ | -------------------- | ------------- |
+| `AC-US-EL-08-01`     | `PS-FRONTEND-E2E`  | FRONTEND-BROWSER-E2E | ✅ Met        |
+| `AC-US-EL-08-02`     | `PS-FRONTEND-E2E`  | Not assessed         | 🔎 Unverified |
+| `AC-US-EL-08-03`     | `PS-FRONTEND-UNIT` | FRONTEND-UNIT        | ✅ Met        |
+| `AC-US-EL-08-04`     | `PS-FRONTEND-UNIT` | Not assessed         | 🔎 Unverified |
+| `AC-US-EL-08-05`     | `PS-FRONTEND-UNIT` | Not assessed         | 🔎 Unverified |
+| `AC-US-EL-08-06`     | `PS-FRONTEND-E2E`  | Not assessed         | 🔎 Unverified |
 
 **Dependencies:** US-EL-03
 
@@ -542,7 +542,7 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 | Acceptance Criterion | Proof Strategy                             | Current Evidence | Status        |
 | -------------------- | ------------------------------------------ | ---------------- | ------------- |
-| `AC-US-EL-10-01`     | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
+| `AC-US-EL-10-01`     | `PS-CONTRACT-UNIT`                         | CONTRACT-UNIT    | ✅ Met        |
 | `AC-US-EL-10-02`     | `PS-CONTRACT-UNIT`                         | Not assessed     | 🔎 Unverified |
 | `AC-US-EL-10-03`     | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
 | `AC-US-EL-10-04`     | `PS-FRONTEND-BROWSER`                      | Not assessed     | 🔎 Unverified |
