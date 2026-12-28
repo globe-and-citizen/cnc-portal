@@ -683,7 +683,7 @@ When the company requires weekly goals, editing also depends on the member's goa
 | `AC-US-PAYROLL-008-02` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-008-03` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-008-04` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-008-05` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-008-05` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT     | ✅ Met        |
 | `AC-US-PAYROLL-008-06` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-008-07` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-008-08` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
@@ -694,7 +694,7 @@ When the company requires weekly goals, editing also depends on the member's goa
 | `AC-US-PAYROLL-008-13` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-008-14` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-008-15` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met        |
-| `AC-US-PAYROLL-008-16` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-008-16` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT     | ✅ Met        |
 | `AC-US-PAYROLL-008-17` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
 
 **Accounting:** Signing authorizes settlement but does not trigger the wage accrual; `UC-CASH-02` is dated at the end of the eligible work
@@ -742,7 +742,7 @@ week.
 | `AC-US-PAYROLL-009-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-009-04` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-009-05` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-009-06` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-009-06` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met        |
 | `AC-US-PAYROLL-009-07` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-009-08` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 
@@ -813,15 +813,15 @@ remain as recorded above.
 | `AC-US-PAYROLL-010-05` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-010-06` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-PAYROLL-010-07` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
-| `AC-US-PAYROLL-010-08` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-010-08` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met        |
 | `AC-US-PAYROLL-010-09` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-PAYROLL-010-10` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-010-11` | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
-| `AC-US-PAYROLL-010-12` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-010-12` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met        |
 | `AC-US-PAYROLL-010-13` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-010-14` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-010-14` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met        |
 | `AC-US-PAYROLL-010-15` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-010-16` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-010-16` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met        |
 | `AC-US-PAYROLL-010-17` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-010-18` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
 
@@ -871,15 +871,15 @@ into Investor Equity.
 | Acceptance Criterion   | Proof Strategy                        | Current Evidence | Status        |
 | ---------------------- | ------------------------------------- | ---------------- | ------------- |
 | `AC-US-PAYROLL-011-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-011-02` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-011-02` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT     | ✅ Met        |
 | `AC-US-PAYROLL-011-03` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-011-04` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-011-04` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-PAYROLL-011-05` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-PAYROLL-011-06` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-011-07` | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-011-08` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-011-08` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT     | ✅ Met        |
 | `AC-US-PAYROLL-011-09` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-011-10` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-011-10` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT     | ✅ Met        |
 | `AC-US-PAYROLL-011-11` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-011-12` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified |
 
@@ -934,17 +934,17 @@ into Investor Equity.
 | `AC-US-PAYROLL-012-01` | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-012-02` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-PAYROLL-012-03` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-04` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-05` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-06` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-07` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-08` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-09` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-10` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-11` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-12` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-13` | `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified |
-| `AC-US-PAYROLL-012-14` | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-PAYROLL-012-04` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-05` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-06` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-07` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-08` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-09` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-10` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-11` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-12` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-13` | `PS-BACKEND-UNIT`  | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-PAYROLL-012-14` | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-PAYROLL-005
 
