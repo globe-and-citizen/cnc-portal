@@ -41,12 +41,13 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets assess the required proof below, not the latest test run. A mocked browser journey exercises a name update but not the
-complete image journey or real API hand-off. Focused frontend and backend tests are assessed separately.
+Coverage targets assess the required proof below, not the latest test run. The reviewed tests provide only partial evidence; other
+candidates and required boundaries remain unverified, so the coverage target is not yet assessed. A mocked browser journey exercises a name
+update but not the complete image journey or real API hand-off.
 
 | User Story     | Main Journey | Coverage Target | Gaps                                          |
 | -------------- | ------------ | --------------- | --------------------------------------------- |
-| US-PROFILE-001 | 🚧 Partial   | ❌ 0/9 met      | `AC-US-PROFILE-001-01`–`AC-US-PROFILE-001-09` |
+| US-PROFILE-001 | 🚧 Partial   | 🔎 Not assessed | `AC-US-PROFILE-001-01`–`AC-US-PROFILE-001-09` |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -130,14 +131,17 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 ## Known Gaps
 
-- `AC-US-PROFILE-001-01`: the backend test mocks authentication and persistence; the browser test stubs the API and checks a name change,
-  not an image change. Neither establishes real persistence of the complete update.
-- `AC-US-PROFILE-001-02` and `001-03`: the tests do not establish that the emitted image URL updates the parent draft or that the displayed
-  wallet address cannot be edited.
-- `AC-US-PROFILE-001-05`–`001-07`: tests do not establish the exact allowed image-size boundary, an unchanged draft after rejection, or that
-  the form remains available after an error.
-- `AC-US-PROFILE-001-08` and `001-09`: independent missing-field fallbacks and all profile surfaces are not covered; the own-profile route
-  tests simulate authentication and persistence.
+The following gaps describe the assertions examined so far. They do not establish that no other relevant tests exist; each required strategy
+still needs a complete assessment. Authentication, persistence and upload dependencies are simulated in the focused tests cited below.
+
+- `AC-US-PROFILE-001-01`: the reviewed backend test mocks authentication and persistence; the browser test stubs the API and checks a name
+  change, not an image change. Neither establishes real persistence of the complete update.
+- `AC-US-PROFILE-001-02` and `001-03`: the reviewed tests do not establish that the emitted image URL updates the parent draft or that the
+  displayed wallet address cannot be edited.
+- `AC-US-PROFILE-001-05`–`001-07`: the reviewed tests do not establish the exact allowed image-size boundary, an unchanged draft after
+  rejection, or that the form remains available after an error.
+- `AC-US-PROFILE-001-08` and `001-09`: the reviewed tests do not establish independent missing-field fallbacks across profile surfaces or
+  that rejected requests cannot update a profile; the own-profile route tests simulate authentication and persistence.
 - `AC-US-PROFILE-001-04`: the backend request schema accepts names of one or two characters, while the criterion requires at least three.
   The frontend representative test checks the two invalid samples but does not assert acceptance at the exact valid boundaries. The backend
   schema test covers the maximum, not the minimum. This assessment does not claim that an HTTP request or a database update was executed.
