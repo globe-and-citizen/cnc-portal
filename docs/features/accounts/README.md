@@ -343,7 +343,7 @@ movement across the participating stories.
 | `AC-US-ACCOUNTS-BANK-002-04` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-BANK-002-05` | `PS-FRONTEND-BROWSER`                   | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-BANK-002-06` | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-BANK-002-07` | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-BANK-002-07` | `PS-CONTRACT-UNIT`                      | CONTRACT-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-BANK-002-08` | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-BANK-002-09` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-E2E     | ⚠️ Insufficient |
 | `AC-US-ACCOUNTS-BANK-002-10` | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified   |
@@ -726,7 +726,7 @@ remain as recorded above.
 | `AC-US-ACCOUNTS-EXP-003-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`  | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-EXP-003-04` | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | CONTRACT-UNIT    | ⚠️ Insufficient |
 | `AC-US-ACCOUNTS-EXP-003-05` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified   |
-| `AC-US-ACCOUNTS-EXP-003-06` | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCOUNTS-EXP-003-06` | `PS-CONTRACT-UNIT`                     | CONTRACT-UNIT    | ✅ Met          |
 | `AC-US-ACCOUNTS-EXP-003-07` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-EXP-003-08` | `PS-FRONTEND-BROWSER`                  | Not assessed     | 🔎 Unverified   |
 | `AC-US-ACCOUNTS-EXP-003-09` | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
