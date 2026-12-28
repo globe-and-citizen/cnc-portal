@@ -76,11 +76,11 @@ simulates backend and wallet dependencies. The backoffice still has a session fr
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story  | Main Journey  | Coverage Target | Gaps                                     |
-| ----------- | ------------- | --------------- | ---------------------------------------- |
-| US-AUTH-001 | ✅ Integrated | 🔎 Not assessed | Not assessed                             |
-| US-AUTH-002 | ⬜ Planned    | 🔎 Not assessed | Not assessed                             |
-| US-AUTH-004 | 🧪 Mocked     | 🔎 Not assessed | `AC-US-AUTH-004-03`, `AC-US-AUTH-004-04` |
+| User Story  | Main Journey  | Coverage Target                              | Gaps                                                      |
+| ----------- | ------------- | -------------------------------------------- | --------------------------------------------------------- |
+| US-AUTH-001 | ✅ Integrated | ⚠️ 11/18 met · 1 insufficient · 6 unverified | `AC-US-AUTH-001-04`; 6 AC unverified                      |
+| US-AUTH-002 | ⬜ Planned    | ⚠️ 5/10 met · 1 insufficient · 4 unverified  | `AC-US-AUTH-002-01`; 4 AC unverified                      |
+| US-AUTH-004 | 🧪 Mocked     | ⚠️ 2/7 met · 2 insufficient · 3 unverified   | `AC-US-AUTH-004-03`, `AC-US-AUTH-004-04`; 3 AC unverified |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

@@ -57,14 +57,14 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
-| User Story  | Main Journey | Coverage Target | Gaps                                                                                               |
-| ----------- | ------------ | --------------- | -------------------------------------------------------------------------------------------------- |
-| US-FLAG-001 | Not required | 🔎 Not assessed | `AC-US-FLAG-001-08`, `AC-US-FLAG-001-09`, other obligations remain unassessed.                     |
-| US-FLAG-002 | Not required | 🔎 Not assessed | `AC-US-FLAG-002-04`, `AC-US-FLAG-002-08`–`AC-US-FLAG-002-11`, other obligations remain unassessed. |
-| US-FLAG-003 | Not required | 🔎 Not assessed | `AC-US-FLAG-003-02`, other obligations remain unassessed.                                          |
+| User Story  | Main Journey | Coverage Target                             | Gaps                                                                           |
+| ----------- | ------------ | ------------------------------------------- | ------------------------------------------------------------------------------ |
+| US-FLAG-001 | Not required | ⚠️ 2/10 met · 3 insufficient · 5 unverified | `AC-US-FLAG-001-01`, `AC-US-FLAG-001-08`, `AC-US-FLAG-001-09`; 5 AC unverified |
+| US-FLAG-002 | Not required | ⚠️ 3/12 met · 5 insufficient · 4 unverified | `AC-US-FLAG-002-04`, `AC-US-FLAG-002-08`–`AC-US-FLAG-002-11`; 4 AC unverified  |
+| US-FLAG-003 | Not required | ⚠️ 2/7 met · 2 insufficient · 3 unverified  | `AC-US-FLAG-003-02`, `AC-US-FLAG-003-06`; 3 AC unverified                      |
 
 Proof obligations use the [shared proof-strategy registry](../../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

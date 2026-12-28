@@ -115,16 +115,16 @@ flowchart LR
 
 ## Test Coverage Overview
 
-| User Story  | Main Journey  | Coverage Target | Gaps         |
-| ----------- | ------------- | --------------- | ------------ |
-| US-SHER-001 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-SHER-002 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-SHER-003 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-SHER-004 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-SHER-005 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-SHER-006 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-SHER-007 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-SHER-009 | ✅ Integrated | 🔎 Not assessed | Not assessed |
+| User Story  | Main Journey  | Coverage Target                             | Gaps                                                                           |
+| ----------- | ------------- | ------------------------------------------- | ------------------------------------------------------------------------------ |
+| US-SHER-001 | ✅ Integrated | ⚠️ 4/10 met · 3 insufficient · 3 unverified | `AC-US-SHER-001-02`–`AC-US-SHER-001-04`; 3 AC unverified                       |
+| US-SHER-002 | ✅ Integrated | 🔎 7/13 met · 6 unverified                  | 6 AC unverified                                                                |
+| US-SHER-003 | ✅ Integrated | ⚠️ 2/11 met · 1 insufficient · 8 unverified | `AC-US-SHER-003-04`; 8 AC unverified                                           |
+| US-SHER-004 | ✅ Integrated | ⚠️ 0/8 met · 2 insufficient · 6 unverified  | `AC-US-SHER-004-02`, `AC-US-SHER-004-06`; 6 AC unverified                      |
+| US-SHER-005 | ✅ Integrated | ⚠️ 3/9 met · 2 insufficient · 4 unverified  | `AC-US-SHER-005-01`, `AC-US-SHER-005-02`; 4 AC unverified                      |
+| US-SHER-006 | ✅ Integrated | ⚠️ 5/8 met · 2 insufficient · 1 unverified  | `AC-US-SHER-006-01`, `AC-US-SHER-006-05`; 1 AC unverified                      |
+| US-SHER-007 | ✅ Integrated | ⚠️ 2/8 met · 3 insufficient · 3 unverified  | `AC-US-SHER-007-01`, `AC-US-SHER-007-02`, `AC-US-SHER-007-06`; 3 AC unverified |
+| US-SHER-009 | ✅ Integrated | 🔎 1/8 met · 7 unverified                   | 7 AC unverified                                                                |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

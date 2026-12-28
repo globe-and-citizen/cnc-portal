@@ -128,29 +128,29 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare each criterion's required proof with direct `AC-US-*` references in tracked tests. They do not represent the latest
-pass/fail result, which belongs to CI or the generated local report. The per-story tables show the required layer, linked evidence, and any
-missing or insufficient proof.
+Coverage targets summarize the reviewed proof for each criterion. Test references are candidates, not proof by themselves. The latest
+pass/fail result belongs to CI or a test-run record. The per-story tables show the required layer, linked evidence, and any missing or
+insufficient proof.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story     | Main Journey  | Coverage Target | Gaps                   |
-| -------------- | ------------- | --------------- | ---------------------- |
-| US-PAYROLL-001 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-002 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-003 | 🚧 Partial    | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-004 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-005 | ✅ Integrated | 🔎 Not assessed | `AC-US-PAYROLL-005-05` |
-| US-PAYROLL-006 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-007 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-008 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-009 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-010 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-011 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-012 | ✅ Integrated | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-013 | ✅ Integrated | 🔎 Not assessed | `AC-US-PAYROLL-013-04` |
-| US-PAYROLL-014 | 🚧 Partial    | 🔎 Not assessed | Not assessed           |
-| US-PAYROLL-015 | Not required  | 🔎 Not assessed | Not assessed           |
+| User Story     | Main Journey  | Coverage Target                              | Gaps                                                            |
+| -------------- | ------------- | -------------------------------------------- | --------------------------------------------------------------- |
+| US-PAYROLL-001 | ✅ Integrated | 🔎 13/27 met · 14 unverified                 | 14 AC unverified                                                |
+| US-PAYROLL-002 | ✅ Integrated | ⚠️ 9/12 met · 1 insufficient · 2 unverified  | `AC-US-PAYROLL-002-03`; 2 AC unverified                         |
+| US-PAYROLL-003 | 🚧 Partial    | 🔎 3/8 met · 5 unverified                    | 5 AC unverified                                                 |
+| US-PAYROLL-004 | ✅ Integrated | 🔎 7/11 met · 4 unverified                   | 4 AC unverified                                                 |
+| US-PAYROLL-005 | ✅ Integrated | ⚠️ 14/25 met · 2 insufficient · 9 unverified | `AC-US-PAYROLL-005-01`, `AC-US-PAYROLL-005-05`; 9 AC unverified |
+| US-PAYROLL-006 | ✅ Integrated | 🔎 8/13 met · 5 unverified                   | 5 AC unverified                                                 |
+| US-PAYROLL-007 | ✅ Integrated | ⚠️ 6/8 met · 1 insufficient · 1 unverified   | `AC-US-PAYROLL-007-01`; 1 AC unverified                         |
+| US-PAYROLL-008 | ✅ Integrated | ⚠️ 11/17 met · 1 insufficient · 5 unverified | `AC-US-PAYROLL-008-01`; 5 AC unverified                         |
+| US-PAYROLL-009 | ✅ Integrated | ⚠️ 1/8 met · 4 insufficient · 3 unverified   | `AC-US-PAYROLL-009-01`–`AC-US-PAYROLL-009-04`; 3 AC unverified  |
+| US-PAYROLL-010 | ✅ Integrated | ⚠️ 11/18 met · 4 insufficient · 3 unverified | `AC-US-PAYROLL-010-01`–`AC-US-PAYROLL-010-04`; 3 AC unverified  |
+| US-PAYROLL-011 | ✅ Integrated | 🔎 9/12 met · 3 unverified                   | 3 AC unverified                                                 |
+| US-PAYROLL-012 | ✅ Integrated | 🔎 12/14 met · 2 unverified                  | 2 AC unverified                                                 |
+| US-PAYROLL-013 | ✅ Integrated | ⚠️ 1/7 met · 1 insufficient · 5 unverified   | `AC-US-PAYROLL-013-04`; 5 AC unverified                         |
+| US-PAYROLL-014 | 🚧 Partial    | 🔎 0/8 met · 8 unverified                    | 8 AC unverified                                                 |
+| US-PAYROLL-015 | Not required  | ⚠️ 2/4 met · 1 insufficient · 1 unverified   | `AC-US-PAYROLL-015-04`; 1 AC unverified                         |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

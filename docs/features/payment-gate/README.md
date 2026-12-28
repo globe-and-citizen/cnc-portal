@@ -71,18 +71,18 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare required proof with direct representative `AC-US-*` references, not with the latest test run. The merchant-page and
-widget-payment paths are planned; a source-only widget assertion is not integrated payment evidence.
+Coverage targets summarize reviewed proof, not test references alone or the latest test run. The merchant-page and widget-payment paths are
+planned; a source-only widget assertion is not integrated payment evidence.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story     | Main Journey | Coverage Target | Gaps                                               |
-| -------------- | ------------ | --------------- | -------------------------------------------------- |
-| US-PAYGATE-001 | ⬜ Planned   | 🔎 Not assessed | Not assessed                                       |
-| US-PAYGATE-002 | ⬜ Planned   | 🔎 Not assessed | Not assessed                                       |
-| US-PAYGATE-003 | ⬜ Planned   | 🔎 Not assessed | Not assessed                                       |
-| US-PAYGATE-004 | ⬜ Planned   | 🔎 Not assessed | Not assessed                                       |
-| US-PAYGATE-005 | 📝 Draft     | 📝 Not assessed | Authoritative facture-ID lookup boundary undecided |
+| User Story     | Main Journey | Coverage Target                            | Gaps                                                      |
+| -------------- | ------------ | ------------------------------------------ | --------------------------------------------------------- |
+| US-PAYGATE-001 | ⬜ Planned   | 🔎 0/3 met · 3 unverified                  | 3 AC unverified                                           |
+| US-PAYGATE-002 | ⬜ Planned   | 🔎 2/6 met · 4 unverified                  | 4 AC unverified                                           |
+| US-PAYGATE-003 | ⬜ Planned   | 🔎 2/13 met · 11 unverified                | 11 AC unverified                                          |
+| US-PAYGATE-004 | ⬜ Planned   | ⚠️ 3/7 met · 1 insufficient · 3 unverified | `AC-US-PAYGATE-004-04`; 3 AC unverified                   |
+| US-PAYGATE-005 | 📝 Draft     | 📝 0/2 met · 2 pending                     | Authoritative facture-ID lookup boundary pending for 2 AC |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

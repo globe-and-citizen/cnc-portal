@@ -83,23 +83,23 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare each criterion's required evidence with direct `AC-US-*` references in tracked tests. They do not represent the
-latest pass/fail result, which belongs to CI or the generated local report. The integrated main path exercises the production frontend,
-owned backend, and local chain together. Mocked browser tests retain controlled rejection, failure, and archived-company variants.
+Coverage targets summarize the reviewed proof for each criterion. Test references are candidates, not proof by themselves. The latest
+pass/fail result belongs to CI or a test-run record. The integrated main path exercises the production frontend, owned backend, and local
+chain together. Mocked browser tests retain controlled rejection, failure, and archived-company variants.
 
-| User Story | Main Journey  | Coverage Target | Gaps         |
-| ---------- | ------------- | --------------- | ------------ |
-| US-EL-01   | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-EL-02   | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-EL-03   | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-EL-04   | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-EL-05   | ✅ Frontend   | 🔎 Not assessed | Not assessed |
-| US-EL-06   | ✅ Frontend   | 🔎 Not assessed | Not assessed |
-| US-EL-07   | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-EL-08   | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-EL-09   | 📋 Planned    | 🔎 Not assessed | Not assessed |
-| US-EL-10   | 📋 Planned    | 🔎 Not assessed | Not assessed |
-| US-EL-11   | 📋 Planned    | 🔎 Not assessed | Not assessed |
+| User Story | Main Journey  | Coverage Target                             | Gaps                                                                  |
+| ---------- | ------------- | ------------------------------------------- | --------------------------------------------------------------------- |
+| US-EL-01   | ✅ Integrated | ⚠️ 7/14 met · 1 insufficient · 6 unverified | `AC-US-EL-01-06`; 6 AC unverified                                     |
+| US-EL-02   | ✅ Integrated | ⚠️ 5/9 met · 2 insufficient · 2 unverified  | `AC-US-EL-02-01`, `AC-US-EL-02-02`; 2 AC unverified                   |
+| US-EL-03   | ✅ Integrated | ⚠️ 4/10 met · 3 insufficient · 3 unverified | `AC-US-EL-03-01`, `AC-US-EL-03-05`, `AC-US-EL-03-06`; 3 AC unverified |
+| US-EL-04   | ✅ Integrated | 🔎 4/7 met · 3 unverified                   | 3 AC unverified                                                       |
+| US-EL-05   | ✅ Frontend   | 🔎 3/6 met · 3 unverified                   | 3 AC unverified                                                       |
+| US-EL-06   | ✅ Frontend   | 🔎 2/5 met · 3 unverified                   | 3 AC unverified                                                       |
+| US-EL-07   | ✅ Integrated | 🔎 2/5 met · 3 unverified                   | 3 AC unverified                                                       |
+| US-EL-08   | ✅ Integrated | 🔎 2/6 met · 4 unverified                   | 4 AC unverified                                                       |
+| US-EL-09   | 📋 Planned    | 🔎 0/4 met · 4 unverified                   | 4 AC unverified                                                       |
+| US-EL-10   | 📋 Planned    | 🔎 1/5 met · 4 unverified                   | 4 AC unverified                                                       |
+| US-EL-11   | 📋 Planned    | 🔎 0/5 met · 5 unverified                   | 5 AC unverified                                                       |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

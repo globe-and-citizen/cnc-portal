@@ -181,35 +181,35 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare each criterion's required evidence with direct `AC-US-*` references in tracked tests. They do not represent the
-latest pass/fail result, which belongs to CI or the generated local report. Gaps identify criteria whose required evidence is missing or
-insufficient; the detailed evidence distribution remains available in the generated report instead of being repeated here.
+Coverage targets summarize the reviewed proof for each criterion. Test references are candidates, not proof by themselves. The latest
+pass/fail result belongs to CI or a test-run record. Gaps identify criteria whose required evidence is missing or insufficient; the detailed
+evidence distribution remains available in the generated report instead of being repeated here.
 
 The main-journey column distinguishes a complete integrated path, a partial integrated path, a planned integrated path, and a deliberately
 mocked browser path for the external Safe Transaction Service boundary.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story           | Main Journey  | Coverage Target | Gaps                                                       |
-| -------------------- | ------------- | --------------- | ---------------------------------------------------------- |
-| US-ACCOUNTS-BANK-001 | ✅ Integrated | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-BANK-002 | ✅ Integrated | 🔎 Not assessed | `AC-US-ACCOUNTS-BANK-002-03`                               |
-| US-ACCOUNTS-BANK-003 | ✅ Integrated | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-BANK-004 | 🚧 Partial    | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-EXP-001  | ✅ Integrated | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-EXP-002  | 🚧 Partial    | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-EXP-003  | ✅ Integrated | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-EXP-004  | ✅ Integrated | 🔎 Not assessed | `AC-US-ACCOUNTS-EXP-004-11`                                |
-| US-ACCOUNTS-EXP-005  | 🚧 Partial    | 🔎 Not assessed | `AC-US-ACCOUNTS-EXP-005-03`                                |
-| US-ACCOUNTS-EXP-006  | 🚧 Partial    | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-SAFE-001 | 🚧 Partial    | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-SAFE-002 | 🧪 Mocked     | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-SAFE-003 | 📋 Planned    | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-SAFE-004 | 📋 Planned    | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-SAFE-005 | 🧪 Mocked     | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-SAFE-006 | 🧪 Mocked     | 🔎 Not assessed | Not assessed                                               |
-| US-ACCOUNTS-SAFE-007 | 📋 Planned    | 🔎 Not assessed | `AC-US-ACCOUNTS-SAFE-007-08`, `AC-US-ACCOUNTS-SAFE-007-10` |
-| US-ACCOUNTS-SAFE-008 | 🧪 Mocked     | 🔎 Not assessed | Not assessed                                               |
+| User Story           | Main Journey  | Coverage Target                              | Gaps                                                                                                      |
+| -------------------- | ------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| US-ACCOUNTS-BANK-001 | ✅ Integrated | ⚠️ 7/12 met · 1 insufficient · 4 unverified  | `AC-US-ACCOUNTS-BANK-001-03`; 4 AC unverified                                                             |
+| US-ACCOUNTS-BANK-002 | ✅ Integrated | ⚠️ 4/13 met · 1 insufficient · 8 unverified  | `AC-US-ACCOUNTS-BANK-002-03`; 8 AC unverified                                                             |
+| US-ACCOUNTS-BANK-003 | ✅ Integrated | 🔎 4/10 met · 6 unverified                   | 6 AC unverified                                                                                           |
+| US-ACCOUNTS-BANK-004 | 🚧 Partial    | ⚠️ 1/8 met · 1 insufficient · 6 unverified   | `AC-US-ACCOUNTS-BANK-004-06`; 6 AC unverified                                                             |
+| US-ACCOUNTS-EXP-001  | ✅ Integrated | ⚠️ 11/17 met · 2 insufficient · 4 unverified | `AC-US-ACCOUNTS-EXP-001-01`, `AC-US-ACCOUNTS-EXP-001-02`; 4 AC unverified                                 |
+| US-ACCOUNTS-EXP-002  | 🚧 Partial    | ⚠️ 5/16 met · 1 insufficient · 10 unverified | `AC-US-ACCOUNTS-EXP-002-01`; 10 AC unverified                                                             |
+| US-ACCOUNTS-EXP-003  | ✅ Integrated | 🔎 6/9 met · 3 unverified                    | 3 AC unverified                                                                                           |
+| US-ACCOUNTS-EXP-004  | ✅ Integrated | ⚠️ 6/14 met · 1 insufficient · 7 unverified  | `AC-US-ACCOUNTS-EXP-004-11`; 7 AC unverified                                                              |
+| US-ACCOUNTS-EXP-005  | 🚧 Partial    | ⚠️ 3/7 met · 1 insufficient · 3 unverified   | `AC-US-ACCOUNTS-EXP-005-03`; 3 AC unverified                                                              |
+| US-ACCOUNTS-EXP-006  | 🚧 Partial    | 🔎 0/8 met · 8 unverified                    | 8 AC unverified                                                                                           |
+| US-ACCOUNTS-SAFE-001 | 🚧 Partial    | ⚠️ 5/21 met · 1 insufficient · 15 unverified | `AC-US-ACCOUNTS-SAFE-001-13`; 15 AC unverified                                                            |
+| US-ACCOUNTS-SAFE-002 | 🧪 Mocked     | 🔎 4/11 met · 7 unverified                   | 7 AC unverified                                                                                           |
+| US-ACCOUNTS-SAFE-003 | 📋 Planned    | 🔎 3/11 met · 8 unverified                   | 8 AC unverified                                                                                           |
+| US-ACCOUNTS-SAFE-004 | 📋 Planned    | 🔎 0/9 met · 9 unverified                    | 9 AC unverified                                                                                           |
+| US-ACCOUNTS-SAFE-005 | 🧪 Mocked     | 🔎 4/9 met · 5 unverified                    | 5 AC unverified                                                                                           |
+| US-ACCOUNTS-SAFE-006 | 🧪 Mocked     | 🔎 5/10 met · 5 unverified                   | 5 AC unverified                                                                                           |
+| US-ACCOUNTS-SAFE-007 | 📋 Planned    | ⚠️ 7/13 met · 3 insufficient · 3 unverified  | `AC-US-ACCOUNTS-SAFE-007-01`, `AC-US-ACCOUNTS-SAFE-007-08`, `AC-US-ACCOUNTS-SAFE-007-10`; 3 AC unverified |
+| US-ACCOUNTS-SAFE-008 | 🧪 Mocked     | 🔎 2/6 met · 4 unverified                    | 4 AC unverified                                                                                           |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

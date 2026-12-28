@@ -86,18 +86,18 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story      | Main Journey | Coverage Target | Gaps         |
-| --------------- | ------------ | --------------- | ------------ |
-| US-CONTRACT-001 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
-| US-CONTRACT-002 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
-| US-CONTRACT-003 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
-| US-CONTRACT-004 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
-| US-CONTRACT-005 | ⬜ Planned   | 🔎 Not assessed | Not assessed |
+| User Story      | Main Journey | Coverage Target                             | Gaps                                                                                                          |
+| --------------- | ------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| US-CONTRACT-001 | ⬜ Planned   | 🔎 4/12 met · 8 unverified                  | 8 AC unverified                                                                                               |
+| US-CONTRACT-002 | ⬜ Planned   | 🔎 2/12 met · 10 unverified                 | 10 AC unverified                                                                                              |
+| US-CONTRACT-003 | ⬜ Planned   | 🔎 1/8 met · 6 unverified · 1 pending       | 6 AC unverified; Campaign Manager spend authority and validation decision pending for `AC-US-CONTRACT-003-04` |
+| US-CONTRACT-004 | ⬜ Planned   | ⚠️ 2/10 met · 1 insufficient · 7 unverified | `AC-US-CONTRACT-004-06`; 7 AC unverified                                                                      |
+| US-CONTRACT-005 | ⬜ Planned   | ⚠️ 2/11 met · 1 insufficient · 8 unverified | `AC-US-CONTRACT-005-03`; 8 AC unverified                                                                      |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

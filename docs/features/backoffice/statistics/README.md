@@ -66,15 +66,15 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
-| User Story   | Main Journey | Coverage Target | Gaps                                                             |
-| ------------ | ------------ | --------------- | ---------------------------------------------------------------- |
-| US-STATS-001 | ⬜ Planned   | 🔎 Not assessed | Assertions and boundaries require assessment                     |
-| US-STATS-002 | ⬜ Planned   | 🔎 Not assessed | `AC-US-STATS-002-03`, `AC-US-STATS-002-05`, `AC-US-STATS-002-09` |
-| US-STATS-003 | ⬜ Planned   | 🔎 Not assessed | Assertions and boundaries require assessment                     |
-| US-STATS-004 | ⬜ Planned   | 🔎 Not assessed | Assertions and boundaries require assessment                     |
+| User Story   | Main Journey | Coverage Target                                          | Gaps                                                                               |
+| ------------ | ------------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| US-STATS-001 | ⬜ Planned   | 🔎 0/10 met · 10 unverified                              | 10 AC unverified                                                                   |
+| US-STATS-002 | ⬜ Planned   | ⚠️ 0/14 met · 2 insufficient · 1 missing · 11 unverified | `AC-US-STATS-002-03`, `AC-US-STATS-002-05`, `AC-US-STATS-002-09`; 11 AC unverified |
+| US-STATS-003 | ⬜ Planned   | 🔎 0/14 met · 14 unverified                              | 14 AC unverified                                                                   |
+| US-STATS-004 | ⬜ Planned   | 🔎 0/9 met · 9 unverified                                | 9 AC unverified                                                                    |
 
 Proof obligations use the [shared proof-strategy registry](../../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

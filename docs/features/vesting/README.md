@@ -94,18 +94,18 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story     | Main Journey | Coverage Target | Gaps                   |
-| -------------- | ------------ | --------------- | ---------------------- |
-| US-VESTING-001 | ⬜ Planned   | 🔎 Not assessed | Not assessed           |
-| US-VESTING-002 | ⬜ Planned   | 🔎 Not assessed | Not assessed           |
-| US-VESTING-003 | ⬜ Planned   | 🔎 Not assessed | `AC-US-VESTING-003-04` |
-| US-VESTING-004 | ⬜ Planned   | 🔎 Not assessed | `AC-US-VESTING-004-06` |
-| US-VESTING-005 | ⬜ Planned   | 🔎 Not assessed | Not assessed           |
+| User Story     | Main Journey | Coverage Target                             | Gaps                                    |
+| -------------- | ------------ | ------------------------------------------- | --------------------------------------- |
+| US-VESTING-001 | ⬜ Planned   | 🔎 3/14 met · 11 unverified                 | 11 AC unverified                        |
+| US-VESTING-002 | ⬜ Planned   | 🔎 0/12 met · 12 unverified                 | 12 AC unverified                        |
+| US-VESTING-003 | ⬜ Planned   | ⚠️ 1/11 met · 1 insufficient · 9 unverified | `AC-US-VESTING-003-04`; 9 AC unverified |
+| US-VESTING-004 | ⬜ Planned   | ⚠️ 0/10 met · 1 insufficient · 9 unverified | `AC-US-VESTING-004-06`; 9 AC unverified |
+| US-VESTING-005 | ⬜ Planned   | 🔎 2/8 met · 6 unverified                   | 6 AC unverified                         |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

@@ -84,16 +84,16 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
-| User Story             | Main Journey | Coverage Target | Gaps                                         |
-| ---------------------- | ------------ | --------------- | -------------------------------------------- |
-| US-POLY-ACCOUNTING-001 | ⬜ Planned   | 🔎 Not assessed | Assertions and boundaries require assessment |
-| US-POLY-ACCOUNTING-002 | ⬜ Planned   | 🔎 Not assessed | Assertions and boundaries require assessment |
-| US-POLY-ACCOUNTING-003 | ⬜ Planned   | 🔎 Not assessed | Assertions and boundaries require assessment |
-| US-POLY-ACCOUNTING-004 | ⬜ Planned   | 🔎 Not assessed | Assertions and boundaries require assessment |
-| US-POLY-ACCOUNTING-005 | ⬜ Planned   | 🔎 Not assessed | Assertions and boundaries require assessment |
+| User Story             | Main Journey | Coverage Target             | Gaps             |
+| ---------------------- | ------------ | --------------------------- | ---------------- |
+| US-POLY-ACCOUNTING-001 | ⬜ Planned   | 🔎 0/9 met · 9 unverified   | 9 AC unverified  |
+| US-POLY-ACCOUNTING-002 | ⬜ Planned   | 🔎 0/12 met · 12 unverified | 12 AC unverified |
+| US-POLY-ACCOUNTING-003 | ⬜ Planned   | 🔎 1/12 met · 11 unverified | 11 AC unverified |
+| US-POLY-ACCOUNTING-004 | ⬜ Planned   | 🔎 0/11 met · 11 unverified | 11 AC unverified |
+| US-POLY-ACCOUNTING-005 | ⬜ Planned   | 🔎 0/8 met · 8 unverified   | 8 AC unverified  |
 
 Proof obligations use the [shared proof-strategy registry](../../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

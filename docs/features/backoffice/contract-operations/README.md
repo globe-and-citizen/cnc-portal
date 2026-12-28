@@ -72,14 +72,14 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
-| User Story          | Main Journey | Coverage Target | Gaps                                         |
-| ------------------- | ------------ | --------------- | -------------------------------------------- |
-| US-CONTRACT-OPS-001 | Not required | 🔎 Not assessed | Assertions and boundaries require assessment |
-| US-CONTRACT-OPS-002 | Not required | 🔎 Not assessed | Assertions and boundaries require assessment |
-| US-CONTRACT-OPS-003 | Not required | 🔎 Not assessed | Assertions and boundaries require assessment |
+| User Story          | Main Journey | Coverage Target                             | Gaps                                         |
+| ------------------- | ------------ | ------------------------------------------- | -------------------------------------------- |
+| US-CONTRACT-OPS-001 | Not required | 🔎 0/9 met · 9 unverified                   | 9 AC unverified                              |
+| US-CONTRACT-OPS-002 | Not required | ⚠️ 5/11 met · 1 insufficient · 5 unverified | `AC-US-CONTRACT-OPS-002-06`; 5 AC unverified |
+| US-CONTRACT-OPS-003 | Not required | ⚠️ 4/11 met · 1 insufficient · 6 unverified | `AC-US-CONTRACT-OPS-003-10`; 6 AC unverified |
 
 Proof obligations use the [shared proof-strategy registry](../../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

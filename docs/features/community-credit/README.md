@@ -81,18 +81,18 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story | Main Journey  | Coverage Target | Gaps         |
-| ---------- | ------------- | --------------- | ------------ |
-| US-CC-001  | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-CC-002  | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-CC-003  | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-CC-004  | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-CC-005  | ✅ Integrated | 🔎 Not assessed | Not assessed |
+| User Story | Main Journey  | Coverage Target                              | Gaps                                                   |
+| ---------- | ------------- | -------------------------------------------- | ------------------------------------------------------ |
+| US-CC-001  | ✅ Integrated | 🔎 0/9 met · 9 unverified                    | 9 AC unverified                                        |
+| US-CC-002  | ✅ Integrated | ⚠️ 3/18 met · 2 insufficient · 13 unverified | `AC-US-CC-002-06`, `AC-US-CC-002-08`; 13 AC unverified |
+| US-CC-003  | ✅ Integrated | ⚠️ 0/12 met · 1 insufficient · 11 unverified | `AC-US-CC-003-01`; 11 AC unverified                    |
+| US-CC-004  | ✅ Integrated | 🔎 0/8 met · 8 unverified                    | 8 AC unverified                                        |
+| US-CC-005  | ✅ Integrated | ⚠️ 0/17 met · 2 insufficient · 15 unverified | `AC-US-CC-005-08`, `AC-US-CC-005-09`; 15 AC unverified |
 
 The integrated main journeys belong to [E2E-PATH-09 and E2E-PATH-10](../../testing/e2e-paths.md#g4--community-credit-lifecycle). They do not
 prove every criterion or replace direct, assertion-reviewed AC evidence.

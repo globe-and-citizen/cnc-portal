@@ -144,24 +144,24 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare each criterion's required evidence with direct `AC-US-*` references in tracked tests. They do not represent the
-latest pass/fail result, which belongs to CI or the generated local report. Gaps identify criteria whose required evidence is missing or
-insufficient; the detailed evidence distribution remains available in the generated report instead of being repeated here. Runs of at least
-three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
+Coverage targets summarize the reviewed proof for each criterion. Test references are candidates, not proof by themselves. The latest
+pass/fail result belongs to CI or a test-run record. Gaps identify criteria whose required evidence is missing or insufficient; the detailed
+evidence distribution remains available in the generated report instead of being repeated here. Runs of at least three consecutive missing
+criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story  | Main Journey  | Coverage Target | Gaps         |
-| ----------- | ------------- | --------------- | ------------ |
-| US-ACCT-001 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-ACCT-002 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-ACCT-003 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-ACCT-004 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-ACCT-005 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-ACCT-006 | ✅ Integrated | 🔎 Not assessed | Not assessed |
-| US-ACCT-007 | ⬜ Planned    | 🔎 Not assessed | Not assessed |
-| US-ACCT-008 | ⬜ Planned    | 🔎 Not assessed | Not assessed |
-| US-ACCT-009 | ⬜ Planned    | 🔎 Not assessed | Not assessed |
-| US-ACCT-010 | ⬜ Planned    | 🔎 Not assessed | Not assessed |
-| US-ACCT-011 | ⬜ Planned    | 🔎 Not assessed | Not assessed |
+| User Story  | Main Journey  | Coverage Target                             | Gaps                                                                             |
+| ----------- | ------------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| US-ACCT-001 | ✅ Integrated | 🔎 8/15 met · 7 unverified                  | 7 AC unverified                                                                  |
+| US-ACCT-002 | ✅ Integrated | 🔎 6/22 met · 16 unverified                 | 16 AC unverified                                                                 |
+| US-ACCT-003 | ✅ Integrated | 🔎 4/12 met · 8 unverified                  | 8 AC unverified                                                                  |
+| US-ACCT-004 | ✅ Integrated | 🔎 5/12 met · 7 unverified                  | 7 AC unverified                                                                  |
+| US-ACCT-005 | ✅ Integrated | 🔎 9/16 met · 7 unverified                  | 7 AC unverified                                                                  |
+| US-ACCT-006 | ✅ Integrated | ⚠️ 2/13 met · 3 insufficient · 8 unverified | `AC-US-ACCT-006-01`–`AC-US-ACCT-006-03`; 8 AC unverified                         |
+| US-ACCT-007 | ⬜ Planned    | 📝 0/17 met · 17 pending                    | Target architecture, ownership and integrated proof boundaries pending for 17 AC |
+| US-ACCT-008 | ⬜ Planned    | 📝 0/10 met · 10 pending                    | Target architecture, ownership and integrated proof boundaries pending for 10 AC |
+| US-ACCT-009 | ⬜ Planned    | 📝 0/9 met · 9 pending                      | Target architecture, ownership and integrated proof boundaries pending for 9 AC  |
+| US-ACCT-010 | ⬜ Planned    | 📝 0/19 met · 19 pending                    | Target architecture, ownership and integrated proof boundaries pending for 19 AC |
+| US-ACCT-011 | ⬜ Planned    | 🔎 4/10 met · 6 unverified                  | 6 AC unverified                                                                  |
 
 ### Accounting Use-Case Test Evidence
 

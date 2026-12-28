@@ -108,21 +108,21 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare each criterion's required evidence with direct `AC-US-*` references in tracked tests. They do not represent the
-latest pass/fail result, which belongs to CI or the generated local report. Gaps identify criteria whose required evidence is missing or
-insufficient; the detailed evidence distribution remains available in the generated report instead of being repeated here.
+Coverage targets summarize the reviewed proof for each criterion. Test references are candidates, not proof by themselves. The latest
+pass/fail result belongs to CI or a test-run record. Gaps identify criteria whose required evidence is missing or insufficient; the detailed
+evidence distribution remains available in the generated report instead of being repeated here.
 
-| User Story       | Main Journey  | Coverage Target | Gaps                                               |
-| ---------------- | ------------- | --------------- | -------------------------------------------------- |
-| US-COMPANIES-001 | ✅ Integrated | 🔎 Not assessed | Not assessed                                       |
-| US-COMPANIES-002 | ✅ Integrated | 🔎 Not assessed | Not assessed                                       |
-| US-COMPANIES-003 | ✅ Integrated | 🔎 Not assessed | Not assessed                                       |
-| US-COMPANIES-004 | ✅ Integrated | 🔎 Not assessed | Not assessed                                       |
-| US-COMPANIES-005 | ✅ Integrated | 🔎 Not assessed | `AC-US-COMPANIES-005-02`, `AC-US-COMPANIES-005-03` |
-| US-COMPANIES-006 | ✅ Integrated | 🔎 Not assessed | `AC-US-COMPANIES-006-01`                           |
-| US-COMPANIES-007 | ✅ Integrated | 🔎 Not assessed | Not assessed                                       |
-| US-COMPANIES-008 | ✅ Integrated | 🔎 Not assessed | Not assessed                                       |
-| US-COMPANIES-009 | ❌ Missing    | 🔎 Not assessed | `AC-US-COMPANIES-009-07`                           |
+| User Story       | Main Journey  | Coverage Target                             | Gaps                                                                                                                   |
+| ---------------- | ------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| US-COMPANIES-001 | ✅ Integrated | 🔎 6/8 met · 2 unverified                   | 2 AC unverified                                                                                                        |
+| US-COMPANIES-002 | ✅ Integrated | 🔎 4/8 met · 4 unverified                   | 4 AC unverified                                                                                                        |
+| US-COMPANIES-003 | ✅ Integrated | 🔎 7/12 met · 5 unverified                  | 5 AC unverified                                                                                                        |
+| US-COMPANIES-004 | ✅ Integrated | ⚠️ 2/6 met · 2 insufficient · 2 unverified  | `AC-US-COMPANIES-004-01`, `AC-US-COMPANIES-004-04`; 2 AC unverified                                                    |
+| US-COMPANIES-005 | ✅ Integrated | ⚠️ 3/10 met · 2 insufficient · 5 unverified | `AC-US-COMPANIES-005-02`, `AC-US-COMPANIES-005-03`; 5 AC unverified                                                    |
+| US-COMPANIES-006 | ✅ Integrated | ⚠️ 0/7 met · 5 insufficient · 2 unverified  | `AC-US-COMPANIES-006-01`–`AC-US-COMPANIES-006-03`, `AC-US-COMPANIES-006-06`, `AC-US-COMPANIES-006-07`; 2 AC unverified |
+| US-COMPANIES-007 | ✅ Integrated | ⚠️ 2/6 met · 3 insufficient · 1 unverified  | `AC-US-COMPANIES-007-01`, `AC-US-COMPANIES-007-02`, `AC-US-COMPANIES-007-04`; 1 AC unverified                          |
+| US-COMPANIES-008 | ✅ Integrated | ⚠️ 2/6 met · 1 insufficient · 3 unverified  | `AC-US-COMPANIES-008-01`; 3 AC unverified                                                                              |
+| US-COMPANIES-009 | ❌ Missing    | ⚠️ 2/7 met · 1 insufficient · 4 unverified  | `AC-US-COMPANIES-009-07`; 4 AC unverified                                                                              |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 

@@ -45,9 +45,9 @@ Coverage targets assess the required proof below, not the latest test run. The r
 candidates and required boundaries remain unverified, so the coverage target is not yet assessed. A mocked browser journey exercises a name
 update but not the complete image journey or real API hand-off.
 
-| User Story     | Main Journey | Coverage Target | Gaps                                          |
-| -------------- | ------------ | --------------- | --------------------------------------------- |
-| US-PROFILE-001 | 🚧 Partial   | 🔎 Not assessed | `AC-US-PROFILE-001-01`–`AC-US-PROFILE-001-09` |
+| User Story     | Main Journey | Coverage Target             | Gaps                                          |
+| -------------- | ------------ | --------------------------- | --------------------------------------------- |
+| US-PROFILE-001 | 🚧 Partial   | ⚠️ 0/9 met · 9 insufficient | `AC-US-PROFILE-001-01`–`AC-US-PROFILE-001-09` |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
