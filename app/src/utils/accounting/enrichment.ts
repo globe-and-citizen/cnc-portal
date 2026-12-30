@@ -85,37 +85,76 @@ function claimTokenPayout(claim: WeeklyClaim, token: JournalEntryDraft['token'])
   }
 }
 
+/** Whether the claim's contract payout in the leg's token is the amount withdrawn. */
+function paysLeg(claim: WeeklyClaim, leg: JournalEntryDraft): boolean {
+  const payout = claimTokenPayout(claim, leg.token)
+  return payout !== null && payout > 0n && payout.toString() === leg.rawAmount
+}
+
+/** The claims that explain the most legs of a withdrawal; all of them when none explains any. */
+function bestMatchingClaims(
+  claims: WeeklyClaim[],
+  legs: readonly JournalEntryDraft[]
+): WeeklyClaim[] {
+  const scored = claims.map((claim) => ({
+    claim,
+    paidLegs: legs.filter((leg) => paysLeg(claim, leg)).length
+  }))
+  const mostPaidLegs = Math.max(...scored.map(({ paidLegs }) => paidLegs))
+  return scored.filter(({ paidLegs }) => paidLegs === mostPaidLegs).map(({ claim }) => claim)
+}
+
 /**
- * Take the claim that backs a payroll settlement out of the member's pool, so it
- * can never match a second withdrawal. Several claims often settle on the same
- * day, so date proximity alone collapses them onto the most recent one; we prefer
- * the claim whose contract payout in the withdrawn token equals the amount actually
- * withdrawn, and only fall back to the nearest by week when no amount matches.
+ * Take the claim that backs a payroll withdrawal out of the member's pool, so it
+ * can never match a second one. Several claims often settle on the same day, so
+ * date proximity alone collapses them onto the most recent one, and one currency
+ * alone can be identical every week (a cash wage capped by the weekly hours). We
+ * therefore compare every leg of the withdrawal with the claim's payouts, and only
+ * use the nearest week to choose between equally good matches.
  */
 function takePayrollClaim(
   pool: WeeklyClaim[] | undefined,
-  entry: JournalEntryDraft
+  legs: readonly JournalEntryDraft[]
 ): WeeklyClaim | undefined {
-  if (!pool?.length) return undefined
-  let amount: bigint | null = null
-  try {
-    amount = BigInt(entry.rawAmount)
-  } catch {
-    amount = null
-  }
-  const exact =
-    amount != null && amount > 0n
-      ? pool.filter((claim) => claimTokenPayout(claim, entry.token) === amount)
-      : []
-  const candidates = exact.length ? exact : pool
-  const chosen = nearest(candidates, entry.timestamp, (claim) =>
+  const [firstLeg] = legs
+  if (!pool?.length || !firstLeg) return undefined
+  const chosen = nearest(bestMatchingClaims(pool, legs), firstLeg.timestamp, (claim) =>
     new Date(claim.weekStart).getTime()
   )
-  if (chosen) {
-    const index = pool.indexOf(chosen)
-    if (index >= 0) pool.splice(index, 1)
-  }
+  if (chosen) pool.splice(pool.indexOf(chosen), 1)
   return chosen
+}
+
+/** Identifies the withdrawal a payroll entry is a leg of; `null` for any other entry. */
+function settlementKeyOf(entry: JournalEntryDraft): string | null {
+  if (entry.enrichment !== 'needs-off-chain-data' || entry.useCase !== 'UC-CASH-03') return null
+  const member = normalize(entry.counterparty)
+  return member && `${draftOperationIdOf(entry)}|${member}`
+}
+
+/**
+ * Pair every payroll withdrawal with the claim it settled. One withdrawal settles
+ * one claim even when it pays several tokens, so its legs are matched together.
+ */
+function pairSettlementsWithClaims(
+  entries: readonly JournalEntryDraft[],
+  weeklyClaims: readonly WeeklyClaim[] | undefined
+): Map<string, WeeklyClaim | undefined> {
+  const claimsByMember = indexByAddress(weeklyClaims, (claim) => claim.memberAddress)
+  const legsBySettlement = new Map<string, JournalEntryDraft[]>()
+  for (const entry of entries) {
+    const key = settlementKeyOf(entry)
+    if (!key) continue
+    legsBySettlement.set(key, [...(legsBySettlement.get(key) ?? []), entry])
+  }
+
+  const claimsBySettlement = new Map<string, WeeklyClaim | undefined>()
+  for (const [key, legs] of legsBySettlement) {
+    const member = normalize(legs[0]?.counterparty)
+    const pool = member ? claimsByMember.get(member) : undefined
+    claimsBySettlement.set(key, takePayrollClaim(pool, legs))
+  }
+  return claimsBySettlement
 }
 
 /** Human label for a wage rate, e.g. "12 usdc/h". */
@@ -161,31 +200,23 @@ function enrichExpense(
  * new array; entries that need no off-chain data pass through unchanged. When a
  * `tokenIdOf` resolver is supplied, expense candidates are narrowed to budgets in
  * the entry's own token before picking the nearest by date — a same-member budget
- * in another token can't be the payout's backing record. One withdrawal settles
- * one claim even when it pays several tokens, so its cash and SHER legs share the
- * single claim the first of them takes.
+ * in another token can't be the payout's backing record.
  */
 export function enrichEntries(
   entries: readonly JournalEntryDraft[],
   sources: EnrichmentSources,
   tokenIdOf?: (tokenAddress: string | null | undefined) => TokenId
 ): JournalEntryDraft[] {
-  const claimsByMember = indexByAddress(sources.weeklyClaims, (claim) => claim.memberAddress)
+  const claimsBySettlement = pairSettlementsWithClaims(entries, sources.weeklyClaims)
   const expensesByUser = indexByAddress(sources.expenses, (expense) => expense.userAddress)
-  const claimsBySettlement = new Map<string, WeeklyClaim | undefined>()
 
   return entries.map((entry) => {
     if (entry.enrichment !== 'needs-off-chain-data') return entry
+    const settlement = settlementKeyOf(entry)
+    if (settlement) return enrichPayroll(entry, claimsBySettlement.get(settlement))
+
     const member = normalize(entry.counterparty)
     if (!member) return entry
-
-    if (entry.useCase === 'UC-CASH-03') {
-      const settlement = `${draftOperationIdOf(entry)}|${member}`
-      if (!claimsBySettlement.has(settlement)) {
-        claimsBySettlement.set(settlement, takePayrollClaim(claimsByMember.get(member), entry))
-      }
-      return enrichPayroll(entry, claimsBySettlement.get(settlement))
-    }
     if (entry.useCase === 'UC-EXP-01') {
       const candidates = expensesByUser.get(member)
       const sameToken = tokenIdOf

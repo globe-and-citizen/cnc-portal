@@ -6,29 +6,26 @@
     :card-icon="personIcon"
     :loading="isFetching"
   >
-    <div class="flex flex-row gap-1 text-black">
-      <img :src="uptrendIcon" alt="status-icon" />
-      <div>
-        <span class="text-sm font-semibold" data-test="percentage-increase">+ 12.3% </span>
-        <span class="text-xs font-medium text-[#637381]">than last week</span>
-      </div>
-    </div>
+    <TrendIndicator :change="pendingAmountChange" period="last week" />
   </OverviewCard>
 </template>
 
 <script setup lang="ts">
-import type { RatePerHour, WeeklyClaim } from '@/types/cash-remuneration'
 import { computed, watch } from 'vue'
-import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
 import { useCurrencyStore, useTeamStore } from '@/stores'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
-import type { TokenId } from '@/constant'
+import TrendIndicator from '@/components/ui/TrendIndicator.vue'
+import type { WeeklyClaim } from '@/types'
+import { claimsPendingAt } from '@/utils/claims/pendingClaims'
 import { formatCurrencyShort } from '@/utils/currency/display'
 import { log } from '@/lib/logging'
+import { percentChange } from '@/utils/currency/valuation'
 import personIcon from '@/assets/person.svg'
-import uptrendIcon from '@/assets/uptrend.svg'
+import { sumClaimPayoutsInFiat } from '@/utils/wages/model'
 import { useGetTeamWeeklyClaimsQuery } from '@/queries'
 import { useStorage } from '@vueuse/core'
+
+const WEEK_IN_MILLISECONDS = 7 * 24 * 60 * 60 * 1000
 
 const teamStore = useTeamStore()
 const toast = useToast()
@@ -51,39 +48,40 @@ const {
   }
 })
 
-function getHoulyRateInUserCurrency(
-  ratePerHour: RatePerHour[],
-  tokenStore = currencyStore
-): number | null {
-  return sumFiatValues(
-    ratePerHour.map((rate) =>
-      valueTokenAmount(
-        rate.amount,
-        tokenStore.getTokenInfo(rate.type as TokenId)?.prices.find((price) => price.id === 'local')
-          ?.price
-      )
-    )
-  )
-}
-
-const totalPendingAmount = computed(() => {
-  const rows = weeklyClaims.value?.data
-  if (!rows) return ''
-  const total = sumFiatValues(
-    rows.map((weeklyClaim: WeeklyClaim) =>
-      valueTokenAmount(
-        weeklyClaim.minutesWorked / 60,
-        getHoulyRateInUserCurrency(weeklyClaim.wage.ratePerHour)
-      )
-    )
-  )
-  return formatCurrencyShort(total, currency.value.code)
+const { data: allWeeklyClaims, error: allWeeklyClaimsError } = useGetTeamWeeklyClaimsQuery({
+  queryParams: { teamId: computed(() => teamStore.currentTeamId) }
 })
+
+const valueOf = (claims: readonly WeeklyClaim[]): number | null =>
+  sumClaimPayoutsInFiat(claims, (type) => currencyStore.getTokenPrice(type))
+
+const pendingAmount = computed(() => (weeklyClaims.value ? valueOf(weeklyClaims.value.data) : null))
+
+const totalPendingAmount = computed(() =>
+  weeklyClaims.value ? formatCurrencyShort(pendingAmount.value, currency.value.code) : ''
+)
+
+const pendingAmountLastWeek = computed(() => {
+  if (!allWeeklyClaims.value) return null
+  const claimsLastWeek = claimsPendingAt(
+    allWeeklyClaims.value.data,
+    new Date(Date.now() - WEEK_IN_MILLISECONDS)
+  )
+  return claimsLastWeek && valueOf(claimsLastWeek)
+})
+
+const pendingAmountChange = computed(() =>
+  percentChange(pendingAmount.value, pendingAmountLastWeek.value)
+)
 
 watch(error, (err) => {
   if (err) {
     toast.add({ title: 'Failed to fetch monthly pending amount', color: 'error' })
     log.error('Failed to fetch monthly pending amount', err)
   }
+})
+
+watch(allWeeklyClaimsError, (err) => {
+  if (err) log.error('Failed to compare pending claims with last week', err)
 })
 </script>

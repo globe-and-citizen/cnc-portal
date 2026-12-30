@@ -2,10 +2,12 @@ import type { RatePerHour, WeeklyClaim } from '@/types'
 import {
   buildClaimRatesWithOvertime,
   buildWageClaimPayload,
-  computeClaimTokenAmounts
+  computeClaimTokenAmounts,
+  sumClaimPayoutsInFiat
 } from '../model'
 import { describe, expect, it } from 'vitest'
 import type { Address } from 'viem'
+import type { Wage } from '@/types'
 
 const MINUTES_26H30 = 26 * 60 + 30
 const MINUTES_20H = 20 * 60
@@ -149,5 +151,39 @@ describe('computeClaimTokenAmounts', () => {
       { type: 'usdc', amount: 180 },
       { type: 'sher', amount: 0 }
     ])
+  })
+})
+
+describe('sumClaimPayoutsInFiat', () => {
+  const claimOf = (minutesWorked: number) => ({
+    minutesWorked,
+    wage: usdcAndSherWage as unknown as Wage
+  })
+  const prices: Record<string, number> = { usdc: 1, sher: 0 }
+
+  it('[AC-US-PAYROLL-013-08] adds up what each week pays, not every hour at the regular rate', () => {
+    const november = [26.5, 25, 27.5, 25].map((hours) => claimOf(hours * 60))
+
+    expect(sumClaimPayoutsInFiat(november, (type) => prices[type] ?? null)).toBe(900)
+  })
+
+  it('includes overtime pay at the price of its own token', () => {
+    const total = sumClaimPayoutsInFiat([claimOf(MINUTES_26H30)], (type) =>
+      type === 'sher' ? 2 : 1
+    )
+
+    expect(total).toBe(225 + 32.5 * 2)
+  })
+
+  it('is unavailable when a paid token has no price', () => {
+    const total = sumClaimPayoutsInFiat([claimOf(MINUTES_26H30)], (type) =>
+      type === 'usdc' ? 1 : null
+    )
+
+    expect(total).toBeNull()
+  })
+
+  it('is zero without claims', () => {
+    expect(sumClaimPayoutsInFiat([], () => null)).toBe(0)
   })
 })

@@ -450,7 +450,7 @@ describe('Weekly Claim Controller', () => {
       expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
-    it('persists signedAgainstContractAddress on successful sign', async () => {
+    it('persists signedAgainstContractAddress and the signature date on successful sign', async () => {
       vi.spyOn(prisma.weeklyClaim, 'findUnique').mockResolvedValue(
         weeklyClaimFactory({ status: 'pending' }) as any
       );
@@ -468,6 +468,7 @@ describe('Weekly Claim Controller', () => {
           where: { id: 1 },
           data: expect.objectContaining({
             status: 'signed',
+            signedAt: expect.any(Date),
             signedAgainstContractAddress: CASH_REMUNERATION_ADDRESS,
             data: expect.objectContaining({
               ownerAddress: CALLER,
@@ -477,6 +478,23 @@ describe('Weekly Claim Controller', () => {
           }),
         })
       );
+    });
+
+    it.each([
+      { title: 'marks a claim signed again', signature: '0xabc', marked: true },
+      { title: 'does not mark a first signature', signature: null, marked: false },
+    ])('$title', async ({ signature, marked }) => {
+      vi.spyOn(prisma.weeklyClaim, 'findUnique').mockResolvedValue(
+        weeklyClaimFactory({ status: signature ? 'disabled' : 'pending', signature }) as any
+      );
+      vi.spyOn(prisma, '$transaction').mockResolvedValue([weeklyClaimFactory() as any]);
+      const updateMock = vi.spyOn(prisma.weeklyClaim, 'update').mockReturnValue({} as never);
+
+      const response = await putAction('sign');
+
+      expect(response.status).toBe(200);
+      const { data } = updateMock.mock.calls[0][0];
+      expect(data.approvalResetAt instanceof Date).toBe(marked);
     });
 
     it('returns 404 if weekly claim is not found', async () => {
@@ -933,6 +951,28 @@ describe('Weekly Claim Controller', () => {
       expect(prisma.weeklyClaim.update).not.toHaveBeenCalled();
     });
 
+    it('marks a disabled claim that is enabled again', async () => {
+      vi.mocked(getCurrentCashRemunerationContract).mockResolvedValue(validContract as any);
+      vi.spyOn(prisma.weeklyClaim, 'findMany').mockResolvedValue([
+        {
+          id: 9,
+          status: 'disabled',
+          signature: '0xfeed',
+          signedAgainstContractAddress: validContract.address,
+        },
+      ] as any);
+      readContractMock.mockReset();
+      readContractMock.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+      const updateSpy = vi.spyOn(prisma.weeklyClaim, 'update').mockResolvedValue({} as any);
+
+      await request(app).post('/sync?teamId=1');
+
+      expect(updateSpy).toHaveBeenCalledWith({
+        where: { id: 9 },
+        data: { status: 'signed', approvalResetAt: expect.any(Date) },
+      });
+    });
+
     it('[AC-US-PAYROLL-011-03] updates with unknown previous status when claim.status is null', async () => {
       vi.mocked(getCurrentCashRemunerationContract).mockResolvedValue(validContract as any);
       vi.spyOn(prisma.weeklyClaim, 'findMany').mockResolvedValue([
@@ -1011,6 +1051,8 @@ describe('Weekly Claim Controller', () => {
         data: {
           status: 'pending',
           signature: null,
+          signedAt: null,
+          approvalResetAt: expect.any(Date),
           signedAgainstContractAddress: null,
           data: Prisma.JsonNull,
         },
@@ -1020,6 +1062,8 @@ describe('Weekly Claim Controller', () => {
         data: {
           status: 'pending',
           signature: null,
+          signedAt: null,
+          approvalResetAt: expect.any(Date),
           signedAgainstContractAddress: null,
           data: Prisma.JsonNull,
         },

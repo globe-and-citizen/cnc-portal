@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sumFiatValues, valueTokenAmount } from '../valuation'
+import { percentChange, sumFiatValues, valueTokenAmount } from '../valuation'
 
 describe('fiat availability', () => {
   it.each([null, undefined, NaN, Infinity, -1])(
@@ -23,5 +23,21 @@ describe('fiat availability', () => {
     expect(valueTokenAmount(NaN, 2)).toBeNull()
     expect(valueTokenAmount(Number.MAX_VALUE, 2)).toBeNull()
     expect(sumFiatValues([Number.MAX_VALUE, Number.MAX_VALUE])).toBeNull()
+  })
+})
+
+describe('percentChange', () => {
+  it('is positive for a rise and negative for a fall', () => {
+    expect(percentChange(150, 100)).toBe(50)
+    expect(percentChange(75, 100)).toBe(-25)
+  })
+
+  it.each([
+    [100, 0],
+    [100, null],
+    [null, 100],
+    [undefined, 100]
+  ])('is unknown from %s against %s', (current, previous) => {
+    expect(percentChange(current, previous)).toBeNull()
   })
 })

@@ -148,7 +148,7 @@ Runs of at least three consecutive missing criteria use inclusive ranges with fu
 | US-PAYROLL-010 | ✅ Integrated | ⚠️ 11/18 met · 4 insufficient · 3 unverified | `AC-US-PAYROLL-010-01`–`AC-US-PAYROLL-010-04`; 3 AC unverified  |
 | US-PAYROLL-011 | ✅ Integrated | 🔎 9/12 met · 3 unverified                   | 3 AC unverified                                                 |
 | US-PAYROLL-012 | ✅ Integrated | 🔎 12/14 met · 2 unverified                  | 2 AC unverified                                                 |
-| US-PAYROLL-013 | ✅ Integrated | ⚠️ 1/7 met · 1 insufficient · 5 unverified   | `AC-US-PAYROLL-013-04`; 5 AC unverified                         |
+| US-PAYROLL-013 | ✅ Integrated | ⚠️ 3/9 met · 1 insufficient · 5 unverified   | `AC-US-PAYROLL-013-04`; 5 AC unverified                         |
 | US-PAYROLL-014 | 🚧 Partial    | 🔎 0/8 met · 8 unverified                    | 8 AC unverified                                                 |
 | US-PAYROLL-015 | Not required  | ⚠️ 2/4 met · 1 insufficient · 1 unverified   | `AC-US-PAYROLL-015-04`; 1 AC unverified                         |
 
@@ -978,6 +978,11 @@ into Investor Equity.
 ##### Edge & Error Cases
 
 - [x] `AC-US-PAYROLL-013-06` The withdrawn-compensation summary includes only claims withdrawn during the current UTC calendar month.
+- [x] `AC-US-PAYROLL-013-08` The withdrawn and pending summaries value each claim at what its wage pays: the regular rate up to the weekly
+      limit, then the overtime rate, each in the tokens it names.
+- [x] `AC-US-PAYROLL-013-09` Each summary shows its real change: the balance and the pending claims against seven days ago, the withdrawn
+      compensation against the same elapsed days of last month. Both sides use today's prices. No change is shown when the earlier value is
+      zero or unknown, for example when the signature date of a claim was not recorded.
 
 #### Test Coverage
 
@@ -990,6 +995,8 @@ into Investor Equity.
 | `AC-US-PAYROLL-013-05` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT-E2E | ✅ Met          |
 | `AC-US-PAYROLL-013-06` | `PS-FRONTEND-UNIT`                    | Not assessed      | 🔎 Unverified   |
 | `AC-US-PAYROLL-013-07` | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed      | 🔎 Unverified   |
+| `AC-US-PAYROLL-013-08` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT     | ✅ Met          |
+| `AC-US-PAYROLL-013-09` | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT     | ✅ Met          |
 
 **Dependencies:** US-PAYROLL-003, Accounts
 
@@ -1160,9 +1167,17 @@ need no quote, numeric zero quotes remain zero, and token rates, worked minutes,
 policy remain unchanged. A currency change revalues retained data; quote failure/retry belongs to the shared query observers and application
 notice, not to wage or claim persistence. No payroll posting or signature rule changes.
 
+## Summary change evidence
+
+The balance of seven days ago is read from the blockchain at a block estimated from the recent block time, so it needs a node that keeps
+past states. The pending amount of seven days ago is rebuilt from the date each claim was signed and the date it was withdrawn or disabled.
+The signature date is recorded since the `signedAt` column exists; claims still signed at that time took their last update instead, and
+claims already withdrawn or disabled have none. When a claim was signed again, re-enabled or sent back to pending during these seven days,
+its earlier state is not recorded, so no change is shown. The `approvalResetAt` column keeps the date of that event.
+
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `79fe81dd2b4f2b4eaacc04dd0ddb2b13896e8ff9`
+**Implementation evidence reviewed against:** `9c227ef9f73191ac9f2651b121d22ef6f66dda24`
 
 - [`CashRemunerationTotalBalance.vue`](../../../app/src/components/sections/CashRemunerationView/CashRemunerationTotalBalance.vue)
 - [`DeleteClaimConfirmation.vue`](../../../app/src/components/sections/CashRemunerationView/DeleteClaimConfirmation.vue)
@@ -1178,6 +1193,9 @@ notice, not to wage or claim persistence. No payroll posting or signature rule c
   [claim recap availability tests](../../../app/src/components/sections/ClaimHistoryView/__tests__/WeeklyRecap.spec.ts)
 - [Cash Remuneration overview](../../../app/src/components/sections/CashRemunerationView/CashRemunerationOverview.vue),
   [monthly withdrawn summary](../../../app/src/components/sections/CashRemunerationView/CashRemunerationMonthlyClaim.vue),
+  [percentage display](../../../app/src/components/ui/TrendIndicator.vue),
+  [past balance reads](../../../app/src/composables/usePastContractBalance.ts),
+  [past pending claims](../../../app/src/utils/claims/pendingClaims.ts),
   [incoming Bank transfer feed](../../../app/src/composables/bank/useIncomingBankTokenTransfersViaLogs.ts),
   [claim history](../../../app/src/components/sections/ClaimHistoryView/ClaimHistory.vue),
   [claim-week navigation](../../../app/src/components/sections/ClaimHistoryView/ClaimHistoryWeekNavigator.vue),

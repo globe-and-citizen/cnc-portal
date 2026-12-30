@@ -55,7 +55,7 @@ only decides whether a submitted work date falls inside the claim-submission win
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `3b466e1e364aa70a35589ece723e2448fabb7cb0`
+**Implementation evidence reviewed against:** `9c227ef9f73191ac9f2651b121d22ef6f66dda24`
 
 - [Global-setting and team-override persistence models](../../../backend/prisma/schema.prisma)
 - [Effective-status and persistence utilities](../../../backend/src/utils/featureUtils.ts)
