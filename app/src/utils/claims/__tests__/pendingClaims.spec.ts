@@ -34,6 +34,15 @@ describe('claimsPendingAt', () => {
     expect(claimsPendingAt([claimOf('withdrawn', null, BEFORE)], AT)).toEqual([])
   })
 
+  it('is unknown when a claim signed before the moment was re-enabled after it', () => {
+    expect(claimsPendingAt([claimOf('signed', BEFORE, AFTER)], AT)).toBeNull()
+  })
+
+  it('keeps a claim re-enabled before the moment', () => {
+    const claim = claimOf('signed', '2026-12-10T00:00:00Z', BEFORE)
+    expect(claimsPendingAt([claim], AT)).toEqual([claim])
+  })
+
   it('is unknown when a claim that may have been waiting has no signature date', () => {
     expect(claimsPendingAt([claimOf('withdrawn', null, AFTER)], AT)).toBeNull()
   })
