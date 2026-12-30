@@ -762,7 +762,7 @@ because deposits and company-pocket transfers are not manual assignment targets.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `b6b29a91143b5c96edec5a6ed3cd27e6d82e6f1c`
+**Implementation evidence reviewed against:** `9c227ef9f73191ac9f2651b121d22ef6f66dda24`
 
 - [`LedgerAccountAssignmentCell.vue`](../../../app/src/components/sections/AccountingView/LedgerAccountAssignmentCell.vue)
 - [`useActivityDestination.ts`](../../../app/src/composables/accounting/useActivityDestination.ts)
