@@ -50,6 +50,33 @@ const expenseRecord = (): ExpenseResponse =>
     data: { tokenAddress: ADDR.usdcToken }
   }) as unknown as ExpenseResponse
 
+const FIRST_TX = `0x${'a'.repeat(64)}`
+const SECOND_TX = `0x${'b'.repeat(64)}`
+
+const claimFor = (wage: object, weekStart: string, minutesWorked: number): WeeklyClaim =>
+  ({
+    memberAddress: ADDR.member,
+    weekStart,
+    minutesWorked,
+    wage,
+    claims: []
+  }) as unknown as WeeklyClaim
+
+/** One currency of a wage withdrawal made on Nov 26, 2023. */
+const settlementLeg = (id: string, token: 'usdc' | 'sher', rawAmount: string): JournalEntryDraft =>
+  makeJournalEntryDraft({
+    id,
+    timestamp: 1_701_000_000,
+    useCase: 'UC-CASH-03',
+    debit: token === 'sher' ? 'SHERS To Be Issued' : 'Wage Payable',
+    credit: token === 'sher' ? 'Investor Equity' : 'Cash — Payroll',
+    token,
+    rawAmount,
+    counterparty: ADDR.member,
+    memo: 'Wage withdrawal',
+    enrichment: 'needs-off-chain-data'
+  })
+
 describe('enrichEntries', () => {
   it('attaches the Payroll category and rate/minutes/memo to a payroll entry', () => {
     const [entry] = enrichEntries([payrollEntry()], { weeklyClaims: [weeklyClaim()] })
@@ -175,40 +202,48 @@ describe('enrichEntries', () => {
       ],
       maximumHoursPerWeek: 40
     }
-    const claimFor = (weekSeconds: number, minutesWorked: number) =>
-      ({
-        memberAddress: ADDR.member,
-        weekStart: new Date(weekSeconds * 1000).toISOString(),
-        minutesWorked,
-        wage,
-        claims: []
-      }) as unknown as WeeklyClaim
-    const settlement = (id: string, token: 'usdc' | 'sher', rawAmount: string) =>
-      makeJournalEntryDraft({
-        id,
-        timestamp: 1_701_000_000,
-        useCase: 'UC-CASH-03',
-        debit: token === 'sher' ? 'SHERS To Be Issued' : 'Wage Payable',
-        credit: token === 'sher' ? 'Investor Equity' : 'Cash — Payroll',
-        token,
-        rawAmount,
-        counterparty: ADDR.member,
-        memo: 'Wage withdrawal',
-        enrichment: 'needs-off-chain-data'
-      })
-    const firstTx = `0x${'a'.repeat(64)}`
-    const secondTx = `0x${'b'.repeat(64)}`
 
     const entries = enrichEntries(
       [
-        settlement(`${firstTx}-1`, 'usdc', '50000000'),
-        settlement(`${firstTx}-2`, 'sher', '50000000'),
-        settlement(`${secondTx}-1`, 'usdc', '100000000')
+        settlementLeg(`${FIRST_TX}-1`, 'usdc', '50000000'),
+        settlementLeg(`${FIRST_TX}-2`, 'sher', '50000000'),
+        settlementLeg(`${SECOND_TX}-1`, 'usdc', '100000000')
       ],
-      { weeklyClaims: [claimFor(1_700_000_000, 300), claimFor(1_700_600_000, 600)] }
+      { weeklyClaims: [claimFor(wage, '2023-11-13', 300), claimFor(wage, '2023-11-20', 600)] }
     )
 
     expect(entries.map((entry) => entry.minutesWorked)).toEqual([300, 300, 600])
+  })
+
+  it('[AC-US-ACCT-002-19] tells weeks with the same cash pay apart by their SHER leg', () => {
+    // 9 USDC/h and 1 SHER/h up to 25h, then 5 SHER/h: every full week pays 225 USDC,
+    // so only the SHER amount says which week a withdrawal settled.
+    const wage = {
+      ratePerHour: [
+        { type: 'usdc', amount: 9 },
+        { type: 'sher', amount: 1 }
+      ],
+      overtimeRatePerHour: [{ type: 'sher', amount: 5 }],
+      maximumHoursPerWeek: 25
+    }
+
+    const entries = enrichEntries(
+      [
+        settlementLeg(`${FIRST_TX}-1`, 'usdc', '224999999'),
+        settlementLeg(`${FIRST_TX}-2`, 'sher', '32499997'),
+        settlementLeg(`${SECOND_TX}-1`, 'usdc', '225000000'),
+        settlementLeg(`${SECOND_TX}-2`, 'sher', '25000000')
+      ],
+      {
+        weeklyClaims: [
+          claimFor(wage, '2023-10-30', 1590),
+          claimFor(wage, '2023-11-06', 1500),
+          claimFor(wage, '2023-11-20', 1800)
+        ]
+      }
+    )
+
+    expect(entries.map((entry) => entry.minutesWorked)).toEqual([1590, 1590, 1500, 1500])
   })
 
   it('keeps the needs-off-chain-data flag when no portal record matches', () => {
