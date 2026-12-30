@@ -1172,11 +1172,12 @@ notice, not to wage or claim persistence. No payroll posting or signature rule c
 The balance of seven days ago is read from the blockchain at a block estimated from the recent block time, so it needs a node that keeps
 past states. The pending amount of seven days ago is rebuilt from the date each claim was signed and the date it was withdrawn or disabled.
 The signature date is recorded since the `signedAt` column exists; claims still signed at that time took their last update instead, and
-claims already withdrawn or disabled have none.
+claims already withdrawn or disabled have none. When a claim signed before that day was re-enabled after it, the time it spent disabled is
+not recorded, so no change is shown.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `b6b29a91143b5c96edec5a6ed3cd27e6d82e6f1c`
+**Implementation evidence reviewed against:** `b5500eb0ff77fe3ec333c73c85583de24e357997`
 
 - [`CashRemunerationTotalBalance.vue`](../../../app/src/components/sections/CashRemunerationView/CashRemunerationTotalBalance.vue)
 - [`DeleteClaimConfirmation.vue`](../../../app/src/components/sections/CashRemunerationView/DeleteClaimConfirmation.vue)
