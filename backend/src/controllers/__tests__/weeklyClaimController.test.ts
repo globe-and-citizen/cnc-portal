@@ -450,7 +450,7 @@ describe('Weekly Claim Controller', () => {
       expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
-    it('persists signedAgainstContractAddress on successful sign', async () => {
+    it('persists signedAgainstContractAddress and the signature date on successful sign', async () => {
       vi.spyOn(prisma.weeklyClaim, 'findUnique').mockResolvedValue(
         weeklyClaimFactory({ status: 'pending' }) as any
       );
@@ -468,6 +468,7 @@ describe('Weekly Claim Controller', () => {
           where: { id: 1 },
           data: expect.objectContaining({
             status: 'signed',
+            signedAt: expect.any(Date),
             signedAgainstContractAddress: CASH_REMUNERATION_ADDRESS,
             data: expect.objectContaining({
               ownerAddress: CALLER,
@@ -1011,6 +1012,7 @@ describe('Weekly Claim Controller', () => {
         data: {
           status: 'pending',
           signature: null,
+          signedAt: null,
           signedAgainstContractAddress: null,
           data: Prisma.JsonNull,
         },
@@ -1020,6 +1022,7 @@ describe('Weekly Claim Controller', () => {
         data: {
           status: 'pending',
           signature: null,
+          signedAt: null,
           signedAgainstContractAddress: null,
           data: Prisma.JsonNull,
         },

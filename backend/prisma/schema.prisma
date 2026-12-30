@@ -153,6 +153,9 @@ model WeeklyClaim {
   // for re-signing) when the team's CashRemunerationEIP712 contract is later
   // redeployed. Nullable for legacy rows signed before this column existed.
   signedAgainstContractAddress String?
+  // When the current signature was given. Nullable for unsigned rows and for
+  // rows withdrawn or disabled before this column existed.
+  signedAt                     DateTime?
   // Free-form Markdown memo of the member's goals for the week. One per weekly
   // claim (the [teamId, memberAddress, weekStart] tuple). Upserted independently of daily
   // claims — a goals-only week creates a claim-less WeeklyClaim row. Nullable

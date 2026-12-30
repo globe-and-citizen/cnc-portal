@@ -202,6 +202,7 @@ export const updateWeeklyClaims = async (req: Request, res: Response) => {
         data = {
           signature,
           status: 'signed',
+          signedAt: new Date(),
           data: {
             ownerAddress: callerAddress,
             contractAddress: signedAgainstContractAddress,
@@ -465,6 +466,7 @@ export const syncWeeklyClaims = async (req: Request, res: Response) => {
           data: {
             status: 'pending',
             signature: null,
+            signedAt: null,
             signedAgainstContractAddress: null,
             data: Prisma.JsonNull,
           },
