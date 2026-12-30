@@ -8,21 +8,24 @@ import { mockTeamStore } from '@/tests/mocks'
 import { ref } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 
-const buildMockClaimsValue = () => ({
+interface MockClaims {
+  data: Array<{ id: number; minutesWorked: number; wage: object }>
+  total: number
+}
+
+const buildMockClaimsValue = (): MockClaims => ({
   data: [
     {
       id: 1,
-      hoursWorked: 600,
       minutesWorked: 600,
       wage: {
-        cashRatePerHour: 1,
         ratePerHour: [{ type: 'native', amount: 1 }]
       }
     }
   ],
   total: 1
 })
-const mockClaims = ref<ReturnType<typeof buildMockClaimsValue> | null>(buildMockClaimsValue())
+const mockClaims = ref<MockClaims | null>(buildMockClaimsValue())
 const mockError = ref<unknown>(null)
 
 describe('CashRemunerationPendingClaim', () => {
@@ -61,6 +64,27 @@ describe('CashRemunerationPendingClaim', () => {
 
     // 600 minutes = 10 hours * (1 native * local price 2000) = 20000 => $20K
     expect(card.props('title')).toBe('$20K')
+  })
+
+  it('[AC-US-PAYROLL-013-08] stops the regular rate at the weekly limit', () => {
+    mockClaims.value = {
+      data: [
+        {
+          id: 1,
+          minutesWorked: 30 * 60,
+          wage: {
+            maximumHoursPerWeek: 25,
+            ratePerHour: [{ type: 'usdc', amount: 9 }],
+            overtimeRatePerHour: [{ type: 'sher', amount: 5 }]
+          }
+        }
+      ],
+      total: 1
+    }
+
+    const card = createComponent().findComponent(OverviewCard)
+
+    expect(card.props('title')).toBe('$225')
   })
 
   it('returns an empty title when weekly claims are missing', () => {

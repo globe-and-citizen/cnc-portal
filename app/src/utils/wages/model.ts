@@ -6,6 +6,7 @@ import type {
   Wage,
   WeeklyClaim
 } from '@/types'
+import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
 import { NETWORK } from '@/constant'
 
 const requiredRateTypes: RatePerHour['type'][] = ['native', 'usdc', 'sher']
@@ -199,6 +200,20 @@ export const computeClaimTokenAmounts = (
     })
   )
 }
+
+/**
+ * Fiat value of what the claims pay together, overtime included. `null` when a token
+ * they pay has no known price, so a partial sum is never shown as the total.
+ */
+export const sumClaimPayoutsInFiat = (
+  claims: readonly Pick<WeeklyClaim, 'minutesWorked' | 'wage'>[],
+  priceOf: (type: SupportedTokens) => number | null
+): number | null =>
+  sumFiatValues(
+    claims
+      .flatMap(({ minutesWorked, wage }) => computeClaimTokenAmounts(minutesWorked, wage))
+      .map(({ type, amount }) => valueTokenAmount(amount, priceOf(type)))
+  )
 
 export const buildWageClaimPayload = ({
   weeklyClaim,

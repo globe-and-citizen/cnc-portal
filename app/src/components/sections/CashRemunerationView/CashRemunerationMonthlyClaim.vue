@@ -17,15 +17,14 @@
 </template>
 
 <script setup lang="ts">
-import type { RatePerHour, WeeklyClaim } from '@/types'
 import { computed, watch } from 'vue'
-import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
 import { useCurrencyStore, useTeamStore } from '@/stores'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
-import type { TokenId } from '@/constant'
+import type { WeeklyClaim } from '@/types'
 import cartIcon from '@/assets/cart.svg'
 import { formatCurrencyShort } from '@/utils/currency/display'
 import { log } from '@/lib/logging'
+import { sumClaimPayoutsInFiat } from '@/utils/wages/model'
 import uptrendIcon from '@/assets/uptrend.svg'
 import { useGetTeamWeeklyClaimsQuery } from '@/queries'
 import { useStorage } from '@vueuse/core'
@@ -51,25 +50,6 @@ const {
   }
 })
 
-function getTotalTimeWorked(claims: { minutesWorked: number }[]) {
-  return claims.reduce((sum, claim) => sum + claim.minutesWorked, 0)
-}
-
-function getHourlyRateInUserCurrency(
-  ratePerHour: RatePerHour[],
-  tokenStore = currencyStore
-): number | null {
-  return sumFiatValues(
-    ratePerHour.map((rate) =>
-      valueTokenAmount(
-        rate.amount,
-        tokenStore.getTokenInfo(rate.type as TokenId)?.prices.find((price) => price.id === 'local')
-          ?.price
-      )
-    )
-  )
-}
-
 function wasWithdrawnThisUtcMonth(weeklyClaim: WeeklyClaim, now = new Date()): boolean {
   const withdrawnAt = new Date(weeklyClaim.updatedAt)
   if (Number.isNaN(withdrawnAt.getTime())) return false
@@ -83,15 +63,9 @@ function wasWithdrawnThisUtcMonth(weeklyClaim: WeeklyClaim, now = new Date()): b
 const totalMonthlyClaim = computed(() => {
   const rows = weeklyClaims.value?.data
   if (!rows) return ''
-  const total = sumFiatValues(
-    rows
-      .filter((weeklyClaim) => wasWithdrawnThisUtcMonth(weeklyClaim))
-      .map((weeklyClaim: WeeklyClaim) =>
-        valueTokenAmount(
-          getTotalTimeWorked(weeklyClaim.claims) / 60,
-          getHourlyRateInUserCurrency(weeklyClaim.wage.ratePerHour)
-        )
-      )
+  const total = sumClaimPayoutsInFiat(
+    rows.filter((weeklyClaim) => wasWithdrawnThisUtcMonth(weeklyClaim)),
+    (type) => currencyStore.getTokenPrice(type)
   )
 
   return formatCurrencyShort(total, currency.value.code)
