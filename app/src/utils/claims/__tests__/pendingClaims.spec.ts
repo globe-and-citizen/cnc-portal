@@ -34,13 +34,21 @@ describe('claimsPendingAt', () => {
     expect(claimsPendingAt([claimOf('withdrawn', null, BEFORE)], AT)).toEqual([])
   })
 
-  it('is unknown when a claim signed before the moment was re-enabled after it', () => {
-    expect(claimsPendingAt([claimOf('signed', BEFORE, AFTER)], AT)).toBeNull()
+  it.each(['signed', 'withdrawn', 'disabled', 'pending'] as const)(
+    'is unknown when a claim now %s had its approval reset after the moment',
+    (status) => {
+      const claim = { ...claimOf(status, AFTER, AFTER), approvalResetAt: AFTER }
+      expect(claimsPendingAt([claim], AT)).toBeNull()
+    }
+  )
+
+  it('keeps a claim whose approval was reset before the moment', () => {
+    const claim = { ...claimOf('signed', BEFORE, BEFORE), approvalResetAt: BEFORE }
+    expect(claimsPendingAt([claim], AT)).toEqual([claim])
   })
 
-  it('keeps a claim re-enabled before the moment', () => {
-    const claim = claimOf('signed', '2026-12-10T00:00:00Z', BEFORE)
-    expect(claimsPendingAt([claim], AT)).toEqual([claim])
+  it('ignores a claim that was never signed', () => {
+    expect(claimsPendingAt([claimOf('pending', null, AFTER)], AT)).toEqual([])
   })
 
   it('is unknown when a claim that may have been waiting has no signature date', () => {

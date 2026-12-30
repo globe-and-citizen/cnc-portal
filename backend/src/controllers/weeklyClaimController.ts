@@ -203,6 +203,8 @@ export const updateWeeklyClaims = async (req: Request, res: Response) => {
           signature,
           status: 'signed',
           signedAt: new Date(),
+          // A signature on record means this claim is being signed again.
+          ...(weeklyClaim.signature ? { approvalResetAt: new Date() } : {}),
           data: {
             ownerAddress: callerAddress,
             contractAddress: signedAgainstContractAddress,
@@ -467,6 +469,7 @@ export const syncWeeklyClaims = async (req: Request, res: Response) => {
             status: 'pending',
             signature: null,
             signedAt: null,
+            approvalResetAt: new Date(),
             signedAgainstContractAddress: null,
             data: Prisma.JsonNull,
           },
@@ -500,9 +503,13 @@ export const syncWeeklyClaims = async (req: Request, res: Response) => {
         const expectedStatus = deriveWeeklyClaimStatus(Boolean(isPaid), Boolean(isDisabled));
 
         if (expectedStatus !== claim.status) {
+          const isReenabled = expectedStatus === 'signed';
           await prisma.weeklyClaim.update({
             where: { id: claim.id },
-            data: { status: expectedStatus },
+            data: {
+              status: expectedStatus,
+              ...(isReenabled ? { approvalResetAt: new Date() } : {}),
+            },
           });
 
           updatedClaims.push({

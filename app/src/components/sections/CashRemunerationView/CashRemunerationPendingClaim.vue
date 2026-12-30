@@ -48,12 +48,8 @@ const {
   }
 })
 
-const { data: withdrawnClaims, error: withdrawnError } = useGetTeamWeeklyClaimsQuery({
-  queryParams: { teamId: computed(() => teamStore.currentTeamId), status: 'withdrawn' }
-})
-
-const { data: disabledClaims, error: disabledError } = useGetTeamWeeklyClaimsQuery({
-  queryParams: { teamId: computed(() => teamStore.currentTeamId), status: 'disabled' }
+const { data: allWeeklyClaims, error: allWeeklyClaimsError } = useGetTeamWeeklyClaimsQuery({
+  queryParams: { teamId: computed(() => teamStore.currentTeamId) }
 })
 
 const valueOf = (claims: readonly WeeklyClaim[]): number | null =>
@@ -66,9 +62,9 @@ const totalPendingAmount = computed(() =>
 )
 
 const pendingAmountLastWeek = computed(() => {
-  if (!weeklyClaims.value || !withdrawnClaims.value || !disabledClaims.value) return null
+  if (!allWeeklyClaims.value) return null
   const claimsLastWeek = claimsPendingAt(
-    [...weeklyClaims.value.data, ...withdrawnClaims.value.data, ...disabledClaims.value.data],
+    allWeeklyClaims.value.data,
     new Date(Date.now() - WEEK_IN_MILLISECONDS)
   )
   return claimsLastWeek && valueOf(claimsLastWeek)
@@ -85,8 +81,7 @@ watch(error, (err) => {
   }
 })
 
-watch([withdrawnError, disabledError], (errors) => {
-  const err = errors.find(Boolean)
+watch(allWeeklyClaimsError, (err) => {
   if (err) log.error('Failed to compare pending claims with last week', err)
 })
 </script>

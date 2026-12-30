@@ -101,11 +101,16 @@ describe('CashRemunerationPendingClaim', () => {
   describe('trend', () => {
     const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
     const wage = { ratePerHour: [{ type: 'usdc', amount: 1 }] }
-    const mockClaimsByStatus = (claims: Record<string, object[]>) =>
+    const mockClaimsByStatus = (claims: { status: string }[]) =>
       vi.spyOn(queries, 'useGetTeamWeeklyClaimsQuery').mockImplementation(
         ({ queryParams }) =>
           ({
-            data: ref({ data: claims[toValue(queryParams.status) ?? ''] ?? [], total: 0 }),
+            data: ref({
+              data: claims.filter(
+                ({ status }) => !queryParams.status || status === toValue(queryParams.status)
+              ),
+              total: 0
+            }),
             isLoading: ref(false),
             error: ref(null)
           }) as unknown as ReturnType<typeof queries.useGetTeamWeeklyClaimsQuery>
@@ -119,10 +124,11 @@ describe('CashRemunerationPendingClaim', () => {
     })
 
     it('[AC-US-PAYROLL-013-09] compares with what was waiting a week ago', () => {
-      mockClaimsByStatus({
-        signed: [claimOf('signed', 600, 10, 10), claimOf('signed', 900, 2, 2)],
-        withdrawn: [claimOf('withdrawn', 600, 12, 3)]
-      })
+      mockClaimsByStatus([
+        claimOf('signed', 600, 10, 10),
+        claimOf('signed', 900, 2, 2),
+        claimOf('withdrawn', 600, 12, 3)
+      ])
 
       const trend = createComponent().findComponent(TrendIndicator)
 
@@ -130,10 +136,10 @@ describe('CashRemunerationPendingClaim', () => {
     })
 
     it('[AC-US-PAYROLL-013-09] shows no trend when a signature date is unknown', () => {
-      mockClaimsByStatus({
-        signed: [claimOf('signed', 600, 10, 10)],
-        withdrawn: [{ ...claimOf('withdrawn', 600, 12, 3), signedAt: null }]
-      })
+      mockClaimsByStatus([
+        claimOf('signed', 600, 10, 10),
+        { ...claimOf('withdrawn', 600, 12, 3), signedAt: null }
+      ])
 
       expect(createComponent().findComponent(TrendIndicator).props('change')).toBeNull()
     })
