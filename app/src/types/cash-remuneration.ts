@@ -86,6 +86,8 @@ export interface WeeklyClaim {
    * rows signed before this column existed.
    */
   signedAgainstContractAddress: Address | null
+  /** When the current signature was given; null when unsigned or unknown. */
+  signedAt?: string | null // ISO date string
   /**
    * Free-form Markdown memo of the member's goals for the week. One per weekly
    * claim; null when no goals have been set. Upserted via PUT /weeklyclaim/goals.

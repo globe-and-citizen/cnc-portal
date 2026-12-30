@@ -1,11 +1,12 @@
 import * as queries from '@/queries'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref, toValue } from 'vue'
 import CashRemunerationPendingClaim from '../CashRemunerationPendingClaim.vue'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
+import TrendIndicator from '@/components/ui/TrendIndicator.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mockLog } from '@/tests/mocks/utils.mock'
 import { mockTeamStore } from '@/tests/mocks'
-import { ref } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 
 interface MockClaims {
@@ -48,7 +49,8 @@ describe('CashRemunerationPendingClaim', () => {
   const createComponent = () => {
     return shallowMount(CashRemunerationPendingClaim, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn })]
+        plugins: [createTestingPinia({ createSpy: vi.fn })],
+        stubs: { OverviewCard: { ...OverviewCard, template: '<div><slot /></div>' } }
       }
     })
   }
@@ -94,6 +96,47 @@ describe('CashRemunerationPendingClaim', () => {
     const card = wrapper.findComponent(OverviewCard)
 
     expect(card.props('title')).toBe('')
+  })
+
+  describe('trend', () => {
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
+    const wage = { ratePerHour: [{ type: 'usdc', amount: 1 }] }
+    const mockClaimsByStatus = (claims: Record<string, object[]>) =>
+      vi.spyOn(queries, 'useGetTeamWeeklyClaimsQuery').mockImplementation(
+        ({ queryParams }) =>
+          ({
+            data: ref({ data: claims[toValue(queryParams.status) ?? ''] ?? [], total: 0 }),
+            isLoading: ref(false),
+            error: ref(null)
+          }) as unknown as ReturnType<typeof queries.useGetTeamWeeklyClaimsQuery>
+      )
+    const claimOf = (status: string, minutesWorked: number, signed: number, updated: number) => ({
+      status,
+      minutesWorked,
+      wage,
+      signedAt: daysAgo(signed),
+      updatedAt: daysAgo(updated)
+    })
+
+    it('[AC-US-PAYROLL-013-09] compares with what was waiting a week ago', () => {
+      mockClaimsByStatus({
+        signed: [claimOf('signed', 600, 10, 10), claimOf('signed', 900, 2, 2)],
+        withdrawn: [claimOf('withdrawn', 600, 12, 3)]
+      })
+
+      const trend = createComponent().findComponent(TrendIndicator)
+
+      expect(trend.props()).toEqual({ change: 25, period: 'last week' })
+    })
+
+    it('[AC-US-PAYROLL-013-09] shows no trend when a signature date is unknown', () => {
+      mockClaimsByStatus({
+        signed: [claimOf('signed', 600, 10, 10)],
+        withdrawn: [{ ...claimOf('withdrawn', 600, 12, 3), signedAt: null }]
+      })
+
+      expect(createComponent().findComponent(TrendIndicator).props('change')).toBeNull()
+    })
   })
 
   it('passes subtitle to OverviewCard', () => {

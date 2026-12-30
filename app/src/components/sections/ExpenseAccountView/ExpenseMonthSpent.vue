@@ -6,34 +6,20 @@
     :card-icon="cartIcon"
     :loading="loading"
   >
-    <div v-if="spendingDelta" class="flex flex-row gap-1 text-black">
-      <img
-        :src="uptrendIcon"
-        alt=""
-        aria-hidden="true"
-        :class="{ 'rotate-180': spendingDelta.direction === 'down' }"
-      />
-      <div>
-        <span class="text-sm font-semibold" data-test="percentage-change">
-          {{ spendingDelta.direction === 'up' ? '+' : '-' }} {{ spendingDelta.percent }}%
-        </span>
-        <span class="text-xs font-medium text-[#637381]">than last month</span>
-      </div>
-    </div>
+    <TrendIndicator :change="spendingChange" period="last month" />
   </OverviewCard>
 </template>
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { formatUnits, zeroAddress } from 'viem'
-import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
+import { percentChange, sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
 import { useCurrencyStore, useTeamStore } from '@/stores'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
 import { SUPPORTED_TOKENS } from '@/constant'
+import TrendIndicator from '@/components/ui/TrendIndicator.vue'
 import cartIcon from '@/assets/cart.svg'
 import { formatCurrencyShort } from '@/utils/currency/display'
-import { formatNumber } from '@/utils/format'
 import { log } from '@/lib/logging'
-import uptrendIcon from '@/assets/uptrend.svg'
 import { useExpenseEventsViaLogs } from '@/composables/expense/useExpenseEventsViaLogs'
 
 const teamStore = useTeamStore()
@@ -106,16 +92,9 @@ const totalMonthlySpentAmount = computed(() =>
   formatCurrencyShort(monthlySpentLocal.value, currencyStore.localCurrency.code)
 )
 
-const spendingDelta = computed<{ percent: string; direction: 'up' | 'down' } | null>(() => {
-  const previous = prevMonthlySpentLocal.value
-  // No baseline to compare against — hide the delta rather than show a fake one.
-  if (previous == null || monthlySpentLocal.value == null || previous <= 0) return null
-  const change = ((monthlySpentLocal.value - previous) / previous) * 100
-  return {
-    percent: formatNumber(Math.abs(change), { minDecimals: 1, maxDecimals: 1 }),
-    direction: change >= 0 ? 'up' : 'down'
-  }
-})
+const spendingChange = computed(() =>
+  percentChange(monthlySpentLocal.value, prevMonthlySpentLocal.value)
+)
 
 watch(error, (err) => {
   if (err) {

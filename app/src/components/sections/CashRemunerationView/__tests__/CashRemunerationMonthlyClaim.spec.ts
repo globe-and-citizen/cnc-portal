@@ -1,6 +1,7 @@
 import * as queries from '@/queries'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CashRemunerationMonthlyClaim from '../CashRemunerationMonthlyClaim.vue'
+import TrendIndicator from '@/components/ui/TrendIndicator.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mockLog } from '@/tests/mocks/utils.mock'
 import { ref } from 'vue'
@@ -56,6 +57,10 @@ describe('CashRemunerationMonthlyClaim.vue', () => {
           error: mockError
         }) as ReturnType<typeof queries.useGetTeamWeeklyClaimsQuery>
     )
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('renders the component properly', () => {
@@ -140,11 +145,25 @@ describe('CashRemunerationMonthlyClaim.vue', () => {
     )
   })
 
-  it('renders percentage increase text', () => {
-    const wrapper = createComponent()
-    const percentageText = wrapper.find('[data-test="percentage-increase"]')
-    expect(percentageText.exists()).toBe(true)
-    expect(percentageText.text()).toContain('+ 26.3%')
+  it('[AC-US-PAYROLL-013-09] compares with the same days of last month', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-10T12:00:00Z'), toFake: ['Date'] })
+    const claim = buildMockClaimsValue().data[0]
+    mockClaims.value = {
+      data: [
+        { ...claim, id: 1, minutesWorked: 90, updatedAt: '2026-12-05T14:00:00Z' },
+        { ...claim, id: 2, minutesWorked: 120, updatedAt: '2026-11-05T14:00:00Z' },
+        { ...claim, id: 3, minutesWorked: 600, updatedAt: '2026-11-20T14:00:00Z' }
+      ],
+      total: 3
+    }
+
+    const trend = createComponent().findComponent(TrendIndicator)
+
+    expect(trend.props()).toEqual({ change: -25, period: 'last month' })
+  })
+
+  it('[AC-US-PAYROLL-013-09] shows no trend when nothing was withdrawn last month', () => {
+    expect(createComponent().findComponent(TrendIndicator).props('change')).toBeNull()
   })
 
   it('passes withdrawn status to weekly-claims query', () => {
