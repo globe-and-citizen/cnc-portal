@@ -97,13 +97,11 @@
       "effect": "3.22.5"
     },
     "@apidevtools/json-schema-ref-parser": {
-      "js-yaml": "^4.3.2"
+      "js-yaml": "^4.3.3"
     },
-    "ethers": {
-      "ws": "8.23.1"
+    "prisma": {
+      "mysql2": "3.25.0"
     },
-    "@usebruno/requests": {
-      "ws": "8.23.1"
-    }
+    "ws": "8.23.4"
   }
 }
