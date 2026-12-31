@@ -37,6 +37,8 @@ export type GetTokenInfo = (tokenId: TokenId) => { prices?: TokenPriceRow[] } | 
  * A failing read rejects the whole call: a partial result would silently report
  * a 0 balance for the broken token and, worse, a wrong total. Callers surface
  * the rejection instead.
+ *
+ * `blockNumber` reads a past state instead of the latest one; the node must keep it.
  */
 export async function fetchTokenBalances(
   config: Config,
@@ -44,14 +46,15 @@ export async function fetchTokenBalances(
     address: Address
     chainId?: number
     tokens: readonly TokenConfig[]
+    blockNumber?: bigint
   }
 ): Promise<RawTokenBalances> {
-  const { address, chainId, tokens } = params
+  const { address, chainId, tokens, blockNumber } = params
 
   const entries = await Promise.all(
     tokens.map(async (token): Promise<[string, bigint]> => {
       if (token.id === 'native') {
-        const native = await getBalance(config, { address, chainId })
+        const native = await getBalance(config, { address, chainId, blockNumber })
         return [token.id, native.value]
       }
       const balance = await readContract(config, {
@@ -59,7 +62,8 @@ export async function fetchTokenBalances(
         abi: erc20Abi,
         functionName: 'balanceOf',
         args: [address],
-        chainId
+        chainId,
+        blockNumber
       })
       return [token.id, balance]
     })

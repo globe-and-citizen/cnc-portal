@@ -140,31 +140,10 @@ implementation READMEs own components, invariants, failure paths, and runtime ev
 
 ## Writing Feature Documentation
 
-Every new or migrated client feature uses:
-
-```text
-docs/features/<kebab-case-feature>/README.md
-```
-
-Every dashboard feature uses:
-
-```text
-docs/features/backoffice/<kebab-case-feature>/README.md
-```
-
-The README contains the complete reviewable journey: scope, product model, lifecycle, status overview, user stories, acceptance criteria,
-human validation, evidence, and related documentation. Detailed rules may live in focused sibling files and are linked from the relevant
-story.
-
-Follow the [Feature Documentation Guide](./platform/feature-specification-guide.md). In particular:
-
-- keep `As a`, `I want to`, and `So that` on separate lines;
-- use `✅ Done` only when every criterion has passed human review;
-- use `Last reviewed` only for behaviour review, not editorial updates;
-- keep root indexes navigational rather than copying story bodies;
-- derive the inventory from current user journeys rather than technical folder names;
-- group every dashboard capability under `features/backoffice/`;
-- preserve historical delivery context in GitHub and Git.
+Start with the [Feature Documentation Guide](./platform/feature-specification-guide.md) for the shared feature method and human-review
+contract. Follow the [CNC feature documentation conventions](../CONTRIBUTION.md#feature-documentation-with-coding-agents) for repository
+paths, terminology, proof strategies, and local reports. The [Product Feature Catalogue](./features/README.md) links each module's canonical
+journey.
 
 ## Documentation Validation
 

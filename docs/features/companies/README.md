@@ -23,7 +23,7 @@ These acceptance criteria follow the
 - Initial **Officer-contract setup** is separate from company creation. The owner supplies the SHER name and symbol, deploys the Officer
   suite, and registers the resulting Officer generation with the company.
 - The owner may defer Officer setup or Safe setup. Safe deployment and import are documented by
-  [US-SAFE-001](../accounts/README.md#us-safe-001-set-up-and-manage-the-company-safes).
+  [US-ACCOUNTS-SAFE-001](../accounts/README.md#us-accounts-safe-001-set-up-and-manage-the-company-safes).
 - The Company workspace's **Treasury Overview** includes the default Safe's Gateway fiat total, including its other valued token holdings.
   All account contributions use the selected display currency, which defaults to USD. The Safe contribution shares its cached balance query
   and refresh rules with Safe Account. It keeps the numeric display and counts the provider's valued total even when another returned token
@@ -60,6 +60,38 @@ flowchart LR
     Open --> Delete[Owner permanently deletes workspace]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company creator"]
+  actor1["Company owner"]
+  actor2["Company member"]
+  subgraph module["Module use cases"]
+    uc0(["Create a company workspace<br/>US-COMPANIES-001 · ✅ Done"])
+    uc1(["Deploy the initial Officer contract suite<br/>US-COMPANIES-002 · ✅ Done"])
+    uc2(["Browse and open my companies<br/>US-COMPANIES-003 · ✅ Done"])
+    uc3(["Update company details<br/>US-COMPANIES-004 · ✅ Done"])
+    uc4(["Manage company members<br/>US-COMPANIES-005 · ✅ Done"])
+    uc5(["Archive or restore a company<br/>US-COMPANIES-006 · ✅ Done"])
+    uc6(["Control my company-list visibility<br/>US-COMPANIES-007 · ✅ Done"])
+    uc7(["Permanently delete a company<br/>US-COMPANIES-008 · ✅ Done"])
+    uc8(["Pin a company in my lists<br/>US-COMPANIES-009 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor2 --- uc2
+  actor1 --- uc3
+  actor1 --- uc4
+  actor1 --- uc5
+  actor2 --- uc6
+  actor1 --- uc7
+  actor2 --- uc8
+```
+
 ## Status Overview
 
 | User Story                                                                      | Feature                                   | Actor           | Status        | Intended Scope |
@@ -76,21 +108,21 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare each criterion's required evidence with direct `AC-US-*` references in tracked tests. They do not represent the
-latest pass/fail result, which belongs to CI or the generated local report. Gaps identify criteria whose required evidence is missing or
-insufficient; the detailed evidence distribution remains available in the generated report instead of being repeated here.
+Coverage targets summarize the reviewed proof for each criterion. Test references are candidates, not proof by themselves. The latest
+pass/fail result belongs to CI or a test-run record. Gaps identify criteria whose required evidence is missing or insufficient; the detailed
+evidence distribution remains available in the generated report instead of being repeated here.
 
-| User Story       | Main Journey  | Coverage Target | Gaps                                                                         |
-| ---------------- | ------------- | --------------- | ---------------------------------------------------------------------------- |
-| US-COMPANIES-001 | ✅ Integrated | ⚠️ 7/8          | `AC-US-COMPANIES-001-03`                                                     |
-| US-COMPANIES-002 | ✅ Integrated | ⚠️ 7/8          | `AC-US-COMPANIES-002-02`                                                     |
-| US-COMPANIES-003 | ✅ Integrated | ✅ 12/12        | —                                                                            |
-| US-COMPANIES-004 | ✅ Integrated | ⚠️ 5/6          | `AC-US-COMPANIES-004-01`                                                     |
-| US-COMPANIES-005 | ✅ Integrated | ⚠️ 8/10         | `AC-US-COMPANIES-005-02`, `AC-US-COMPANIES-005-03`                           |
-| US-COMPANIES-006 | ✅ Integrated | ⚠️ 4/7          | `AC-US-COMPANIES-006-01`, `AC-US-COMPANIES-006-02`, `AC-US-COMPANIES-006-03` |
-| US-COMPANIES-007 | ✅ Integrated | ⚠️ 5/6          | `AC-US-COMPANIES-007-01`                                                     |
-| US-COMPANIES-008 | ✅ Integrated | ⚠️ 4/6          | `AC-US-COMPANIES-008-01`, `AC-US-COMPANIES-008-04`                           |
-| US-COMPANIES-009 | ❌ Missing    | ✅ 7/7          | —                                                                            |
+| User Story       | Main Journey  | Coverage Target                             | Gaps                                                                                                                   |
+| ---------------- | ------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| US-COMPANIES-001 | ✅ Integrated | 🔎 6/8 met · 2 unverified                   | 2 AC unverified                                                                                                        |
+| US-COMPANIES-002 | ✅ Integrated | 🔎 4/8 met · 4 unverified                   | 4 AC unverified                                                                                                        |
+| US-COMPANIES-003 | ✅ Integrated | 🔎 7/12 met · 5 unverified                  | 5 AC unverified                                                                                                        |
+| US-COMPANIES-004 | ✅ Integrated | ⚠️ 2/6 met · 2 insufficient · 2 unverified  | `AC-US-COMPANIES-004-01`, `AC-US-COMPANIES-004-04`; 2 AC unverified                                                    |
+| US-COMPANIES-005 | ✅ Integrated | ⚠️ 3/10 met · 2 insufficient · 5 unverified | `AC-US-COMPANIES-005-02`, `AC-US-COMPANIES-005-03`; 5 AC unverified                                                    |
+| US-COMPANIES-006 | ✅ Integrated | ⚠️ 0/7 met · 5 insufficient · 2 unverified  | `AC-US-COMPANIES-006-01`–`AC-US-COMPANIES-006-03`, `AC-US-COMPANIES-006-06`, `AC-US-COMPANIES-006-07`; 2 AC unverified |
+| US-COMPANIES-007 | ✅ Integrated | ⚠️ 2/6 met · 3 insufficient · 1 unverified  | `AC-US-COMPANIES-007-01`, `AC-US-COMPANIES-007-02`, `AC-US-COMPANIES-007-04`; 1 AC unverified                          |
+| US-COMPANIES-008 | ✅ Integrated | ⚠️ 2/6 met · 1 insufficient · 3 unverified  | `AC-US-COMPANIES-008-01`; 3 AC unverified                                                                              |
+| US-COMPANIES-009 | ❌ Missing    | ⚠️ 2/7 met · 1 insufficient · 4 unverified  | `AC-US-COMPANIES-009-07`; 4 AC unverified                                                                              |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -128,17 +160,16 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy           | Current Evidence         | Status          |
-| ------------------------ | ------------------------ | ------------------------ | --------------- |
-| `AC-US-COMPANIES-001-01` | `PS-FRONTEND-INTEGRATED` | Integrated E2E           | ✅ Met          |
-| `AC-US-COMPANIES-001-02` | `PS-FRONTEND-INTEGRATED` | Integrated E2E           | ✅ Met          |
-| `AC-US-COMPANIES-001-03` | `PS-API-INTEGRATED`      | Integrated E2E + Backend | ✅ Met          |
-| `AC-US-COMPANIES-001-03` | `PS-BACKEND`             | Integrated E2E + Backend | ⚠️ Insufficient |
-| `AC-US-COMPANIES-001-04` | `PS-BROWSER`             | Mocked browser           | ✅ Met          |
-| `AC-US-COMPANIES-001-05` | `PS-BROWSER`             | Mocked browser           | ✅ Met          |
-| `AC-US-COMPANIES-001-06` | `PS-BACKEND`             | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-001-07` | `PS-BROWSER`             | Mocked browser           | ✅ Met          |
-| `AC-US-COMPANIES-001-08` | `PS-BROWSER`             | Mocked browser           | ✅ Met          |
+| Acceptance Criterion     | Proof Strategy                        | Current Evidence            | Status        |
+| ------------------------ | ------------------------------------- | --------------------------- | ------------- |
+| `AC-US-COMPANIES-001-01` | `PS-FRONTEND-E2E`                     | Not assessed                | 🔎 Unverified |
+| `AC-US-COMPANIES-001-02` | `PS-FRONTEND-E2E`                     | Not assessed                | 🔎 Unverified |
+| `AC-US-COMPANIES-001-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E + BACKEND-UNIT | ✅ Met        |
+| `AC-US-COMPANIES-001-04` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER            | ✅ Met        |
+| `AC-US-COMPANIES-001-05` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER            | ✅ Met        |
+| `AC-US-COMPANIES-001-06` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT                | ✅ Met        |
+| `AC-US-COMPANIES-001-07` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER            | ✅ Met        |
+| `AC-US-COMPANIES-001-08` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER            | ✅ Met        |
 
 **Dependencies:** Connected user with a portal account
 
@@ -175,18 +206,16 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy             | Current Evidence | Status          |
-| ------------------------ | -------------------------- | ---------------- | --------------- |
-| `AC-US-COMPANIES-002-01` | `PS-FRONTEND-INTEGRATED`   | Integrated E2E   | ✅ Met          |
-| `AC-US-COMPANIES-002-02` | `PS-FULL-STACK-INTEGRATED` | Integrated E2E   | ✅ Met          |
-| `AC-US-COMPANIES-002-02` | `PS-BACKEND`               | Integrated E2E   | ⚠️ Insufficient |
-| `AC-US-COMPANIES-002-02` | `PS-CONTRACT`              | Integrated E2E   | ⚠️ Insufficient |
-| `AC-US-COMPANIES-002-03` | `PS-FULL-STACK-INTEGRATED` | Integrated E2E   | ✅ Met          |
-| `AC-US-COMPANIES-002-04` | `PS-BROWSER`               | Mocked browser   | ✅ Met          |
-| `AC-US-COMPANIES-002-05` | `PS-BACKEND`               | Backend          | ✅ Met          |
-| `AC-US-COMPANIES-002-06` | `PS-BROWSER`               | Mocked browser   | ✅ Met          |
-| `AC-US-COMPANIES-002-07` | `PS-BROWSER`               | Mocked browser   | ✅ Met          |
-| `AC-US-COMPANIES-002-08` | `PS-FRONTEND`              | Frontend         | ✅ Met          |
+| Acceptance Criterion     | Proof Strategy                                             | Current Evidence | Status        |
+| ------------------------ | ---------------------------------------------------------- | ---------------- | ------------- |
+| `AC-US-COMPANIES-002-01` | `PS-FRONTEND-E2E`                                          | FRONTEND-E2E     | ✅ Met        |
+| `AC-US-COMPANIES-002-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-002-03` | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-002-04` | `PS-FRONTEND-BROWSER`                                      | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-002-05` | `PS-BACKEND-UNIT`                                          | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-002-06` | `PS-FRONTEND-BROWSER`                                      | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-COMPANIES-002-07` | `PS-FRONTEND-BROWSER`                                      | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-COMPANIES-002-08` | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-COMPANIES-001, a connected wallet, and the active network
 
@@ -231,20 +260,20 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy      | Current Evidence         | Status |
-| ------------------------ | ------------------- | ------------------------ | ------ |
-| `AC-US-COMPANIES-003-01` | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met |
-| `AC-US-COMPANIES-003-02` | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met |
-| `AC-US-COMPANIES-003-03` | `PS-BROWSER`        | Mocked browser           | ✅ Met |
-| `AC-US-COMPANIES-003-04` | `PS-BACKEND`        | Backend                  | ✅ Met |
-| `AC-US-COMPANIES-003-05` | `PS-BACKEND`        | Integrated E2E + Backend | ✅ Met |
-| `AC-US-COMPANIES-003-06` | `PS-BROWSER`        | Mocked browser           | ✅ Met |
-| `AC-US-COMPANIES-003-07` | `PS-BACKEND`        | Backend                  | ✅ Met |
-| `AC-US-COMPANIES-003-08` | `PS-BACKEND`        | Backend                  | ✅ Met |
-| `AC-US-COMPANIES-003-09` | `PS-BACKEND`        | Backend                  | ✅ Met |
-| `AC-US-COMPANIES-003-10` | `PS-FRONTEND`       | Frontend                 | ✅ Met |
-| `AC-US-COMPANIES-003-11` | `PS-FRONTEND`       | Frontend                 | ✅ Met |
-| `AC-US-COMPANIES-003-12` | `PS-FRONTEND`       | Frontend                 | ✅ Met |
+| Acceptance Criterion     | Proof Strategy        | Current Evidence | Status        |
+| ------------------------ | --------------------- | ---------------- | ------------- |
+| `AC-US-COMPANIES-003-01` | `PS-FRONTEND-E2E`     | FRONTEND-E2E     | ✅ Met        |
+| `AC-US-COMPANIES-003-02` | `PS-FRONTEND-E2E`     | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-003-03` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-COMPANIES-003-04` | `PS-BACKEND-UNIT`     | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-COMPANIES-003-05` | `PS-BACKEND-UNIT`     | FRONTEND-E2E     | 🔎 Unverified |
+| `AC-US-COMPANIES-003-06` | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met        |
+| `AC-US-COMPANIES-003-07` | `PS-BACKEND-UNIT`     | BACKEND-UNIT     | ✅ Met        |
+| `AC-US-COMPANIES-003-08` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-003-09` | `PS-BACKEND-UNIT`     | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-003-10` | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified |
+| `AC-US-COMPANIES-003-11` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-COMPANIES-003-12` | `PS-FRONTEND-UNIT`    | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** Connected user with a portal account
 
@@ -279,16 +308,14 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy      | Current Evidence         | Status          |
-| ------------------------ | ------------------- | ------------------------ | --------------- |
-| `AC-US-COMPANIES-004-01` | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met          |
-| `AC-US-COMPANIES-004-01` | `PS-BACKEND`        | Integrated E2E           | ⚠️ Insufficient |
-| `AC-US-COMPANIES-004-02` | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-004-03` | `PS-BROWSER`        | Mocked browser           | ✅ Met          |
-| `AC-US-COMPANIES-004-04` | `PS-BROWSER`        | Mocked browser + Backend | ✅ Met          |
-| `AC-US-COMPANIES-004-04` | `PS-BACKEND`        | Mocked browser + Backend | ✅ Met          |
-| `AC-US-COMPANIES-004-05` | `PS-BROWSER`        | Mocked browser           | ✅ Met          |
-| `AC-US-COMPANIES-004-06` | `PS-BACKEND`        | Backend                  | ✅ Met          |
+| Acceptance Criterion     | Proof Strategy                            | Current Evidence | Status          |
+| ------------------------ | ----------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-004-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-004-02` | `PS-BACKEND-UNIT`                         | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-004-03` | `PS-FRONTEND-BROWSER`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-004-04` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | FRONTEND-BROWSER | ⚠️ Insufficient |
+| `AC-US-COMPANIES-004-05` | `PS-FRONTEND-BROWSER`                     | FRONTEND-BROWSER | ✅ Met          |
+| `AC-US-COMPANIES-004-06` | `PS-BACKEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -327,20 +354,18 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy      | Current Evidence         | Status          |
-| ------------------------ | ------------------- | ------------------------ | --------------- |
-| `AC-US-COMPANIES-005-01` | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met          |
-| `AC-US-COMPANIES-005-02` | `PS-API-INTEGRATED` | Integrated E2E + Backend | ✅ Met          |
-| `AC-US-COMPANIES-005-02` | `PS-BACKEND`        | Integrated E2E + Backend | ⚠️ Insufficient |
-| `AC-US-COMPANIES-005-03` | `PS-API-INTEGRATED` | Integrated E2E + Backend | ✅ Met          |
-| `AC-US-COMPANIES-005-03` | `PS-BACKEND`        | Integrated E2E + Backend | ⚠️ Insufficient |
-| `AC-US-COMPANIES-005-04` | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-005-05` | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-005-06` | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-005-07` | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-005-08` | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-005-09` | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-005-10` | `PS-BACKEND`        | Backend                  | ✅ Met          |
+| Acceptance Criterion     | Proof Strategy                        | Current Evidence | Status          |
+| ------------------------ | ------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-005-01` | `PS-FRONTEND-E2E`                     | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-COMPANIES-005-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-005-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-005-04` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-05` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-06` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-07` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-005-08` | `PS-BACKEND-UNIT`                     | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-005-09` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-005-10` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -379,20 +404,15 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy      | Current Evidence         | Status          |
-| ------------------------ | ------------------- | ------------------------ | --------------- |
-| `AC-US-COMPANIES-006-01` | `PS-API-INTEGRATED` | Integrated E2E + Backend | ✅ Met          |
-| `AC-US-COMPANIES-006-01` | `PS-BACKEND`        | Integrated E2E + Backend | ⚠️ Insufficient |
-| `AC-US-COMPANIES-006-02` | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met          |
-| `AC-US-COMPANIES-006-02` | `PS-BACKEND`        | Integrated E2E           | ⚠️ Insufficient |
-| `AC-US-COMPANIES-006-03` | `PS-API-INTEGRATED` | Integrated E2E           | ✅ Met          |
-| `AC-US-COMPANIES-006-03` | `PS-BACKEND`        | Integrated E2E           | ⚠️ Insufficient |
-| `AC-US-COMPANIES-006-04` | `PS-BROWSER`        | Mocked browser           | ✅ Met          |
-| `AC-US-COMPANIES-006-05` | `PS-BACKEND`        | Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-006-06` | `PS-BROWSER`        | Mocked browser + Backend | ✅ Met          |
-| `AC-US-COMPANIES-006-06` | `PS-BACKEND`        | Mocked browser + Backend | ✅ Met          |
-| `AC-US-COMPANIES-006-07` | `PS-BROWSER`        | Mocked browser + Backend | ✅ Met          |
-| `AC-US-COMPANIES-006-07` | `PS-BACKEND`        | Mocked browser + Backend | ✅ Met          |
+| Acceptance Criterion     | Proof Strategy                            | Current Evidence | Status          |
+| ------------------------ | ----------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-006-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-006-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-006-03` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-006-04` | `PS-FRONTEND-BROWSER`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-006-05` | `PS-BACKEND-UNIT`                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-006-06` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | FRONTEND-BROWSER | ⚠️ Insufficient |
+| `AC-US-COMPANIES-006-07` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | FRONTEND-BROWSER | ⚠️ Insufficient |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -427,17 +447,14 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy      | Current Evidence                          | Status          |
-| ------------------------ | ------------------- | ----------------------------------------- | --------------- |
-| `AC-US-COMPANIES-007-01` | `PS-API-INTEGRATED` | Integrated E2E                            | ✅ Met          |
-| `AC-US-COMPANIES-007-01` | `PS-BACKEND`        | Integrated E2E                            | ⚠️ Insufficient |
-| `AC-US-COMPANIES-007-02` | `PS-API-INTEGRATED` | Integrated E2E + Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-007-02` | `PS-BACKEND`        | Integrated E2E + Backend                  | ✅ Met          |
-| `AC-US-COMPANIES-007-03` | `PS-BROWSER`        | Integrated E2E + Mocked browser           | ✅ Met          |
-| `AC-US-COMPANIES-007-04` | `PS-BROWSER`        | Integrated E2E + Mocked browser + Backend | ✅ Met          |
-| `AC-US-COMPANIES-007-04` | `PS-BACKEND`        | Integrated E2E + Mocked browser + Backend | ✅ Met          |
-| `AC-US-COMPANIES-007-05` | `PS-BACKEND`        | Backend                                   | ✅ Met          |
-| `AC-US-COMPANIES-007-06` | `PS-BACKEND`        | Backend                                   | ✅ Met          |
+| Acceptance Criterion     | Proof Strategy                            | Current Evidence | Status          |
+| ------------------------ | ----------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-007-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-007-02` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-007-03` | `PS-FRONTEND-BROWSER`                     | FRONTEND-E2E     | 🔎 Unverified   |
+| `AC-US-COMPANIES-007-04` | `PS-FRONTEND-BROWSER` + `PS-BACKEND-UNIT` | FRONTEND-BROWSER | ⚠️ Insufficient |
+| `AC-US-COMPANIES-007-05` | `PS-BACKEND-UNIT`                         | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-007-06` | `PS-BACKEND-UNIT`                         | BACKEND-UNIT     | ✅ Met          |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -473,16 +490,14 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy           | Current Evidence | Status          |
-| ------------------------ | ------------------------ | ---------------- | --------------- |
-| `AC-US-COMPANIES-008-01` | `PS-API-INTEGRATED`      | Integrated E2E   | ✅ Met          |
-| `AC-US-COMPANIES-008-01` | `PS-BACKEND`             | Integrated E2E   | ⚠️ Insufficient |
-| `AC-US-COMPANIES-008-02` | `PS-BACKEND`             | Backend          | ✅ Met          |
-| `AC-US-COMPANIES-008-03` | `PS-BROWSER`             | Mocked browser   | ✅ Met          |
-| `AC-US-COMPANIES-008-04` | `PS-API-INTEGRATED`      | Integrated E2E   | ✅ Met          |
-| `AC-US-COMPANIES-008-04` | `PS-BACKEND`             | Integrated E2E   | ⚠️ Insufficient |
-| `AC-US-COMPANIES-008-05` | `PS-FRONTEND-INTEGRATED` | Integrated E2E   | ✅ Met          |
-| `AC-US-COMPANIES-008-06` | `PS-BROWSER`             | Mocked browser   | ✅ Met          |
+| Acceptance Criterion     | Proof Strategy                        | Current Evidence | Status          |
+| ------------------------ | ------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-008-01` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-COMPANIES-008-02` | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-008-03` | `PS-FRONTEND-BROWSER`                 | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-008-04` | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-008-05` | `PS-FRONTEND-E2E`                     | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-COMPANIES-008-06` | `PS-FRONTEND-BROWSER`                 | FRONTEND-BROWSER | ✅ Met          |
 
 **Dependencies:** US-COMPANIES-003
 
@@ -519,16 +534,15 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion     | Proof Strategy | Current Evidence   | Status |
-| ------------------------ | -------------- | ------------------ | ------ |
-| `AC-US-COMPANIES-009-01` | `PS-FRONTEND`  | Frontend + Backend | ✅ Met |
-| `AC-US-COMPANIES-009-01` | `PS-BACKEND`   | Frontend + Backend | ✅ Met |
-| `AC-US-COMPANIES-009-02` | `PS-BACKEND`   | Backend            | ✅ Met |
-| `AC-US-COMPANIES-009-03` | `PS-BACKEND`   | Backend            | ✅ Met |
-| `AC-US-COMPANIES-009-04` | `PS-BACKEND`   | Backend            | ✅ Met |
-| `AC-US-COMPANIES-009-05` | `PS-BACKEND`   | Backend            | ✅ Met |
-| `AC-US-COMPANIES-009-06` | `PS-BACKEND`   | Backend            | ✅ Met |
-| `AC-US-COMPANIES-009-07` | `PS-FRONTEND`  | Frontend           | ✅ Met |
+| Acceptance Criterion     | Proof Strategy                         | Current Evidence | Status          |
+| ------------------------ | -------------------------------------- | ---------------- | --------------- |
+| `AC-US-COMPANIES-009-01` | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-009-02` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-009-03` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-009-04` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-009-05` | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-COMPANIES-009-06` | `PS-BACKEND-UNIT`                      | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-COMPANIES-009-07` | `PS-FRONTEND-UNIT`                     | None verified    | ⚠️ Insufficient |
 
 **Dependencies:** US-COMPANIES-003, US-COMPANIES-007
 
@@ -547,7 +561,7 @@ an invalid provider Safe total; a contract that is absent contributes known zero
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `ce5ca3138c82d8af4ef68f5d3c32cfd1a08080a8`
+**Implementation evidence reviewed against:** `4bef8f450b6f87a33c2eef03dae4c73f058746a1`
 
 - [`TeamArchivedBanner.vue`](../../../app/src/components/sections/DashboardView/TeamArchivedBanner.vue)
 - [`useTeamWriteGuard.ts`](../../../app/src/composables/useTeamWriteGuard.ts)
@@ -627,9 +641,11 @@ an invalid provider Safe total; a contract that is absent contributes known zero
 
 ## Known Gaps
 
-- Focused backend evidence for `AC-US-COMPANIES-001-03` checks the response status and name, but not owner/member persistence. The marked
-  add/remove-member tests for `AC-US-COMPANIES-005-02` and `AC-US-COMPANIES-005-03` do not assert the saved membership change. The marked
-  `AC-US-COMPANIES-006-01` backend test covers restoration but not archiving. These ACs retain integrated evidence; their backend
+- `AC-US-COMPANIES-009-07`: the focused list test checks the failed-save notification with the mutation mocked, but does not assert that the
+  previous pin state remains unchanged.
+
+- The marked add/remove-member tests for `AC-US-COMPANIES-005-02` and `AC-US-COMPANIES-005-03` do not assert the saved membership change.
+  The marked `AC-US-COMPANIES-006-01` backend test covers restoration but not archiving. These ACs retain integrated evidence; their backend
   obligations remain insufficient until representative assertions cover the full owned results.
 
 _[← Back to feature inventory](../README.md)_

@@ -18,7 +18,7 @@ import { useBlockTimestamp } from '@/composables/useBlockTimestamp'
 import { useGetFixedReturnOfferingsQuery } from '@/queries/fixedReturnOffering.queries'
 import { useQuery } from '@tanstack/vue-query'
 import { useTeamStore } from './teamStore'
-import { useUserDataStore } from './user'
+import { useUserSession } from '@/composables/useUserSession'
 
 /**
  * Community Credit is the member-facing UI for a team's on-chain FixedReturn contract:
@@ -31,7 +31,7 @@ import { useUserDataStore } from './user'
  */
 export const useCommunityCreditStore = defineStore('communityCredit', () => {
   const teamStore = useTeamStore()
-  const userStore = useUserDataStore()
+  const userSession = useUserSession()
   const fixedReturnAddress = useFixedReturnAddress()
 
   // ───────── on-chain reads ─────────
@@ -82,9 +82,9 @@ export const useCommunityCreditStore = defineStore('communityCredit', () => {
   // ───────── ownership (derived from on-chain state, not a manual toggle) ─────────
   const isOwner = computed(
     () =>
-      !!userStore.address &&
+      !!userSession.address &&
       !!ownerQuery.data.value &&
-      userStore.address.toLowerCase() === ownerQuery.data.value.toLowerCase()
+      userSession.address.toLowerCase() === ownerQuery.data.value.toLowerCase()
   )
 
   // ───────── derived round buckets ─────────

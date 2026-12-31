@@ -166,7 +166,6 @@
 <script setup lang="ts">
 import { type Address, isAddress } from 'viem'
 import { computed, ref } from 'vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
 import { NETWORK } from '@/constant'
@@ -175,7 +174,9 @@ import { getAxiosErrorMessage } from '@/utils/errors/http'
 import { teamSafes } from '@/utils/safe/teamSafes'
 import { useCreateContractMutation } from '@/queries/contract.queries'
 import { useInspectSafe } from '@/composables/safe/useSafeImport'
+import { useTeamStore } from '@/stores'
 import { useToast } from '@nuxt/ui/composables'
+import { useUserSession } from '@/composables/useUserSession'
 
 interface Props {
   teamId: number
@@ -188,7 +189,7 @@ const emit = defineEmits<{
 }>()
 
 const teamStore = useTeamStore()
-const userDataStore = useUserDataStore()
+const userSession = useUserSession()
 const toast = useToast()
 const safeAddressInput = ref('')
 
@@ -207,10 +208,10 @@ const {
 
 const canManageSafe = computed(
   () =>
-    !!userDataStore.address &&
-    isAddress(userDataStore.address) &&
+    !!userSession.address &&
+    isAddress(userSession.address) &&
     (props.teamOwnerAddress ?? teamStore.currentTeam?.ownerAddress)?.toLowerCase() ===
-      userDataStore.address.toLowerCase()
+      userSession.address.toLowerCase()
 )
 
 const inspectedSafe = computed(() => {
@@ -246,7 +247,7 @@ const canImport = computed(
 const network = computed(() => NETWORK)
 
 const importPermissionHint = computed(() => {
-  if (!userDataStore.address) return 'Connect the team owner wallet to import this Safe.'
+  if (!userSession.address) return 'Connect the team owner wallet to import this Safe.'
   if (!canManageSafe.value) return 'Only the team owner can attach a Safe to this team.'
   if (alreadyRegisteredMessage.value) return alreadyRegisteredMessage.value
   if (!inspectedSafe.value) return 'Inspect and confirm a valid Safe before importing it.'
@@ -266,7 +267,7 @@ function handleInspect() {
 }
 
 function isConnectedAddress(address: Address) {
-  return userDataStore.address?.toLowerCase() === address.toLowerCase()
+  return userSession.address?.toLowerCase() === address.toLowerCase()
 }
 
 function resetInspection() {
@@ -275,7 +276,7 @@ function resetInspection() {
 }
 
 function handleImport() {
-  if (!inspectedSafe.value || !userDataStore.address) return
+  if (!inspectedSafe.value || !userSession.address) return
 
   createContract(
     {
@@ -283,7 +284,7 @@ function handleImport() {
         teamId: String(props.teamId),
         contractAddress: inspectedSafe.value.address,
         contractType: 'Safe',
-        deployer: userDataStore.address
+        deployer: userSession.address
       }
     },
     {

@@ -40,6 +40,26 @@ flowchart TB
   role -->|No| denied[Show access denied]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Portal user"]
+  actor1["Platform administrator"]
+  actor2["Authenticated portal user"]
+  subgraph module["Module use cases"]
+    uc0(["Sign in to the client<br/>US-AUTH-001 · ✅ Done"])
+    uc1(["Sign in to the backoffice<br/>US-AUTH-002 · 🚧 In Progress"])
+    uc2(["Resume after a wallet network change<br/>US-AUTH-004 · ✅ Done"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor2 --- uc2
+```
+
 ## Status Overview
 
 | User Story                                                       | Feature                              | Actor                     | Status         | Intended Scope |
@@ -50,17 +70,17 @@ flowchart TB
 
 ## Test Coverage Overview
 
-Coverage targets compare each criterion's required evidence with direct representative `AC-US-*` references. They do not describe the latest
-test run. Client sign-in has an integrated path. Session recovery uses browser and focused tests, and the backoffice has focused tests for
-its sign-in and route guard. The backoffice still has a session freshness gap.
+Coverage assessments are being migrated to explicit criterion strategies. Prior evidence and statuses remain visible within each assessment;
+unreviewed mappings do not count as verified. The client sign-in path crosses the real API, while the network-recovery browser journey
+simulates backend and wallet dependencies. The backoffice still has a session freshness gap. Coverage does not describe the latest test run.
 
 Runs of at least three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story  | Main Journey  | Coverage Target | Gaps                |
-| ----------- | ------------- | --------------- | ------------------- |
-| US-AUTH-001 | ✅ Integrated | ✅ 18/18 met    | —                   |
-| US-AUTH-002 | ⬜ Planned    | ⚠️ 9/10         | `AC-US-AUTH-002-10` |
-| US-AUTH-004 | ✅ Browser    | ✅ 7/7 met      | —                   |
+| User Story  | Main Journey  | Coverage Target                              | Gaps                                                      |
+| ----------- | ------------- | -------------------------------------------- | --------------------------------------------------------- |
+| US-AUTH-001 | ✅ Integrated | ⚠️ 11/18 met · 1 insufficient · 6 unverified | `AC-US-AUTH-001-04`; 6 AC unverified                      |
+| US-AUTH-002 | ⬜ Planned    | ⚠️ 5/10 met · 1 insufficient · 4 unverified  | `AC-US-AUTH-002-01`; 4 AC unverified                      |
+| US-AUTH-004 | 🧪 Mocked     | ⚠️ 2/7 met · 2 insufficient · 3 unverified   | `AC-US-AUTH-004-03`, `AC-US-AUTH-004-04`; 3 AC unverified |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -117,29 +137,26 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy      | Current Evidence                    | Status |
-| -------------------- | ------------------- | ----------------------------------- | ------ |
-| `AC-US-AUTH-001-01`  | `PS-API-INTEGRATED` | Integrated E2E + Frontend + Backend | ✅ Met |
-| `AC-US-AUTH-001-01`  | `PS-BACKEND`        | Integrated E2E + Frontend + Backend | ✅ Met |
-| `AC-US-AUTH-001-02`  | `PS-BACKEND`        | Backend                             | ✅ Met |
-| `AC-US-AUTH-001-03`  | `PS-FRONTEND`       | Frontend                            | ✅ Met |
-| `AC-US-AUTH-001-04`  | `PS-FRONTEND`       | Frontend + Backend                  | ✅ Met |
-| `AC-US-AUTH-001-04`  | `PS-BACKEND`        | Frontend + Backend                  | ✅ Met |
-| `AC-US-AUTH-001-05`  | `PS-BACKEND`        | Backend                             | ✅ Met |
-| `AC-US-AUTH-001-06`  | `PS-BACKEND`        | Backend                             | ✅ Met |
-| `AC-US-AUTH-001-07`  | `PS-API-INTEGRATED` | Integrated E2E                      | ✅ Met |
-| `AC-US-AUTH-001-08`  | `PS-FRONTEND`       | Mocked browser + Frontend           | ✅ Met |
-| `AC-US-AUTH-001-09`  | `PS-BACKEND`        | Backend                             | ✅ Met |
-| `AC-US-AUTH-001-10`  | `PS-BROWSER`        | Mocked browser                      | ✅ Met |
-| `AC-US-AUTH-001-11`  | `PS-BROWSER`        | Mocked browser                      | ✅ Met |
-| `AC-US-AUTH-001-12`  | `PS-BROWSER`        | Mocked browser                      | ✅ Met |
-| `AC-US-AUTH-001-13`  | `PS-API-INTEGRATED` | Integrated E2E + Mocked browser     | ✅ Met |
-| `AC-US-AUTH-001-13`  | `PS-BROWSER`        | Integrated E2E + Mocked browser     | ✅ Met |
-| `AC-US-AUTH-001-14`  | `PS-FRONTEND`       | Frontend                            | ✅ Met |
-| `AC-US-AUTH-001-15`  | `PS-BROWSER`        | Mocked browser                      | ✅ Met |
-| `AC-US-AUTH-001-16`  | `PS-FRONTEND`       | Frontend                            | ✅ Met |
-| `AC-US-AUTH-001-17`  | `PS-FRONTEND`       | Frontend                            | ✅ Met |
-| `AC-US-AUTH-001-18`  | `PS-FRONTEND`       | Frontend                            | ✅ Met |
+| Acceptance Criterion | Proof Strategy                            | Current Evidence     | Status          |
+| -------------------- | ----------------------------------------- | -------------------- | --------------- |
+| `AC-US-AUTH-001-01`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT`     | Not assessed         | 🔎 Unverified   |
+| `AC-US-AUTH-001-02`  | `PS-BACKEND-UNIT`                         | Not assessed         | 🔎 Unverified   |
+| `AC-US-AUTH-001-03`  | `PS-FRONTEND-UNIT`                        | Not assessed         | 🔎 Unverified   |
+| `AC-US-AUTH-001-04`  | `PS-FRONTEND-UNIT` + `PS-BACKEND-UNIT`    | FRONTEND-UNIT        | ⚠️ Insufficient |
+| `AC-US-AUTH-001-05`  | `PS-BACKEND-UNIT`                         | BACKEND-UNIT         | ✅ Met          |
+| `AC-US-AUTH-001-06`  | `PS-BACKEND-UNIT`                         | BACKEND-UNIT         | ✅ Met          |
+| `AC-US-AUTH-001-07`  | `PS-FRONTEND-E2E`                         | FRONTEND-E2E         | ✅ Met          |
+| `AC-US-AUTH-001-08`  | `PS-FRONTEND-UNIT`                        | FRONTEND-BROWSER     | 🔎 Unverified   |
+| `AC-US-AUTH-001-09`  | `PS-BACKEND-UNIT`                         | BACKEND-UNIT         | ✅ Met          |
+| `AC-US-AUTH-001-10`  | `PS-FRONTEND-BROWSER`                     | FRONTEND-BROWSER     | ✅ Met          |
+| `AC-US-AUTH-001-11`  | `PS-FRONTEND-BROWSER`                     | Not assessed         | 🔎 Unverified   |
+| `AC-US-AUTH-001-12`  | `PS-FRONTEND-BROWSER`                     | FRONTEND-BROWSER     | ✅ Met          |
+| `AC-US-AUTH-001-13`  | `PS-FRONTEND-E2E` + `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER-E2E | ✅ Met          |
+| `AC-US-AUTH-001-14`  | `PS-FRONTEND-UNIT`                        | FRONTEND-UNIT        | ✅ Met          |
+| `AC-US-AUTH-001-15`  | `PS-FRONTEND-BROWSER`                     | FRONTEND-BROWSER     | ✅ Met          |
+| `AC-US-AUTH-001-16`  | `PS-FRONTEND-UNIT`                        | Not assessed         | 🔎 Unverified   |
+| `AC-US-AUTH-001-17`  | `PS-FRONTEND-UNIT`                        | FRONTEND-UNIT        | ✅ Met          |
+| `AC-US-AUTH-001-18`  | `PS-FRONTEND-UNIT`                        | FRONTEND-UNIT        | ✅ Met          |
 
 ## FEAT-AUTH-002: Sign in to the Backoffice
 
@@ -178,21 +195,23 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy | Current Evidence    | Status     |
-| -------------------- | -------------- | ------------------- | ---------- |
-| `AC-US-AUTH-002-01`  | `PS-DASHBOARD` | Backend + Dashboard | ✅ Met     |
-| `AC-US-AUTH-002-01`  | `PS-BACKEND`   | Backend + Dashboard | ✅ Met     |
-| `AC-US-AUTH-002-02`  | `PS-DASHBOARD` | Dashboard           | ✅ Met     |
-| `AC-US-AUTH-002-03`  | `PS-DASHBOARD` | Backend + Dashboard | ✅ Met     |
-| `AC-US-AUTH-002-03`  | `PS-BACKEND`   | Backend + Dashboard | ✅ Met     |
-| `AC-US-AUTH-002-04`  | `PS-DASHBOARD` | Dashboard           | ✅ Met     |
-| `AC-US-AUTH-002-05`  | `PS-DASHBOARD` | Dashboard           | ✅ Met     |
-| `AC-US-AUTH-002-06`  | `PS-DASHBOARD` | Dashboard           | ✅ Met     |
-| `AC-US-AUTH-002-07`  | `PS-DASHBOARD` | Backend + Dashboard | ✅ Met     |
-| `AC-US-AUTH-002-07`  | `PS-BACKEND`   | Backend + Dashboard | ✅ Met     |
-| `AC-US-AUTH-002-08`  | `PS-DASHBOARD` | Dashboard           | ✅ Met     |
-| `AC-US-AUTH-002-09`  | `PS-DASHBOARD` | Dashboard           | ✅ Met     |
-| `AC-US-AUTH-002-10`  | `PS-DASHBOARD` | None linked         | ❌ Missing |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence              | Status          |
+| -------------------- | --------------------------------------- | ----------------------------- | --------------- |
+| `AC-US-AUTH-002-01`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | DASHBOARD-UNIT                | ⚠️ Insufficient |
+| `AC-US-AUTH-002-02`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-AUTH-002-03`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed                  | 🔎 Unverified   |
+| `AC-US-AUTH-002-04`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-AUTH-002-05`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-AUTH-002-06`  | `PS-DASHBOARD-UNIT`                     | DASHBOARD-UNIT                | ✅ Met          |
+| `AC-US-AUTH-002-07`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
+| `AC-US-AUTH-002-08`  | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified   |
+| `AC-US-AUTH-002-09`  | `PS-DASHBOARD-UNIT`                     | Not assessed                  | 🔎 Unverified   |
+
+The following previous-format assessment remains pending a supported proof-boundary decision.
+
+| Acceptance Criterion | Proof Strategy      | Current Evidence | Status        |
+| -------------------- | ------------------- | ---------------- | ------------- |
+| `AC-US-AUTH-002-10`  | `PS-DASHBOARD-UNIT` | Not assessed     | 🔎 Unverified |
 
 ## FEAT-AUTH-004: Resume after a Wallet Network Change
 
@@ -231,15 +250,15 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy | Current Evidence                           | Status |
-| -------------------- | -------------- | ------------------------------------------ | ------ |
-| `AC-US-AUTH-004-01`  | `PS-BROWSER`   | Integrated E2E + Mocked browser + Frontend | ✅ Met |
-| `AC-US-AUTH-004-02`  | `PS-BROWSER`   | Mocked browser + Frontend                  | ✅ Met |
-| `AC-US-AUTH-004-03`  | `PS-BROWSER`   | Integrated E2E + Mocked browser + Frontend | ✅ Met |
-| `AC-US-AUTH-004-04`  | `PS-BROWSER`   | Integrated E2E + Mocked browser + Frontend | ✅ Met |
-| `AC-US-AUTH-004-05`  | `PS-FRONTEND`  | Frontend                                   | ✅ Met |
-| `AC-US-AUTH-004-06`  | `PS-BROWSER`   | Mocked browser + Frontend                  | ✅ Met |
-| `AC-US-AUTH-004-07`  | `PS-FRONTEND`  | Frontend                                   | ✅ Met |
+| Acceptance Criterion | Proof Strategy        | Current Evidence | Status          |
+| -------------------- | --------------------- | ---------------- | --------------- |
+| `AC-US-AUTH-004-01`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met          |
+| `AC-US-AUTH-004-02`  | `PS-FRONTEND-BROWSER` | FRONTEND-BROWSER | ✅ Met          |
+| `AC-US-AUTH-004-03`  | `PS-FRONTEND-BROWSER` | None verified    | ⚠️ Insufficient |
+| `AC-US-AUTH-004-04`  | `PS-FRONTEND-BROWSER` | None verified    | ⚠️ Insufficient |
+| `AC-US-AUTH-004-05`  | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified   |
+| `AC-US-AUTH-004-06`  | `PS-FRONTEND-BROWSER` | Not assessed     | 🔎 Unverified   |
+| `AC-US-AUTH-004-07`  | `PS-FRONTEND-UNIT`    | Not assessed     | 🔎 Unverified   |
 
 **Cross-domain relationship:** This is a shared session policy consumed by every authenticated client route, including Accounts, Payroll,
 governance, Contract Management and Safe. Each domain retains its operation, authorization and signature rules. The
@@ -252,6 +271,8 @@ restoring a protected client page after reload, and resuming the same page after
 
 ## Known Gaps
 
+- The browser test for `AC-US-AUTH-004-03` exercises a different known network, not an unknown network. The recovery test for
+  `AC-US-AUTH-004-04` does not exercise replay of a previously prepared or submitted request.
 - `AC-US-AUTH-002-10`: the backoffice guard can reuse an address-keyed profile across tokens. The role and rejection tests exercise a fresh
   profile check. Closing this gap requires a test that changes or expires the token after caching the administrator profile and verifies
   that the next protected navigation requires confirmation.
@@ -265,7 +286,7 @@ reserved.
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `c7a93d2dcbd18f5190f1a556a752d6c85309b973`
+**Implementation evidence reviewed against:** `162ba4cb44b1b44b619a17d096c1c86b4404b6e9`
 
 - [Network lock screen](../../../app/src/components/layout/NetworkLockScreen.vue),
   [network-lock tests](../../../app/src/components/layout/__tests__/NetworkLockScreen.spec.ts),
@@ -274,6 +295,7 @@ reserved.
 - [Client login page](../../../app/src/views/LoginView.vue), [session guard](../../../app/src/router/index.ts), and
   [browser session-restoration tests](../../../app/test/e2e/login.spec.ts), and
   [browser session failure and recovery tests](../../../app/test/e2e/auth-session.spec.ts)
+- [Integrated client authentication tests](../../../app/test/e2e/authentication.integrated.spec.ts)
 - [Client SIWE orchestration](../../../app/src/composables/useSiwe.ts)
 - [Client SIWE tests](../../../app/src/composables/__tests__/useSiwe.spec.ts)
 - [Dashboard login page](../../../dashboard/app/pages/login.vue)

@@ -2,7 +2,7 @@ import { VueWrapper, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import DepositModal from '../DepositModal.vue'
 
-describe('[US-BANK-001] DepositModal', () => {
+describe('[US-ACCOUNTS-BANK-001] DepositModal', () => {
   let wrapper: VueWrapper
   const mockBankAddress = '0x1234567890123456789012345678901234567890' as const
 

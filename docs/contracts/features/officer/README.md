@@ -121,7 +121,7 @@ verified:** 2026-09-27
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `bb49842f8f2b363271f29e9dc2ff1238b2310319`
+**Implementation evidence reviewed against:** `429f743f8c789836eeb0bca323530f9b493ba2e4`
 
 - [Officer implementation](../../../../contract/contracts/Officer.sol)
 - [Investor authority handoff](../../../../contract/contracts/Investor/Investor.sol)

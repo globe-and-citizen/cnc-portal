@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockTeamStore, mockUserStore } from '@/tests/mocks/store.mock'
+import { mockTeamStore, mockUserSession } from '@/tests/mocks/store.mock'
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { mockRoute } from '@/tests/mocks/router.mock'
 import { useSidebarNavItems } from '@/composables/useSidebarNavItems'
@@ -179,7 +179,7 @@ describe('useSidebarNavItems', () => {
 
     it('labels the payroll-history entry "My" for the current user', () => {
       mockRoute.name = 'payroll-history'
-      mockRoute.params = { id: '42', memberAddress: mockUserStore.address }
+      mockRoute.params = { id: '42', memberAddress: mockUserSession.address }
 
       const child = payrollHistoryChild()
       expect(child?.label).toBe('My Payroll History')

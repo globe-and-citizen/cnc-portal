@@ -5,7 +5,7 @@ import { defineComponent, nextTick, ref } from 'vue'
 import { makeTokenBalance, mockUseContractBalance, useQueryClientFn } from '@/tests/mocks'
 import type { Address } from 'viem'
 import SafeBalanceSection from '../SafeBalanceSection.vue'
-import { mockUserStore } from '@/tests/mocks/store.mock'
+import { mockUserSession } from '@/tests/mocks/store.mock'
 import { useStorage } from '@vueuse/core'
 
 const {
@@ -107,7 +107,7 @@ const TransferFormStub = defineComponent({
     "<div><button data-test=\"emit-transfer\" @click=\"$emit('transfer', { address: { name: 'Recipient', address: '0x3333333333333333333333333333333333333333' }, token: modelValue.token, amount: '1' })\">Transfer</button><button data-test=\"emit-invalid-transfer\" @click=\"$emit('transfer', { address: { name: '', address: '' }, token: modelValue.token, amount: '0' })\">Invalid</button></div>"
 })
 
-describe('[US-SAFE-003] SafeBalanceSection transfers', () => {
+describe('[US-ACCOUNTS-SAFE-003] SafeBalanceSection transfers', () => {
   let wrapper: VueWrapper
   const mockCurrency = ref(MOCK_DATA.defaultCurrency)
   const mockSafeInfo = ref<typeof MOCK_DATA.safeInfo | null>(MOCK_DATA.safeInfo)
@@ -143,7 +143,7 @@ describe('[US-SAFE-003] SafeBalanceSection transfers', () => {
       refetch: vi.fn()
     })
 
-    mockUserStore.address = MOCK_DATA.safeInfo.owners[0]!
+    mockUserSession.address = MOCK_DATA.safeInfo.owners[0]!
 
     mockUseChainId.mockReturnValue(ref(137))
     mockUseTeamStore.mockReturnValue({
@@ -183,7 +183,7 @@ describe('[US-SAFE-003] SafeBalanceSection transfers', () => {
   })
 
   describe('Transfer Functionality', () => {
-    it('[AC-US-SAFE-003-02] proposes an outgoing Safe transfer', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-003-02] proposes an outgoing Safe transfer', async () => {
       wrapper = createWrapper()
 
       await wrapper.find('[data-test="transfer-button"]').trigger('click')
@@ -237,7 +237,7 @@ describe('[US-SAFE-003] SafeBalanceSection transfers', () => {
       )
     })
 
-    it('[AC-US-SAFE-003-03] refreshes Safe data after a transfer succeeds', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-003-03] refreshes Safe data after a transfer succeeds', async () => {
       wrapper = createWrapper()
       await wrapper.find('[data-test="transfer-button"]').trigger('click')
       await nextTick()

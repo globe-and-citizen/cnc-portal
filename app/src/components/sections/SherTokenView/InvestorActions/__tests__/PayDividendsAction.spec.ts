@@ -7,7 +7,7 @@ import {
   mockLog,
   mockTeamStore,
   mockToast,
-  mockUserStore
+  mockUserSession
 } from '@/tests/mocks'
 import type { Address } from 'viem'
 import PayDividendsAction from '../PayDividendsAction.vue'
@@ -55,7 +55,7 @@ describe('PayDividendsAction.vue', () => {
     vi.clearAllMocks()
     vi.stubGlobal('useToast', () => mockToast)
 
-    mockUserStore.address = ownerAddress
+    mockUserSession.address = ownerAddress
     mockBankReads.owner.data.value = ownerAddress
 
     mockBodIsBodAction.isBodAction.value = false
@@ -122,7 +122,7 @@ describe('PayDividendsAction.vue', () => {
   })
 
   it('[AC-US-SHER-002-05] blocks a user outside Bank ownership and Board authority', () => {
-    mockUserStore.address = memberAddress
+    mockUserSession.address = memberAddress
     const wrapper = createWrapper()
 
     expect(wrapper.findComponent({ name: 'UTooltip' }).props('text')).toContain(

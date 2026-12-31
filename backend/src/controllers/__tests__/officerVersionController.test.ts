@@ -78,7 +78,12 @@ describe('officerVersionController', () => {
     vi.mocked(publicClient.getStorageAt).mockResolvedValue(undefined);
   });
 
-  it('[AC-US-CONTRACT-OPS-003-03] writes the resolved on-chain Officer version', async () => {
+  /**
+   * Covers:
+   * - [AC-US-CONTRACT-OPS-002-03]
+   * - [AC-US-CONTRACT-OPS-003-03]
+   */
+  it('writes the resolved on-chain Officer version', async () => {
     vi.mocked(prisma.teamOfficer.findMany).mockResolvedValue([buildOfficer()]);
     vi.mocked(publicClient.readContract).mockResolvedValue('2.0.0');
 
@@ -129,7 +134,7 @@ describe('officerVersionController', () => {
     expect(prisma.teamOfficer.updateMany).not.toHaveBeenCalled();
   });
 
-  it('reports an already-aligned Officer as unchanged', async () => {
+  it('[AC-US-CONTRACT-OPS-003-11] reports an already-aligned Officer as unchanged', async () => {
     vi.mocked(prisma.teamOfficer.findMany).mockResolvedValue([buildOfficer({ version: '2.0.0' })]);
     vi.mocked(publicClient.readContract).mockResolvedValue('2.0.0');
 

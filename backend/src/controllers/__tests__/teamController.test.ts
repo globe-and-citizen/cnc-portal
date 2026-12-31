@@ -175,18 +175,13 @@ describe('Team Controller', () => {
       vi.spyOn(prisma.user, 'findUnique').mockResolvedValue(mockOwner);
       vi.spyOn(prisma.team, 'create').mockResolvedValue(teamMockResolve);
 
-      const response = await request(app)
-        .post('/')
-        .send({
-          ...mockTeamData,
-          members: mockTeamData.members.concat({
-            address: mockOwner.address,
-            name: mockOwner.name,
-          }),
-        });
+      const response = await request(app).post('/').send(mockTeamData);
 
       expect(response.status).toBe(201);
-      expect(response.body.name).toEqual('Test Team');
+      const data = vi.mocked(prisma.team.create).mock.calls[0][0].data;
+      expect(data.ownerAddress).toBe(mockOwner.address);
+      expect(data.members.connect).toContainEqual({ address: mockOwner.address });
+      expect(data.memberTeamsData.create).toContainEqual({ memberAddress: mockOwner.address });
     });
 
     it('returns 404 if owner is not found', async () => {
@@ -391,7 +386,12 @@ describe('Team Controller', () => {
         .set('Authorization', 'Bearer mock-token');
 
       expect(response.status).toBe(200);
-      // expect(response.body).toEqual(teamMockResolve);
+      expect(response.body).toMatchObject({
+        id: 1,
+        name: 'Test Team',
+        ownerAddress: mockOwner.address,
+        members: expect.arrayContaining([expect.objectContaining({ address: mockOwner.address })]),
+      });
     });
 
     it('exposes isMigrated=true when current officer matches the active network version', async () => {

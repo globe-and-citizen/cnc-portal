@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises, mount } from '@vue/test-utils'
-import { mockBankReads, mockTeamStore, mockUseContractBalance, mockUserStore } from '@/tests/mocks'
+import {
+  mockBankReads,
+  mockTeamStore,
+  mockUseContractBalance,
+  mockUserSession
+} from '@/tests/mocks'
 import type { CashOutRunStep } from '@/composables/cashOut'
 import type { FolderVersion } from '@/artifacts/registry'
 import { ref } from 'vue'
@@ -87,7 +92,7 @@ describe('LegacyGenerationWithdrawAction', () => {
       localCurrency: { code: 'USD', name: 'US Dollar', symbol: '$' }
     } as unknown as ReturnType<typeof useCurrencyStore>)
     mockBankReads.owner.data.value = OWNER_ADDRESS
-    mockUserStore.address = OWNER_ADDRESS
+    mockUserSession.address = OWNER_ADDRESS
     mockBeaconFolder.folder.value = 'V1'
     mockBeaconFolder.isPending.value = false
     mockBeaconFolder.isError.value = false
@@ -188,7 +193,7 @@ describe('LegacyGenerationWithdrawAction', () => {
   })
 
   it('[AC-US-CONTRACT-004-06] blocks legacy recovery for a non-owner', () => {
-    mockUserStore.address = NON_OWNER
+    mockUserSession.address = NON_OWNER
     const wrapper = createWrapper()
 
     expect(wrapper.get(BUTTON).attributes('disabled')).toBeDefined()

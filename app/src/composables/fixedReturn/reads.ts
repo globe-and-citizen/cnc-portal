@@ -10,7 +10,6 @@ import type {
   LendingOfferStruct
 } from '@/types'
 import { type MaybeRef, type MaybeRefOrGetter, computed, toValue, unref } from 'vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { config } from '@/wagmi.config'
 import { decimalsForFixedReturnToken } from '@/utils/communityCredit/offer'
 import { fixedReturnAbi } from '@/artifacts/abi/generated'
@@ -18,6 +17,8 @@ import { log } from '@/lib/logging'
 import { readContract } from '@wagmi/core'
 import { useQuery } from '@tanstack/vue-query'
 import { useReadContract } from '@wagmi/vue'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 /** View/pure names only — `useReadContract` rejects state-changing ones. */
 type FixedReturnReadNames = ContractFunctionName<typeof fixedReturnAbi, 'view' | 'pure'>
@@ -156,8 +157,8 @@ export function useFixedReturnHasDeposited(offerId: MaybeRef<bigint>, lender: Ma
  * extract one Map entry — see RoundView.vue.
  */
 export function useFixedReturnMyLenderPosition(offerId: MaybeRef<bigint>) {
-  const userStore = useUserDataStore()
-  const lender = computed(() => userStore.address as Address | undefined)
+  const userSession = useUserSession()
+  const lender = computed(() => userSession.address as Address | undefined)
   const allocation = useFixedReturnLenderAllocation(offerId, lender as MaybeRef<Address>)
   const deposited = useFixedReturnLenderDeposits(offerId, lender as MaybeRef<Address>)
   return { allocation, deposited }
@@ -351,8 +352,8 @@ export function useFixedReturnOfferLenders(
  */
 export function useFixedReturnMyLenderPositions() {
   const fixedReturnAddress = useFixedReturnAddress()
-  const userStore = useUserDataStore()
-  const lenderAddress = computed(() => userStore.address as Address | undefined)
+  const userSession = useUserSession()
+  const lenderAddress = computed(() => userSession.address as Address | undefined)
   const { data: allOffers } = useFixedReturnAllOffers()
 
   async function fetchMyLenderPositions(): Promise<Map<number, FixedReturnLenderPositionResult>> {

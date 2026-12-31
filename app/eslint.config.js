@@ -58,7 +58,7 @@ const vmCast = {
 
 const bannedGlobalMockPaths = [
   // store.setup.ts
-  '@/stores/user',
+  '@/composables/useUserSession',
   '@/stores/teamStore',
   '@/stores/currencyStore',
   '@/stores',

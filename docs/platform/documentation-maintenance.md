@@ -4,8 +4,8 @@
 
 This guide defines how contributors keep project documentation useful, current, and easy to navigate. It complements the
 [documentation freshness policy](./documentation-freshness-policy.md), which owns the automated implementation-evidence gate, and the
-[feature](./feature-specification-guide.md) and [implementation documentation](./implementation-documentation-guide.md) guides, which own
-their document structures.
+[feature](./feature-specification-guide.md) and [implementation documentation](./implementation-documentation-guide.md) entry points, which
+route to their document structures.
 
 ## Find the right owner
 
@@ -54,9 +54,36 @@ keeping the owner's main page reviewable requires it. Avoid copying code, API sc
 general advice that a specialised guide already owns. Do not add a date, metric, checklist, glossary, diagram, or template without a
 specific reader need.
 
-Keep entry points short. Use a table only when comparison or scanning benefits the reader; use the
-[table readability rule](./feature-specification-guide.md#table-readability). Use Mermaid diagrams only when a relationship, sequence, or
-state is meaningfully clearer than a short explanation.
+Keep entry points short. Apply the table readability and diagram policies below across project documentation. Use a diagram only when a
+relationship, sequence, or state is meaningfully clearer than a short explanation.
+
+## Table Readability
+
+Use a table when readers need to compare the same short fields across several rows. Keep overview cells to an identifier, a short label, a
+status or count, and a link to the detailed section when needed. If a cell needs several sentences or many linked stories, present those
+relationships under a descriptive heading as prose or a list. A single narrative row usually reads better without a table.
+
+Preserve every stable ID, relationship, and evidence link when moving detail out of a table. Review the rendered layout rather than setting
+a hard source-line limit: Markdown link destinations can make a short visible cell look long in source.
+
+Run `npm run warn:docs-tables` to locate dense tables in tracked Markdown files. It warns once per table when a row has a cell over 120
+visible characters, over 260 visible characters across cells, or more than five links. Link destinations do not count toward visible length.
+The thresholds are review prompts, not formatting rules: inspect the rendered table and decide whether a list or section makes the
+relationships easier to follow. The warning does not fail CI. The CI log contains every finding; it annotates up to ten representative
+tables across different files.
+
+Do not duplicate platform security, testing, deployment, formatting, or architecture standards. Reference their canonical guides.
+
+## Diagram Format
+
+This rule applies to every committed documentation file, not only feature READMEs.
+
+- Every diagram must be stored as Mermaid in a fenced `mermaid` block.
+- ASCII art, PlantUML, Draw.io, Graphviz, and image-only diagrams are not accepted alternatives.
+- Screenshots may illustrate a user interface, but they do not replace the Mermaid source for a flow, state model, sequence, hierarchy, or
+  architecture diagram.
+- Text code blocks may show commands, data, or directory layouts; they must not model relationships or flows.
+- When a changed document contains a non-Mermaid diagram in the edited scope, convert it to Mermaid as part of the same change.
 
 ## Update and review workflow
 

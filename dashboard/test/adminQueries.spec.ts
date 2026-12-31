@@ -180,7 +180,7 @@ describe('team and feature administration', () => {
     expect(request).toHaveBeenCalledWith('/contract/officers', { query: { teamId: 7 } })
   })
 
-  it('keeps previewed Officer versions cached and refreshes them after a write', async () => {
+  it('[AC-US-CONTRACT-OPS-003-04] keeps previewed Officer versions cached and refreshes them after a write', async () => {
     const invalidate = vi.spyOn(client, 'invalidateQueries')
     const mutation = setup(useSyncOfficerVersionsMutation)
     request

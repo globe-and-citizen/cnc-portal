@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 import {
-  mockUserStore,
+  mockUserSession,
   mockWageData,
   mockWeeklyClaimData,
   queryMocks,
@@ -82,7 +82,7 @@ describe('ClaimHistoryActionAlerts', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.address = baseAddress
+    mockUserSession.address = baseAddress
     openModalForDayMock.mockReset()
   })
 
@@ -235,7 +235,7 @@ describe('ClaimHistoryActionAlerts', () => {
   })
 
   it('hides withdraw alert when connected user is not wage owner', () => {
-    mockUserStore.address = '0x2222222222222222222222222222222222222222'
+    mockUserSession.address = '0x2222222222222222222222222222222222222222'
 
     const wrapper = createWrapper({
       weeklyClaim: createWeeklyClaim({ status: 'signed' })

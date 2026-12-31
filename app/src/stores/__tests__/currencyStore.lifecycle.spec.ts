@@ -64,7 +64,7 @@ afterEach(() => {
 })
 
 describe('real currency queries, store, presentation and recovery UI', () => {
-  it('[AC-US-BANK-003-10] keeps a failed quote unavailable and retries only failed observers through Try again', async () => {
+  it('[AC-US-ACCOUNTS-BANK-003-10] keeps a failed quote unavailable and retries only failed observers through Try again', async () => {
     let fail = true
     const get = vi.spyOn(externalApiClient, 'get').mockImplementation((url) => {
       if (url.endsWith('/' + native.coingeckoId) && fail)

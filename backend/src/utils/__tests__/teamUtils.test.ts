@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isUserPartOfTheTeam } from '../teamUtils'; // Adjust path
+import { isUserPartOfTheTeam } from '../teamUtils';
 
 describe('isUserPartOfTheTeam', () => {
   const mockMembers = [
@@ -8,28 +8,17 @@ describe('isUserPartOfTheTeam', () => {
     { address: '0x789', name: null },
   ];
 
-  it('returns true if the callerAddress is in the members list', () => {
-    const result = isUserPartOfTheTeam(mockMembers, '0x456');
-    expect(result).toBe(true);
-  });
-
-  it('returns false if the callerAddress is not in the members list', () => {
-    const result = isUserPartOfTheTeam(mockMembers, '0x999');
-    expect(result).toBe(false);
-  });
-
-  it('returns false if the members list is empty', () => {
-    const result = isUserPartOfTheTeam([], '0x123');
-    expect(result).toBe(false);
+  it.each([
+    [mockMembers, '0x456', true],
+    [mockMembers, '0x999', false],
+    [[], '0x123', false],
+  ])('checks membership of %s for %s', (members, address, expected) => {
+    expect(isUserPartOfTheTeam(members, address)).toBe(expected);
   });
 
   it('is case-sensitive based on current implementation', () => {
-    // Note: If your addresses are checksummed or mixed case,
-    // this test ensures you know the current behavior.
-    const result = isUserPartOfTheTeam(mockMembers, '0x123');
-    expect(result).toBe(true);
-
-    const resultWrongCase = isUserPartOfTheTeam(mockMembers, '0xABC'); // mock contains 0xabc? No.
-    expect(resultWrongCase).toBe(false);
+    const members = [{ address: '0xabc' }];
+    expect(isUserPartOfTheTeam(members, '0xabc')).toBe(true);
+    expect(isUserPartOfTheTeam(members, '0xABC')).toBe(false);
   });
 });

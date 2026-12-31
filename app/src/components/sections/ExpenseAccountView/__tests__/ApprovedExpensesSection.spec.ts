@@ -7,7 +7,7 @@ import {
   mockToast,
   mockUseReadContract,
   mockUseSignTypedData,
-  mockUserStore,
+  mockUserSession,
   useMutationFn,
   useReadContractFn,
   useSignTypedDataFn
@@ -85,7 +85,7 @@ describe('Spending approvals', () => {
     ownerError.value = null
     mockUseSignTypedData.error.value = null
     mockTeamStore.getContractAddressByType.mockReturnValue(account)
-    mockUseReadContract.data.value = mockUserStore.address
+    mockUseReadContract.data.value = mockUserSession.address
     const read = { ...mockUseReadContract, error: ownerError, refetch: refreshOwner }
     useReadContractFn.mockReturnValue(read as ReturnType<typeof useReadContractFn>)
     useSignTypedDataFn.mockReturnValue({ ...mockUseSignTypedData, signTypedDataAsync: sign })
@@ -101,7 +101,7 @@ describe('Spending approvals', () => {
     expect(
       mountApprovals().get('[data-test="approve-users-button"]').attributes('disabled')
     ).toBeDefined()
-    mockUseReadContract.data.value = mockUserStore.address
+    mockUseReadContract.data.value = mockUserSession.address
     mockTeamStore.currentTeamMeta.data = { ...mockTeamStore.currentTeamMeta.data, isArchived: true }
     expect(
       mountApprovals().get('[data-test="approve-users-button"]').attributes('disabled')

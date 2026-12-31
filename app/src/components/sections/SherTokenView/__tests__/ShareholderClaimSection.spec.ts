@@ -1,6 +1,11 @@
 import { type Address, zeroHash } from 'viem'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockInvestorReads, mockTeamStore, mockUserStore, renderWithProviders } from '@/tests/mocks'
+import {
+  mockInvestorReads,
+  mockTeamStore,
+  mockUserSession,
+  renderWithProviders
+} from '@/tests/mocks'
 import type { InvestorMigration } from '@/queries/investorMigration.queries'
 import ShareholderClaimSection from '../ShareholderClaimSection.vue'
 import { ref } from 'vue'
@@ -50,7 +55,7 @@ const createWrapper = () =>
 describe('ShareholderClaimSection', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.address = COMPANY_OWNER
+    mockUserSession.address = COMPANY_OWNER
     mockTeamStore.currentTeamId = '1'
     mockTeamStore.currentTeamMeta.data = {
       ...mockTeamStore.currentTeamMeta.data,

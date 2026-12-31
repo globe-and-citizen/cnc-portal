@@ -27,7 +27,7 @@
                   color="primary"
                   icon="i-lucide-plus"
                   :disabled="
-                    teamStore.currentTeam?.ownerAddress != userStore.address || archivedDisabled
+                    teamStore.currentTeam?.ownerAddress != userSession.address || archivedDisabled
                   "
                   data-test="deploy-campaign-manager"
                   label="Set up Campaign Manager"
@@ -60,10 +60,10 @@ import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const { isWriteDisabled } = useTeamWriteGuard()
 
 const hasCampaignManager = computed(() =>

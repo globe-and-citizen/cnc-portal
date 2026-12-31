@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 import { mockLog, mockUseChainId } from '@/tests/mocks'
 import RemoveOwnerButton from '../RemoveOwnerButton.vue'
-import { mockUserStore } from '@/tests/mocks/store.mock'
+import { mockUserSession } from '@/tests/mocks/store.mock'
 import { mount } from '@vue/test-utils'
 
 const { mockIsPending, mockUpdateOwnersMutate } = vi.hoisted(() => ({
@@ -49,16 +49,16 @@ const mountComponent = (props = {}) =>
     }
   })
 
-describe('[US-SAFE-004] RemoveOwnerButton', () => {
+describe('[US-ACCOUNTS-SAFE-004] RemoveOwnerButton', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockUseChainId.value = 137
     mockIsPending.value = false
-    mockUserStore.address = '0x1111111111111111111111111111111111111111'
+    mockUserSession.address = '0x1111111111111111111111111111111111111111'
     mockUpdateOwnersMutate.mockImplementation(() => undefined)
   })
 
-  it('[AC-US-SAFE-004-02] submits removal of the selected signer', async () => {
+  it('[AC-US-ACCOUNTS-SAFE-004-02] submits removal of the selected signer', async () => {
     const wrapper = mountComponent()
     await wrapper.find('[data-test="remove-owner-button"]').trigger('click')
     await nextTick()

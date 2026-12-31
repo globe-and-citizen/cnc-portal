@@ -65,7 +65,7 @@ import { useBodAddAction } from '@/composables/bod/writes'
 import { useBodIsBodAction } from '@/composables/bod/reads'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
-import { useUserDataStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 interface Props {
   bankAddress: Address
@@ -81,7 +81,7 @@ const { archivedTooltip, isWriteDisabled } = useTeamWriteGuard()
 const { data: balance } = useContractBalance(props.bankAddress)
 const balances = computed(() => balance.value?.balances ?? [])
 
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 
 // get the current owner of the bank
 const { data: bankOwner } = useReadContract({
@@ -92,7 +92,7 @@ const { data: bankOwner } = useReadContract({
 
 const { isBodAction } = useBodIsBodAction(props.bankAddress)
 
-const isBankOwner = computed(() => bankOwner.value === userStore.address)
+const isBankOwner = computed(() => bankOwner.value === userSession.address)
 
 const {
   mutate: addAction,

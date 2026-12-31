@@ -6,7 +6,7 @@ import type { AddressLike } from 'ethers'
 
 before(initializeHardhat)
 
-describe('[US-EXP-002] ExpenseAccountEIP712V2 - Custom Frequency', function () {
+describe('[US-ACCOUNTS-EXP-002] ExpenseAccountEIP712V2 - Custom Frequency', function () {
   let owner: SignerWithAddress
   let approvedAddress: SignerWithAddress
   let recipient: SignerWithAddress

@@ -184,7 +184,6 @@
 import { type Address, isAddress } from 'viem'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import { NETWORK } from '@/constant'
 import SafeAddModal from '@/components/sections/SafeView/SafeAddModal.vue'
@@ -202,12 +201,14 @@ import { toSafeHoldingRows } from '@/utils/safe/portfolio'
 import { useGetSafeBalancesQuery } from '@/queries/safeClient.queries'
 import { useGetSafeBytecodeQuery } from '@/queries/safe.queries'
 import { useStorage } from '@vueuse/core'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const route = useRoute()
 const router = useRouter()
 const teamStore = useTeamStore()
-const userDataStore = useUserDataStore()
+const userSession = useUserSession()
 const { isWriteDisabled } = useTeamWriteGuard()
 
 const isLoadingSafe = ref(false)
@@ -258,9 +259,9 @@ const canShowSafeSetup = computed(
 
 const canManageSafe = computed(
   () =>
-    !!userDataStore.address &&
-    isAddress(userDataStore.address) &&
-    teamStore.currentTeam?.ownerAddress.toLowerCase() === userDataStore.address.toLowerCase()
+    !!userSession.address &&
+    isAddress(userSession.address) &&
+    teamStore.currentTeam?.ownerAddress.toLowerCase() === userSession.address.toLowerCase()
 )
 const canAddSafe = computed(() => canManageSafe.value && !isWriteDisabled.value)
 

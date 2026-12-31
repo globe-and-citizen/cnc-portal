@@ -165,7 +165,7 @@ import {
   useCashOutAll
 } from '@/composables/cashOut'
 import { computed, ref } from 'vue'
-import { useCurrencyStore, useTeamStore, useUserDataStore } from '@/stores'
+import { useCurrencyStore, useTeamStore } from '@/stores'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
 import CashOutStepList from '@/components/ui/CashOutStepList.vue'
 import LegacyExpenseApprovalWarning from './LegacyExpenseApprovalWarning.vue'
@@ -175,6 +175,7 @@ import { useBankOwner } from '@/composables/bank/reads'
 import { useContractBalance } from '@/composables/useContractBalance'
 import { useOfficerBeaconFolderQuery } from '@/composables/contracts/useOfficerBeaconFolder'
 import { useToast } from '@nuxt/ui/composables'
+import { useUserSession } from '@/composables/useUserSession'
 
 /**
  * Drains the contracts of ONE archived Officer generation back into the team's
@@ -189,7 +190,7 @@ const props = defineProps<{
 }>()
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const currencyStore = useCurrencyStore()
 const { isWriteDisabled } = useTeamWriteGuard()
 const toast = useToast()
@@ -226,8 +227,8 @@ const fiatFormatted = (balance: ReturnType<typeof useContractBalance>) =>
   balance.data.value?.total.local.formatted ?? '—'
 
 const isOwner = computed(() => {
-  if (typeof bankOwner.value !== 'string' || !userStore.address) return false
-  return bankOwner.value.toLowerCase() === userStore.address.toLowerCase()
+  if (typeof bankOwner.value !== 'string' || !userSession.address) return false
+  return bankOwner.value.toLowerCase() === userSession.address.toLowerCase()
 })
 
 const hasFunds = (balance: ReturnType<typeof useContractBalance>) =>

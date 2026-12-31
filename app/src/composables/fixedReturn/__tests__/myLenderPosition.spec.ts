@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { mockUserStore, useReadContractFn } from '@/tests/mocks'
+import { mockUserSession, useReadContractFn } from '@/tests/mocks'
 
 vi.unmock('@/composables/fixedReturn/reads')
 
@@ -9,7 +9,7 @@ const LENDER_ADDRESS = '0x1111111111111111111111111111111111111111'
 
 describe('useFixedReturnMyLenderPosition', () => {
   it('reads the connected wallet allocation and deposits for one offer', () => {
-    mockUserStore.address = LENDER_ADDRESS
+    mockUserSession.address = LENDER_ADDRESS
     useReadContractFn.mockClear()
 
     const { allocation, deposited } = useFixedReturnMyLenderPosition(7n)

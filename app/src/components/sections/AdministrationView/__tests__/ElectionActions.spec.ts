@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref } from 'vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import ElectionActions from '../ElectionActions.vue'
 import { mount } from '@vue/test-utils'
 import { useRouter } from 'vue-router'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 // Mock composables module and provide a mutable mock function
 const mockUseBoDElections = vi.fn()
@@ -43,8 +44,8 @@ describe('ElectionActions', () => {
     vi.mocked(useTeamStore).mockReturnValue({ currentTeamId: '1' } as ReturnType<
       typeof useTeamStore
     >)
-    vi.mocked(useUserDataStore).mockReturnValue({ address: '0xowner' } as ReturnType<
-      typeof useUserDataStore
+    vi.mocked(useUserSession).mockReturnValue({ address: '0xowner' } as ReturnType<
+      typeof useUserSession
     >)
     vi.mocked(useRouter).mockReturnValue({
       push: vi.fn(),

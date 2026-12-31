@@ -121,7 +121,7 @@ const setupDefaultMocks = () => {
   })
 }
 
-describe('[US-SAFE-005] SafeIncomingTransactions', () => {
+describe('[US-ACCOUNTS-SAFE-005] SafeIncomingTransactions', () => {
   let wrapper: VueWrapper
 
   beforeEach(() => {
@@ -134,7 +134,7 @@ describe('[US-SAFE-005] SafeIncomingTransactions', () => {
   })
 
   describe('Transfer Type Display', () => {
-    it('[AC-US-SAFE-002-02] exposes native, ERC-20, and ERC-721 incoming transfers', () => {
+    it('[AC-US-ACCOUNTS-SAFE-002-02] exposes native, ERC-20, and ERC-721 incoming transfers', () => {
       const testCases = [
         { data: [MOCK_DATA.mockTransfers[0]], expectedType: 'ETHER_TRANSFER' },
         { data: [MOCK_DATA.mockTransfers[1]], expectedType: 'ERC20_TRANSFER' },

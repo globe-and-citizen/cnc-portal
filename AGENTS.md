@@ -11,7 +11,9 @@ or grant authority to make product decisions, merge, deploy or record human acce
 
 1. Read the gitignored root `todolist.md`. Keep it accurate while working; use `(in_progress)` for active work and `[x]` only when it is
    complete. Do not commit it. Do not start work marked `(blocked by: …)` until its blocker is complete.
-2. Read `reports/planning.md` when it exists and maintain it under the scratchpad rules below.
+2. When creating or entering a linked worktree, set up its `reports` link to the main worktree before reading or writing reports, following
+   the [Local Reports Workspace guide](./docs/development-guide/local-reports.md#sharing-reports-across-worktrees). Read
+   `reports/planning.md` when it exists and maintain it under the scratchpad rules below.
 3. Read the [applicable implementation standards](./CONTRIBUTION.md#implementation-standards) and the repository skill for the requested
    task. Use the [shared validation commands](./CONTRIBUTION.md#required-validation-before-pushing) for each affected subproject.
 4. For a documentation change or a behavioural change with documentation impact, follow
@@ -35,11 +37,13 @@ or grant authority to make product decisions, merge, deploy or record human acce
 ## Repository skills
 
 Install the full W3 Frame collection globally using `npx skills add W3-Frame/agent-skills --skill '*' --global` and select your agents.
-Start a new session if needed. If a shared skill is unavailable, report it and apply the repository instructions and local workflow.
+Start a new session if needed and verify discovery and access to each skill's bundled references. If a shared skill is unavailable, report
+the limitation. For feature documentation, consult the [feature documentation entry point](./docs/platform/feature-specification-guide.md).
+For another shared skill, consult that skill's own source guidance if accessible, together with the applicable repository instructions and
+local workflow. If its guidance cannot be accessed, report the gap without inventing missing rules.
 
 CNC-specific agent workflows are versioned under `.agents/skills/`. Select the workflow that matches the work. For product feature
-documentation, use `w3-feature-documentation` as the primary workflow and apply `cnc-feature-documentation` for CNC-specific evidence and
-review requirements:
+documentation, use `w3-feature-documentation` and follow the repository conventions linked from the feature documentation entry point:
 
 - `cnc-work-orchestrator` — plan dependencies and bounded multi-agent work.
 - `cnc-code-audit` — audit a scoped checkout, propose concrete corrections, and track decisions, delivery and verification.
@@ -49,7 +53,6 @@ review requirements:
 - `cnc-docs-governance` — agent and implementation documentation.
 - `w3-feature-documentation` — primary workflow for product modules, features, stories and acceptance criteria.
 - `w3-skill-improvement` — propose evidence-backed improvements to shared W3 Frame skills.
-- `cnc-feature-documentation` — CNC-specific evidence, traceability and human-review supplement.
 - `cnc-frontend-change` — Vue client and Nuxt dashboard changes.
 - `cnc-contract-change` — Solidity and ABI changes.
 

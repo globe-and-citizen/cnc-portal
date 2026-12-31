@@ -86,7 +86,7 @@ in its own `beforeEach` when the global setup does not own that state. Current e
 - `resetComposableMocks()` for shared composable state;
 - `resetNotificationsMock()` for the notification list;
 - `resetMockRoute()` for the shared router state;
-- `resetTeamStoreMock()` and `resetUserStoreMock()` for store state.
+- `resetTeamStoreMock()` for team state and `resetUserSessionMock()` for the user session.
 
 Use `vi.clearAllMocks()` for local spies, but do not rebuild or re-register the global mock graph in individual specs.
 

@@ -104,18 +104,19 @@ import { computed, ref, watch } from 'vue'
 import { contractBalanceKeys, useContractBalance } from '@/composables/useContractBalance'
 import { formatPercent, formatTokenUnits } from '@/utils/format'
 import { isPositiveDecimal, useBankDepositFee } from '@/composables/bank/useBankDepositFee'
-import { useCurrencyStore, useUserDataStore } from '@/stores'
 import MemoField from '@/components/forms/MemoField.vue'
 import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
 import { bankEventKeys } from '@/composables/bank/useBankEventsViaLogs'
 import { useChainId } from '@wagmi/vue'
+import { useCurrencyStore } from '@/stores'
 import { useDepositToken } from '@/composables/bank/writes'
 import { useERC20Approve } from '@/composables/erc20/writes'
 import { useErc20Allowance } from '@/composables/erc20/reads'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useSafeSendTransaction } from '@/composables/transactions/useSafeSendTransaction'
 import { useSaveTransactionMemo } from '@/composables/accounting/useSaveTransactionMemo'
+import { useUserSession } from '@/composables/useUserSession'
 import { z } from 'zod'
 
 const queryClient = useQueryClient()
@@ -163,11 +164,11 @@ const submitError = ref<string | null>(null)
 
 // Stores
 const currencyStore = useCurrencyStore()
-const userDataStore = useUserDataStore()
+const userSession = useUserSession()
 const toast = useToast()
 
 // Reactive state for balances
-const { data: balance, isLoading } = useContractBalance(userDataStore.address)
+const { data: balance, isLoading } = useContractBalance(userSession.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 // Native token deposit using safe transaction handler
@@ -196,7 +197,7 @@ const selectedTokenAddress = computed<Address>(
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  userDataStore.address,
+  userSession.address,
   props.bankAddress
 )
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockUseClipboard, mockUserData, mockUserStore, renderWithProviders } from '@/tests/mocks'
+import { mockUseClipboard, mockUserData, mockUserSession, renderWithProviders } from '@/tests/mocks'
 import EditUserForm from '@/components/forms/EditUserForm.vue'
 import { flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
@@ -46,9 +46,9 @@ beforeEach(() => {
   mockUseClipboard.copied.value = false
 
   // Reset store mocks
-  mockUserStore.name = 'John Doe'
-  mockUserStore.address = '0x4b6Bf5cD91446408290725879F5666dcd9785F62'
-  mockUserStore.imageUrl = 'https://example.com/image.jpg'
+  mockUserSession.name = 'John Doe'
+  mockUserSession.address = '0x4b6Bf5cD91446408290725879F5666dcd9785F62'
+  mockUserSession.imageUrl = 'https://example.com/image.jpg'
 
   // Reset window.open mock
   vi.mocked(window.open).mockClear()
@@ -96,14 +96,14 @@ describe('EditUserForm', () => {
       const address = wrapper.find('span[data-test="user-address"]')
       await address.trigger('click')
       expect(window.open).toHaveBeenCalledWith(
-        expect.stringContaining(mockUserStore.address),
+        expect.stringContaining(mockUserSession.address),
         '_blank'
       )
 
       // Click copy button
       const copyBtn = wrapper.find('button[data-test="copy-address-icon"]')
       await copyBtn.trigger('click')
-      expect(mockUseClipboard.copy).toHaveBeenCalledWith(mockUserStore.address)
+      expect(mockUseClipboard.copy).toHaveBeenCalledWith(mockUserSession.address)
 
       // Verify copied feedback
       mockUseClipboard.copied.value = true
@@ -155,7 +155,7 @@ describe('EditUserForm', () => {
 
       expect(mockMutation.mutateAsync).toHaveBeenCalledWith(
         expect.objectContaining({
-          pathParams: { address: mockUserStore.address },
+          pathParams: { address: mockUserSession.address },
           body: expect.objectContaining({ name: 'Jane Doe' })
         })
       )
@@ -180,7 +180,7 @@ describe('EditUserForm', () => {
       expect(wrapper.find('div[data-test="error-alert"]').exists()).toBe(true)
     })
 
-    it('disables the submit button while pending and reloads after success', async () => {
+    it('disables the submit button while pending and keeps the page after success', async () => {
       vi.useFakeTimers()
 
       const reloadMock = vi.fn()
@@ -230,7 +230,7 @@ describe('EditUserForm', () => {
         await vi.advanceTimersByTimeAsync(2000)
 
         // Verify reload was called
-        expect(reloadMock).toHaveBeenCalled()
+        expect(reloadMock).not.toHaveBeenCalled()
       } finally {
         // Restore original location and timers
         Object.defineProperty(window, 'location', {

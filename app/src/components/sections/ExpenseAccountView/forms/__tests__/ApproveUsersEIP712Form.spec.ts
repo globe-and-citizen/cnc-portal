@@ -162,7 +162,7 @@ describe('ApproveUsersEIP712Form.vue', () => {
     expect(wrapper.emitted('approveUser')?.[1]?.[0].customFrequency).toBe(14 * 24 * 60 * 60)
   })
 
-  it('[AC-US-EXP-001-16] sends the trimmed memo explaining the approval', async () => {
+  it('[AC-US-ACCOUNTS-EXP-001-16] sends the trimmed memo explaining the approval', async () => {
     const wrapper = createWrapper()
     const { startDate, endDate } = makeValidDates()
     const calendars = wrapper.findAllComponents({ name: 'UCalendar' })
@@ -220,7 +220,7 @@ describe('ApproveUsersEIP712Form.vue', () => {
     )
   })
 
-  it('[AC-US-EXP-001-14] derives the selectable assets from current contract support', () => {
+  it('[AC-US-ACCOUNTS-EXP-001-14] derives the selectable assets from current contract support', () => {
     mockExpenseAccountReads.supportedTokens.data.value = [USDC_E_ADDRESS]
     const wrapper = createWrapper()
     const selector = wrapper.findComponent({ name: 'SelectMemberWithTokenInput' })
@@ -231,7 +231,7 @@ describe('ApproveUsersEIP712Form.vue', () => {
     expect(options).toHaveLength(2) // Native currency and the enabled product ERC-20.
   })
 
-  it('[AC-US-EXP-001-15] rejects ERC-20 approval when the support read is unavailable', () => {
+  it('[AC-US-ACCOUNTS-EXP-001-15] rejects ERC-20 approval when the support read is unavailable', () => {
     mockExpenseAccountReads.supportedTokens.data.value = undefined
     mockExpenseAccountReads.supportedTokens.error.value = new Error('RPC unavailable')
     const wrapper = createWrapper()
@@ -252,7 +252,7 @@ describe('ApproveUsersEIP712Form.vue', () => {
     expect(wrapper.get('[data-test="token-support-error"]').text()).toContain('could not be loaded')
   })
 
-  it('[AC-US-EXP-001-13] validates custom frequency and required dates', () => {
+  it('[AC-US-ACCOUNTS-EXP-001-13] validates custom frequency and required dates', () => {
     const wrapper = createWrapper()
     const vm = getVm(wrapper)
 
@@ -276,11 +276,11 @@ describe('ApproveUsersEIP712Form.vue', () => {
     )
   })
 
-  // Covers: AC-US-EXP-001-11, AC-US-EXP-001-12
+  // Covers: AC-US-ACCOUNTS-EXP-001-11, AC-US-ACCOUNTS-EXP-001-12
   /**
    * Covers:
-   * - [AC-US-EXP-001-11]
-   * - [AC-US-EXP-001-12]
+   * - [AC-US-ACCOUNTS-EXP-001-11]
+   * - [AC-US-ACCOUNTS-EXP-001-12]
    */
   it('rejects past start dates and end dates that do not come after the start date', () => {
     const wrapper = createWrapper()

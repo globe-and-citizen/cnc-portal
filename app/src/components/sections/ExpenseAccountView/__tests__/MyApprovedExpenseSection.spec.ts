@@ -5,7 +5,7 @@ import { mount } from '@vue/test-utils'
 import { useGetExpensesQuery } from '@/queries/expense.queries'
 import { zeroAddress } from 'viem'
 
-// mockUserStore.address — the address treated as the current user.
+// mockUserSession.address — the address treated as the current user.
 const CURRENT_USER = '0x0000000000000000000000000000000000000001'
 
 const expense = (over: Record<string, unknown> = {}, data: Record<string, unknown> = {}) => ({
@@ -46,7 +46,7 @@ describe('MyApprovedExpenseSection', () => {
     vi.mocked(useGetExpensesQuery).mockReturnValue(createMockQueryResponse([]))
   })
 
-  it('[AC-US-EXP-004-07] renders a row only for the current user approvals', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-07] renders a row only for the current user approvals', () => {
     vi.mocked(useGetExpensesQuery).mockReturnValue(
       createMockQueryResponse([
         expense({ signature: '0xa' }, { frequencyType: 0 }),
@@ -59,7 +59,7 @@ describe('MyApprovedExpenseSection', () => {
     expect(wrapper.find('[data-test="my-expenses-empty"]').exists()).toBe(false)
   })
 
-  it('[AC-US-EXP-001-16] shows the memo explaining each approval', () => {
+  it('[AC-US-ACCOUNTS-EXP-001-16] shows the memo explaining each approval', () => {
     vi.mocked(useGetExpensesQuery).mockReturnValue(
       createMockQueryResponse([
         expense({ signature: '0xa', memo: 'Figma seats for Q1' }),
@@ -72,11 +72,11 @@ describe('MyApprovedExpenseSection', () => {
     expect(memos.map((memo) => memo.text())).toEqual(['Figma seats for Q1', '—'])
   })
 
-  it('[AC-US-EXP-004-09] shows an empty state when the user has no approvals', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-09] shows an empty state when the user has no approvals', () => {
     expect(createWrapper().find('[data-test="my-expenses-empty"]').exists()).toBe(true)
   })
 
-  it('[AC-US-EXP-004-14] keeps a previous version spendable and an unknown origin unavailable', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-14] keeps a previous version spendable and an unknown origin unavailable', () => {
     vi.mocked(useGetExpensesQuery).mockReturnValue(
       createMockQueryResponse([
         expense({ sourceGeneration: 'previous' }),
@@ -94,7 +94,7 @@ describe('MyApprovedExpenseSection', () => {
     expect(wrapper.findAll('[data-test="transfer-action"]')).toHaveLength(2)
   })
 
-  it('[AC-US-EXP-004-14] warns when an old inactive record cannot block spending', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-14] warns when an old inactive record cannot block spending', () => {
     vi.mocked(useGetExpensesQuery).mockReturnValue(
       createMockQueryResponse([
         expense({ sourceGeneration: 'previous', sourceEnforcesDisabled: false })

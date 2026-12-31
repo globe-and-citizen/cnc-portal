@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import NavBar from '@/components/layout/NavBar.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { latestDeployedVersionForChain } from '@/artifacts/registry'
-import { mockUserStore } from '@/tests/mocks'
+import { mockUserSession } from '@/tests/mocks'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 
@@ -60,6 +60,6 @@ describe('NavBar', () => {
 
     items[1]?.onSelect?.()
 
-    expect(mockUserStore.clearUserData).toHaveBeenCalledTimes(1)
+    expect(mockUserSession.clearSession).toHaveBeenCalledTimes(1)
   })
 })

@@ -6,27 +6,26 @@
     :card-icon="cartIcon"
     :loading="isFetching"
   >
-    <div class="flex flex-row gap-1 text-black">
-      <img :src="uptrendIcon" alt="status-icon" />
-      <div>
-        <span class="text-sm font-semibold" data-test="percentage-increase">+ 26.3% </span>
-        <span class="text-xs font-medium text-[#637381]">than last week</span>
-      </div>
-    </div>
+    <TrendIndicator :change="monthlyClaimChange" period="last month" />
   </OverviewCard>
 </template>
 
 <script setup lang="ts">
-import type { RatePerHour, WeeklyClaim } from '@/types'
+import {
+  type TimeRange,
+  currentUtcMonth,
+  isWithinRange,
+  sameElapsedPeriodLastMonth
+} from '@/utils/dates/monthToDate'
 import { computed, watch } from 'vue'
-import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
 import { useCurrencyStore, useTeamStore } from '@/stores'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
-import type { TokenId } from '@/constant'
+import TrendIndicator from '@/components/ui/TrendIndicator.vue'
 import cartIcon from '@/assets/cart.svg'
 import { formatCurrencyShort } from '@/utils/currency/display'
 import { log } from '@/lib/logging'
-import uptrendIcon from '@/assets/uptrend.svg'
+import { percentChange } from '@/utils/currency/valuation'
+import { sumClaimPayoutsInFiat } from '@/utils/wages/model'
 import { useGetTeamWeeklyClaimsQuery } from '@/queries'
 import { useStorage } from '@vueuse/core'
 
@@ -51,51 +50,24 @@ const {
   }
 })
 
-function getTotalTimeWorked(claims: { minutesWorked: number }[]) {
-  return claims.reduce((sum, claim) => sum + claim.minutesWorked, 0)
-}
-
-function getHourlyRateInUserCurrency(
-  ratePerHour: RatePerHour[],
-  tokenStore = currencyStore
-): number | null {
-  return sumFiatValues(
-    ratePerHour.map((rate) =>
-      valueTokenAmount(
-        rate.amount,
-        tokenStore.getTokenInfo(rate.type as TokenId)?.prices.find((price) => price.id === 'local')
-          ?.price
-      )
-    )
+function withdrawnAmountWithin(range: TimeRange): number | null {
+  const withdrawnClaims = weeklyClaims.value?.data
+  if (!withdrawnClaims) return null
+  return sumClaimPayoutsInFiat(
+    withdrawnClaims.filter(({ updatedAt }) => isWithinRange(new Date(updatedAt), range)),
+    (type) => currencyStore.getTokenPrice(type)
   )
 }
 
-function wasWithdrawnThisUtcMonth(weeklyClaim: WeeklyClaim, now = new Date()): boolean {
-  const withdrawnAt = new Date(weeklyClaim.updatedAt)
-  if (Number.isNaN(withdrawnAt.getTime())) return false
+const monthlyClaim = computed(() => withdrawnAmountWithin(currentUtcMonth(new Date())))
 
-  return (
-    withdrawnAt.getUTCFullYear() === now.getUTCFullYear() &&
-    withdrawnAt.getUTCMonth() === now.getUTCMonth()
-  )
-}
+const totalMonthlyClaim = computed(() =>
+  weeklyClaims.value ? formatCurrencyShort(monthlyClaim.value, currency.value.code) : ''
+)
 
-const totalMonthlyClaim = computed(() => {
-  const rows = weeklyClaims.value?.data
-  if (!rows) return ''
-  const total = sumFiatValues(
-    rows
-      .filter((weeklyClaim) => wasWithdrawnThisUtcMonth(weeklyClaim))
-      .map((weeklyClaim: WeeklyClaim) =>
-        valueTokenAmount(
-          getTotalTimeWorked(weeklyClaim.claims) / 60,
-          getHourlyRateInUserCurrency(weeklyClaim.wage.ratePerHour)
-        )
-      )
-  )
-
-  return formatCurrencyShort(total, currency.value.code)
-})
+const monthlyClaimChange = computed(() =>
+  percentChange(monthlyClaim.value, withdrawnAmountWithin(sameElapsedPeriodLastMonth(new Date())))
+)
 
 watch(error, (err) => {
   if (err) {

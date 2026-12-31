@@ -97,7 +97,7 @@ const sources = (overrides: Partial<SafeSwapValuationSources> = {}): SafeSwapVal
   ...overrides
 })
 
-describe('[US-SAFE-007] Safe swap valuation', () => {
+describe('[US-ACCOUNTS-SAFE-007] Safe swap valuation', () => {
   it('accepts a market identity only when its metadata names the same contract', () => {
     const coinIds = safeSwapCoinIds([
       wethMarket,
@@ -119,7 +119,7 @@ describe('[US-SAFE-007] Safe swap valuation', () => {
     selected.forEach((row) => expect(rows).toContain(row))
   })
 
-  it('[AC-US-SAFE-007-07] reads the CoW fee of the Safe’s own fulfilled order in the asset it sold', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-07] reads the CoW fee of the Safe’s own fulfilled order in the asset it sold', () => {
     const orders = [
       order(),
       order({ owner: '0x00000000000000000000000000000000000000aa' }),
@@ -143,7 +143,7 @@ describe('[US-SAFE-007] Safe swap valuation', () => {
     expect(positionOf(basis, 'WETH')).toMatchObject({ costUsd: 500, valueUsd: 1200, pnlUsd: 700 })
   })
 
-  it('[AC-US-SAFE-007-04] values a held asset at its Gateway price, else at today’s quote', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-04] values a held asset at its Gateway price, else at today’s quote', () => {
     const held = buildSafeCostBasis(funded(swap()), sources())
     const unlisted = buildSafeCostBasis(
       funded(swap()),
@@ -154,7 +154,7 @@ describe('[US-SAFE-007] Safe swap valuation', () => {
     expect(positionOf(unlisted, 'WETH').valueUsd).toBe(1100)
   })
 
-  it('[AC-US-SAFE-007-06] values USD stablecoins at their peg', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-06] values USD stablecoins at their peg', () => {
     const basis = buildSafeCostBasis(
       funded(swap({ sell: WETH, sellAmount: '1', buy: USDC, buyAmount: '2990' })),
       sources({ heldBalances: [held(USDC, 0.9991)], rates: [quote('weth', '2026-06-01', 3000)] })
@@ -185,7 +185,7 @@ describe('[US-SAFE-007] Safe swap valuation', () => {
   })
 })
 
-describe('[US-SAFE-007] Safe cost basis valuation', () => {
+describe('[US-ACCOUNTS-SAFE-007] Safe cost basis valuation', () => {
   const [sold, bought] = swap()
   const deposit = {
     ...sold,
@@ -205,7 +205,7 @@ describe('[US-SAFE-007] Safe cost basis valuation', () => {
   }
   const movements = [payment, sold, bought, deposit]
 
-  it('[AC-US-SAFE-007-03] requests once each quote the cost basis reads', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-03] requests once each quote the cost basis reads', () => {
     expect(safeCostBasisRateRequests(movements, sources())).toEqual([
       { coinId: 'weth', date: '2026-07-01' }
     ])
@@ -215,7 +215,7 @@ describe('[US-SAFE-007] Safe cost basis valuation', () => {
     ])
   })
 
-  it('[AC-US-SAFE-007-04] values every movement of a token from the settled quotes and balances', () => {
+  it('[AC-US-ACCOUNTS-SAFE-007-04] values every movement of a token from the settled quotes and balances', () => {
     const basis = buildSafeCostBasis(
       movements,
       sources({ rates: [quote('weth', '2026-07-01', 2500)] })

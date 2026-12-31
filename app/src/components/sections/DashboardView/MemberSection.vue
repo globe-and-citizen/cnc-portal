@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between">
         <p class="text-lg font-semibold">Team Members</p>
 
-        <template v-if="teamStore.currentTeamMeta.data?.ownerAddress == userDataStore.address">
+        <template v-if="teamStore.currentTeamMeta.data?.ownerAddress == userSession.address">
           <TeamArchivedTooltip v-slot="{ disabled: archivedDisabled }">
             <UButton
               icon="i-heroicons-plus-circle"
@@ -149,13 +149,13 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
 import { useToggleWageStatusMutation } from '@/queries/wage.queries'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 
 type MemberRow = Member & {
   index: number
 }
 
-const userDataStore = useUserDataStore()
+const userSession = useUserSession()
 const toast = useToast()
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
@@ -205,7 +205,7 @@ const columns = computed((): TableColumn<MemberRow>[] => {
     { id: 'standard', header: 'Standard Wage' },
     { id: 'overtime', header: 'Overtime Wage' }
   ]
-  if (teamStore.currentTeamMeta.data?.ownerAddress == userDataStore.address) {
+  if (teamStore.currentTeamMeta.data?.ownerAddress == userSession.address) {
     cols.push({ id: 'action', header: 'Action' })
   }
   return cols

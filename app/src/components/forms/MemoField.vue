@@ -1,11 +1,5 @@
 <template>
-  <UFormField
-    name="memo"
-    label="Memo (optional)"
-    :hint="`${memo.length} / ${MEMO_MAX_LENGTH}`"
-    :help="help"
-    class="w-full"
-  >
+  <UFormField name="memo" label="Memo (optional)" :help="help" class="w-full">
     <UTextarea
       v-model="memo"
       :rows="3"

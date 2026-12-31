@@ -8,7 +8,7 @@ import {
 import { zeroAddress } from 'viem'
 
 describe('Expense approval token policy', () => {
-  it('[AC-US-EXP-001-14] intersects contract support with the product token catalogue', () => {
+  it('[AC-US-ACCOUNTS-EXP-001-14] intersects contract support with the product token catalogue', () => {
     const unknown = '0x1111111111111111111111111111111111111111'
     const enabled = expenseApprovalTokens([USDC_E_ADDRESS.toUpperCase(), unknown])
 
@@ -18,7 +18,7 @@ describe('Expense approval token policy', () => {
     expect(isExpenseApprovalTokenAllowed(unknown, [unknown])).toBe(false)
   })
 
-  it('[AC-US-EXP-001-15] offers only native currency while support is unavailable', () => {
+  it('[AC-US-ACCOUNTS-EXP-001-15] offers only native currency while support is unavailable', () => {
     expect(expenseApprovalTokens(undefined).map((token) => token.id)).toEqual(['native'])
     expect(isExpenseApprovalTokenAllowed(zeroAddress, undefined)).toBe(true)
     expect(isExpenseApprovalTokenAllowed(USDC_ADDRESS, undefined)).toBe(false)

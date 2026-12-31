@@ -43,17 +43,18 @@ import {
   useInvestorMigrationRoot,
   useInvestorOwner
 } from '@/composables/investor/reads'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { type Address } from 'viem'
 import MerkleClaimForm from './MerkleClaimForm.vue'
 import MigrationOwnerSweep from './MigrationOwnerSweep.vue'
 import { computed } from 'vue'
 import { useGetInvestorMigrationQuery } from '@/queries/investorMigration.queries'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 const teamStore = useTeamStore()
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 
-const userAddress = computed(() => userStore.address as Address | undefined)
+const userAddress = computed(() => userSession.address as Address | undefined)
 
 const investorAddress = useInvestorAddress()
 const investorAddressValue = computed(() => investorAddress.value as Address)
@@ -75,16 +76,16 @@ const isCompanyOwner = computed(() => {
   const teamData = teamStore.currentTeamMeta.data
   return !!(
     teamData?.ownerAddress &&
-    userStore.address &&
-    teamData.ownerAddress.toLowerCase() === userStore.address.toLowerCase()
+    userSession.address &&
+    teamData.ownerAddress.toLowerCase() === userSession.address.toLowerCase()
   )
 })
 
 const isInvestorOwner = computed(
   () =>
     typeof investorOwner.value === 'string' &&
-    !!userStore.address &&
-    investorOwner.value.toLowerCase() === userStore.address.toLowerCase()
+    !!userSession.address &&
+    investorOwner.value.toLowerCase() === userSession.address.toLowerCase()
 )
 
 const canSettleMigration = computed(() => isCompanyOwner.value && isInvestorOwner.value)

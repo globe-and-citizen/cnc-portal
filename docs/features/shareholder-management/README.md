@@ -62,6 +62,43 @@ flowchart LR
     Settle --> Dividend
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Bank owner / Board member"]
+  actor2["Investor owner with minter role"]
+  actor3["Safe Deposit Router owner"]
+  actor4["Shareholder"]
+  actor5["Investor owner"]
+  actor6["Company owner"]
+  actor7["Investor administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Invest in the Safe and receive SHER<br/>US-SHER-001 · 🧪 Validation"])
+    uc1(["Distribute dividends to shareholders<br/>US-SHER-002 · 🧪 Validation"])
+    uc2(["Review shareholder position and activity<br/>US-SHER-003 · 🚧 In Progress"])
+    uc3(["Issue SHER to a shareholder<br/>US-SHER-004 · 🚧 In Progress"])
+    uc4(["Configure shareholder investment<br/>US-SHER-005 · 🧪 Validation"])
+    uc5(["Claim a migrated shareholding<br/>US-SHER-006 · 🧪 Validation"])
+    uc6(["Settle and close a shareholder migration<br/>US-SHER-007 · 🧪 Validation"])
+    uc7(["Start a shareholder migration<br/>US-SHER-008 · 🔗 Reference"])
+    uc8(["Manage Investor permissions<br/>US-SHER-009 · 🧪 Validation"])
+  end
+  actor0 --- uc0
+  actor1 --- uc1
+  actor0 --- uc2
+  actor2 --- uc3
+  actor3 --- uc4
+  actor4 --- uc5
+  actor5 --- uc6
+  actor6 --- uc7
+  actor7 --- uc8
+```
+
 ## Status Overview
 
 | User Story                                                           | Feature                                  | Actor                           | Status         | Intended Scope |
@@ -78,16 +115,16 @@ flowchart LR
 
 ## Test Coverage Overview
 
-| User Story  | Main Journey  | Coverage Target | Gaps                                                                               |
-| ----------- | ------------- | --------------- | ---------------------------------------------------------------------------------- |
-| US-SHER-001 | ✅ Integrated | ⚠️ 7/10         | `AC-US-SHER-001-02`, `AC-US-SHER-001-03`, `AC-US-SHER-001-04`                      |
-| US-SHER-002 | ✅ Integrated | ⚠️ 10/13        | `AC-US-SHER-002-02`, `AC-US-SHER-002-03`, `AC-US-SHER-002-13`                      |
-| US-SHER-003 | ✅ Integrated | ⚠️ 7/11 met     | `AC-US-SHER-003-04`, `AC-US-SHER-003-09`, `AC-US-SHER-003-10`, `AC-US-SHER-003-11` |
-| US-SHER-004 | ✅ Integrated | ⚠️ 6/8          | `AC-US-SHER-004-02`, `AC-US-SHER-004-04`                                           |
-| US-SHER-005 | ✅ Integrated | ⚠️ 7/9          | `AC-US-SHER-005-01`, `AC-US-SHER-005-05`                                           |
-| US-SHER-006 | ✅ Integrated | ⚠️ 5/8          | `AC-US-SHER-006-01`, `AC-US-SHER-006-03`, `AC-US-SHER-006-05`                      |
-| US-SHER-007 | ✅ Integrated | ⚠️ 5/8          | `AC-US-SHER-007-01`, `AC-US-SHER-007-02`, `AC-US-SHER-007-04`                      |
-| US-SHER-009 | ✅ Integrated | ⚠️ 7/8          | `AC-US-SHER-009-03`                                                                |
+| User Story  | Main Journey  | Coverage Target                             | Gaps                                                                           |
+| ----------- | ------------- | ------------------------------------------- | ------------------------------------------------------------------------------ |
+| US-SHER-001 | ✅ Integrated | ⚠️ 4/10 met · 3 insufficient · 3 unverified | `AC-US-SHER-001-02`–`AC-US-SHER-001-04`; 3 AC unverified                       |
+| US-SHER-002 | ✅ Integrated | 🔎 7/13 met · 6 unverified                  | 6 AC unverified                                                                |
+| US-SHER-003 | ✅ Integrated | ⚠️ 2/11 met · 1 insufficient · 8 unverified | `AC-US-SHER-003-04`; 8 AC unverified                                           |
+| US-SHER-004 | ✅ Integrated | ⚠️ 0/8 met · 2 insufficient · 6 unverified  | `AC-US-SHER-004-02`, `AC-US-SHER-004-06`; 6 AC unverified                      |
+| US-SHER-005 | ✅ Integrated | ⚠️ 3/9 met · 2 insufficient · 4 unverified  | `AC-US-SHER-005-01`, `AC-US-SHER-005-02`; 4 AC unverified                      |
+| US-SHER-006 | ✅ Integrated | ⚠️ 5/8 met · 2 insufficient · 1 unverified  | `AC-US-SHER-006-01`, `AC-US-SHER-006-05`; 1 AC unverified                      |
+| US-SHER-007 | ✅ Integrated | ⚠️ 2/8 met · 3 insufficient · 3 unverified  | `AC-US-SHER-007-01`, `AC-US-SHER-007-02`, `AC-US-SHER-007-06`; 3 AC unverified |
+| US-SHER-009 | ✅ Integrated | 🔎 1/8 met · 7 unverified                   | 7 AC unverified                                                                |
 
 Proof obligations use the [shared proof-strategy registry](../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -132,22 +169,18 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-SHER-001-01`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-001-02`  | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
-| `AC-US-SHER-001-02`  | `PS-FRONTEND`         | Integrated E2E            | ⚠️ Insufficient |
-| `AC-US-SHER-001-03`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-001-03`  | `PS-CONTRACT`         | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-SHER-001-03`  | `PS-FRONTEND`         | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-001-04`  | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
-| `AC-US-SHER-001-04`  | `PS-CONTRACT`         | Integrated E2E            | ⚠️ Insufficient |
-| `AC-US-SHER-001-05`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-001-06`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-001-07`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-001-08`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-001-09`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-001-10`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| Acceptance Criterion | Proof Strategy                                              | Current Evidence | Status          |
+| -------------------- | ----------------------------------------------------------- | ---------------- | --------------- |
+| `AC-US-SHER-001-01`  | `PS-FRONTEND-E2E`                                           | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-SHER-001-02`  | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT`                      | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-SHER-001-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-SHER-001-04`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                      | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-SHER-001-05`  | `PS-FRONTEND-UNIT`                                          | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-SHER-001-06`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-001-07`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-001-08`  | `PS-FRONTEND-UNIT`                                          | FRONTEND-UNIT    | ✅ Met          |
+| `AC-US-SHER-001-09`  | `PS-FRONTEND-UNIT`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-001-10`  | `PS-FRONTEND-UNIT`                                          | FRONTEND-UNIT    | ✅ Met          |
 
 **Accounting:** The complete router operation is booked once by
 [`UC-SDR-01`](../accounting/journal-entry-catalogue.md#uc-sdr-01--investor-contribution); the matching Safe receipt and Investor mint are
@@ -195,29 +228,26 @@ supporting evidence, not separate entries.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-SHER-002-01`  | `PS-FRONTEND`         | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-002-02`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-002-02`  | `PS-CONTRACT`         | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-SHER-002-03`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-002-03`  | `PS-CONTRACT`         | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-SHER-002-04`  | `PS-FRONTEND`         | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-002-05`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-002-06`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-002-07`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-002-08`  | `PS-CONTRACT`         | Contract                  | ✅ Met          |
-| `AC-US-SHER-002-09`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-002-10`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-002-11`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-002-12`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-002-13`  | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
-| `AC-US-SHER-002-13`  | `PS-CONTRACT`         | Integrated E2E            | ⚠️ Insufficient |
+| Acceptance Criterion | Proof Strategy                         | Current Evidence | Status        |
+| -------------------- | -------------------------------------- | ---------------- | ------------- |
+| `AC-US-SHER-002-01`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-04`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-05`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-06`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-07`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-08`  | `PS-CONTRACT-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-09`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-10`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-11`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-SHER-002-12`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-002-13`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Accounting:** Per-shareholder payments are grouped into [`UC-INV-01`](../accounting/journal-entry-catalogue.md#uc-inv-01--dividend-paid).
 Bank's distribution trigger is not booked again.
 
-**Dependencies:** US-SHER-001, US-BANK-001, a current Bank owner or eligible Board member, and at least one shareholder
+**Dependencies:** US-SHER-001, US-ACCOUNTS-BANK-001, a current Bank owner or eligible Board member, and at least one shareholder
 
 ## FEAT-SHER-003: Review Shareholder Position and Activity
 
@@ -260,25 +290,19 @@ Bank's distribution trigger is not booked again.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence | Status          |
-| -------------------- | -------------------------- | ---------------- | --------------- |
-| `AC-US-SHER-003-01`  | `PS-CHAIN-INTEGRATED`      | Integrated E2E   | ✅ Met          |
-| `AC-US-SHER-003-02`  | `PS-CHAIN-INTEGRATED`      | Integrated E2E   | ✅ Met          |
-| `AC-US-SHER-003-03`  | `PS-CHAIN-INTEGRATED`      | Integrated E2E   | ✅ Met          |
-| `AC-US-SHER-003-04`  | `PS-CHAIN-INTEGRATED`      | Integrated E2E   | ✅ Met          |
-| `AC-US-SHER-003-04`  | `PS-FRONTEND`              | Integrated E2E   | ⚠️ Insufficient |
-| `AC-US-SHER-003-05`  | `PS-FRONTEND`              | Frontend         | ✅ Met          |
-| `AC-US-SHER-003-06`  | `PS-FRONTEND`              | Frontend         | ✅ Met          |
-| `AC-US-SHER-003-07`  | `PS-FRONTEND`              | Frontend         | ✅ Met          |
-| `AC-US-SHER-003-08`  | `PS-FRONTEND`              | Frontend         | ✅ Met          |
-| `AC-US-SHER-003-09`  | `PS-BACKEND`               | None linked      | ❌ Missing      |
-| `AC-US-SHER-003-09`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-SHER-003-10`  | `PS-BACKEND`               | None linked      | ❌ Missing      |
-| `AC-US-SHER-003-10`  | `PS-CONTRACT`              | None linked      | ❌ Missing      |
-| `AC-US-SHER-003-10`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing      |
-| `AC-US-SHER-003-11`  | `PS-BACKEND`               | None linked      | ❌ Missing      |
-| `AC-US-SHER-003-11`  | `PS-CONTRACT`              | None linked      | ❌ Missing      |
-| `AC-US-SHER-003-11`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing      |
+| Acceptance Criterion | Proof Strategy                                             | Current Evidence | Status          |
+| -------------------- | ---------------------------------------------------------- | ---------------- | --------------- |
+| `AC-US-SHER-003-01`  | `PS-FRONTEND-E2E`                                          | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-SHER-003-02`  | `PS-FRONTEND-E2E`                                          | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-03`  | `PS-FRONTEND-E2E`                                          | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-SHER-003-04`  | `PS-FRONTEND-E2E` + `PS-FRONTEND-UNIT`                     | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-SHER-003-05`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-06`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-07`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-08`  | `PS-FRONTEND-UNIT`                                         | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-10`  | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-003-11`  | `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** Current Investor contract and company access
 
@@ -290,7 +314,7 @@ movement across the participating stories.
 | Scenario                                                                                                                                                                                                                              | This story owns                                      | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | External assets reach Investor or SafeDepositRouter without an investment, distribution, or established purpose. [UC-TREASURY-002](../accounting/journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Separates direct holdings from shares and dividends. | [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity; [US-ACCT-010](../accounting/README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification |
-| Owner-authorized Router recovery moves held tokens to the same company Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                            | Traces the router receipt and recovery.              | [US-SAFE-002](../accounts/README.md#us-safe-002-inspect-safe-details) — owns receiving Safe history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — correlates source and destination without a second receipt or SHER issuance                                                                                                                              |
+| Owner-authorized Router recovery moves held tokens to the same company Safe. [UC-TREASURY-001](../accounting/journal-entry-catalogue.md#uc-treasury-001--internal-company-pocket-transfer)                                            | Traces the router receipt and recovery.              | [US-ACCOUNTS-SAFE-002](../accounts/README.md#us-accounts-safe-002-inspect-safe-details) — owns receiving Safe history; [US-ACCT-007](../accounting/README.md#us-acct-007-review-direct-treasury-movements) — correlates source and destination without a second receipt or SHER issuance                                                                                                            |
 
 ## FEAT-SHER-004: Issue SHER to a Shareholder
 
@@ -328,19 +352,16 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-SHER-004-01`  | `PS-FRONTEND`         | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-004-02`  | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
-| `AC-US-SHER-004-02`  | `PS-CONTRACT`         | Integrated E2E            | ⚠️ Insufficient |
-| `AC-US-SHER-004-03`  | `PS-CONTRACT`         | Contract                  | ✅ Met          |
-| `AC-US-SHER-004-04`  | `PS-FRONTEND`         | None linked               | ❌ Missing      |
-| `AC-US-SHER-004-04`  | `PS-CONTRACT`         | None linked               | ❌ Missing      |
-| `AC-US-SHER-004-05`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-004-06`  | `PS-FRONTEND`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-SHER-004-06`  | `PS-CONTRACT`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-SHER-004-07`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-004-08`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence | Status          |
+| -------------------- | --------------------------------------- | ---------------- | --------------- |
+| `AC-US-SHER-004-01`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-SHER-004-03`  | `PS-CONTRACT-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-04`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-05`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-UNIT    | ⚠️ Insufficient |
+| `AC-US-SHER-004-07`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
+| `AC-US-SHER-004-08`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified   |
 
 **Accounting:** A direct mint not backed by Router, Payroll, or Vesting evidence uses
 [`DEFAULT-D`](../accounting/journal-entry-catalogue.md#default-d--direct-sher-issuance).
@@ -381,25 +402,19 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence          | Status          |
-| -------------------- | --------------------- | ------------------------- | --------------- |
-| `AC-US-SHER-005-01`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-005-01`  | `PS-CONTRACT`         | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-SHER-005-02`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract | ✅ Met          |
-| `AC-US-SHER-005-02`  | `PS-CONTRACT`         | Integrated E2E + Contract | ✅ Met          |
-| `AC-US-SHER-005-03`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract | ✅ Met          |
-| `AC-US-SHER-005-03`  | `PS-CONTRACT`         | Integrated E2E + Contract | ✅ Met          |
-| `AC-US-SHER-005-04`  | `PS-FRONTEND`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-SHER-005-04`  | `PS-CONTRACT`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-SHER-005-05`  | `PS-CHAIN-INTEGRATED` | Integrated E2E            | ✅ Met          |
-| `AC-US-SHER-005-05`  | `PS-CONTRACT`         | Integrated E2E            | ⚠️ Insufficient |
-| `AC-US-SHER-005-06`  | `PS-FRONTEND`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-SHER-005-06`  | `PS-CONTRACT`         | Frontend + Contract       | ✅ Met          |
-| `AC-US-SHER-005-07`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-005-08`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
-| `AC-US-SHER-005-09`  | `PS-FRONTEND`         | Frontend                  | ✅ Met          |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence              | Status          |
+| -------------------- | --------------------------------------- | ----------------------------- | --------------- |
+| `AC-US-SHER-005-01`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-UNIT-E2E             | ⚠️ Insufficient |
+| `AC-US-SHER-005-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | CONTRACT-UNIT                 | ⚠️ Insufficient |
+| `AC-US-SHER-005-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | FRONTEND-E2E + CONTRACT-UNIT  | ✅ Met          |
+| `AC-US-SHER-005-04`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-UNIT + CONTRACT-UNIT | ✅ Met          |
+| `AC-US-SHER-005-05`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed                  | 🔎 Unverified   |
+| `AC-US-SHER-005-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed                  | 🔎 Unverified   |
+| `AC-US-SHER-005-07`  | `PS-FRONTEND-UNIT`                      | Not assessed                  | 🔎 Unverified   |
+| `AC-US-SHER-005-08`  | `PS-FRONTEND-UNIT`                      | FRONTEND-UNIT                 | ✅ Met          |
+| `AC-US-SHER-005-09`  | `PS-FRONTEND-UNIT`                      | Not assessed                  | 🔎 Unverified   |
 
-**Dependencies:** US-SAFE-001, an active Safe Deposit Router, and a connected router owner
+**Dependencies:** US-ACCOUNTS-SAFE-001, an active Safe Deposit Router, and a connected router owner
 
 ## FEAT-SHER-006: Claim a Migrated Shareholding
 
@@ -435,22 +450,16 @@ movement across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence                     | Status          |
-| -------------------- | -------------------------- | ------------------------------------ | --------------- |
-| `AC-US-SHER-006-01`  | `PS-FULL-STACK-INTEGRATED` | Integrated E2E + Frontend            | ✅ Met          |
-| `AC-US-SHER-006-01`  | `PS-CONTRACT`              | Integrated E2E + Frontend            | ⚠️ Insufficient |
-| `AC-US-SHER-006-02`  | `PS-FULL-STACK-INTEGRATED` | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-SHER-006-02`  | `PS-CONTRACT`              | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-SHER-006-03`  | `PS-FULL-STACK-INTEGRATED` | Integrated E2E + Frontend + Contract | ✅ Met          |
-| `AC-US-SHER-006-03`  | `PS-BACKEND`               | Integrated E2E + Frontend + Contract | ⚠️ Insufficient |
-| `AC-US-SHER-006-03`  | `PS-CONTRACT`              | Integrated E2E + Frontend + Contract | ✅ Met          |
-| `AC-US-SHER-006-04`  | `PS-CONTRACT`              | Contract                             | ✅ Met          |
-| `AC-US-SHER-006-05`  | `PS-FULL-STACK-INTEGRATED` | Integrated E2E                       | ✅ Met          |
-| `AC-US-SHER-006-05`  | `PS-BACKEND`               | Integrated E2E                       | ⚠️ Insufficient |
-| `AC-US-SHER-006-05`  | `PS-CONTRACT`              | Integrated E2E                       | ⚠️ Insufficient |
-| `AC-US-SHER-006-06`  | `PS-FRONTEND`              | Frontend                             | ✅ Met          |
-| `AC-US-SHER-006-07`  | `PS-FRONTEND`              | Frontend                             | ✅ Met          |
-| `AC-US-SHER-006-08`  | `PS-CONTRACT`              | Contract                             | ✅ Met          |
+| Acceptance Criterion | Proof Strategy                                             | Current Evidence             | Status          |
+| -------------------- | ---------------------------------------------------------- | ---------------------------- | --------------- |
+| `AC-US-SHER-006-01`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | FRONTEND-UNIT-E2E            | ⚠️ Insufficient |
+| `AC-US-SHER-006-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | FRONTEND-E2E + CONTRACT-UNIT | ✅ Met          |
+| `AC-US-SHER-006-03`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed                 | 🔎 Unverified   |
+| `AC-US-SHER-006-04`  | `PS-CONTRACT-UNIT`                                         | CONTRACT-UNIT                | ✅ Met          |
+| `AC-US-SHER-006-05`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-E2E                 | ⚠️ Insufficient |
+| `AC-US-SHER-006-06`  | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                | ✅ Met          |
+| `AC-US-SHER-006-07`  | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                | ✅ Met          |
+| `AC-US-SHER-006-08`  | `PS-CONTRACT-UNIT`                                         | CONTRACT-UNIT                | ✅ Met          |
 
 **Accounting:** A migration claim preserves an existing ownership allocation. It is not a new economic issuance and creates no journal
 entry.
@@ -492,22 +501,16 @@ entry.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence          | Status          |
-| -------------------- | -------------------------- | ------------------------- | --------------- |
-| `AC-US-SHER-007-01`  | `PS-FULL-STACK-INTEGRATED` | Integrated E2E + Contract | ✅ Met          |
-| `AC-US-SHER-007-01`  | `PS-BACKEND`               | Integrated E2E + Contract | ⚠️ Insufficient |
-| `AC-US-SHER-007-01`  | `PS-CONTRACT`              | Integrated E2E + Contract | ✅ Met          |
-| `AC-US-SHER-007-02`  | `PS-FULL-STACK-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-007-02`  | `PS-CONTRACT`              | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-SHER-007-03`  | `PS-CONTRACT`              | Integrated E2E + Contract | ✅ Met          |
-| `AC-US-SHER-007-04`  | `PS-FULL-STACK-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-SHER-007-04`  | `PS-BACKEND`               | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-SHER-007-04`  | `PS-CONTRACT`              | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-SHER-007-05`  | `PS-CONTRACT`              | Contract                  | ✅ Met          |
-| `AC-US-SHER-007-06`  | `PS-FRONTEND`              | Frontend + Contract       | ✅ Met          |
-| `AC-US-SHER-007-06`  | `PS-CONTRACT`              | Frontend + Contract       | ✅ Met          |
-| `AC-US-SHER-007-07`  | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
-| `AC-US-SHER-007-08`  | `PS-FRONTEND`              | Frontend                  | ✅ Met          |
+| Acceptance Criterion | Proof Strategy                                             | Current Evidence             | Status          |
+| -------------------- | ---------------------------------------------------------- | ---------------------------- | --------------- |
+| `AC-US-SHER-007-01`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-E2E + CONTRACT-UNIT | ⚠️ Insufficient |
+| `AC-US-SHER-007-02`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`                     | FRONTEND-UNIT-E2E            | ⚠️ Insufficient |
+| `AC-US-SHER-007-03`  | `PS-CONTRACT-UNIT`                                         | Not assessed                 | 🔎 Unverified   |
+| `AC-US-SHER-007-04`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` + `PS-CONTRACT-UNIT` | FRONTEND-UNIT                | 🔎 Unverified   |
+| `AC-US-SHER-007-05`  | `PS-CONTRACT-UNIT`                                         | CONTRACT-UNIT                | ✅ Met          |
+| `AC-US-SHER-007-06`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT`                    | CONTRACT-UNIT                | ⚠️ Insufficient |
+| `AC-US-SHER-007-07`  | `PS-FRONTEND-UNIT`                                         | FRONTEND-UNIT                | ✅ Met          |
+| `AC-US-SHER-007-08`  | `PS-FRONTEND-UNIT`                                         | Not assessed                 | 🔎 Unverified   |
 
 **Accounting:** Dispatch and closure complete an existing ownership migration. They do not create a new economic issuance or journal entry.
 
@@ -568,24 +571,23 @@ the redeployment and migration-root commit. Shareholder Management exposes the m
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy        | Current Evidence                     | Status          |
-| -------------------- | --------------------- | ------------------------------------ | --------------- |
-| `AC-US-SHER-009-01`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend            | ✅ Met          |
-| `AC-US-SHER-009-02`  | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
-| `AC-US-SHER-009-03`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Frontend            | ✅ Met          |
-| `AC-US-SHER-009-03`  | `PS-CONTRACT`         | Integrated E2E + Frontend            | ⚠️ Insufficient |
-| `AC-US-SHER-009-04`  | `PS-CHAIN-INTEGRATED` | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-SHER-009-04`  | `PS-CONTRACT`         | Integrated E2E + Contract            | ✅ Met          |
-| `AC-US-SHER-009-05`  | `PS-FRONTEND`         | Integrated E2E + Frontend + Contract | ✅ Met          |
-| `AC-US-SHER-009-05`  | `PS-CONTRACT`         | Integrated E2E + Frontend + Contract | ✅ Met          |
-| `AC-US-SHER-009-06`  | `PS-CONTRACT`         | Contract                             | ✅ Met          |
-| `AC-US-SHER-009-07`  | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
-| `AC-US-SHER-009-08`  | `PS-FRONTEND`         | Frontend                             | ✅ Met          |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence | Status        |
+| -------------------- | --------------------------------------- | ---------------- | ------------- |
+| `AC-US-SHER-009-01`  | `PS-FRONTEND-E2E`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-009-02`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-009-03`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-009-04`  | `PS-FRONTEND-E2E` + `PS-CONTRACT-UNIT`  | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-009-05`  | `PS-FRONTEND-UNIT` + `PS-CONTRACT-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-009-06`  | `PS-CONTRACT-UNIT`                      | CONTRACT-UNIT    | ✅ Met        |
+| `AC-US-SHER-009-07`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-SHER-009-08`  | `PS-FRONTEND-UNIT`                      | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** Current Investor contract, a connected Investor administrator, and a connected wallet
 
 ## Known Gaps
 
+- From Investor `2.1.0`, a dividend payment that fails is kept for the shareholder to claim. The transaction history lists the failed
+  payment, but the portal does not yet show the balance still owed, offer a claim action, or record the unpaid amount in Accounting.
 - Investor native receipts and direct ERC-20 holdings at Investor/Router are not completely discovered by the mint/dividend/router-deposit
   feeds. Auxiliary account identity and Router recovery correlation remain unimplemented (`AC-US-SHER-003-09–11`).
 
@@ -611,7 +613,7 @@ policy is preserved. This display rule does not change share issuance, dividend 
 
 ## Implementation Evidence
 
-**Implementation evidence reviewed against:** `ce5ca3138c82d8af4ef68f5d3c32cfd1a08080a8`
+**Implementation evidence reviewed against:** `429f743f8c789836eeb0bca323530f9b493ba2e4`
 
 - [`DistributeMintAction.vue`](../../../app/src/components/sections/SherTokenView/InvestorActions/DistributeMintAction.vue)
 - [`DistributeMintForm.vue`](../../../app/src/components/sections/SherTokenView/forms/DistributeMintForm.vue)

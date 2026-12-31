@@ -6,7 +6,7 @@ import { useUpsertTransactionMemoMutation } from '@/queries/transactionMemo.quer
 /**
  * Save the memo typed with a transaction once the wallet has returned its hash.
  * The transaction has already gone through, so a failed save never fails it: the
- * user is told the memo is missing and can add it from Accounting.
+ * user is told the memo is missing.
  */
 export function useSaveTransactionMemo() {
   const teamStore = useTeamStore()
@@ -24,7 +24,7 @@ export function useSaveTransactionMemo() {
       log.error('Transaction memo save failed:', error)
       toast.add({
         title: 'Memo not saved',
-        description: 'The transaction went through. Add its memo from Accounting › General Ledger.',
+        description: 'The transaction went through, but its memo could not be saved.',
         color: 'warning'
       })
     }

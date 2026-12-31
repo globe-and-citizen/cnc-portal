@@ -131,16 +131,16 @@ import { formatTxHash } from '@/utils/format'
 import { useAccountingContext } from '@/composables/accounting/useAccountingContext'
 import { useGetTeamQuery } from '@/queries/team.queries'
 import { useRoute } from 'vue-router'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 
 const accounting = useAccountingContext()
 const route = useRoute()
 const teamId = computed(() => (route.params.id as string) ?? '')
 const team = useGetTeamQuery({ pathParams: { teamId } })
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const isOwner = computed(() => {
   const owner = team.data.value?.ownerAddress
-  const me = userStore.address
+  const me = userSession.address
   return !!owner && !!me && owner.toLowerCase() === me.toLowerCase()
 })
 

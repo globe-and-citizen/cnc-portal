@@ -129,7 +129,7 @@ describe('Expense Controller', () => {
       expect(response.body.message).toContain('Invalid request body');
     });
 
-    it('[AC-US-EXP-001-04] rejects approval creation from a non-owner', async () => {
+    it('[AC-US-ACCOUNTS-EXP-001-04] rejects approval creation from a non-owner', async () => {
       vi.spyOn(prisma.team, 'findFirst').mockResolvedValueOnce(null);
       vi.spyOn(prisma.teamContract, 'findFirst').mockResolvedValueOnce({
         id: 1,
@@ -153,7 +153,7 @@ describe('Expense Controller', () => {
       expect(response.body.message).toBe('Caller is not the owner of the team');
     });
 
-    it('[AC-US-EXP-001-07] rejects an approval signed for a different Expense Account', async () => {
+    it('[AC-US-ACCOUNTS-EXP-001-07] rejects an approval signed for a different Expense Account', async () => {
       vi.spyOn(prisma.teamContract, 'findFirst').mockResolvedValueOnce({
         id: 1,
         teamId: 1,
@@ -180,8 +180,8 @@ describe('Expense Controller', () => {
 
     /**
      * Covers:
-     * - [AC-US-EXP-001-06]
-     * - [AC-US-EXP-001-09]
+     * - [AC-US-ACCOUNTS-EXP-001-06]
+     * - [AC-US-ACCOUNTS-EXP-001-09]
      */
     it('rejects an approval whose recovered signer differs from the connected owner', async () => {
       vi.spyOn(prisma.teamContract, 'findFirst').mockResolvedValueOnce({
@@ -229,7 +229,7 @@ describe('Expense Controller', () => {
       expect(prisma.expense.create).not.toHaveBeenCalled();
     });
 
-    it('[AC-US-EXP-001-03] persists a new spending approval', async () => {
+    it('[AC-US-ACCOUNTS-EXP-001-03] persists a new spending approval', async () => {
       vi.spyOn(prisma.team, 'findFirst').mockResolvedValueOnce(mockTeam);
       vi.spyOn(prisma.teamContract, 'findFirst').mockResolvedValueOnce({
         id: 1,
@@ -258,7 +258,7 @@ describe('Expense Controller', () => {
       expect(response.body).toEqual(mockExpense);
     });
 
-    it('[AC-US-EXP-001-16] stores the trimmed memo explaining the approval', async () => {
+    it('[AC-US-ACCOUNTS-EXP-001-16] stores the trimmed memo explaining the approval', async () => {
       vi.spyOn(prisma.teamContract, 'findFirst').mockResolvedValueOnce({
         id: 1,
         teamId: 1,
@@ -283,7 +283,7 @@ describe('Expense Controller', () => {
       });
     });
 
-    it('[AC-US-EXP-001-17] rejects a memo longer than 500 characters without creating the approval', async () => {
+    it('[AC-US-ACCOUNTS-EXP-001-17] rejects a memo longer than 500 characters without creating the approval', async () => {
       const response = await request(app)
         .post('/')
         .send({ ...validCreateExpenseBody, memo: 'x'.repeat(501) });
@@ -380,7 +380,7 @@ describe('Expense Controller', () => {
       expect(response.status).toBe(200);
     });
 
-    it('[AC-US-EXP-003-03] synchronizes on-chain activation changes into approval records', async () => {
+    it('[AC-US-ACCOUNTS-EXP-003-03] synchronizes on-chain activation changes into approval records', async () => {
       const expense = {
         ...mockExpense,
         signature: '0x1234',
@@ -469,7 +469,7 @@ describe('Expense Controller', () => {
       });
     });
 
-    it('[AC-US-EXP-004-14] reads an older approval from its registered contract', async () => {
+    it('[AC-US-ACCOUNTS-EXP-004-14] reads an older approval from its registered contract', async () => {
       const oldContract = '0x3333333333333333333333333333333333333333';
       vi.mocked(prisma.team.findFirst).mockResolvedValue(mockTeam);
       vi.mocked(prisma.teamContract.findFirst).mockImplementation(
@@ -551,7 +551,7 @@ describe('Expense Controller', () => {
     });
 
     it.each(['2.0.1', 'unrecognized', null])(
-      '[AC-US-EXP-004-14] exposes an old inactive record that its runtime does not enforce',
+      '[AC-US-ACCOUNTS-EXP-004-14] exposes an old inactive record that its runtime does not enforce',
       async (version) => {
         const oldContract = '0x3333333333333333333333333333333333333333';
         vi.mocked(prisma.team.findFirst).mockResolvedValue(mockTeam);
@@ -596,7 +596,7 @@ describe('Expense Controller', () => {
       }
     );
 
-    it('[AC-US-EXP-004-14] leaves missing or wrong-network signing provenance unavailable to spend', async () => {
+    it('[AC-US-ACCOUNTS-EXP-004-14] leaves missing or wrong-network signing provenance unavailable to spend', async () => {
       vi.mocked(prisma.team.findFirst).mockResolvedValue(mockTeam);
       vi.mocked(prisma.teamContract.findFirst).mockResolvedValue({
         address: mockExpenseContractAddress,
@@ -625,7 +625,7 @@ describe('Expense Controller', () => {
       expect(prisma.expense.update).not.toHaveBeenCalled();
     });
 
-    it('[AC-US-EXP-004-14] rejects an older signing address absent from this team registry', async () => {
+    it('[AC-US-ACCOUNTS-EXP-004-14] rejects an older signing address absent from this team registry', async () => {
       const unregisteredContract = '0x3333333333333333333333333333333333333333';
       vi.mocked(prisma.team.findFirst).mockResolvedValue(mockTeam);
       vi.mocked(prisma.teamContract.findFirst)
@@ -676,7 +676,7 @@ describe('Expense Controller', () => {
       { actor: 'an unrelated wallet', address: '0x9999999999999999999999999999999999999999' },
     ])('requests from $actor', ({ address }) => {
       it.each(['disable', 'expired', 'limitReached'])(
-        '[AC-US-EXP-003-04] rejects a direct %s status write without changing persistence',
+        '[AC-US-ACCOUNTS-EXP-003-04] rejects a direct %s status write without changing persistence',
         async (status) => {
           vi.mocked(authorizeUser).mockImplementationOnce((req, _res, next) => {
             req.address = address;
@@ -737,7 +737,7 @@ describe('Expense Controller', () => {
         expected: 'limit-reached',
       },
     ])(
-      '[AC-US-EXP-004-06] reads $expected from chain state after rejecting $requested with stored $stored',
+      '[AC-US-ACCOUNTS-EXP-004-06] reads $expected from chain state after rejecting $requested with stored $stored',
       async ({ requested, stored, state, withdrawn, expired, expected }) => {
         const expense = {
           ...mockExpense,

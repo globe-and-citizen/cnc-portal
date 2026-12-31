@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mockTeamStore, mockUserStore } from '@/tests/mocks'
+import { mockTeamStore, mockUserSession } from '@/tests/mocks'
 import type { ContractGeneration } from '@/types/deployments'
 import CurrentOfficerContractsSection from '../CurrentOfficerContractsSection.vue'
 import OfficerDeploymentHistorySection from '../OfficerDeploymentHistorySection.vue'
@@ -74,7 +74,7 @@ describe('current Officer contracts', () => {
   })
 
   it('shows only managed contracts and opens redeployment for the active owner', async () => {
-    mockUserStore.address = mockTeamStore.currentTeam.ownerAddress
+    mockUserSession.address = mockTeamStore.currentTeam.ownerAddress
     const wrapper = render(current)
     expect(wrapper.text()).toContain('controls 1 workspace contracts')
     expect(wrapper.getComponent(table).props('contracts')).toEqual([bank])
@@ -89,11 +89,11 @@ describe('current Officer contracts', () => {
   })
 
   it('disables redeployment for a non-owner or archived team', () => {
-    mockUserStore.address = bank.address
+    mockUserSession.address = bank.address
     expect(
       render(current).get('[data-test="redeploy-officer"]').attributes('disabled')
     ).toBeDefined()
-    mockUserStore.address = mockTeamStore.currentTeam.ownerAddress
+    mockUserSession.address = mockTeamStore.currentTeam.ownerAddress
     mockTeamStore.currentTeamMeta.data = { ...mockTeamStore.currentTeamMeta.data, isArchived: true }
     expect(
       render(current).get('[data-test="redeploy-officer"]').attributes('disabled')

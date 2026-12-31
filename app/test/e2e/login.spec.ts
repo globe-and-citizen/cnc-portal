@@ -63,6 +63,19 @@ test.describe(
   'Restoring a portal session',
   { tag: ['@browser', '@mocked', '@parallel-safe'] },
   () => {
+    test('requires sign-in when only the previous address key is present', async ({ page }) => {
+      await page.addInitScript(
+        ({ address }) => {
+          localStorage.setItem('authToken', 'previous-token')
+          localStorage.setItem('ownerAddress', address)
+        },
+        { address: TEST_ADDRESS }
+      )
+      await page.goto('/teams')
+      await expect(page).toHaveURL(/\/login$/)
+      await expect(page.getByTestId('sign-in')).toBeVisible()
+    })
+
     test('[AC-US-AUTH-001-08] keeps the workspace hidden until the server verifies the saved token', async ({
       page
     }) => {
@@ -70,7 +83,7 @@ test.describe(
       await page.addInitScript(
         ({ address }) => {
           localStorage.setItem('authToken', 'expired-test-token')
-          localStorage.setItem('ownerAddress', address)
+          localStorage.setItem('userAddress', address)
           localStorage.setItem('isAuth', 'true')
         },
         { address: TEST_ADDRESS }

@@ -1,16 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   mockTeamStore,
-  mockUserStore,
+  mockUserSession,
   mockWagmiCore,
   renderWithProviders,
   useReadContractFn
 } from '@/tests/mocks'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import BodApprovalContent from '@/components/sections/ContractManagementView/BodApprovalContent.vue'
 import type { TableRow } from '@/types/table'
 import { flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 const CURRENT_ADDR = '0x0000000000000000000000000000000000000001'
 const BOD_ADDR = '0x00000000000000000000000000000000000000b0'
@@ -48,8 +49,8 @@ describe('BodApprovalContent', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     // Configure store mocks
-    vi.mocked(useUserDataStore).mockReturnValue({
-      ...mockUserStore,
+    vi.mocked(useUserSession).mockReturnValue({
+      ...mockUserSession,
       address: CURRENT_ADDR
     })
     vi.mocked(useTeamStore).mockReturnValue({

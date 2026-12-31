@@ -8,8 +8,8 @@ const approval = (
   sourceGeneration: ExpenseResponse['sourceGeneration'] = 'previous'
 ) => ({ status, sourceGeneration }) as ExpenseResponse
 
-describe('[US-EXP-004] PreviousApprovalNotice', () => {
-  it('[AC-US-EXP-004-14] clears the warning after effective deactivation but keeps older-contract access', async () => {
+describe('[US-ACCOUNTS-EXP-004] PreviousApprovalNotice', () => {
+  it('[AC-US-ACCOUNTS-EXP-004-14] clears the warning after effective deactivation but keeps older-contract access', async () => {
     const wrapper = mount(PreviousApprovalNotice, {
       props: { teamId: '12', approvals: [approval('enabled')] }
     })

@@ -36,7 +36,7 @@
           :loading="teamIsUpdating"
           :disabled="teamIsUpdating"
           :label="isArchived ? 'Unarchive' : 'Archive'"
-          @click="isArchived ? unarchiveTeam() : archiveTeam()"
+          @click="setArchived(!isArchived)"
         />
         <UButton color="primary" variant="outline" label="Cancel" @click="open = false" />
       </div>
@@ -86,29 +86,17 @@ function getRequiredTeamId(): string | null {
   return String(teamId)
 }
 
-function archiveTeam() {
+function setArchived(archived: boolean) {
   const teamId = getRequiredTeamId()
   if (!teamId) return
   updateTeamMutate(
-    { pathParams: { id: teamId }, body: { isArchived: true } },
+    { pathParams: { id: teamId }, body: { isArchived: archived } },
     {
       onSuccess: () => {
-        toast.add({ title: 'Company archived successfully', color: 'success' })
-        open.value = false
-        reset()
-      }
-    }
-  )
-}
-
-function unarchiveTeam() {
-  const teamId = getRequiredTeamId()
-  if (!teamId) return
-  updateTeamMutate(
-    { pathParams: { id: teamId }, body: { isArchived: false } },
-    {
-      onSuccess: () => {
-        toast.add({ title: 'Company unarchived successfully', color: 'success' })
+        toast.add({
+          title: archived ? 'Company archived successfully' : 'Company unarchived successfully',
+          color: 'success'
+        })
         open.value = false
         reset()
       }

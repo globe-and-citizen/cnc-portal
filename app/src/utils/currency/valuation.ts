@@ -16,3 +16,12 @@ export function sumFiatValues(values: readonly (number | null | undefined)[]): n
   }
   return Number.isFinite(total) ? total : null
 }
+
+/** Change from `previous` to `current` in percent; unknown without a positive baseline. */
+export function percentChange(
+  current: number | null | undefined,
+  previous: number | null | undefined
+): number | null {
+  if (current == null || previous == null || previous <= 0) return null
+  return ((current - previous) / previous) * 100
+}

@@ -13,7 +13,7 @@ import {
   mockTeamStore,
   mockUseChainId,
   mockUseContractBalance,
-  mockUserStore,
+  mockUserSession,
   useQueryClientFn
 } from '@/tests/mocks'
 import OwnerTreasuryWithdrawAction from '../OwnerTreasuryWithdrawAction.vue'
@@ -68,7 +68,7 @@ describe('OwnerTreasuryWithdrawAction', () => {
       removeQueries: vi.fn()
     })
     mockUseChainId.value = 11155111
-    mockUserStore.address = OWNER_ADDRESS.toLowerCase()
+    mockUserSession.address = OWNER_ADDRESS.toLowerCase()
     mockCashRemunerationReads.owner.data.value = OWNER_ADDRESS
     mockExpenseAccountReads.owner.data.value = OWNER_ADDRESS
     mockBodIsBodAction.isBodAction.value = false
@@ -88,15 +88,15 @@ describe('OwnerTreasuryWithdrawAction', () => {
   })
 
   it('applies visibility and balance rules before any withdrawal', () => {
-    mockUserStore.address = NON_OWNER_ADDRESS
+    mockUserSession.address = NON_OWNER_ADDRESS
     mockCashRemunerationReads.owner.data.value = '0x00000000000000000000000000000000000000cc'
     expect(createWrapper().find(BUTTON).exists()).toBe(false)
 
-    mockUserStore.address = ''
+    mockUserSession.address = ''
     mockCashRemunerationReads.owner.data.value = OWNER_ADDRESS
     expect(createWrapper().find(BUTTON).exists()).toBe(false)
 
-    mockUserStore.address = OWNER_ADDRESS.toLowerCase()
+    mockUserSession.address = OWNER_ADDRESS.toLowerCase()
     mockUseContractBalance.balances.value = [makeBalance(0)]
     expect(createWrapper().get(BUTTON).attributes('disabled')).toBeDefined()
 
@@ -127,7 +127,7 @@ describe('OwnerTreasuryWithdrawAction', () => {
     expect(wrapper.get(OBLIGATION_WARNING).text()).toContain('other token balances may remain')
   })
 
-  it('[AC-US-EXP-006-06] warns that spending approvals may remain unfunded', async () => {
+  it('[AC-US-ACCOUNTS-EXP-006-06] warns that spending approvals may remain unfunded', async () => {
     const wrapper = createWrapper('ExpenseAccountEIP712')
     await openModal(wrapper)
     expect(wrapper.get(OBLIGATION_WARNING).text()).toContain('spending approvals')
@@ -167,9 +167,9 @@ describe('OwnerTreasuryWithdrawAction', () => {
     expect(mockCashRemunerationWrites.ownerWithdrawAllToBank.mutateAsync).not.toHaveBeenCalled()
   })
 
-  it('[AC-US-EXP-006-03] routes ExpenseAccountEIP712 withdrawals through BOD action creation', async () => {
+  it('[AC-US-ACCOUNTS-EXP-006-03] routes ExpenseAccountEIP712 withdrawals through BOD action creation', async () => {
     mockBodIsBodAction.isBodAction.value = true
-    mockUserStore.address = NON_OWNER_ADDRESS
+    mockUserSession.address = NON_OWNER_ADDRESS
 
     await submit('ExpenseAccountEIP712')
 
@@ -187,7 +187,7 @@ describe('OwnerTreasuryWithdrawAction', () => {
 
   it('[AC-US-PAYROLL-014-03] routes CashRemunerationEIP712 withdrawals through BOD action creation', async () => {
     mockBodIsBodAction.isBodAction.value = true
-    mockUserStore.address = NON_OWNER_ADDRESS
+    mockUserSession.address = NON_OWNER_ADDRESS
 
     await submit('CashRemunerationEIP712')
 
@@ -214,7 +214,7 @@ describe('OwnerTreasuryWithdrawAction', () => {
 
   it('keeps a failed Board treasury request open with an inline error', async () => {
     mockBodIsBodAction.isBodAction.value = true
-    mockUserStore.address = NON_OWNER_ADDRESS
+    mockUserSession.address = NON_OWNER_ADDRESS
     mockBodAddAction.mutate.mockImplementationOnce((_variables, options) => {
       options?.onError?.(new Error('Board preparation unavailable'))
     })

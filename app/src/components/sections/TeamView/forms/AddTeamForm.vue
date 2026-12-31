@@ -193,10 +193,7 @@ const canProceed = computed(() => {
     case 0:
       return !!teamData.value.name
     case 1:
-      return (
-        teamData.value.members.length === 0 ||
-        teamData.value.members.every((member) => isAddress(member.address))
-      )
+      return teamData.value.members.every((member) => isAddress(member.address))
     default:
       return false
   }

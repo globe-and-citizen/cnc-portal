@@ -6,7 +6,7 @@ import { mount } from '@vue/test-utils'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useTeamStore } from '@/stores'
 import { useToggleWageStatusMutation } from '@/queries/wage.queries'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 
 vi.mock('@nuxt/ui/components/Table.vue', () => ({
   default: {
@@ -81,7 +81,7 @@ const teamStoreState = {
   }
 }
 
-const userStoreState = {
+const userSessionState = {
   address: '0xOWNER'
 }
 
@@ -108,7 +108,7 @@ describe('[US-COMPANIES-005] [US-PAYROLL-001] MemberSection.vue', () => {
     vi.clearAllMocks()
 
     vi.mocked(useTeamStore).mockReturnValue(teamStoreState as never)
-    vi.mocked(useUserDataStore).mockReturnValue(userStoreState as never)
+    vi.mocked(useUserSession).mockReturnValue(userSessionState as never)
     vi.mocked(useQueryClient).mockReturnValue({
       invalidateQueries: mockInvalidateQueries
     } as never)
@@ -126,7 +126,7 @@ describe('[US-COMPANIES-005] [US-PAYROLL-001] MemberSection.vue', () => {
   })
 
   it('hides owner-only actions for non-owner users', () => {
-    vi.mocked(useUserDataStore).mockReturnValue({ address: '0xNOT_OWNER' } as never)
+    vi.mocked(useUserSession).mockReturnValue({ address: '0xNOT_OWNER' } as never)
     const wrapper = makeWrapper()
     expect(wrapper.find('[data-test="add-member-button"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="column-count"]').text()).toBe('4')

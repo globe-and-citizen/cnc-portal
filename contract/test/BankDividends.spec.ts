@@ -127,4 +127,91 @@ describe('Bank dividends', () => {
     )
     expect(await token.balanceOf(bankAddress)).to.equal(10n)
   })
+
+  it('completes native payouts around a failing shareholder and keeps the owed share out of reach of Bank', async () => {
+    const { owner, first, bank, bankAddress, investor, investorAddress } =
+      await loadFixture(deployFixture)
+    const recipient = await ethers.deployContract('MockDividendRecipient')
+    const recipientAddress = await recipient.getAddress()
+    await recipient.setMode(1)
+    await investor.individualMint(recipientAddress, 1n)
+    await owner.sendTransaction({ to: bankAddress, value: 1000n })
+
+    await expect(bank.distributeNativeDividends(100n)).to.changeEtherBalance(ethers, first, 25n)
+    await bank.distributeNativeDividends(200n)
+    await bank.transfer(first.address, 700n)
+    expect(await ethers.provider.getBalance(bankAddress)).to.equal(0n)
+    expect(await ethers.provider.getBalance(investorAddress)).to.equal(75n)
+
+    await recipient.setMode(0)
+    await recipient.claim(investorAddress, ethers.ZeroAddress)
+    expect(await ethers.provider.getBalance(recipientAddress)).to.equal(75n)
+    expect(await ethers.provider.getBalance(investorAddress)).to.equal(0n)
+  })
+
+  it('keeps debts separate per token and claimable after Bank drops the token or the shares move', async () => {
+    const { first, second, bank, bankAddress, investor, investorAddress } =
+      await loadFixture(deployFixture)
+    const tokenA = await ethers.deployContract('MockBlocklistERC20')
+    const tokenB = await ethers.deployContract('MockBlocklistERC20')
+    const [addressA, addressB] = [await tokenA.getAddress(), await tokenB.getAddress()]
+    for (const [token, address, amount] of [
+      [tokenA, addressA, 30n],
+      [tokenB, addressB, 60n]
+    ] as const) {
+      await bank.addTokenSupport(address)
+      await token.mint(bankAddress, amount)
+      await token.setBlocked(first.address, true)
+      await bank.distributeTokenDividends(address, amount)
+    }
+
+    await investor.connect(first).transfer(second.address, 1n)
+    await bank.removeTokenSupport(addressA)
+    await tokenA.setBlocked(first.address, false)
+    await expect(
+      investor.connect(second).claimUnpaidDividend(addressA)
+    ).to.be.revertedWithCustomError(investor, 'Investor__ZeroAmount')
+    await investor.connect(first).claimUnpaidDividend(addressA)
+    expect(await tokenA.balanceOf(first.address)).to.equal(10n)
+    expect(await tokenA.balanceOf(investorAddress)).to.equal(0n)
+
+    await expect(investor.connect(first).claimUnpaidDividend(addressB)).to.revert(ethers)
+    expect(await investor.getUnpaidDividend(addressB, first.address)).to.equal(20n)
+    expect(await tokenB.balanceOf(investorAddress)).to.equal(20n)
+  })
+
+  it('pays tokens that return no value instead of recording a failed payment', async () => {
+    const { first, bank, bankAddress, investor } = await loadFixture(deployFixture)
+    const token = await ethers.deployContract('MockNoReturnERC20')
+    const tokenAddress = await token.getAddress()
+    await bank.addTokenSupport(tokenAddress)
+    await token.mint(bankAddress, 9n)
+    await bank.distributeTokenDividends(tokenAddress, 9n)
+    expect(await token.balanceOf(first.address)).to.equal(3n)
+    expect(await investor.getUnpaidDividend(tokenAddress, first.address)).to.equal(0n)
+  })
+
+  it('never records a debt for a healthy shareholder when the caller supplies too little gas', async () => {
+    const { owner, first, second, bank, bankAddress, investor } = await loadFixture(deployFixture)
+    const recipient = await ethers.deployContract('MockDividendRecipient')
+    const recipientAddress = await recipient.getAddress()
+    await investor.individualMint(recipientAddress, 1n)
+    await owner.sendTransaction({ to: bankAddress, value: 100_000n })
+
+    let completed = 0
+    let reverted = 0
+    for (let gasLimit = 90_000n; gasLimit <= 330_000n; gasLimit += 10_000n) {
+      try {
+        await (await bank.distributeNativeDividends(400n, { gasLimit })).wait()
+        completed++
+      } catch {
+        reverted++
+      }
+    }
+    expect(completed).to.be.greaterThan(0)
+    expect(reverted).to.be.greaterThan(0)
+    for (const shareholder of [first.address, second.address, recipientAddress]) {
+      expect(await investor.getUnpaidDividend(ethers.ZeroAddress, shareholder)).to.equal(0n)
+    }
+  })
 })

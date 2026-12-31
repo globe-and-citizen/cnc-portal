@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockUserStore, mockWeeklyClaimData } from '@/tests/mocks'
+import { mockUserSession, mockWeeklyClaimData } from '@/tests/mocks'
 import ClaimHistoryDailyBreakdown from '@/components/sections/ClaimHistoryView/ClaimHistoryDailyBreakdown.vue'
 import { createTestingPinia } from '@pinia/testing'
 import dayjs from 'dayjs'
@@ -105,7 +105,7 @@ describe('ClaimHistoryDailyBreakdown', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.address = baseAddress
+    mockUserSession.address = baseAddress
   })
 
   it('renders weekly header and all 7 days', () => {
@@ -147,7 +147,7 @@ describe('ClaimHistoryDailyBreakdown', () => {
     })
     expect(signedWrapper.find('[data-test="claim-actions"]').exists()).toBe(false)
 
-    mockUserStore.address = '0x9999999999999999999999999999999999999999'
+    mockUserSession.address = '0x9999999999999999999999999999999999999999'
     const wrongUserWrapper = createWrapper({ weeklyClaim: createWeeklyClaim() })
     expect(wrongUserWrapper.find('[data-test="claim-actions"]').exists()).toBe(false)
   })
@@ -213,6 +213,15 @@ describe('ClaimHistoryDailyBreakdown', () => {
     expect(emitted[1]?.[0]).toBe(day1)
   })
 
+  it('leaves the keys pressed inside a day row to the focused button', () => {
+    const wrapper = createWrapper({ weeklyClaim: createWeeklyClaim() })
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+
+    wrapper.get('[data-test="claim-memo"]').element.dispatchEvent(enter)
+
+    expect(enter.defaultPrevented).toBe(false)
+  })
+
   it('[AC-US-PAYROLL-005-15] hides quick-submit on out-of-window days when restriction is active', () => {
     // selectedWeek is in 2024 → every day is outside the current submit window
     const wrapper = createWrapper({
@@ -255,7 +264,7 @@ describe('ClaimHistoryDailyBreakdown', () => {
     const emittedAfter = wrapper.emitted('quick-submit')?.length ?? 0
     expect(emittedAfter).toBe(emittedBefore)
 
-    mockUserStore.address = '0x9999999999999999999999999999999999999999'
+    mockUserSession.address = '0x9999999999999999999999999999999999999999'
     const nonOwnerWrapper = createWrapper({
       weeklyClaim: {
         ...createWeeklyClaim(),

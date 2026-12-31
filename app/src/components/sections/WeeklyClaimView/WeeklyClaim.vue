@@ -95,12 +95,6 @@
         </div>
       </template>
       <template #action-cell="{ row: { original: row } }">
-        <!--<CRSigne v-if="row.status == 'pending'" :weekly-claim="assertWeeklyClaimRow(row)" />
-        <CRWithdrawClaim
-          v-if="row.status == 'signed' || row.status == 'withdrawn'"
-          :disabled="row.status == 'withdrawn' || userStore.address != row.wage.userAddress"
-          :weekly-claim="assertWeeklyClaimRow(row)"
-        />-->
         <WeeklyClaimActionDropdown :status="row.status" :weekly-claim="assertWeeklyClaimRow(row)" />
       </template>
 
@@ -154,7 +148,7 @@
 import type { SupportedTokens, WeeklyClaim } from '@/types/cash-remuneration'
 import { computed, watch } from 'vue'
 import { sumFiatValues, valueTokenAmount } from '@/utils/currency/valuation'
-import { useCurrencyStore, useTeamStore /*, useUserDataStore*/ } from '@/stores'
+import { useCurrencyStore, useTeamStore } from '@/stores'
 import { NETWORK } from '@/constant'
 import RatePerHourList from '@/components/sections/WeeklyClaimView/RatePerHourList.vue'
 import RatePerHourTotalList from '@/components/sections/WeeklyClaimView/RatePerHourTotalList.vue'
@@ -186,9 +180,7 @@ function getTotalTimeWorked(claims: { minutesWorked: number }[]) {
   return claims.reduce((sum, claim) => sum + claim.minutesWorked, 0)
 }
 
-// const userStore = useUserDataStore()
 const teamStore = useTeamStore()
-// const userStore = useUserDataStore()
 const props = defineProps<{
   memberAddress?: Address
   singleUser?: boolean

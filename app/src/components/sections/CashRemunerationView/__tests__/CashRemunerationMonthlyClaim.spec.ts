@@ -1,17 +1,23 @@
 import * as queries from '@/queries'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CashRemunerationMonthlyClaim from '../CashRemunerationMonthlyClaim.vue'
+import TrendIndicator from '@/components/ui/TrendIndicator.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mockLog } from '@/tests/mocks/utils.mock'
 import { ref } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 
-const buildMockClaimsValue = () => ({
+interface MockClaims {
+  data: Array<{ id: number; updatedAt: string; minutesWorked: number; wage: object }>
+  total: number
+}
+
+const buildMockClaimsValue = (): MockClaims => ({
   data: [
     {
       id: 1,
       updatedAt: new Date().toISOString(),
-      claims: [{ minutesWorked: 120 }, { minutesWorked: 180 }],
+      minutesWorked: 300,
       wage: {
         ratePerHour: [{ type: 'native', amount: 2 }]
       }
@@ -19,7 +25,7 @@ const buildMockClaimsValue = () => ({
   ],
   total: 1
 })
-const mockClaims = ref<ReturnType<typeof buildMockClaimsValue> | null>(buildMockClaimsValue())
+const mockClaims = ref<MockClaims | null>(buildMockClaimsValue())
 const mockError = ref<unknown>(null)
 
 describe('CashRemunerationMonthlyClaim.vue', () => {
@@ -51,6 +57,10 @@ describe('CashRemunerationMonthlyClaim.vue', () => {
           error: mockError
         }) as ReturnType<typeof queries.useGetTeamWeeklyClaimsQuery>
     )
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('renders the component properly', () => {
@@ -87,6 +97,32 @@ describe('CashRemunerationMonthlyClaim.vue', () => {
     expect(card.props('title')).toBe('$20K')
   })
 
+  it('[AC-US-PAYROLL-013-08] stops the regular rate at the weekly limit and adds overtime pay', () => {
+    const updatedAt = new Date().toISOString()
+    const cappedWage = {
+      maximumHoursPerWeek: 25,
+      ratePerHour: [{ type: 'usdc', amount: 9 }],
+      overtimeRatePerHour: [{ type: 'sher', amount: 5 }]
+    }
+    const overtimeWage = {
+      maximumHoursPerWeek: 35,
+      ratePerHour: [{ type: 'sher', amount: 1 }],
+      overtimeRatePerHour: [{ type: 'usdc', amount: 7 }]
+    }
+    mockClaims.value = {
+      data: [
+        { id: 1, updatedAt, minutesWorked: 27.5 * 60, wage: cappedWage },
+        { id: 2, updatedAt, minutesWorked: 40 * 60, wage: overtimeWage }
+      ],
+      total: 2
+    }
+
+    const card = createComponent().findComponent({ name: 'OverviewCard' })
+
+    // 25h × 9 USDC + 5h of overtime × 7 USDC; SHER has no fiat price here.
+    expect(card.props('title')).toBe('$260')
+  })
+
   it('returns empty title when weekly claims are missing', () => {
     mockClaims.value = null
 
@@ -109,11 +145,25 @@ describe('CashRemunerationMonthlyClaim.vue', () => {
     )
   })
 
-  it('renders percentage increase text', () => {
-    const wrapper = createComponent()
-    const percentageText = wrapper.find('[data-test="percentage-increase"]')
-    expect(percentageText.exists()).toBe(true)
-    expect(percentageText.text()).toContain('+ 26.3%')
+  it('[AC-US-PAYROLL-013-09] compares with the same days of last month', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-10T12:00:00Z'), toFake: ['Date'] })
+    const claim = buildMockClaimsValue().data[0]
+    mockClaims.value = {
+      data: [
+        { ...claim, id: 1, minutesWorked: 90, updatedAt: '2026-12-05T14:00:00Z' },
+        { ...claim, id: 2, minutesWorked: 120, updatedAt: '2026-11-05T14:00:00Z' },
+        { ...claim, id: 3, minutesWorked: 600, updatedAt: '2026-11-20T14:00:00Z' }
+      ],
+      total: 3
+    }
+
+    const trend = createComponent().findComponent(TrendIndicator)
+
+    expect(trend.props()).toEqual({ change: -25, period: 'last month' })
+  })
+
+  it('[AC-US-PAYROLL-013-09] shows no trend when nothing was withdrawn last month', () => {
+    expect(createComponent().findComponent(TrendIndicator).props('change')).toBeNull()
   })
 
   it('passes withdrawn status to weekly-claims query', () => {

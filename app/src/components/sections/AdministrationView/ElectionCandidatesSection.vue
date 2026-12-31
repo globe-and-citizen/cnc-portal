@@ -23,22 +23,23 @@ import {
   useElectionsGetVoterChoice,
   useElectionsHasVoted
 } from '@/composables/elections'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import type { Address } from 'viem'
 import ElectionCandidateCard from './ElectionCandidateCard.vue'
 import type { User } from '@/types'
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { log } from '@/lib/logging'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 
 const props = defineProps<{ electionId: bigint }>()
 const teamStore = useTeamStore()
 const toast = useToast()
 const electionId = computed(() => props.electionId)
 
-const userDataStore = useUserDataStore()
+const userSession = useUserSession()
 const { candidateList, voteCount, electionStatus, winners } = useBoDElections(electionId)
-const voter = computed(() => userDataStore.address as Address | undefined)
+const voter = computed(() => userSession.address as Address | undefined)
 const { data: candidateVoteCounts, error: errorCandidateVoteCounts } =
   useElectionsGetCandidateVoteCounts(electionId, candidateList)
 const { data: hasVoted, error: errorHasVoted } = useElectionsHasVoted(electionId, voter)

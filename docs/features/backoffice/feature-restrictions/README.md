@@ -28,6 +28,24 @@ flowchart LR
   detail --> delete[Delete restriction and overrides]
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Platform administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Manage global restrictions<br/>US-FLAG-001 · 🧪 Validation"])
+    uc1(["Manage company overrides<br/>US-FLAG-002 · 🚧 In Progress"])
+    uc2(["Remove obsolete restrictions<br/>US-FLAG-003 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+```
+
 ## Status Overview
 
 | User Story                                               | Feature                      | Actor                  | Status         | Intended Scope |
@@ -39,14 +57,14 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
-| User Story  | Main Journey | Coverage Target | Gaps                          |
-| ----------- | ------------ | --------------- | ----------------------------- |
-| US-FLAG-001 | Not required | ❌ 0/10 met     | `AC-US-FLAG-001-01–10`        |
-| US-FLAG-002 | Not required | ⚠️ 1/12 met     | `AC-US-FLAG-002-01–06, 08–12` |
-| US-FLAG-003 | Not required | ⚠️ 1/7 met      | `AC-US-FLAG-003-01–04, 06–07` |
+| User Story  | Main Journey | Coverage Target                             | Gaps                                                                           |
+| ----------- | ------------ | ------------------------------------------- | ------------------------------------------------------------------------------ |
+| US-FLAG-001 | Not required | ⚠️ 2/10 met · 3 insufficient · 5 unverified | `AC-US-FLAG-001-01`, `AC-US-FLAG-001-08`, `AC-US-FLAG-001-09`; 5 AC unverified |
+| US-FLAG-002 | Not required | ⚠️ 3/12 met · 5 insufficient · 4 unverified | `AC-US-FLAG-002-04`, `AC-US-FLAG-002-08`–`AC-US-FLAG-002-11`; 4 AC unverified  |
+| US-FLAG-003 | Not required | ⚠️ 2/7 met · 2 insufficient · 3 unverified  | `AC-US-FLAG-003-02`, `AC-US-FLAG-003-06`; 3 AC unverified                      |
 
 Proof obligations use the [shared proof-strategy registry](../../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -85,22 +103,24 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy | Current Evidence | Status          |
-| -------------------- | -------------- | ---------------- | --------------- |
-| `AC-US-FLAG-001-01`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-001-01`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-001-02`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-001-02`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-001-03`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-001-03`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-001-04`  | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-FLAG-001-04`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-FLAG-001-05`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-FLAG-001-06`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-FLAG-001-07`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-FLAG-001-08`  | `PS-BACKEND`   | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-001-09`  | `PS-BACKEND`   | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-001-10`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence              | Status          |
+| -------------------- | --------------------------------------- | ----------------------------- | --------------- |
+| `AC-US-FLAG-001-01`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT                  | ⚠️ Insufficient |
+| `AC-US-FLAG-001-02`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
+| `AC-US-FLAG-001-03`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
+
+| Acceptance Criterion | Proof Strategy                          | Current Evidence | Status        |
+| -------------------- | --------------------------------------- | ---------------- | ------------- |
+| `AC-US-FLAG-001-04`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+
+| Acceptance Criterion | Proof Strategy    | Current Evidence | Status          |
+| -------------------- | ----------------- | ---------------- | --------------- |
+| `AC-US-FLAG-001-05`  | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-FLAG-001-06`  | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-FLAG-001-07`  | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-FLAG-001-08`  | `PS-BACKEND-UNIT` | None verified    | ⚠️ Insufficient |
+| `AC-US-FLAG-001-09`  | `PS-BACKEND-UNIT` | None verified    | ⚠️ Insufficient |
+| `AC-US-FLAG-001-10`  | `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
 
 ## FEAT-FLAG-002: Manage Company Overrides
 
@@ -139,24 +159,20 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy | Current Evidence | Status          |
-| -------------------- | -------------- | ---------------- | --------------- |
-| `AC-US-FLAG-002-01`  | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-FLAG-002-01`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-FLAG-002-02`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-002-02`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-002-03`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-002-03`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-002-04`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-002-04`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-002-05`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-FLAG-002-06`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-FLAG-002-07`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-002-08`  | `PS-BACKEND`   | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-002-09`  | `PS-BACKEND`   | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-002-10`  | `PS-BACKEND`   | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-002-11`  | `PS-BACKEND`   | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-002-12`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence              | Status          |
+| -------------------- | --------------------------------------- | ----------------------------- | --------------- |
+| `AC-US-FLAG-002-01`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed                  | 🔎 Unverified   |
+| `AC-US-FLAG-002-02`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
+| `AC-US-FLAG-002-03`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
+| `AC-US-FLAG-002-04`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-05`  | `PS-BACKEND-UNIT`                       | Not assessed                  | 🔎 Unverified   |
+| `AC-US-FLAG-002-06`  | `PS-BACKEND-UNIT`                       | Not assessed                  | 🔎 Unverified   |
+| `AC-US-FLAG-002-07`  | `PS-BACKEND-UNIT`                       | BACKEND-UNIT                  | ✅ Met          |
+| `AC-US-FLAG-002-08`  | `PS-BACKEND-UNIT`                       | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-09`  | `PS-BACKEND-UNIT`                       | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-10`  | `PS-BACKEND-UNIT`                       | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-11`  | `PS-BACKEND-UNIT`                       | None verified                 | ⚠️ Insufficient |
+| `AC-US-FLAG-002-12`  | `PS-BACKEND-UNIT`                       | Not assessed                  | 🔎 Unverified   |
 
 ## FEAT-FLAG-003: Remove Obsolete Restrictions
 
@@ -190,22 +206,27 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy | Current Evidence | Status          |
-| -------------------- | -------------- | ---------------- | --------------- |
-| `AC-US-FLAG-003-01`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-003-01`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-003-02`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-003-02`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-003-03`  | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-FLAG-003-03`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-FLAG-003-04`  | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-FLAG-003-05`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-003-06`  | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-FLAG-003-06`  | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-FLAG-003-07`  | `PS-BACKEND`   | None linked      | ❌ Missing      |
+| Acceptance Criterion | Proof Strategy                          | Current Evidence              | Status          |
+| -------------------- | --------------------------------------- | ----------------------------- | --------------- |
+| `AC-US-FLAG-003-01`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT + DASHBOARD-UNIT | ✅ Met          |
+| `AC-US-FLAG-003-02`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | None verified                 | ⚠️ Insufficient |
+
+| Acceptance Criterion | Proof Strategy                          | Current Evidence | Status        |
+| -------------------- | --------------------------------------- | ---------------- | ------------- |
+| `AC-US-FLAG-003-03`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+
+| Acceptance Criterion | Proof Strategy                          | Current Evidence | Status          |
+| -------------------- | --------------------------------------- | ---------------- | --------------- |
+| `AC-US-FLAG-003-04`  | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-FLAG-003-05`  | `PS-BACKEND-UNIT`                       | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-FLAG-003-06`  | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT     | ⚠️ Insufficient |
+| `AC-US-FLAG-003-07`  | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified   |
 
 ## Known Gaps
 
+- Representative assertions remain unassessed for the restriction list, status and name validation, duplicate-name and override uniqueness,
+  invalid updates, and dashboard delete/cancel/error flows.
+- Authorization assertions and middleware-to-route evidence for `AC-US-FLAG-001-04` and `AC-US-FLAG-003-03` remain unassessed.
 - Restriction details return at most 100 company overrides, so additional overrides are omitted.
 - Restriction deletion removes overrides before deleting the restriction without a database transaction, so a partial failure can remove
   overrides while preserving the restriction.

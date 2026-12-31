@@ -120,7 +120,7 @@ describe('TransactionMemo Controller', () => {
       expect((await putMemo({ txHash: `${TX_HASH}-3` })).status).toBe(400);
     });
 
-    it('[AC-US-ACCT-011-06] [AC-US-ACCT-011-04] saves the sender memo under the lowercase hash', async () => {
+    it('[AC-US-ACCT-011-06] [AC-US-ACCT-011-08] saves the sender memo under the lowercase hash', async () => {
       vi.mocked(prisma.transactionMemo.upsert).mockResolvedValueOnce(mockMemo as never);
 
       const response = await putMemo({
@@ -199,7 +199,7 @@ describe('TransactionMemo Controller', () => {
   describe('DELETE /', () => {
     const deleteMemo = () => request(app).delete('/').query({ teamId: 1, txHash: TX_HASH });
 
-    it('[AC-US-ACCT-011-04] lets the sender remove the memo', async () => {
+    it('[AC-US-ACCT-011-08] lets the sender remove the memo', async () => {
       vi.mocked(prisma.transactionMemo.delete).mockResolvedValueOnce(mockMemo as never);
 
       const response = await deleteMemo();

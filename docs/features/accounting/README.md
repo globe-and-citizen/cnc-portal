@@ -50,16 +50,16 @@ of the part of the disposed asset it took. Without a reported fee, no fee is inf
 
 A received USD stablecoin keeps its $1.00 face value instead, which realizes its difference from the price paid, as in a sale of an asset
 for a stablecoin or an exchange between two stablecoins with slippage, on the swap's `Swap P&L` line. For each swap of the default Safe,
-that line books instead the swap's share of the [Safe swap P&L](../accounts/README.md#us-safe-007-review-the-safe-swap-pl) (what it changed
-in the average-cost P&L of the tokens it touched: what it received against what it gave up, both at today's price, fee left out), and a
-`Safe Market Value Adjustment` line in the same posting books the part the cash lines do not carry. `Cash — Safe` keeps the price paid; the
-swapped assets' current value is `Cash — Safe` plus that adjustment, and `Swap P&L` equals the Safe Wallet overview's P&L, also once a token
-received in one swap is given up in a later one. A `Swap P&L` gain reads as revenue and a trial-balance credit; a loss reads as an expense
-and a debit, never as a negative amount. Interest that a yield-bearing token such as an Aave aToken mints to the Safe as the Safe sends it
-is credited to `Interest Income` at its market value and joins the token's carrying basis, so `Swap P&L` keeps only the price effect. Other
-ancillary mints and ambiguous batches require classification. Missing decimals or acquisition basis keeps Accounting incomplete. A default
-Safe that does not exist on the network (never deployed, or deployed elsewhere) has no swaps to value and does not withhold the reports.
-Cross-transaction intents and arbitrary DeFi actions need additional protocol evidence. See the
+that line books instead the swap's share of the [Safe swap P&L](../accounts/README.md#us-accounts-safe-007-review-the-safe-swap-pl) (what it
+changed in the average-cost P&L of the tokens it touched: what it received against what it gave up, both at today's price, fee left out),
+and a `Safe Market Value Adjustment` line in the same posting books the part the cash lines do not carry. `Cash — Safe` keeps the price
+paid; the swapped assets' current value is `Cash — Safe` plus that adjustment, and `Swap P&L` equals the Safe Wallet overview's P&L, also
+once a token received in one swap is given up in a later one. A `Swap P&L` gain reads as revenue and a trial-balance credit; a loss reads as
+an expense and a debit, never as a negative amount. Interest that a yield-bearing token such as an Aave aToken mints to the Safe as the Safe
+sends it is credited to `Interest Income` at its market value and joins the token's carrying basis, so `Swap P&L` keeps only the price
+effect. Other ancillary mints and ambiguous batches require classification. Missing decimals or acquisition basis keeps Accounting
+incomplete. A default Safe that does not exist on the network (never deployed, or deployed elsewhere) has no swaps to value and does not
+withhold the reports. Cross-transaction intents and arbitrary DeFi actions need additional protocol evidence. See the
 [Accounting Read Model](../../implementation/accounting-read-model/README.md#safe-assets-and-exchanges) for these boundaries and the
 [exchange regression suite](../../../app/src/utils/accounting/__tests__/safeExchanges.spec.ts) and
 [price-paid regressions](../../../app/src/utils/accounting/__tests__/safeExchanges.pricePaid.spec.ts),
@@ -91,6 +91,41 @@ flowchart LR
     Statements --> Exports
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Company member"]
+  actor1["Company owner"]
+  subgraph module["Module use cases"]
+    uc0(["View the Accounting overview<br/>US-ACCT-001 · 🚧 In Progress"])
+    uc1(["Trace operations in the General Ledger<br/>US-ACCT-002 · 🧪 Validation"])
+    uc2(["Review financial statements<br/>US-ACCT-003 · 🧪 Validation"])
+    uc3(["Export accounting reports<br/>US-ACCT-004 · 🧪 Validation"])
+    uc4(["Review historical contract activity<br/>US-ACCT-005 · 🚧 In Progress"])
+    uc5(["Classify an external withdrawal<br/>US-ACCT-006 · 🧪 Validation"])
+    uc6(["Review direct treasury movements<br/>US-ACCT-007 · 🚧 In Progress"])
+    uc7(["Access synchronized company books<br/>US-ACCT-008 · 🚧 In Progress"])
+    uc8(["Investigate treasury balance differences<br/>US-ACCT-009 · 🚧 In Progress"])
+    uc9(["Classify direct external receipts<br/>US-ACCT-010 · 🚧 In Progress"])
+    uc10(["Annotate a transaction with a memo<br/>US-ACCT-011 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+  actor0 --- uc3
+  actor0 --- uc4
+  actor1 --- uc5
+  actor0 --- uc6
+  actor0 --- uc7
+  actor0 --- uc8
+  actor1 --- uc9
+  actor0 --- uc10
+```
+
 ## Status Overview
 
 | User Story                                                           | Feature                                  | Actor          | Status         | Intended Scope |
@@ -109,24 +144,24 @@ flowchart LR
 
 ## Test Coverage Overview
 
-Coverage targets compare each criterion's required evidence with direct `AC-US-*` references in tracked tests. They do not represent the
-latest pass/fail result, which belongs to CI or the generated local report. Gaps identify criteria whose required evidence is missing or
-insufficient; the detailed evidence distribution remains available in the generated report instead of being repeated here. Runs of at least
-three consecutive missing criteria use inclusive ranges with full AC IDs at both endpoints.
+Coverage targets summarize the reviewed proof for each criterion. Test references are candidates, not proof by themselves. The latest
+pass/fail result belongs to CI or a test-run record. Gaps identify criteria whose required evidence is missing or insufficient; the detailed
+evidence distribution remains available in the generated report instead of being repeated here. Runs of at least three consecutive missing
+criteria use inclusive ranges with full AC IDs at both endpoints.
 
-| User Story  | Main Journey  | Coverage Target | Gaps                                                                              |
-| ----------- | ------------- | --------------- | --------------------------------------------------------------------------------- |
-| US-ACCT-001 | ✅ Integrated | ⚠️ 14/15 met    | `AC-US-ACCT-001-08`                                                               |
-| US-ACCT-002 | ✅ Integrated | ✅ 22/22        | —                                                                                 |
-| US-ACCT-003 | ✅ Integrated | ✅ 12/12        | —                                                                                 |
-| US-ACCT-004 | ✅ Integrated | ✅ 12/12        | —                                                                                 |
-| US-ACCT-005 | ✅ Integrated | ✅ 16/16 met    | —                                                                                 |
-| US-ACCT-006 | ✅ Integrated | ⚠️ 8/13 met     | `AC-US-ACCT-006-01`–`AC-US-ACCT-006-03`, `AC-US-ACCT-006-05`, `AC-US-ACCT-006-09` |
-| US-ACCT-007 | ⬜ Planned    | ❌ 0/17 met     | `AC-US-ACCT-007-01`–`AC-US-ACCT-007-17`                                           |
-| US-ACCT-008 | ⬜ Planned    | ❌ 0/10 met     | `AC-US-ACCT-008-01`–`AC-US-ACCT-008-10`                                           |
-| US-ACCT-009 | ⬜ Planned    | ❌ 0/9 met      | `AC-US-ACCT-009-01`–`AC-US-ACCT-009-09`                                           |
-| US-ACCT-010 | ⬜ Planned    | ❌ 0/19 met     | `AC-US-ACCT-010-01`–`AC-US-ACCT-010-19`                                           |
-| US-ACCT-011 | ⬜ Planned    | ⚠️ 8/10 met     | `AC-US-ACCT-011-01`, `AC-US-ACCT-011-10`                                          |
+| User Story  | Main Journey  | Coverage Target                             | Gaps                                                                             |
+| ----------- | ------------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| US-ACCT-001 | ✅ Integrated | 🔎 8/15 met · 7 unverified                  | 7 AC unverified                                                                  |
+| US-ACCT-002 | ✅ Integrated | 🔎 6/22 met · 16 unverified                 | 16 AC unverified                                                                 |
+| US-ACCT-003 | ✅ Integrated | 🔎 4/12 met · 8 unverified                  | 8 AC unverified                                                                  |
+| US-ACCT-004 | ✅ Integrated | 🔎 5/12 met · 7 unverified                  | 7 AC unverified                                                                  |
+| US-ACCT-005 | ✅ Integrated | 🔎 9/16 met · 7 unverified                  | 7 AC unverified                                                                  |
+| US-ACCT-006 | ✅ Integrated | ⚠️ 2/13 met · 3 insufficient · 8 unverified | `AC-US-ACCT-006-01`–`AC-US-ACCT-006-03`; 8 AC unverified                         |
+| US-ACCT-007 | ⬜ Planned    | 📝 0/17 met · 17 pending                    | Target architecture, ownership and integrated proof boundaries pending for 17 AC |
+| US-ACCT-008 | ⬜ Planned    | 📝 0/10 met · 10 pending                    | Target architecture, ownership and integrated proof boundaries pending for 10 AC |
+| US-ACCT-009 | ⬜ Planned    | 📝 0/9 met · 9 pending                      | Target architecture, ownership and integrated proof boundaries pending for 9 AC  |
+| US-ACCT-010 | ⬜ Planned    | 📝 0/19 met · 19 pending                    | Target architecture, ownership and integrated proof boundaries pending for 19 AC |
+| US-ACCT-011 | ⬜ Planned    | ❌ 4/10 met · 1 missing · 5 unverified      | `AC-US-ACCT-011-10`; 5 AC unverified                                             |
 
 ### Accounting Use-Case Test Evidence
 
@@ -235,23 +270,23 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy           | Current Evidence          | Status     |
-| -------------------- | ------------------------ | ------------------------- | ---------- |
-| `AC-US-ACCT-001-01`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met     |
-| `AC-US-ACCT-001-02`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met     |
-| `AC-US-ACCT-001-03`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met     |
-| `AC-US-ACCT-001-04`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met     |
-| `AC-US-ACCT-001-05`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
-| `AC-US-ACCT-001-06`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
-| `AC-US-ACCT-001-07`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met     |
-| `AC-US-ACCT-001-08`  | `PS-FRONTEND`            | None linked               | ❌ Missing |
-| `AC-US-ACCT-001-09`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
-| `AC-US-ACCT-001-10`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
-| `AC-US-ACCT-001-11`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
-| `AC-US-ACCT-001-12`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
-| `AC-US-ACCT-001-13`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
-| `AC-US-ACCT-001-14`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
-| `AC-US-ACCT-001-15`  | `PS-FRONTEND`            | Frontend                  | ✅ Met     |
+| Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
+| -------------------- | ------------------ | ---------------- | ------------- |
+| `AC-US-ACCT-001-01`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-001-02`  | `PS-FRONTEND-E2E`  | FRONTEND-E2E     | ✅ Met        |
+| `AC-US-ACCT-001-03`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-001-04`  | `PS-FRONTEND-E2E`  | FRONTEND-E2E     | ✅ Met        |
+| `AC-US-ACCT-001-05`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-001-06`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-001-07`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-001-08`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-001-09`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-001-10`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-001-11`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-001-12`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-001-13`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-001-14`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-001-15`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** Current company, accounting source providers, and valuation sources
 
@@ -316,30 +351,30 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy           | Current Evidence          | Status |
-| -------------------- | ------------------------ | ------------------------- | ------ |
-| `AC-US-ACCT-002-01`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-002-02`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-002-03`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-002-04`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-002-05`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-06`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-002-07`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-002-08`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-09`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-002-10`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-11`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-12`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-13`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-14`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-15`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-16`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-17`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-18`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-19`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-20`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-21`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-002-22`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
+| Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
+| -------------------- | ------------------ | ---------------- | ------------- |
+| `AC-US-ACCT-002-01`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-02`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-03`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-04`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-05`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-002-06`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-07`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-08`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-09`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-10`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-002-11`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-002-12`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-13`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-14`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-15`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-16`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-17`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-18`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-19`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-002-20`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-002-21`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-002-22`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-ACCT-001
 
@@ -383,20 +418,20 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy           | Current Evidence          | Status |
-| -------------------- | ------------------------ | ------------------------- | ------ |
-| `AC-US-ACCT-003-01`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-003-02`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-003-03`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-003-04`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-003-05`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-003-06`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-003-07`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-003-08`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-003-09`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-003-10`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-003-11`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-003-12`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
+| Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
+| -------------------- | ------------------ | ---------------- | ------------- |
+| `AC-US-ACCT-003-01`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-003-02`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-003-03`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-003-04`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-003-05`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-003-06`  | `PS-FRONTEND-E2E`  | FRONTEND-E2E     | ✅ Met        |
+| `AC-US-ACCT-003-07`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-003-08`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-003-09`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-003-10`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-003-11`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-003-12`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-ACCT-001 and US-ACCT-002
 
@@ -442,20 +477,20 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy           | Current Evidence          | Status |
-| -------------------- | ------------------------ | ------------------------- | ------ |
-| `AC-US-ACCT-004-01`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-004-02`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-004-03`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-004-04`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-004-05`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-004-06`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-004-07`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-004-08`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-004-09`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-004-10`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-004-11`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-004-12`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
+| Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
+| -------------------- | ------------------ | ---------------- | ------------- |
+| `AC-US-ACCT-004-01`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-004-02`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-004-03`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-004-04`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-004-05`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-004-06`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-004-07`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-004-08`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-004-09`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-004-10`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-004-11`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-004-12`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 
 **Dependencies:** US-ACCT-002 or US-ACCT-003
 
@@ -507,24 +542,24 @@ Proof obligations use the [shared proof-strategy registry](../../testing/proof-s
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy           | Current Evidence          | Status |
-| -------------------- | ------------------------ | ------------------------- | ------ |
-| `AC-US-ACCT-005-01`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-005-02`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-005-03`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-04`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-05`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met |
-| `AC-US-ACCT-005-06`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-07`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-08`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-09`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met |
-| `AC-US-ACCT-005-10`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-11`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-12`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-13`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-14`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-15`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
-| `AC-US-ACCT-005-16`  | `PS-FRONTEND`            | Frontend                  | ✅ Met |
+| Acceptance Criterion | Proof Strategy     | Current Evidence | Status        |
+| -------------------- | ------------------ | ---------------- | ------------- |
+| `AC-US-ACCT-005-01`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-005-02`  | `PS-FRONTEND-E2E`  | FRONTEND-E2E     | ✅ Met        |
+| `AC-US-ACCT-005-03`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-005-04`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-005-05`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-005-06`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-005-07`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-005-08`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-005-09`  | `PS-FRONTEND-E2E`  | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-005-10`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-005-11`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-005-12`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-005-13`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-005-14`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-005-15`  | `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-005-16`  | `PS-FRONTEND-UNIT` | FRONTEND-UNIT    | ✅ Met        |
 
 **Representative regression tests for `AC-US-ACCT-005-10`:**
 [Community Credit generation terms](../../../app/src/utils/accounting/__tests__/fixedReturn.interest.spec.ts),
@@ -577,26 +612,21 @@ first change and for the current router when no change event exists.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy           | Current Evidence          | Status          |
-| -------------------- | ------------------------ | ------------------------- | --------------- |
-| `AC-US-ACCT-006-01`  | `PS-API-INTEGRATED`      | Integrated E2E            | ✅ Met          |
-| `AC-US-ACCT-006-01`  | `PS-BACKEND`             | Integrated E2E            | ⚠️ Insufficient |
-| `AC-US-ACCT-006-02`  | `PS-API-INTEGRATED`      | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-ACCT-006-02`  | `PS-BACKEND`             | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-ACCT-006-03`  | `PS-API-INTEGRATED`      | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-ACCT-006-03`  | `PS-BACKEND`             | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-ACCT-006-04`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-ACCT-006-05`  | `PS-API-INTEGRATED`      | Integrated E2E            | ✅ Met          |
-| `AC-US-ACCT-006-05`  | `PS-BACKEND`             | Integrated E2E            | ⚠️ Insufficient |
-| `AC-US-ACCT-006-06`  | `PS-BACKEND`             | Backend                   | ✅ Met          |
-| `AC-US-ACCT-006-07`  | `PS-FRONTEND-INTEGRATED` | Integrated E2E            | ✅ Met          |
-| `AC-US-ACCT-006-08`  | `PS-FRONTEND`            | Frontend                  | ✅ Met          |
-| `AC-US-ACCT-006-09`  | `PS-API-INTEGRATED`      | Integrated E2E + Frontend | ✅ Met          |
-| `AC-US-ACCT-006-09`  | `PS-BACKEND`             | Integrated E2E + Frontend | ⚠️ Insufficient |
-| `AC-US-ACCT-006-10`  | `PS-BACKEND`             | Backend                   | ✅ Met          |
-| `AC-US-ACCT-006-11`  | `PS-FRONTEND`            | Frontend                  | ✅ Met          |
-| `AC-US-ACCT-006-12`  | `PS-FRONTEND`            | Frontend                  | ✅ Met          |
-| `AC-US-ACCT-006-13`  | `PS-FRONTEND`            | Frontend                  | ✅ Met          |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status          |
+| -------------------- | ------------------------------------- | ---------------- | --------------- |
+| `AC-US-ACCT-006-01`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-ACCT-006-02`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-ACCT-006-03`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | FRONTEND-E2E     | ⚠️ Insufficient |
+| `AC-US-ACCT-006-04`  | `PS-FRONTEND-E2E`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-05`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-06`  | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-07`  | `PS-FRONTEND-E2E`                     | FRONTEND-E2E     | ✅ Met          |
+| `AC-US-ACCT-006-08`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-09`  | `PS-FRONTEND-E2E` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-10`  | `PS-BACKEND-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-11`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-12`  | `PS-FRONTEND-UNIT`                    | Not assessed     | 🔎 Unverified   |
+| `AC-US-ACCT-006-13`  | `PS-FRONTEND-UNIT`                    | FRONTEND-UNIT    | ✅ Met          |
 
 **Dependencies:** US-ACCT-002 and the journal account-assignment API
 
@@ -653,42 +683,25 @@ first change and for the current router when no change event exists.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence | Status     |
-| -------------------- | -------------------------- | ---------------- | ---------- |
-| `AC-US-ACCT-007-01`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-01`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-02`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-02`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-03`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-03`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-04`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-04`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-05`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-05`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-06`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-06`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-07`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-07`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-08`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-08`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-09`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-09`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-10`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-10`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-11`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-11`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-12`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-12`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-13`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-13`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-14`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-14`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-15`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-15`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-16`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-16`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-17`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-007-17`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status     |
+| -------------------- | ------------------------------------- | ---------------- | ---------- |
+| `AC-US-ACCT-007-01`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-02`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-03`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-04`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-05`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-06`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-07`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-10`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-11`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-12`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-13`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-14`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-15`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-16`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-007-17`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
 
 **Dependencies:** US-ACCT-008 for the shared source of accounting data.
 
@@ -701,8 +714,8 @@ across the participating stories.
   [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)
   - **Accounting role:** Movement evidence and identity.
   - **Related stories and roles:**
-    - [US-BANK-001](../accounts/README.md#us-bank-001-fund-the-bank) — owns received funding
-    - [US-BANK-003](../accounts/README.md#us-bank-003-review-the-bank-position-and-history) — owns Bank history
+    - [US-ACCOUNTS-BANK-001](../accounts/README.md#us-accounts-bank-001-fund-the-bank) — owns received funding
+    - [US-ACCOUNTS-BANK-003](../accounts/README.md#us-accounts-bank-003-review-the-bank-position-and-history) — owns Bank history
     - [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history
     - [US-ACCT-010](README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification
 
@@ -710,8 +723,8 @@ across the participating stories.
   [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)
   - **Accounting role:** Movement evidence and identity.
   - **Related stories and roles:**
-    - [US-SAFE-003](../accounts/README.md#us-safe-003-manage-safe-funds) — owns funding
-    - [US-SAFE-002](../accounts/README.md#us-safe-002-inspect-safe-details) — owns Safe asset history
+    - [US-ACCOUNTS-SAFE-003](../accounts/README.md#us-accounts-safe-003-manage-safe-funds) — owns funding
+    - [US-ACCOUNTS-SAFE-002](../accounts/README.md#us-accounts-safe-002-inspect-safe-details) — owns Safe asset history
     - [US-ACCT-010](README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification
 
 - **Scenario:** External wallet funds Payroll without established business purpose.
@@ -726,8 +739,10 @@ across the participating stories.
   [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)
   - **Accounting role:** Movement evidence and identity.
   - **Related stories and roles:**
-    - [US-EXP-005](../accounts/README.md#us-exp-005-fund-the-expense-account) — owns received funding and spending availability
-    - [US-EXP-004](../accounts/README.md#us-exp-004-review-the-expense-account-and-its-history) — owns Expense position and history
+    - [US-ACCOUNTS-EXP-005](../accounts/README.md#us-accounts-exp-005-fund-the-expense-account) — owns received funding and spending
+      availability
+    - [US-ACCOUNTS-EXP-004](../accounts/README.md#us-accounts-exp-004-review-the-expense-account-and-its-history) — owns Expense position
+      and history
     - [US-ACCT-010](README.md#us-acct-010-classify-direct-external-receipts) — owns eligible receipt classification
 
 - **Scenario:** External tokens reach FixedReturn without a credit-round operation or established purpose.
@@ -779,7 +794,7 @@ across the participating stories.
   - **Related stories and roles:**
     - [US-SHER-003](../shareholder-management/README.md#us-sher-003-review-shareholder-position-and-activity) — traces the Router receipt
       and recovery
-    - [US-SAFE-002](../accounts/README.md#us-safe-002-inspect-safe-details) — owns receiving Safe history
+    - [US-ACCOUNTS-SAFE-002](../accounts/README.md#us-accounts-safe-002-inspect-safe-details) — owns receiving Safe history
 
 - **Scenario:** A verified auxiliary company contract makes an evidenced external payment without established purpose.
   [UC-TREASURY-003](journal-entry-catalogue.md#uc-treasury-003--external-payment-pending-classification)
@@ -826,28 +841,18 @@ across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence | Status     |
-| -------------------- | -------------------------- | ---------------- | ---------- |
-| `AC-US-ACCT-008-01`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-01`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-02`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-02`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-03`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-03`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-04`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-04`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-05`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-05`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-06`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-06`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-07`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-07`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-08`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-08`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-09`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-09`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-10`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-008-10`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status     |
+| -------------------- | ------------------------------------- | ---------------- | ---------- |
+| `AC-US-ACCT-008-01`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-02`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-03`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-04`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-05`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-06`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-07`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-008-10`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
 
 **Dependencies:** Company identity, deployment history, chain evidence, and accounting rules.
 
@@ -889,26 +894,17 @@ across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence | Status     |
-| -------------------- | -------------------------- | ---------------- | ---------- |
-| `AC-US-ACCT-009-01`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-01`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-02`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-02`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-03`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-03`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-04`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-04`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-05`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-05`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-06`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-06`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-07`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-07`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-08`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-08`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-09`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-009-09`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status     |
+| -------------------- | ------------------------------------- | ---------------- | ---------- |
+| `AC-US-ACCT-009-01`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-02`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-03`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-04`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-05`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-06`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-07`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-009-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
 
 **Dependencies:** US-ACCT-007 and US-ACCT-008.
 
@@ -965,46 +961,27 @@ across the participating stories.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence | Status     |
-| -------------------- | -------------------------- | ---------------- | ---------- |
-| `AC-US-ACCT-010-01`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-01`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-02`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-02`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-03`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-03`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-04`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-04`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-05`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-05`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-06`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-06`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-07`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-07`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-08`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-08`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-09`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-09`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-10`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-10`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-11`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-11`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-12`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-12`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-13`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-13`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-14`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-14`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-15`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-15`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-16`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-16`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-17`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-17`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-18`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-18`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-19`  | `PS-BACKEND`               | None linked      | ❌ Missing |
-| `AC-US-ACCT-010-19`  | `PS-FULL-STACK-INTEGRATED` | None linked      | ❌ Missing |
+| Acceptance Criterion | Proof Strategy                        | Current Evidence | Status     |
+| -------------------- | ------------------------------------- | ---------------- | ---------- |
+| `AC-US-ACCT-010-01`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-02`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-03`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-04`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-05`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-06`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-07`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-09`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-10`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-11`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-12`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-13`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-14`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-15`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-16`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-17`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-18`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
+| `AC-US-ACCT-010-19`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 📝 Pending |
 
 **Dependencies:** US-ACCT-007, US-ACCT-008, and UC-TREASURY-002.
 
@@ -1013,17 +990,17 @@ across the participating stories.
 Target behaviour follows the [direct movement policy](direct-movement-policy.md). Each row represents the same evidenced movement across the
 participating stories.
 
-| Scenario                                                                                                                                                                                                                | This story owns                       | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| External wallet funds Bank without established purpose or facture evidence. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                      | Owns eligible receipt classification. | [US-BANK-001](../accounts/README.md#us-bank-001-fund-the-bank) — owns received funding; [US-BANK-003](../accounts/README.md#us-bank-003-review-the-bank-position-and-history) — owns Bank history; [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity |
-| External wallet funds Safe without established purpose or investment evidence. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                   | Owns eligible receipt classification. | [US-SAFE-003](../accounts/README.md#us-safe-003-manage-safe-funds) — owns funding; [US-SAFE-002](../accounts/README.md#us-safe-002-inspect-safe-details) — owns Safe asset history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                      |
-| External wallet funds Payroll without established business purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                              | Owns eligible receipt classification. | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns received funding and payment availability; [US-PAYROLL-013](../payroll/README.md#us-payroll-013-review-the-payroll-account-position) — owns Payroll position and history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                         |
-| External wallet funds Expense without established business purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                              | Owns eligible receipt classification. | [US-EXP-005](../accounts/README.md#us-exp-005-fund-the-expense-account) — owns received funding and spending availability; [US-EXP-004](../accounts/README.md#us-exp-004-review-the-expense-account-and-its-history) — owns Expense position and history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                |
-| External tokens reach FixedReturn without a credit-round operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                       | Owns eligible receipt classification. | [US-CC-001](../community-credit/README.md#us-cc-001-inspect-the-credit-account) — separates unallocated holdings from credit rounds; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                                     |
-| External assets reach Investor or SafeDepositRouter without an investment, distribution, or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns eligible receipt classification. | [US-SHER-003](../shareholder-management/README.md#us-sher-003-review-shareholder-position-and-activity) — separates direct holdings from shares and dividends; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                              |
-| External assets reach AdCampaignManager without a campaign operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-003](../contract-management/README.md#us-contract-003-manage-advertising-campaigns) — separates unallocated holdings from campaign budgets; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                 |
-| External tokens reach Vesting without a grant operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                  | Owns eligible receipt classification. | [US-VESTING-002](../vesting/README.md#us-vesting-002-view-schedules-and-aggregate-totals) — separates holdings from granted and claimable shares; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                           |
-| External tokens reach another verified company-held contract without an established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — owns auxiliary contract inspection; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                              |
+| Scenario                                                                                                                                                                                                                | This story owns                       | Related stories and roles                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| External wallet funds Bank without established purpose or facture evidence. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                      | Owns eligible receipt classification. | [US-ACCOUNTS-BANK-001](../accounts/README.md#us-accounts-bank-001-fund-the-bank) — owns received funding; [US-ACCOUNTS-BANK-003](../accounts/README.md#us-accounts-bank-003-review-the-bank-position-and-history) — owns Bank history; [US-PAYGATE-004](../payment-gate/README.md#us-paygate-004-review-payment-history) — keeps unmatched receipts outside invoice history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity |
+| External wallet funds Safe without established purpose or investment evidence. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                   | Owns eligible receipt classification. | [US-ACCOUNTS-SAFE-003](../accounts/README.md#us-accounts-safe-003-manage-safe-funds) — owns funding; [US-ACCOUNTS-SAFE-002](../accounts/README.md#us-accounts-safe-002-inspect-safe-details) — owns Safe asset history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                      |
+| External wallet funds Payroll without established business purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                              | Owns eligible receipt classification. | [US-PAYROLL-003](../payroll/README.md#us-payroll-003-fund-the-payroll-contract) — owns received funding and payment availability; [US-PAYROLL-013](../payroll/README.md#us-payroll-013-review-the-payroll-account-position) — owns Payroll position and history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                             |
+| External wallet funds Expense without established business purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                              | Owns eligible receipt classification. | [US-ACCOUNTS-EXP-005](../accounts/README.md#us-accounts-exp-005-fund-the-expense-account) — owns received funding and spending availability; [US-ACCOUNTS-EXP-004](../accounts/README.md#us-accounts-exp-004-review-the-expense-account-and-its-history) — owns Expense position and history; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                |
+| External tokens reach FixedReturn without a credit-round operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                       | Owns eligible receipt classification. | [US-CC-001](../community-credit/README.md#us-cc-001-inspect-the-credit-account) — separates unallocated holdings from credit rounds; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                                                                         |
+| External assets reach Investor or SafeDepositRouter without an investment, distribution, or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification) | Owns eligible receipt classification. | [US-SHER-003](../shareholder-management/README.md#us-sher-003-review-shareholder-position-and-activity) — separates direct holdings from shares and dividends; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                  |
+| External assets reach AdCampaignManager without a campaign operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-003](../contract-management/README.md#us-contract-003-manage-advertising-campaigns) — separates unallocated holdings from campaign budgets; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                                                     |
+| External tokens reach Vesting without a grant operation or established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                                  | Owns eligible receipt classification. | [US-VESTING-002](../vesting/README.md#us-vesting-002-view-schedules-and-aggregate-totals) — separates holdings from granted and claimable shares; [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — exposes custody and recovery limits; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                               |
+| External tokens reach another verified company-held contract without an established purpose. [UC-TREASURY-002](journal-entry-catalogue.md#uc-treasury-002--external-receipt-pending-classification)                     | Owns eligible receipt classification. | [US-CONTRACT-001](../contract-management/README.md#us-contract-001-review-the-current-contract-suite) — owns auxiliary contract inspection; [US-ACCT-007](README.md#us-acct-007-review-direct-treasury-movements) — owns movement evidence and identity                                                                                                                                                                                                                                  |
 
 ## FEAT-ACCT-011: Annotate a Transaction With a Memo
 
@@ -1045,9 +1022,8 @@ participating stories.
       transaction is confirmed.
 - [x] `AC-US-ACCT-011-02` A member can write an optional memo while spending from the Expense Account, and it is saved with the payment once
       the transaction is confirmed.
-- [x] `AC-US-ACCT-011-03` The General Ledger and account drill-downs show each memo once, on the journal entry of its transaction.
-- [x] `AC-US-ACCT-011-04` The member who sent a deposit or payment, and the owner, can later add, replace, or remove its memo from
-      Accounting.
+- [x] `AC-US-ACCT-011-03` The General Ledger and account drill-downs show each memo once, under the activity of its transaction.
+- [x] `AC-US-ACCT-011-04` Accounting shows memos read-only: nobody, the owner included, can add, replace, or remove one there.
 - [x] `AC-US-ACCT-011-05` The General Ledger PDF and Excel exports include each memo when the Memo column is selected.
 
 ##### Business Rules
@@ -1055,37 +1031,35 @@ participating stories.
 - [x] `AC-US-ACCT-011-06` The portal stores one memo per company and lowercase transaction hash, at most 500 characters; nothing is written
       on the blockchain.
 - [x] `AC-US-ACCT-011-07` A memo never changes an amount, an account, or a balance.
-- [x] `AC-US-ACCT-011-08` Every company member can read memos; only the transaction sender or the owner can change one, and an archived
-      company rejects changes.
+- [x] `AC-US-ACCT-011-08` Every company member can read memos; the portal accepts a memo change only from the transaction sender or the
+      owner, and an archived company rejects changes.
 
 ##### Edge & Error Cases
 
-- [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member to
-      add the memo from Accounting.
+- [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member
+      that the memo was not saved.
 - [ ] `AC-US-ACCT-011-10` An empty or too long memo, a malformed hash, or a transaction unknown to the chain is rejected without changing
       the saved memo.
 
 #### Test Coverage
 
-| Acceptance Criterion | Proof Strategy             | Current Evidence   | Status          |
-| -------------------- | -------------------------- | ------------------ | --------------- |
-| `AC-US-ACCT-011-01`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-01`  | `PS-FULL-STACK-INTEGRATED` | Frontend           | ⚠️ Insufficient |
-| `AC-US-ACCT-011-02`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-03`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-04`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
-| `AC-US-ACCT-011-04`  | `PS-FRONTEND`              | Frontend + Backend | ✅ Met          |
-| `AC-US-ACCT-011-05`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-06`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
-| `AC-US-ACCT-011-07`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-08`  | `PS-BACKEND`               | Frontend + Backend | ✅ Met          |
-| `AC-US-ACCT-011-08`  | `PS-FRONTEND`              | Frontend + Backend | ✅ Met          |
-| `AC-US-ACCT-011-09`  | `PS-FRONTEND`              | Frontend           | ✅ Met          |
-| `AC-US-ACCT-011-10`  | `PS-BACKEND`               | None linked        | ❌ Missing      |
+| Acceptance Criterion | Proof Strategy                         | Current Evidence | Status        |
+| -------------------- | -------------------------------------- | ---------------- | ------------- |
+| `AC-US-ACCT-011-01`  | `PS-FRONTEND-UNIT` + `PS-FRONTEND-E2E` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-02`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-011-03`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-04`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-011-05`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-011-06`  | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-07`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
+| `AC-US-ACCT-011-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-09`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-10`  | `PS-BACKEND-UNIT`                      | None verified    | ❌ Missing    |
 
 Representative tests: [memo API](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts),
 [journal and export projection](../../../app/src/utils/accounting/__tests__/transactionMemo.spec.ts),
 [ledger memo cell](../../../app/src/components/sections/AccountingView/__tests__/LedgerMemoCell.spec.ts),
+[ledger memo placement](../../../app/src/components/sections/AccountingView/__tests__/LedgerMemoPlacement.spec.ts),
 [memo save after a transaction](../../../app/src/composables/accounting/__tests__/useSaveTransactionMemo.spec.ts),
 [Bank deposit form](../../../app/src/components/sections/BankView/forms/__tests__/DepositBankForm.spec.ts) and
 [Expense Account spend](../../../app/src/components/sections/ExpenseAccountView/__tests__/TransferAction.spec.ts).
@@ -1095,8 +1069,8 @@ chain before a memo write. The rejection of an unknown transaction under `AC-US-
 that case requires correction and validation. The [sender-or-owner guard](../../../backend/src/middleware/transactionSenderMiddleware.ts)
 and [memo API tests](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts) show this boundary.
 
-**Dependencies:** US-ACCT-002, [US-BANK-001](../accounts/README.md#us-bank-001-fund-the-bank) and
-[US-EXP-002](../accounts/README.md#us-exp-002-spend-from-the-expense-account).
+**Dependencies:** US-ACCT-002, [US-ACCOUNTS-BANK-001](../accounts/README.md#us-accounts-bank-001-fund-the-bank) and
+[US-ACCOUNTS-EXP-002](../accounts/README.md#us-accounts-exp-002-spend-from-the-expense-account).
 
 ## Human Validation
 
@@ -1105,6 +1079,10 @@ then review the overview, General Ledger, statements, exports, contract generati
 applicable stories `Done`.
 
 ## Known Gaps
+
+- For `US-ACCT-007`–`US-ACCT-010`, the target architecture, ownership and integrated proof boundaries remain to be decided. The backend UNIT
+  and frontend E2E strategies retain the previously planned proof expectations provisionally; they do not establish an implemented
+  architecture or passing tests.
 
 - The direct-movement target (`US-ACCT-007–010`) has no shared backend snapshot, complete cross-contract discovery, receipt-classification
   policy, or quantity reconciliation yet. Raw Bank token rows stop at history; Payroll/Expense deposit mapping assumes internal funding and
@@ -1129,7 +1107,7 @@ valuation gap. The existing completeness rules apply to every booked movement. S
 [Safe pagination and metadata unit tests](../../../app/src/queries/__tests__/safe.queries.spec.ts) and
 [Safe source-mapping tests](../../../app/src/utils/accounting/__tests__/safe.spec.ts). Live product review remains pending.
 
-**Implementation evidence reviewed against:** `b44804de3a55f0c15a3a0306878f69f34544166f`
+**Implementation evidence reviewed against:** `79fe81dd2b4f2b4eaacc04dd0ddb2b13896e8ff9`
 
 - [Accounting page](../../../app/src/components/sections/AccountingView/AccountingPage.vue),
   [team routes](../../../app/src/router/index.ts), and [Accounting data layer](../../../app/src/composables/accounting/useCNCAccounting.ts)

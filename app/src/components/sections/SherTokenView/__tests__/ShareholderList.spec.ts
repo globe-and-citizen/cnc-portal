@@ -3,7 +3,7 @@ import {
   mockInvestorPermissions,
   mockInvestorReads,
   mockTeamStore,
-  mockUserStore
+  mockUserSession
 } from '@/tests/mocks'
 import { parseEther, parseUnits } from 'viem'
 import ShareholderList from '../../SherTokenView/ShareholderList.vue'
@@ -48,7 +48,7 @@ describe('ShareholderList', () => {
         { id: '2', address: '0x456', name: 'Jane Doe', teamId: 1 }
       ]
     }
-    mockUserStore.address = '0xOwnerAddress'
+    mockUserSession.address = '0xOwnerAddress'
 
     mockInvestorReads.symbol.data.value = 'TEST'
     mockInvestorReads.totalSupply.data.value = parseUnits('300', 6)

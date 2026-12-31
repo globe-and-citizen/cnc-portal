@@ -10,6 +10,7 @@ import { generateUniqueSlug } from '../utils/slug.util';
 import { isActiveOfficerVersion } from '../utils/officerVersion';
 import { isAdmin } from '../utils/roleUtils';
 import { UserRoles } from '../types/roles';
+import { isUserPartOfTheTeam } from '../utils/teamUtils';
 
 type GetAllTeamsQuery = z.infer<typeof getAllTeamsQuerySchema>;
 
@@ -586,13 +587,6 @@ const deleteTeam = async (req: Request, res: Response) => {
     const message = error instanceof Error ? error.message : 'Internal Server Error';
     return errorResponse(500, message, res);
   }
-};
-
-const isUserPartOfTheTeam = (
-  members: { address: string; name?: string | null }[],
-  callerAddress: string
-) => {
-  return members.some((member) => member.address === callerAddress);
 };
 
 export { addTeam, deleteTeam, getAllTeams, getTeam, updateTeam };

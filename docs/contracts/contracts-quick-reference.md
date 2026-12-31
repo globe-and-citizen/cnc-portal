@@ -69,7 +69,9 @@ createOfficer({
 
 ### 2. Distribute Dividends
 
-Distribution is **push-based**: one owner transaction immediately transfers funds to all shareholders. There is no separate claim step.
+Distribution is **push-based**: one owner transaction immediately transfers funds to all shareholders. If one payment fails,
+[Investor](./features/investor/README.md#operational-rules) `2.1.0` keeps that amount for the shareholder to claim; InvestorV1 reverts the
+whole distribution.
 
 **ETH Dividends**:
 
@@ -306,7 +308,7 @@ address private bodContract;                        // BoardOfDirectors address
 address public officerAddress;                      // Officer contract (resolves InvestorV1 + fees at runtime)
 // Token support managed via TokenSupport base contract
 // No stored investorAddress — resolved dynamically via Officer
-// No dividend balances — distribution is push-based (no claim pattern)
+// No dividend balances — distribution is push-based; Investor 2.1.0 keeps failed payments for a claim
 ```
 
 ### InvestorV1

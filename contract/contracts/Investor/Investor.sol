@@ -46,6 +46,9 @@ contract Investor is
   /// @notice Access control role allowed to mint new tokens.
   bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
 
+  /// @dev Gas forwarded with each pushed native dividend, so one recipient cannot use up the round.
+  uint256 private constant NATIVE_DIVIDEND_GAS = 50_000;
+
   /// @dev Set of addresses currently holding a non-zero balance.
   EnumerableSet.AddressSet private s_shareholderSet;
 
@@ -61,9 +64,16 @@ contract Investor is
   /// @notice Once true, migration is closed (no more claims) and dividends are unfrozen.
   bool private s_migrationComplete;
 
+  /// @dev Dividends that could not be delivered, per token (address(0) for native) and shareholder.
+  mapping(address token => mapping(address shareholder => uint256 amount))
+    private s_unpaidDividends;
+
+  /// @dev Sum of `s_unpaidDividends` per token, so a new round cannot spend money already owed.
+  mapping(address token => uint256 amount) private s_totalUnpaidDividends;
+
   /// @dev Reserved storage for future upgrades of this proxy line.
   // solhint-disable-next-line chainlink-solidity/prefix-storage-variables-with-s-underscore
-  uint256[50] private __gap;
+  uint256[48] private __gap;
 
   /**
    * @notice Emitted when tokens are minted to a shareholder.
@@ -89,7 +99,7 @@ contract Investor is
    * @param distributor Address that triggered the distribution.
    * @param token Token distributed, or address(0) for native ETH.
    * @param totalAmount Total amount distributed.
-   * @param shareholderCount Number of shareholders paid in this round.
+   * @param shareholderCount Number of shareholders in this round, including any not paid.
    */
   event DividendDistributed(
     address indexed distributor,
@@ -104,6 +114,19 @@ contract Investor is
    * @param amount Amount paid to this shareholder.
    */
   event DividendPaid(address indexed shareholder, address indexed token, uint256 amount);
+  /**
+   * @notice Emitted when a dividend could not be delivered and was kept for the shareholder to claim.
+   * @param shareholder Shareholder owed the dividend.
+   * @param token Token owed, or address(0) for native ETH.
+   * @param amount Amount added to the shareholder's unpaid balance.
+   * @param reason Short description of the failure.
+   */
+  event DividendPaymentFailed(
+    address indexed shareholder,
+    address indexed token,
+    uint256 amount,
+    string reason
+  );
 
   /// @dev A required address argument was the zero address.
   error Investor__ZeroAddress();
@@ -276,7 +299,8 @@ contract Investor is
    * @notice Distributes native token (ETH) dividends directly to all shareholders.
    * @param _amount Total amount to distribute in wei.
    * @dev Frozen until migration completes. Calculates each share pro-rata; rounding dust accrues
-   *      to the final shareholder.
+   *      to the final shareholder. A shareholder that cannot be paid is credited instead, see
+   *      `claimUnpaidDividend`.
    */
   function distributeNativeDividends(
     uint256 _amount
@@ -308,9 +332,7 @@ contract Investor is
       }
 
       if (share > 0) {
-        (bool sent, ) = payable(shareholder).call{value: share}("");
-        if (!sent) revert Investor__NativeTransferFailed(shareholder);
-        emit DividendPaid(shareholder, address(0), share);
+        _payOrCreditDividend(address(0), shareholder, share);
         remaining -= share;
       }
     }
@@ -322,7 +344,8 @@ contract Investor is
    * @notice Distributes ERC20 token dividends directly to all shareholders.
    * @param _token Address of the ERC20 token contract.
    * @param _amount Total amount of tokens to distribute.
-   * @dev Frozen until migration completes. Requires Bank to pre-fund this contract first.
+   * @dev Frozen until migration completes. Requires Bank to pre-fund this contract first. A
+   *      shareholder that cannot be paid is credited instead, see `claimUnpaidDividend`.
    */
   function distributeTokenDividends(
     address _token,
@@ -339,12 +362,12 @@ contract Investor is
     uint256 shareholderCount = currentShareholders.length;
     if (shareholderCount == 0) revert Investor__NoShareholders();
     uint256 tokenBal = IERC20(_token).balanceOf(address(this));
-    if (tokenBal < _amount)
-      revert Investor__InsufficientFundedTokenBalance(_token, _amount, tokenBal);
+    uint256 requiredBalance = _amount + s_totalUnpaidDividends[_token];
+    if (tokenBal < requiredBalance)
+      revert Investor__InsufficientFundedTokenBalance(_token, requiredBalance, tokenBal);
 
     uint256 remaining = _amount;
     uint256 lastIndex = shareholderCount - 1;
-    IERC20 token = IERC20(_token);
 
     for (uint256 i = 0; i < shareholderCount; ++i) {
       address shareholder = currentShareholders[i].shareholder;
@@ -359,13 +382,32 @@ contract Investor is
       }
 
       if (share > 0) {
-        token.safeTransfer(shareholder, share);
-        emit DividendPaid(shareholder, _token, share);
+        _payOrCreditDividend(_token, shareholder, share);
         remaining -= share;
       }
     }
 
     emit DividendDistributed(msg.sender, _token, _amount, shareholderCount);
+  }
+
+  /**
+   * @notice Pays the caller the dividends that could not be delivered to them.
+   * @param token Token to claim, or address(0) for native ETH.
+   */
+  function claimUnpaidDividend(address token) external nonReentrant whenNotPaused {
+    uint256 amount = s_unpaidDividends[token][msg.sender];
+    if (amount == 0) revert Investor__ZeroAmount();
+
+    s_unpaidDividends[token][msg.sender] = 0;
+    s_totalUnpaidDividends[token] -= amount;
+    emit DividendPaid(msg.sender, token, amount);
+
+    if (token == address(0)) {
+      (bool sent, ) = payable(msg.sender).call{value: amount}("");
+      if (!sent) revert Investor__NativeTransferFailed(msg.sender);
+    } else {
+      IERC20(token).safeTransfer(msg.sender, amount);
+    }
   }
 
   /// @notice Pauses token operations.
@@ -384,6 +426,15 @@ contract Investor is
    */
   function getShareholders() external view returns (Shareholder[] memory) {
     return _getShareholders();
+  }
+
+  /**
+   * @notice Returns the dividends a shareholder can claim with `claimUnpaidDividend`.
+   * @param token Token owed, or address(0) for native ETH.
+   * @param shareholder Shareholder to look up.
+   */
+  function getUnpaidDividend(address token, address shareholder) external view returns (uint256) {
+    return s_unpaidDividends[token][shareholder];
   }
 
   /// @notice Returns the Officer contract address.
@@ -408,7 +459,7 @@ contract Investor is
 
   /// @notice Semver of the implementation currently behind the proxy.
   function version() external pure returns (string memory) {
-    return "2.0.1";
+    return "2.1.0";
   }
 
   /**
@@ -513,6 +564,33 @@ contract Investor is
     s_migrationClaimed[account] = true;
     _mint(account, amount);
     emit MigrationClaimed(account, amount);
+  }
+
+  /// @dev Sends one dividend, or credits it to the shareholder when the transfer fails.
+  function _payOrCreditDividend(address token, address shareholder, uint256 amount) private {
+    bool sent =
+      token == address(0)
+        ? _trySendNative(shareholder, amount)
+        : IERC20(token).trySafeTransfer(shareholder, amount);
+
+    if (sent) {
+      emit DividendPaid(shareholder, token, amount);
+    } else {
+      s_unpaidDividends[token][shareholder] += amount;
+      s_totalUnpaidDividends[token] += amount;
+      emit DividendPaymentFailed(shareholder, token, amount, "Transfer failed");
+    }
+  }
+
+  /**
+   * @dev Native send with capped gas that never copies return data. A plain `.call` would copy it
+   *      into this contract's memory, letting a recipient inflate the gas cost of the round.
+   */
+  function _trySendNative(address to, uint256 amount) private returns (bool sent) {
+    // solhint-disable-next-line no-inline-assembly
+    assembly ("memory-safe") {
+      sent := call(NATIVE_DIVIDEND_GAS, to, amount, 0, 0, 0, 0)
+    }
   }
 
   function _requireOwnerRolePreserved(bytes32 role, address account) private view {

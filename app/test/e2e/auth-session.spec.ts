@@ -96,46 +96,48 @@ test.describe(
     })
 
     for (const step of ['nonce', 'signature', 'profile'] as const) {
-      /**
-       * Covers:
-       * - [AC-US-AUTH-001-13]
-       * - [AC-US-AUTH-001-15]
-       */
-      test(`retries the same sign-in flow after ${step} fails`, async ({ page }) => {
-        let failing = true
-        await stubBackend(page, {
-          user,
-          team: {},
-          respond: (path) => {
-            if (path === '/api/teams') return json([])
-            if (!failing) return
-            if (step === 'nonce' && path.startsWith('/api/user/nonce/')) {
-              return json({ message: 'Nonce unavailable' }, 400)
+      test.describe(`sign-in failure at ${step}`, () => {
+        /**
+         * Covers:
+         * - [AC-US-AUTH-001-13]
+         * - [AC-US-AUTH-001-15]
+         */
+        test('retries the same sign-in flow after a failure', async ({ page }) => {
+          let failing = true
+          await stubBackend(page, {
+            user,
+            team: {},
+            respond: (path) => {
+              if (path === '/api/teams') return json([])
+              if (!failing) return
+              if (step === 'nonce' && path.startsWith('/api/user/nonce/')) {
+                return json({ message: 'Nonce unavailable' }, 400)
+              }
+              if (step === 'signature' && path === '/api/auth/siwe') {
+                return json({ message: 'Signature rejected' }, 401)
+              }
+              if (step === 'profile' && path === `/api/user/${user.address}`) {
+                return json({ message: 'Profile unavailable' }, 404)
+              }
             }
-            if (step === 'signature' && path === '/api/auth/siwe') {
-              return json({ message: 'Signature rejected' }, 401)
-            }
-            if (step === 'profile' && path === `/api/user/${user.address}`) {
-              return json({ message: 'Profile unavailable' }, 404)
-            }
-          }
-        })
-        await page.goto('/login')
-        const signIn = page.getByTestId('sign-in')
-        await signIn.click()
-        const error = {
-          nonce: 'Failed to fetch nonce',
-          signature: 'Failed to get authentication token',
-          profile: 'Failed to fetch user data'
-        }[step]
-        await expect(page.getByText(error, { exact: true })).toBeVisible()
-        await expect(workspace(page)).toHaveCount(0)
-        expect(await storedToken(page)).toBeNull()
+          })
+          await page.goto('/login')
+          const signIn = page.getByTestId('sign-in')
+          await signIn.click()
+          const error = {
+            nonce: 'Failed to fetch nonce',
+            signature: 'Failed to get authentication token',
+            profile: 'Failed to fetch user data'
+          }[step]
+          await expect(page.getByText(error, { exact: true })).toBeVisible()
+          await expect(workspace(page)).toHaveCount(0)
+          expect(await storedToken(page)).toBeNull()
 
-        failing = false
-        await signIn.click()
-        await expect(workspace(page)).toBeVisible()
-        expect(await storedToken(page)).toBe(token)
+          failing = false
+          await signIn.click()
+          await expect(workspace(page)).toBeVisible()
+          expect(await storedToken(page)).toBe(token)
+        })
       })
     }
   }

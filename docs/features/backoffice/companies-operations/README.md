@@ -41,6 +41,24 @@ flowchart LR
     Refresh --> List
 ```
 
+## Use-Case Diagram
+
+This view mirrors the [status overview](#status-overview): actors, story identifiers and statuses describe the documented product contract,
+not current access, test results or a new acceptance assessment. Update the diagram when the corresponding overview changes.
+
+```mermaid
+flowchart LR
+  actor0["Platform administrator"]
+  subgraph module["Module use cases"]
+    uc0(["Access and inspect platform companies<br/>US-TEAM-OPS-001 · ✅ Done"])
+    uc1(["Inspect a company profile<br/>US-TEAM-OPS-002 · ✅ Done"])
+    uc2(["Investigate Officer contracts and balances<br/>US-TEAM-OPS-003 · 🚧 In Progress"])
+  end
+  actor0 --- uc0
+  actor0 --- uc1
+  actor0 --- uc2
+```
+
 ## Status Overview
 
 | User Story                                                                     | Feature                                    | Actor                  | Status         | Intended Scope |
@@ -52,14 +70,14 @@ flowchart LR
 ## Test Coverage Overview
 
 Coverage targets compare each criterion with its required representative evidence. Static references are not a current passing run; the
-generated coverage report and CI retain file-level and execution evidence. Known assertion gaps remain insufficient even when a static
-reference has the expected layer label.
+generated coverage report inventories test references; CI retains execution results. Known assertion gaps remain insufficient even when a
+static reference has the expected layer label.
 
-| User Story      | Main Journey | Coverage Target | Gaps                              |
-| --------------- | ------------ | --------------- | --------------------------------- |
-| US-TEAM-OPS-001 | Not required | ⚠️ 1/11 met     | `AC-US-TEAM-OPS-001-01–07, 09–11` |
-| US-TEAM-OPS-002 | Not required | ❌ 0/6 met      | `AC-US-TEAM-OPS-002-01–06`        |
-| US-TEAM-OPS-003 | Not required | ❌ 0/14 met     | `AC-US-TEAM-OPS-003-01–14`        |
+| User Story      | Main Journey | Coverage Target                             | Gaps                                     |
+| --------------- | ------------ | ------------------------------------------- | ---------------------------------------- |
+| US-TEAM-OPS-001 | Not required | ⚠️ 1/11 met · 1 insufficient · 9 unverified | `AC-US-TEAM-OPS-001-01`; 9 AC unverified |
+| US-TEAM-OPS-002 | Not required | 🔎 0/6 met · 6 unverified                   | 6 AC unverified                          |
+| US-TEAM-OPS-003 | Not required | 🔎 0/14 met · 14 unverified                 | 14 AC unverified                         |
 
 Proof obligations use the [shared proof-strategy registry](../../../testing/proof-strategies.md). Multiple IDs for one AC are cumulative.
 
@@ -106,20 +124,19 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion    | Proof Strategy | Current Evidence | Status          |
-| ----------------------- | -------------- | ---------------- | --------------- |
-| `AC-US-TEAM-OPS-001-01` | `PS-DASHBOARD` | Backend          | ⚠️ Insufficient |
-| `AC-US-TEAM-OPS-001-01` | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-TEAM-OPS-001-02` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-TEAM-OPS-001-03` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-TEAM-OPS-001-04` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-TEAM-OPS-001-05` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-TEAM-OPS-001-06` | `PS-BACKEND`   | None linked      | ❌ Missing      |
-| `AC-US-TEAM-OPS-001-07` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-TEAM-OPS-001-08` | `PS-BACKEND`   | Backend          | ✅ Met          |
-| `AC-US-TEAM-OPS-001-09` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-TEAM-OPS-001-10` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
-| `AC-US-TEAM-OPS-001-11` | `PS-DASHBOARD` | None linked      | ❌ Missing      |
+| Acceptance Criterion    | Proof Strategy                          | Current Evidence | Status          |
+| ----------------------- | --------------------------------------- | ---------------- | --------------- |
+| `AC-US-TEAM-OPS-001-01` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | BACKEND-UNIT     | ⚠️ Insufficient |
+| `AC-US-TEAM-OPS-001-02` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-03` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-04` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-05` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-06` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-07` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-08` | `PS-BACKEND-UNIT`                       | BACKEND-UNIT     | ✅ Met          |
+| `AC-US-TEAM-OPS-001-09` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-10` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
+| `AC-US-TEAM-OPS-001-11` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified   |
 
 **Dependencies:** Dashboard authentication and administrator roles
 
@@ -157,15 +174,14 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion    | Proof Strategy | Current Evidence | Status     |
-| ----------------------- | -------------- | ---------------- | ---------- |
-| `AC-US-TEAM-OPS-002-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-002-01` | `PS-BACKEND`   | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-002-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-002-03` | `PS-BACKEND`   | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-002-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-002-05` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-002-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion    | Proof Strategy                          | Current Evidence | Status        |
+| ----------------------- | --------------------------------------- | ---------------- | ------------- |
+| `AC-US-TEAM-OPS-002-01` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-002-02` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-002-03` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-002-04` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-002-05` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-002-06` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-TEAM-OPS-001
 
@@ -215,25 +231,22 @@ Proof obligations use the [shared proof-strategy registry](../../../testing/proo
 
 #### Test Coverage
 
-| Acceptance Criterion    | Proof Strategy | Current Evidence | Status     |
-| ----------------------- | -------------- | ---------------- | ---------- |
-| `AC-US-TEAM-OPS-003-01` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-01` | `PS-BACKEND`   | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-02` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-02` | `PS-BACKEND`   | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-03` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-03` | `PS-BACKEND`   | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-04` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-05` | `PS-BACKEND`   | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-06` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-07` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-08` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-09` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-10` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-11` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-12` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-13` | `PS-DASHBOARD` | None linked      | ❌ Missing |
-| `AC-US-TEAM-OPS-003-14` | `PS-DASHBOARD` | None linked      | ❌ Missing |
+| Acceptance Criterion    | Proof Strategy                          | Current Evidence | Status        |
+| ----------------------- | --------------------------------------- | ---------------- | ------------- |
+| `AC-US-TEAM-OPS-003-01` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-02` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-03` | `PS-DASHBOARD-UNIT` + `PS-BACKEND-UNIT` | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-04` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-05` | `PS-BACKEND-UNIT`                       | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-06` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-07` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-08` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-09` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-10` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-11` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-12` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-13` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
+| `AC-US-TEAM-OPS-003-14` | `PS-DASHBOARD-UNIT`                     | Not assessed     | 🔎 Unverified |
 
 **Dependencies:** US-TEAM-OPS-002 and available backend and chain data
 
@@ -258,7 +271,7 @@ only when the operator reaches genesis; a provider can still be unavailable or l
 The company payload lists every Safe the company registered, disabled ones included. The profile and balance recap keep only its default
 Safe, the latest activated one not disabled, among the live contracts, so they count that Safe.
 
-**Implementation evidence reviewed against:** `fcc6f3c18d73110697497451a97c3331a1646b5c`
+**Implementation evidence reviewed against:** `a8778ce35cf19d68ffd8f8875424b3a4c804bc31`
 
 - [Dashboard navigation](../../../../dashboard/app/layouts/default.vue),
   [administrator route guard](../../../../dashboard/app/middleware/auth.global.ts), and

@@ -73,7 +73,7 @@
               <img
                 alt="User Avatar"
                 :src="
-                  userStore.imageUrl ||
+                  currentUser?.imageUrl ||
                   'https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp'
                 "
                 class="h-full w-full object-cover"
@@ -82,7 +82,7 @@
           </div>
           <div v-if="!collapsed" class="flex flex-col text-gray-600">
             <p class="line-clamp-1 text-sm font-bold" data-test="user-name">
-              {{ userStore.name || 'User' }}
+              {{ currentUser?.name || 'User' }}
             </p>
             <p class="text-sm" data-test="formatted-address">
               {{ formatedUserAddress }}
@@ -101,10 +101,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { formatAddress } from '@/utils/format'
+import { useGetUserQuery } from '@/queries/user.queries'
 import { useSidebarNavItems } from '@/composables/useSidebarNavItems'
-import { useUserDataStore } from '@/stores/user'
+import { useUserSession } from '@/composables/useUserSession'
 
-const userStore = useUserDataStore()
+const userSession = useUserSession()
+const { data: currentUser } = useGetUserQuery({
+  pathParams: { address: () => userSession.address || undefined }
+})
 
 const open = ref(false)
 
@@ -133,7 +137,7 @@ function onMenuToggle(value: unknown): void {
   openSections.value = added ? [added] : []
 }
 
-const formatedUserAddress = computed(() => formatAddress(userStore.address))
+const formatedUserAddress = computed(() => formatAddress(userSession.address))
 </script>
 
 <style scoped></style>

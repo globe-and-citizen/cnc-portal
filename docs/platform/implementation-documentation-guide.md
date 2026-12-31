@@ -70,7 +70,7 @@ docs/implementation/<kebab-case-capability>/
 Only add `details.md` when the verified runtime map, invariants, failures, or evidence would make the README difficult to scan. Existing
 specialised filenames may remain when they have a clear audience and the README routes readers to them.
 
-Apply the [table readability rule](./feature-specification-guide.md#table-readability) to technical documentation too: keep comparison cells
+Apply the [table readability rule](./documentation-maintenance.md#table-readability) to technical documentation too: keep comparison cells
 short and move long dependency or evidence lists under a descriptive heading.
 
 ### Required README Content
@@ -104,7 +104,7 @@ source revision inspected. It does not communicate a release version or replace 
 
 ## Diagrams
 
-Follow the [Mermaid-only diagram rule](./feature-specification-guide.md#diagram-format). Choose the diagram from the question:
+Follow the [Mermaid-only diagram rule](./documentation-maintenance.md#diagram-format). Choose the diagram from the question:
 
 - `flowchart` for context, dependencies, and responsibility boundaries;
 - `sequenceDiagram` for runtime calls and failure propagation;

@@ -4,8 +4,8 @@
 **Upgradeable:** Yes (Beacon)\
 **Last updated:** 2026-10-02
 
-This document owns current Solidity behaviour. The [Accounts feature](../../../features/accounts/README.md) owns the canonical `US-EXP-*`
-product stories and acceptance criteria; contract capabilities do not allocate a second series of product story IDs.
+This document owns current Solidity behaviour. The [Accounts feature](../../../features/accounts/README.md) owns the canonical
+`US-ACCOUNTS-EXP-*` product stories and acceptance criteria; contract capabilities do not allocate a second series of product story IDs.
 
 ## Funding and token support
 
@@ -44,8 +44,8 @@ must specify the instant sent by the form separately.
 `deactivateApproval(signatureHash)` and `activateApproval(signatureHash)` are owner-only writes to the usage record associated with the
 signature hash. The shared `_validateTransfer` rejects an inactive record before usage is updated or funds move, for both one-time and
 recurring approvals. Reactivation changes only the active state; the original signed limits and expiry still apply. The
-[approval-control story](../../../features/accounts/README.md#us-exp-003-deactivate-or-reactivate-an-approval) owns the product acceptance
-and validation state.
+[approval-control story](../../../features/accounts/README.md#us-accounts-exp-003-deactivate-or-reactivate-an-approval) owns the product
+acceptance and validation state.
 
 The inactive-state check first appears in implementation version 2.0.2. Earlier deployed implementations can store `Inactive` without
 rejecting `transfer`; their recorded state is not proof that spending was stopped. The portal reads the source implementation version before
@@ -56,9 +56,9 @@ treating historical deactivation as enforced.
 `ownerWithdrawAllToBank()` is an owner-only, non-reentrant action available while the contract is unpaused. It resolves the Bank through the
 same Officer generation, then sends the native balance and balances of every token _currently_ in `getSupportedTokens()`. It does not revoke
 signed approvals or sweep tokens removed from support. The portal's
-[direct return story](../../../features/accounts/README.md#us-exp-006-return-expense-account-funds-to-bank) owns the visible workflow; the
-[Bank cash-out story](../../../features/accounts/README.md#us-bank-004-cash-out-available-treasury-funds) owns the separate multi-account
-orchestration.
+[direct return story](../../../features/accounts/README.md#us-accounts-exp-006-return-expense-account-funds-to-bank) owns the visible
+workflow; the [Bank cash-out story](../../../features/accounts/README.md#us-accounts-bank-004-cash-out-available-treasury-funds) owns the
+separate multi-account orchestration.
 
 ## Known Gaps
 

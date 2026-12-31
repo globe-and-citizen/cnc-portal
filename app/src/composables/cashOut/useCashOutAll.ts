@@ -1,7 +1,6 @@
 import type { CashOutPlanStep, CashOutStepKey } from './plan'
 import { type MaybeRefOrGetter, computed, ref, toValue } from 'vue'
 import { getBalance, readContract } from '@wagmi/core'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import { useTransfer, useTransferToken } from '@/composables/bank/writes'
 import type { Address } from 'viem'
 import type { ContractKey } from '@/utils/errors/contractCatalog.types'
@@ -13,6 +12,8 @@ import { erc20Abi } from 'viem'
 import { useOwnerWithdrawAllToBank as useCashOwnerWithdrawAll } from '@/composables/cashRemuneration/writes'
 import { useOwnerWithdrawAllToBank as useExpenseOwnerWithdrawAll } from '@/composables/expenseAccount/writes'
 import { useQueryClient } from '@tanstack/vue-query'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 import { config as wagmiConfig } from '@/wagmi.config'
 
 export type CashOutStepStatus = 'pending' | 'active' | 'success' | 'failed'
@@ -82,14 +83,14 @@ export interface CashOutOptions {
  */
 export function useCashOutAll(options: CashOutOptions = {}) {
   const teamStore = useTeamStore()
-  const userStore = useUserDataStore()
+  const userSession = useUserSession()
   const queryClient = useQueryClient()
 
   const bankAddress = computed(
     () => toValue(options.sources?.bank) ?? teamStore.getContractAddressByType('Bank')
   )
   const recipient = computed(
-    () => toValue(options.to) ?? (userStore.address as Address | undefined)
+    () => toValue(options.to) ?? (userSession.address as Address | undefined)
   )
 
   const cashWithdraw = useCashOwnerWithdrawAll(options.sources?.cashRemuneration)

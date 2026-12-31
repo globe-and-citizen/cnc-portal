@@ -1,28 +1,32 @@
 import * as queries from '@/queries'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref, toValue } from 'vue'
 import CashRemunerationPendingClaim from '../CashRemunerationPendingClaim.vue'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
+import TrendIndicator from '@/components/ui/TrendIndicator.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { mockLog } from '@/tests/mocks/utils.mock'
 import { mockTeamStore } from '@/tests/mocks'
-import { ref } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 
-const buildMockClaimsValue = () => ({
+interface MockClaims {
+  data: Array<{ id: number; minutesWorked: number; wage: object }>
+  total: number
+}
+
+const buildMockClaimsValue = (): MockClaims => ({
   data: [
     {
       id: 1,
-      hoursWorked: 600,
       minutesWorked: 600,
       wage: {
-        cashRatePerHour: 1,
         ratePerHour: [{ type: 'native', amount: 1 }]
       }
     }
   ],
   total: 1
 })
-const mockClaims = ref<ReturnType<typeof buildMockClaimsValue> | null>(buildMockClaimsValue())
+const mockClaims = ref<MockClaims | null>(buildMockClaimsValue())
 const mockError = ref<unknown>(null)
 
 describe('CashRemunerationPendingClaim', () => {
@@ -45,7 +49,8 @@ describe('CashRemunerationPendingClaim', () => {
   const createComponent = () => {
     return shallowMount(CashRemunerationPendingClaim, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn })]
+        plugins: [createTestingPinia({ createSpy: vi.fn })],
+        stubs: { OverviewCard: { ...OverviewCard, template: '<div><slot /></div>' } }
       }
     })
   }
@@ -63,6 +68,27 @@ describe('CashRemunerationPendingClaim', () => {
     expect(card.props('title')).toBe('$20K')
   })
 
+  it('[AC-US-PAYROLL-013-08] stops the regular rate at the weekly limit', () => {
+    mockClaims.value = {
+      data: [
+        {
+          id: 1,
+          minutesWorked: 30 * 60,
+          wage: {
+            maximumHoursPerWeek: 25,
+            ratePerHour: [{ type: 'usdc', amount: 9 }],
+            overtimeRatePerHour: [{ type: 'sher', amount: 5 }]
+          }
+        }
+      ],
+      total: 1
+    }
+
+    const card = createComponent().findComponent(OverviewCard)
+
+    expect(card.props('title')).toBe('$225')
+  })
+
   it('returns an empty title when weekly claims are missing', () => {
     mockClaims.value = null
 
@@ -70,6 +96,53 @@ describe('CashRemunerationPendingClaim', () => {
     const card = wrapper.findComponent(OverviewCard)
 
     expect(card.props('title')).toBe('')
+  })
+
+  describe('trend', () => {
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
+    const wage = { ratePerHour: [{ type: 'usdc', amount: 1 }] }
+    const mockClaimsByStatus = (claims: { status: string }[]) =>
+      vi.spyOn(queries, 'useGetTeamWeeklyClaimsQuery').mockImplementation(
+        ({ queryParams }) =>
+          ({
+            data: ref({
+              data: claims.filter(
+                ({ status }) => !queryParams.status || status === toValue(queryParams.status)
+              ),
+              total: 0
+            }),
+            isLoading: ref(false),
+            error: ref(null)
+          }) as unknown as ReturnType<typeof queries.useGetTeamWeeklyClaimsQuery>
+      )
+    const claimOf = (status: string, minutesWorked: number, signed: number, updated: number) => ({
+      status,
+      minutesWorked,
+      wage,
+      signedAt: daysAgo(signed),
+      updatedAt: daysAgo(updated)
+    })
+
+    it('[AC-US-PAYROLL-013-09] compares with what was waiting a week ago', () => {
+      mockClaimsByStatus([
+        claimOf('signed', 600, 10, 10),
+        claimOf('signed', 900, 2, 2),
+        claimOf('withdrawn', 600, 12, 3)
+      ])
+
+      const trend = createComponent().findComponent(TrendIndicator)
+
+      expect(trend.props()).toEqual({ change: 25, period: 'last week' })
+    })
+
+    it('[AC-US-PAYROLL-013-09] shows no trend when a signature date is unknown', () => {
+      mockClaimsByStatus([
+        claimOf('signed', 600, 10, 10),
+        { ...claimOf('withdrawn', 600, 12, 3), signedAt: null }
+      ])
+
+      expect(createComponent().findComponent(TrendIndicator).props('change')).toBeNull()
+    })
   })
 
   it('passes subtitle to OverviewCard', () => {

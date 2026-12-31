@@ -155,7 +155,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useSyncWeeklyClaimsMutation, weeklyClaimKeys } from '@/queries/weeklyClaim.queries'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import CRSigne from '../CashRemunerationView/CRSigne.vue'
 import CRWithdrawClaim from '../CashRemunerationView/CRWithdrawClaim.vue'
 import { Icon as IconifyIcon } from '@iconify/vue'
@@ -169,7 +168,9 @@ import { log } from '@/lib/logging'
 import { useDisableClaim } from '@/composables/cashRemuneration/writes'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useReadContract } from '@wagmi/vue'
+import { useTeamStore } from '@/stores'
 import { useTeamWriteGuard } from '@/composables/useTeamWriteGuard'
+import { useUserSession } from '@/composables/useUserSession'
 import { useWeeklyClaimDropdownMenu } from './useWeeklyClaimDropdown'
 import utc from 'dayjs/plugin/utc'
 
@@ -189,7 +190,7 @@ const props = withDefaults(defineProps<Props>(), {
   status: 'pending'
 })
 
-const userStore = useUserDataStore()
+const userSession = useUserSession()
 const teamStore = useTeamStore()
 const { isWriteDisabled, archivedTooltip } = useTeamWriteGuard()
 const toast = useToast()
@@ -207,7 +208,7 @@ const cashRemunerationAddress = computed(() =>
   teamStore.getContractAddressByType('CashRemunerationEIP712')
 )
 
-const isClaimOwner = computed(() => userStore.address === props.weeklyClaim.memberAddress)
+const isClaimOwner = computed(() => userSession.address === props.weeklyClaim.memberAddress)
 const currentWeekStart = computed(() => dayjs().utc().startOf('isoWeek').toISOString())
 const isCurrentWeek = (claim: WeeklyClaim): boolean => currentWeekStart.value === claim.weekStart
 
@@ -221,7 +222,7 @@ const {
   abi: cashRemunerationEip712Abi
 })
 
-const isCashRemunerationOwner = computed(() => userStore.address === cashRemunerationOwner.value)
+const isCashRemunerationOwner = computed(() => userSession.address === cashRemunerationOwner.value)
 
 // A `signed` row whose stored verifying contract no longer matches the
 // team's current CashRemunerationEIP712 was bound to a pre-redeploy

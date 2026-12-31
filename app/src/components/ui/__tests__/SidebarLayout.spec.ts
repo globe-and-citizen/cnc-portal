@@ -3,7 +3,9 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import SidebarLayout from '@/components/ui/SidebarLayout.vue'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { useUserDataStore } from '@/stores/user'
+import { ref } from 'vue'
+import { useGetUserQuery } from '@/queries/user.queries'
+import { useUserSession } from '@/composables/useUserSession'
 
 describe('SidebarLayout.vue', () => {
   let router: ReturnType<typeof createRouter>
@@ -204,8 +206,11 @@ describe('SidebarLayout.vue', () => {
     expect(wrapper.find('[data-test="modal-body"]').exists()).toBe(true)
   })
 
-  it('falls back to default avatar and name when user store is empty', async () => {
-    vi.mocked(useUserDataStore).mockReturnValueOnce({
+  it('falls back to default avatar and name when profile is empty', async () => {
+    vi.mocked(useGetUserQuery).mockReturnValueOnce({
+      data: ref({ name: '', imageUrl: '' })
+    } as never)
+    vi.mocked(useUserSession).mockReturnValueOnce({
       address: '0xUSER',
       name: '',
       imageUrl: '',

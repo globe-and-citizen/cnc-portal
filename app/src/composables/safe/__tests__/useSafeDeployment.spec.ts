@@ -52,7 +52,7 @@ const setConnectedUser = (address: Address | null) => {
   mockGetConnections.mockReturnValue(address ? ([{ accounts: [address] }] as never) : [])
 }
 
-describe('[US-SAFE-001] deploySafe', () => {
+describe('[US-ACCOUNTS-SAFE-001] deploySafe', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     setConnectedUser(OWNER)

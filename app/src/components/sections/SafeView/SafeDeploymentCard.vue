@@ -15,8 +15,8 @@
         <div class="flex flex-col gap-1">
           <span class="text-gray-500">Owner:</span>
           <AddressTooltip
-            v-if="userDataStore.address"
-            :address="userDataStore.address"
+            v-if="userSession.address"
+            :address="userSession.address"
             class="max-w-full font-mono text-xs break-all"
           />
         </div>
@@ -91,8 +91,9 @@
 <script setup lang="ts">
 import { type Address, isAddress } from 'viem'
 import { computed, ref } from 'vue'
-import { useTeamStore, useUserDataStore } from '@/stores'
 import AddressTooltip from '@/components/ui/AddressTooltip.vue'
+import { useTeamStore } from '@/stores'
+import { useUserSession } from '@/composables/useUserSession'
 
 import { Icon as IconifyIcon } from '@iconify/vue'
 import { NETWORK } from '@/constant'
@@ -115,7 +116,7 @@ const toast = useToast()
 
 // Stores
 const teamStore = useTeamStore()
-const userDataStore = useUserDataStore()
+const userSession = useUserSession()
 
 const { mutate: deploySafe, isPending: isDeploying } = useDeploySafe()
 const { mutate: createContract, isPending: isRegistering } = useCreateContractMutation()
@@ -123,16 +124,16 @@ const registrationRetryAddress = ref<Address>()
 
 const canDeploy = computed(
   () =>
-    !!userDataStore.address &&
-    isAddress(userDataStore.address) &&
+    !!userSession.address &&
+    isAddress(userSession.address) &&
     (props.teamOwnerAddress ?? teamStore.currentTeam?.ownerAddress)?.toLowerCase() ===
-      userDataStore.address.toLowerCase()
+      userSession.address.toLowerCase()
 )
 
 const networkName = computed(() => NETWORK || 'Polygon')
 
 const deployPermissionHint = computed(() => {
-  if (!userDataStore.address) return 'Connect the team owner wallet to deploy a Safe.'
+  if (!userSession.address) return 'Connect the team owner wallet to deploy a Safe.'
   if (!canDeploy.value) return 'Only the team owner can deploy and attach a Safe.'
   return 'Deploy a new Safe and register it with this team.'
 })
@@ -155,7 +156,7 @@ function registerSafe(safeAddress: Address) {
         teamId: String(props.teamId),
         contractAddress: safeAddress,
         contractType: 'Safe',
-        deployer: userDataStore.address
+        deployer: userSession.address
       }
     },
     {
@@ -198,7 +199,7 @@ const handleDeploySafe = () => {
 
   deploySafe(
     {
-      owners: [userDataStore.address],
+      owners: [userSession.address],
       threshold: 1
     },
     {

@@ -6,7 +6,7 @@ import {
   mockSyncWeeklyClaimsMutation,
   mockTeamStore,
   mockUseReadContract,
-  mockUserStore,
+  mockUserSession,
   useQueryClientFn
 } from '@/tests/mocks'
 import DropdownActions from '../WeeklyClaimActionDropdown.vue'
@@ -103,7 +103,7 @@ describe('[US-PAYROLL-008] [US-PAYROLL-009] [US-PAYROLL-010] WeeklyClaimActionDr
       '0x6666666666666666666666666666666666666666'
     )
 
-    mockUserStore.address = '0xOwner'
+    mockUserSession.address = '0xOwner'
     mockUseReadContract.data.value = '0xOwner'
 
     mockCashRemunerationWrites.disableClaim.isPending.value = false
@@ -174,7 +174,7 @@ describe('[US-PAYROLL-008] [US-PAYROLL-009] [US-PAYROLL-010] WeeklyClaimActionDr
   })
 
   it('does not call disable flow when current user is not remuneration owner', async () => {
-    mockUserStore.address = '0xNotOwner'
+    mockUserSession.address = '0xNotOwner'
     mockUseReadContract.data.value = '0xOwner'
 
     const wrapper = createWrapper('signed')

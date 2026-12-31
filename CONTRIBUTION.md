@@ -30,7 +30,7 @@ assessment and recording results and evidence in the PR. Agent instructions do n
 - Treat documentation as part of a behavioural change. Before editing a product, contract or shared-runtime source, identify every canonical
   owner under the [Documentation Freshness Policy](./docs/platform/documentation-freshness-policy.md) and update it in the same PR. CI
   rejects a behavioural change with missing or stale ownership evidence.
-- Use Mermaid for documentation diagrams under the [diagram format rule](./docs/platform/feature-specification-guide.md#diagram-format).
+- Use Mermaid for documentation diagrams under the [diagram format rule](./docs/platform/documentation-maintenance.md#diagram-format).
 - Apply [Development Relationship Validation](./docs/development-guide/relationship-validation.md) at issue scoping, implementation and
   review readiness, independent review, and final validation before merge. Inspect affected consumers even when their files are unchanged;
   record applicability, evidence and completion proposals in the PR. Agents also record the plan in the issue before implementation.
@@ -99,23 +99,33 @@ permissions and support; verify them and retain explicit issue links where unava
 
 ## Feature documentation with coding agents
 
-The repository contains the complete [`w3-feature-documentation` skill](./.agents/skills/w3-feature-documentation/SKILL.md), including its
-[reference guide](./.agents/skills/w3-feature-documentation/references/feature-guide.md). Use it as the primary workflow for product feature
-documentation, together with the [CNC-specific supplement](./.agents/skills/cnc-feature-documentation/SKILL.md) and the repository's feature
-review contract. The copy is a versioned snapshot of the [W3 Frame skills repository](https://github.com/W3-Frame/agent-skills); update the
-complete bundle together after reviewing upstream changes. The repository also includes
-[`w3-skill-improvement`](./.agents/skills/w3-skill-improvement/SKILL.md) for proposing reusable improvements to shared W3 skills.
+Install `w3-feature-documentation` and `w3-skill-improvement` globally for each agent you use:
 
-- **Codex:** the repository skills are in `.agents/skills/w3-feature-documentation/` and `.agents/skills/w3-skill-improvement/`.
-- **Claude Code:** `.claude/skills/w3-feature-documentation/` and `.claude/skills/w3-skill-improvement/` provide discovery entries that load
-  the corresponding shared repository skills.
-- **DeepSeek Harness:** its filesystem skill provider can discover the shared `.agents/skills/` directory when the skill registry and
-  filesystem provider are enabled. Consult the
-  [provider setup](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/skill/skill-filesystem) for the installed version.
-- **Another agent:** follow that agent's skill-installation instructions and select or copy the complete
-  `.agents/skills/w3-feature-documentation/` directory, including `references/`, to its supported project skill location. If it cannot load
-  skills, ask it to read the repository skill and its linked guide directly. Also provide the CNC-specific supplement and repository
-  contribution instructions. Verify that the agent can open the guide before relying on it.
+```bash
+npx skills add W3-Frame/agent-skills --skill w3-feature-documentation --skill w3-skill-improvement --global
+```
+
+Select the agents at the prompt, then start a new agent session if needed. Confirm that each agent can discover the global skill and read
+its bundled references; installation by itself does not prove discovery. Update global installations deliberately when shared guidance
+changes. The
+[shared feature guide](https://github.com/W3-Frame/agent-skills/blob/develop/skills/w3-feature-documentation/references/feature-guide.md) is
+also readable without an agent. Apply these CNC conventions alongside it:
+
+- Client modules use `docs/features/<kebab-case-module>/README.md`; backoffice modules use
+  `docs/features/backoffice/<kebab-case-module>/README.md`.
+- In product documentation, call the user-facing workspace a **company**. Use _team_ alongside _company_ only for a technical model, API,
+  source identifier, or `/teams` route.
+- Use the [CNC proof-strategy registry](./docs/testing/proof-strategies.md) for application test types and E2E attribution.
+- Run `npm run report:acceptance-coverage -- --feature <feature-slug>` for a feature inventory, or omit `--feature` for all features.
+  Reports distinguish direct story or criterion markers, feature-level links, and technical-only tests. The
+  [local reports guide](./docs/development-guide/local-reports.md) explains their ownership. An inventory does not establish assertion
+  quality or a successful test run.
+- Follow the [documentation freshness policy](./docs/platform/documentation-freshness-policy.md) for implementation-evidence revision
+  attestations and the [documentation-governance validation commands](#agent-instructions-and-documentation-governance).
+
+If an agent cannot load the installed skill, read the shared guide and its bundled resources directly; verify access before relying on them.
+If the shared guidance is unavailable, report the limitation and follow the repository's remaining instructions without inventing missing
+rules.
 
 The skill directs the agent to inspect the repository's established conventions and decisions; installation does not authorize product
 changes, publishing, or human acceptance.

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises, mount } from '@vue/test-utils'
-import { mockBankReads, mockUseContractBalance, mockUserStore } from '@/tests/mocks'
+import { mockBankReads, mockUseContractBalance, mockUserSession } from '@/tests/mocks'
 import type { CashOutRunStep } from '@/composables/cashOut'
 import { ref } from 'vue'
 import { useCurrencyStore } from '@/stores'
@@ -42,7 +42,7 @@ const step = (over: Partial<CashOutRunStep>): CashOutRunStep => ({
   ...over
 })
 
-describe('[US-BANK-004] CashOutAllAction', () => {
+describe('[US-ACCOUNTS-BANK-004] CashOutAllAction', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
@@ -52,15 +52,15 @@ describe('[US-BANK-004] CashOutAllAction', () => {
       localCurrency: { code: 'USD', name: 'US Dollar', symbol: '$' }
     } as unknown as ReturnType<typeof useCurrencyStore>)
     mockBankReads.owner.data.value = OWNER_ADDRESS
-    mockUserStore.address = OWNER_ADDRESS
+    mockUserSession.address = OWNER_ADDRESS
     mockCashOut.steps.value = []
     mockCashOut.isRunning.value = false
     mockCashOut.isComplete.value = false
     mockCashOut.hasFailed.value = false
   })
 
-  it('[AC-US-BANK-004-03] hides the button when the connected user is not the Bank owner', () => {
-    mockUserStore.address = NON_OWNER
+  it('[AC-US-ACCOUNTS-BANK-004-03] hides the button when the connected user is not the Bank owner', () => {
+    mockUserSession.address = NON_OWNER
     expect(createWrapper().find(BUTTON).exists()).toBe(false)
   })
 
@@ -69,12 +69,12 @@ describe('[US-BANK-004] CashOutAllAction', () => {
     expect(createWrapper().find(BUTTON).exists()).toBe(false)
   })
 
-  it('[AC-US-BANK-004-01] enables cash-out when an account holds funds', () => {
+  it('[AC-US-ACCOUNTS-BANK-004-01] enables cash-out when an account holds funds', () => {
     const wrapper = createWrapper()
     expect(wrapper.get(BUTTON).attributes('disabled')).toBeUndefined()
   })
 
-  it('[AC-US-BANK-004-01] uses on-chain amounts when fiat valuation is unavailable', () => {
+  it('[AC-US-ACCOUNTS-BANK-004-01] uses on-chain amounts when fiat valuation is unavailable', () => {
     mockUseContractBalance.total.value = {
       usd: { value: 0, formatted: '$0' },
       local: { value: 0, formatted: '$0' }
@@ -83,7 +83,7 @@ describe('[US-BANK-004] CashOutAllAction', () => {
     expect(createWrapper().get(BUTTON).attributes('disabled')).toBeUndefined()
   })
 
-  it('[AC-US-BANK-004-08] disables the button when every account is empty', () => {
+  it('[AC-US-ACCOUNTS-BANK-004-08] disables the button when every account is empty', () => {
     mockUseContractBalance.balances.value = mockUseContractBalance.balances.value.map(
       (balance) => ({ ...balance, amount: 0, raw: 0n })
     )

@@ -79,7 +79,6 @@ import {
   formatSafeDepositRouterMultiplier
 } from '@/utils/safeDepositRouter/model'
 import { computed, ref, watch } from 'vue'
-import { useCurrencyStore, useUserDataStore } from '@/stores'
 import {
   useSafeDepositRouterAddress,
   useSafeDepositRouterMultiplier
@@ -89,10 +88,12 @@ import TeamArchivedTooltip from '@/components/ui/TeamArchivedTooltip.vue'
 import TokenAmountInput from '@/components/ui/inputs/TokenAmountInput.vue'
 import { classifyError } from '@/utils/errors/classifyContractError'
 import { useContractBalance } from '@/composables/useContractBalance'
+import { useCurrencyStore } from '@/stores'
 import { useDeposit } from '@/composables/safeDepositRouter/writes'
 import { useERC20Approve } from '@/composables/erc20/writes'
 import { useErc20Allowance } from '@/composables/erc20/reads'
 import { useInvestorSymbol } from '@/composables/investor/reads'
+import { useUserSession } from '@/composables/useUserSession'
 
 const emits = defineEmits<{
   closeModal: []
@@ -121,7 +122,7 @@ const isUpdatingFromSher = ref(false)
 const guardError = ref<string | null>(null)
 
 const currencyStore = useCurrencyStore()
-const userDataStore = useUserDataStore()
+const userSession = useUserSession()
 const toast = useToast()
 
 const safeDepositRouterAddress = useSafeDepositRouterAddress()
@@ -136,7 +137,7 @@ const formattedMultiplier = computed(() =>
 
 const multiplierNumber = computed(() => parseFloat(formattedMultiplier.value) || 0)
 
-const { data: balance, isLoading: isBalanceLoading } = useContractBalance(userDataStore.address)
+const { data: balance, isLoading: isBalanceLoading } = useContractBalance(userSession.address)
 const balances = computed(() => balance.value?.balances ?? [])
 
 const ROUTER_SUPPORTED_TOKENS: TokenId[] = ['usdc']
@@ -208,7 +209,7 @@ watch(multiplierNumber, (newMultiplier) => {
 
 const { data: allowance } = useErc20Allowance(
   selectedTokenAddress,
-  userDataStore.address,
+  userSession.address,
   safeDepositRouterAddress as unknown as Address
 )
 

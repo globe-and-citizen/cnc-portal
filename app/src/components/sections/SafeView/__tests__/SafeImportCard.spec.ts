@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { mockTeamData, mockTeamStore, mockToast, mockUserStore } from '@/tests/mocks'
+import { mockTeamData, mockTeamStore, mockToast, mockUserSession } from '@/tests/mocks'
 import SafeImportCard from '../SafeImportCard.vue'
 import { ref } from 'vue'
 
@@ -37,7 +37,7 @@ function mountCard(props: Partial<{ teamId: number; teamOwnerAddress: string }> 
   })
 }
 
-describe('[US-SAFE-001] SafeImportCard', () => {
+describe('[US-ACCOUNTS-SAFE-001] SafeImportCard', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockInspection.data.value = undefined
@@ -45,7 +45,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
     mockInspection.isPending.value = false
     mockCreateContract.error.value = undefined
     mockCreateContract.isPending.value = false
-    mockUserStore.address = mockTeamData.ownerAddress
+    mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
 
     mockInspection.mutate.mockImplementation(
@@ -119,7 +119,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
   })
 
   it('allows a non-owner to inspect but not import a Safe', async () => {
-    mockUserStore.address = '0x0000000000000000000000000000000000000099'
+    mockUserSession.address = '0x0000000000000000000000000000000000000099'
     const wrapper = mountCard()
     await wrapper.find('[data-test="safe-import-address-input"]').setValue(SAFE_ADDRESS)
 
@@ -165,7 +165,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
       }
     })
 
-    it('[AC-US-SAFE-001-13] says the pasted address is already the default Safe and blocks inspect and import', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-13] says the pasted address is already the default Safe and blocks inspect and import', async () => {
       const wrapper = mountCard()
       await wrapper.find('[data-test="safe-import-address-input"]').setValue(DEFAULT_SAFE)
 
@@ -178,7 +178,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
       ).toBeDefined()
     })
 
-    it('[AC-US-SAFE-001-13] points a Safe from the history to its Enable or Default action instead of importing it', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-13] points a Safe from the history to its Enable or Default action instead of importing it', async () => {
       const wrapper = mountCard()
       await wrapper.find('[data-test="safe-import-address-input"]').setValue(REMOVED_SAFE)
 
@@ -188,7 +188,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
       expect(wrapper.find('[data-test="inspect-safe-button"]').attributes('disabled')).toBeDefined()
     })
 
-    it('[AC-US-SAFE-001-13] does not check the Safes of another team, such as the one left for the setup flow', async () => {
+    it('[AC-US-ACCOUNTS-SAFE-001-13] does not check the Safes of another team, such as the one left for the setup flow', async () => {
       const wrapper = mountCard({ teamId: Number(mockTeamData.id) + 1 })
       await wrapper.find('[data-test="safe-import-address-input"]').setValue(DEFAULT_SAFE)
 
@@ -199,7 +199,7 @@ describe('[US-SAFE-001] SafeImportCard', () => {
     })
   })
 
-  it('[AC-US-SAFE-001-13] shows the backend reason when the import is refused', () => {
+  it('[AC-US-ACCOUNTS-SAFE-001-13] shows the backend reason when the import is refused', () => {
     mockCreateContract.error.value = Object.assign(
       new Error('Request failed with status code 409'),
       {

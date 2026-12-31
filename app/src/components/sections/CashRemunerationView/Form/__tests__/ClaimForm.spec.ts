@@ -51,6 +51,14 @@ describe('ClaimForm.vue', () => {
     vi.clearAllMocks()
   })
 
+  it('[AC-US-PAYROLL-005-08] stops the memo typing at 3,000 characters without showing a counter', async () => {
+    const wrapper = createWrapper()
+    await setValidFormFields(wrapper)
+
+    expect(wrapper.get('textarea[data-test="memo-input"]').attributes('maxlength')).toBe('3000')
+    expect(wrapper.text()).not.toContain('/ 3000')
+  })
+
   it('renders and clears the provided error', async () => {
     const wrapper = createWrapper({
       error: { message: 'Server unavailable', title: 'Failed to submit claim' }

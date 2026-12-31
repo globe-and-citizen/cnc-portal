@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { mockTeamData, mockTeamStore, mockToast, mockUserStore } from '@/tests/mocks'
+import { mockTeamData, mockTeamStore, mockToast, mockUserSession } from '@/tests/mocks'
 import SafeDeploymentCard from '@/components/sections/SafeView/SafeDeploymentCard.vue'
 import { ref } from 'vue'
 
@@ -59,8 +59,8 @@ describe('SafeDeploymentCard', () => {
     )
   })
 
-  it('[AC-US-SAFE-001-04] disables deployment for a non-owner', () => {
-    mockUserStore.address = '0x0000000000000000000000000000000000000099'
+  it('[AC-US-ACCOUNTS-SAFE-001-04] disables deployment for a non-owner', () => {
+    mockUserSession.address = '0x0000000000000000000000000000000000000099'
     mockTeamStore.currentTeam = { ...mockTeamData, ownerAddress: mockTeamData.ownerAddress }
 
     const wrapper = mountCard()
@@ -69,7 +69,7 @@ describe('SafeDeploymentCard', () => {
   })
 
   it('uses the supplied team owner when deployed from the team creation wizard', async () => {
-    mockUserStore.address = mockTeamData.ownerAddress
+    mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = {
       ...mockTeamData,
       ownerAddress: '0x0000000000000000000000000000000000000099'
@@ -88,7 +88,7 @@ describe('SafeDeploymentCard', () => {
   })
 
   it('shows the full owner address in the deployment details', () => {
-    mockUserStore.address = mockTeamData.ownerAddress
+    mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
 
     const wrapper = mountCard()
@@ -96,8 +96,8 @@ describe('SafeDeploymentCard', () => {
     expect(wrapper.text()).toContain(mockTeamData.ownerAddress)
   })
 
-  it('[AC-US-SAFE-001-03] registers the deployed Safe and exposes it to the parent flow', async () => {
-    mockUserStore.address = mockTeamData.ownerAddress
+  it('[AC-US-ACCOUNTS-SAFE-001-03] registers the deployed Safe and exposes it to the parent flow', async () => {
+    mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
 
     const wrapper = mountCard()
@@ -125,8 +125,8 @@ describe('SafeDeploymentCard', () => {
     expect(wrapper.emitted('safeDeployed')).toEqual([[SAFE_ADDRESS]])
   })
 
-  it('[AC-US-SAFE-001-10] keeps the Safe registration pending and allows retrying when registration fails', async () => {
-    mockUserStore.address = mockTeamData.ownerAddress
+  it('[AC-US-ACCOUNTS-SAFE-001-10] keeps the Safe registration pending and allows retrying when registration fails', async () => {
+    mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
     mockCreateContractMutation.mutate.mockImplementation(
       (_vars: unknown, opts?: { onError?: (err: Error) => void | Promise<void> }) =>
@@ -158,7 +158,7 @@ describe('SafeDeploymentCard', () => {
   })
 
   it('shows a rejection-specific toast when the user rejects the deploy transaction', async () => {
-    mockUserStore.address = mockTeamData.ownerAddress
+    mockUserSession.address = mockTeamData.ownerAddress
     mockTeamStore.currentTeam = mockTeamData
     mockDeploySafeMutation.mutate.mockImplementation(
       (_vars: unknown, opts?: { onError?: (err: Error) => void | Promise<void> }) =>

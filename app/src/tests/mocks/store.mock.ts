@@ -88,7 +88,7 @@ export const mockToast = {
   add: vi.fn()
 }
 
-interface UserStoreData {
+interface UserSessionData {
   address: string
   name: string
   nonce: string
@@ -96,7 +96,7 @@ interface UserStoreData {
   isAuth: boolean
 }
 
-const userStoreDataDefaults = (): UserStoreData => ({
+const userSessionDataDefaults = (): UserSessionData => ({
   address: '0x0000000000000000000000000000000000000001',
   name: 'Test User',
   nonce: '',
@@ -105,34 +105,34 @@ const userStoreDataDefaults = (): UserStoreData => ({
 })
 
 /**
- * Build a fully independent user-store mock (fresh data + fresh spies).
+ * Build a fully independent user-session mock (fresh data + fresh spies).
  * Use when a spec needs its own isolated store instance.
  */
-export const makeUserStore = (overrides: Partial<UserStoreData> = {}) => ({
-  ...userStoreDataDefaults(),
+export const makeUserSession = (overrides: Partial<UserSessionData> = {}) => ({
+  ...userSessionDataDefaults(),
   ...overrides,
-  setUserData: vi.fn(),
-  clearUserData: vi.fn(),
+  setAddress: vi.fn(),
+  clearSession: vi.fn(),
   token: '' as string | null,
   setSessionToken: vi.fn(),
   confirmSession: vi.fn()
 })
 
 /**
- * Shared instance returned by the globally-mocked `useUserDataStore`.
- * Specs set up state by mutating it directly (e.g. `mockUserStore.address = '0x…'`);
- * `resetUserStoreMock()` (called in a global `beforeEach`) restores defaults so
+ * Shared instance returned by the globally-mocked `useUserSession`.
+ * Specs set up state by mutating it directly (e.g. `mockUserSession.address = '0x…'`);
+ * `resetUserSessionMock()` (called in a global `beforeEach`) restores defaults so
  * mutations never leak across tests.
  */
-export const mockUserStore = makeUserStore()
+export const mockUserSession = makeUserSession()
 
-export const resetUserStoreMock = () => {
-  Object.assign(mockUserStore, userStoreDataDefaults())
-  mockUserStore.setUserData.mockClear()
-  mockUserStore.clearUserData.mockClear()
-  mockUserStore.token = null
-  mockUserStore.setSessionToken.mockClear()
-  mockUserStore.confirmSession.mockClear()
+export const resetUserSessionMock = () => {
+  Object.assign(mockUserSession, userSessionDataDefaults())
+  mockUserSession.setAddress.mockClear()
+  mockUserSession.clearSession.mockClear()
+  mockUserSession.token = null
+  mockUserSession.setSessionToken.mockClear()
+  mockUserSession.confirmSession.mockClear()
 }
 
 export const mockUseCurrencyStore = () => ({
