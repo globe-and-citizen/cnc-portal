@@ -110,13 +110,13 @@ describe('TransactionMemo Controller', () => {
   });
 
   describe('PUT /', () => {
-    it('[AC-US-ACCT-011-10] rejects an empty or too long memo', async () => {
+    it('rejects an empty or too long memo', async () => {
       expect((await putMemo({ memo: '   ' })).status).toBe(400);
       expect((await putMemo({ memo: 'x'.repeat(501) })).status).toBe(400);
       expect(prisma.transactionMemo.upsert).not.toHaveBeenCalled();
     });
 
-    it('[AC-US-ACCT-011-10] rejects a malformed transaction hash', async () => {
+    it('rejects a malformed transaction hash', async () => {
       expect((await putMemo({ txHash: `${TX_HASH}-3` })).status).toBe(400);
     });
 
@@ -160,7 +160,7 @@ describe('TransactionMemo Controller', () => {
       expect(prisma.transactionMemo.upsert).not.toHaveBeenCalled();
     });
 
-    it('[AC-US-ACCT-011-10] returns 404 when the chain does not know the transaction', async () => {
+    it('returns 404 when the chain does not know the transaction', async () => {
       vi.mocked(publicClient.getTransaction).mockRejectedValueOnce(
         new TransactionNotFoundError({ hash: TX_HASH as `0x${string}` })
       );

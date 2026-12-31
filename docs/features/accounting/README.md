@@ -161,7 +161,7 @@ criteria use inclusive ranges with full AC IDs at both endpoints.
 | US-ACCT-008 | ⬜ Planned    | 📝 0/10 met · 10 pending                    | Target architecture, ownership and integrated proof boundaries pending for 10 AC |
 | US-ACCT-009 | ⬜ Planned    | 📝 0/9 met · 9 pending                      | Target architecture, ownership and integrated proof boundaries pending for 9 AC  |
 | US-ACCT-010 | ⬜ Planned    | 📝 0/19 met · 19 pending                    | Target architecture, ownership and integrated proof boundaries pending for 19 AC |
-| US-ACCT-011 | ⬜ Planned    | 🔎 4/10 met · 6 unverified                  | 6 AC unverified                                                                  |
+| US-ACCT-011 | ⬜ Planned    | ❌ 4/10 met · 1 missing · 5 unverified      | `AC-US-ACCT-011-10`; 5 AC unverified                                             |
 
 ### Accounting Use-Case Test Evidence
 
@@ -1038,7 +1038,7 @@ participating stories.
 
 - [x] `AC-US-ACCT-011-09` A memo that cannot be saved after a confirmed transaction leaves the transaction in place and tells the member
       that the memo was not saved.
-- [x] `AC-US-ACCT-011-10` An empty or too long memo, a malformed hash, or a transaction unknown to the chain is rejected without changing
+- [ ] `AC-US-ACCT-011-10` An empty or too long memo, a malformed hash, or a transaction unknown to the chain is rejected without changing
       the saved memo.
 
 #### Test Coverage
@@ -1054,7 +1054,7 @@ participating stories.
 | `AC-US-ACCT-011-07`  | `PS-FRONTEND-UNIT`                     | FRONTEND-UNIT    | ✅ Met        |
 | `AC-US-ACCT-011-08`  | `PS-BACKEND-UNIT` + `PS-FRONTEND-UNIT` | Not assessed     | 🔎 Unverified |
 | `AC-US-ACCT-011-09`  | `PS-FRONTEND-UNIT`                     | Not assessed     | 🔎 Unverified |
-| `AC-US-ACCT-011-10`  | `PS-BACKEND-UNIT`                      | Not assessed     | 🔎 Unverified |
+| `AC-US-ACCT-011-10`  | `PS-BACKEND-UNIT`                      | None verified    | ❌ Missing    |
 
 Representative tests: [memo API](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts),
 [journal and export projection](../../../app/src/utils/accounting/__tests__/transactionMemo.spec.ts),
@@ -1063,6 +1063,11 @@ Representative tests: [memo API](../../../backend/src/controllers/__tests__/tran
 [memo save after a transaction](../../../app/src/composables/accounting/__tests__/useSaveTransactionMemo.spec.ts),
 [Bank deposit form](../../../app/src/components/sections/BankView/forms/__tests__/DepositBankForm.spec.ts) and
 [Expense Account spend](../../../app/src/components/sections/ExpenseAccountView/__tests__/TransferAction.spec.ts).
+
+**Known evidence gap:** For an authorized owner of an active company, a syntactically valid transaction hash is not checked against the
+chain before a memo write. The rejection of an unknown transaction under `AC-US-ACCT-011-10` therefore does not hold for that owner path;
+that case requires correction and validation. The [sender-or-owner guard](../../../backend/src/middleware/transactionSenderMiddleware.ts)
+and [memo API tests](../../../backend/src/controllers/__tests__/transactionMemoController.test.ts) show this boundary.
 
 **Dependencies:** US-ACCT-002, [US-ACCOUNTS-BANK-001](../accounts/README.md#us-accounts-bank-001-fund-the-bank) and
 [US-ACCOUNTS-EXP-002](../accounts/README.md#us-accounts-exp-002-spend-from-the-expense-account).
